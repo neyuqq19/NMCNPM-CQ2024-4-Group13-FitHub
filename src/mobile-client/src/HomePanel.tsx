@@ -34,11 +34,13 @@ export function HomePanel({
   baseUrl,
   progressRequest,
   onNavigate,
+  onOpenProgress,
 }: {
   session: MobileSession;
   baseUrl: string;
   progressRequest: number;
   onNavigate: (screen: ScreenId) => void;
+  onOpenProgress: () => void;
 }) {
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const progressY = useRef(0);
@@ -214,6 +216,13 @@ export function HomePanel({
         >
           <Text style={s.buttonText}>Tìm huấn luyện viên</Text>
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          style={[s.button, { marginBottom: 12, backgroundColor: "#262630" }]}
+          onPress={() => onNavigate("13_EXERCISE_LIBRARY")}
+        >
+          <Text style={[s.buttonText, { color: lime }]}>Thư viện bài tập</Text>
+        </Pressable>
         <View style={[s.card, { backgroundColor: "#C2B3FA" }]}>
           <Text style={s.title}>Mã QR vào phòng tập</Text>
           <View style={s.qrInner}>
@@ -281,6 +290,13 @@ export function HomePanel({
                 </Text>
               </>
             )}
+            <Pressable
+              accessibilityRole="button"
+              style={[s.button, { marginTop: 4 }]}
+              onPress={onOpenProgress}
+            >
+              <Text style={s.buttonText}>Xem tiến độ 1RM & Phục hồi</Text>
+            </Pressable>
           </View>
           {/* UC13: mở Nhật ký tập luyện */}
           <WorkoutSummaryCard

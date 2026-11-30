@@ -25,7 +25,8 @@ test("UC13: log sets with rest timer, baseline 1RM, then a new PR badge; history
 
   // Session 1: W 60x10, R 100x5 -> volume 1100 kg, 1RM 116.67 baseline.
   await page.getByLabel("Tiêu đề buổi tập").fill("Leg Day");
-  await page.getByRole("button", { name: "+ Back Squat" }).click();
+  await page.getByLabel("Tên bài tập khác").fill("Back Squat");
+  await page.getByRole("button", { name: "Thêm bài tập" }).click();
   await fillSet(page, 1, "W", "60", "10");
   await expect(page.getByTestId("rest-timer")).toBeVisible();
   await expect(page.getByLabel(/Còn (89|90) giây nghỉ/)).toBeVisible();
@@ -44,7 +45,8 @@ test("UC13: log sets with rest timer, baseline 1RM, then a new PR badge; history
   // Session 2: R 105x5 -> 1RM 122.5 > 116.67 -> new PR.
   await page.getByRole("tab", { name: "Buổi tập mới" }).click();
   await page.getByLabel("Tiêu đề buổi tập").fill("Leg Day 2");
-  await page.getByRole("button", { name: "+ Back Squat" }).click();
+  await page.getByLabel("Tên bài tập khác").fill("Back Squat");
+  await page.getByRole("button", { name: "Thêm bài tập" }).click();
   await fillSet(page, 1, "R", "105", "5");
   await page.getByRole("button", { name: "Lưu buổi tập" }).click();
   await expect(page.getByTestId("save-result")).toContainText(

@@ -43,6 +43,8 @@ import { CheckInPanel } from "./src/CheckInPanel";
 import { AuthPanel } from "./src/AuthPanel";
 import { NotificationInboxPanel } from "./src/NotificationInboxPanel";
 import { WorkoutLogPanel } from "./src/WorkoutLogPanel";
+import { ExerciseLibraryPanel } from "./src/ExerciseLibraryPanel";
+import { ProgressRecoveryPanel } from "./src/ProgressRecoveryPanel";
 import { SPORTS_IMAGES } from "./src/sportsImages";
 import { C } from "./src/theme";
 import type { MobileSession, ScreenId } from "./src/types";
@@ -319,6 +321,7 @@ function FullBleedWorkoutLayout({
 
 export default function App() {
   const [progressRequest, setProgressRequest] = useState(0);
+  const [progressReturnScreen, setProgressReturnScreen] = useState<"01_HOME" | "10_WORKOUT_LOG">("01_HOME");
   const [screen, setScreen] = useState<ScreenId>("00_LOGIN");
   const [apiBaseUrl, setApiBaseUrl] = useState<string>(DEFAULT_API_BASE_URL);
 
@@ -544,6 +547,10 @@ export default function App() {
             baseUrl={apiBaseUrl}
             progressRequest={progressRequest}
             onNavigate={setScreen}
+            onOpenProgress={() => {
+              setProgressReturnScreen("01_HOME");
+              setScreen("14_PROGRESS_RECOVERY");
+            }}
           />
         )}
         {screen === "10_TRAINERS" && session && (
@@ -1078,15 +1085,52 @@ export default function App() {
         )}
 
         {/* =====================================================================
+          13 · THƯ VIỆN BÀI TẬP (UC12)
+         ===================================================================== */}
+        {screen === "13_EXERCISE_LIBRARY" && session && (
+          <View style={styles.darkScreenRoot}>
+            <ExerciseLibraryPanel
+              baseUrl={apiBaseUrl}
+              session={session}
+              onBack={() => setScreen("01_HOME")}
+              onNotifications={() => setScreen("11_NOTIFICATIONS")}
+            />
+          </View>
+        )}
+
+        {/* =====================================================================
           10 · NHẬT KÝ TẬP LUYỆN (UC13)
          ===================================================================== */}
-        {screen === "10_WORKOUT_LOG" && session && (
-          <View style={styles.darkScreenRoot}>
+        {(screen === "10_WORKOUT_LOG" ||
+          (screen === "14_PROGRESS_RECOVERY" && progressReturnScreen === "10_WORKOUT_LOG")) &&
+          session && (
+          <View
+            style={[
+              styles.darkScreenRoot,
+              screen !== "10_WORKOUT_LOG" && { display: "none" },
+            ]}
+          >
             <WorkoutLogPanel
               onNotifications={() => setScreen("11_NOTIFICATIONS")}
               baseUrl={apiBaseUrl}
               session={session}
               onBack={() => setScreen("01_HOME")}
+              onOpenProgress={() => {
+                setProgressReturnScreen("10_WORKOUT_LOG");
+                setScreen("14_PROGRESS_RECOVERY");
+              }}
+            />
+          </View>
+        )}
+
+        {screen === "14_PROGRESS_RECOVERY" && session && (
+          <View style={styles.darkScreenRoot}>
+            <ProgressRecoveryPanel
+              baseUrl={apiBaseUrl}
+              session={session}
+              onBack={() => setScreen(progressReturnScreen)}
+              backLabel={progressReturnScreen === "10_WORKOUT_LOG" ? "Về nhật ký tập luyện" : "Về trang chủ"}
+              onNotifications={() => setScreen("11_NOTIFICATIONS")}
             />
           </View>
         )}

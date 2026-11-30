@@ -1,8 +1,9 @@
 import { MobileBackHeader } from "./MobileBackHeader";
 // UC13 — Nhật ký tập luyện (WKO-01..05).
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +13,7 @@ import {
 } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import type {
+  ExerciseSummaryDto,
   PersonalRecordDto,
   WorkoutHistoryResponse,
   WorkoutSessionDto,
@@ -24,10 +26,10 @@ import {
   saveWorkout,
   MobileApiError,
 } from "./api";
+import { ExerciseLibraryPanel } from "./ExerciseLibraryPanel";
 import { C } from "./theme";
 import type { MobileSession } from "./types";
 
-const PRESETS = ["Bench Press", "Back Squat", "Deadlift", "Overhead Press", "Lat Pulldown", "Barbell Row"];
 const SET_TYPES: { type: WorkoutSetType; label: string }[] = [
   { type: "W", label: "Khởi động" },
   { type: "R", label: "Hiệp chính" },
@@ -38,7 +40,13 @@ const REST_OPTIONS = [60, 90, 120];
 const gold = "#FFD54A";
 
 type SetDraft = { key: string; setType: WorkoutSetType; kg: string; reps: string; done: boolean };
-type ExerciseDraft = { key: string; name: string; sets: SetDraft[] };
+type ExerciseDraft = {
+  key: string;
+  exerciseId: string | null;
+  workoutExerciseId?: string | null;
+  name: string;
+  sets: SetDraft[];
+};
 type Tab = "log" | "history" | "records";
 
 let seq = 0;
@@ -198,20 +206,27 @@ export function WorkoutLogPanel({
   session,
   onBack,
   onNotifications,
+  onOpenProgress,
 }: {
   baseUrl: string;
   session: MobileSession;
   onBack: () => void;
   onNotifications?: () => void;
+  onOpenProgress?: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("log");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingUpdatedAt, setEditingUpdatedAt] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [performedOn, setPerformedOn] = useState(todayVN());
   const [duration, setDuration] = useState("");
   const [notes, setNotes] = useState("");
   const [exercises, setExercises] = useState<ExerciseDraft[]>([]);
   const [customName, setCustomName] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [catalogUnavailable, setCatalogUnavailable] = useState(false);
+  const markCatalogUnavailable = useCallback(() => setCatalogUnavailable(true), []);
+  const markCatalogAvailable = useCallback(() => setCatalogUnavailable(false), []);
   const [restSeconds, setRestSeconds] = useState(90);
   const [restRun, setRestRun] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -250,6 +265,7 @@ export function WorkoutLogPanel({
 
   function resetForm() {
     setEditingId(null);
+    setEditingUpdatedAt(null);
     setTitle("");
     setPerformedOn(todayVN());
     setDuration("");
@@ -257,17 +273,24 @@ export function WorkoutLogPanel({
     setExercises([]);
     setFormError("");
   }
-  function addExercise(name: string) {
+  function addExercise(name: string, exerciseId: string | null = null) {
     const n = name.trim().replace(/\s+/g, " ");
     if (!n) return;
-    if (exercises.some((e) => e.name.toLowerCase() === n.toLowerCase())) {
+    if (
+      (exerciseId && exercises.some((e) => e.exerciseId === exerciseId)) ||
+      (!exerciseId && exercises.some((e) => !e.exerciseId && e.name.toLowerCase() === n.toLowerCase()))
+    ) {
       setFormError(`Bài "${n}" đã có trong buổi tập.`);
       return;
     }
     setFormError("");
     setSaved(null);
-    setExercises((list) => [...list, { key: uid(), name: n, sets: [newSet()] }]);
+    setExercises((list) => [...list, { key: uid(), exerciseId, name: n, sets: [newSet()] }]);
     setCustomName("");
+  }
+  function handlePickExercise(ex: ExerciseSummaryDto) {
+    setPickerOpen(false);
+    addExercise(ex.name, ex.id);
   }
   function patchSet(exKey: string, setKey: string, patch: Partial<SetDraft>) {
     setExercises((list) =>
@@ -296,6 +319,7 @@ export function WorkoutLogPanel({
     setFormError("");
     const payloadExercises = exercises
       .map((e) => ({
+        ...(e.exerciseId ? { exerciseId: e.exerciseId } : {}),
         exerciseName: e.name,
         sets: e.sets
           .filter((st) => st.done)
@@ -329,6 +353,7 @@ export function WorkoutLogPanel({
 
   function edit(w: WorkoutSessionDto) {
     setEditingId(w.id);
+    setEditingUpdatedAt(w.updatedAt);
     setTitle(w.title);
     setPerformedOn(w.performedOn);
     setDuration(w.durationMinutes ? String(w.durationMinutes) : "");
@@ -336,6 +361,8 @@ export function WorkoutLogPanel({
     setExercises(
       w.exercises.map((e) => ({
         key: uid(),
+        exerciseId: e.exerciseId ?? null,
+        workoutExerciseId: e.id,
         name: e.exerciseName,
         sets: e.sets.map((st) => ({
           key: uid(),
@@ -378,6 +405,16 @@ export function WorkoutLogPanel({
         <View style={s.header}>
           <Text style={s.h1}>Nhật ký tập luyện</Text>
         </View>
+        {onOpenProgress && (
+          <Pressable
+            accessibilityRole="button"
+            style={s.progressLink}
+            onPress={onOpenProgress}
+          >
+            <Feather name="trending-up" size={17} color={C.lime} />
+            <Text style={s.progressLinkText}>Tiến độ 1RM & Phục hồi</Text>
+          </Pressable>
+        )}
 
         <View style={s.tabs}>
           {(
@@ -450,28 +487,41 @@ export function WorkoutLogPanel({
             </View>
 
             <Text style={s.h2}>Thêm bài tập</Text>
-            <View style={s.wrap}>
-              {PRESETS.map((p) => (
-                <Pressable key={p} accessibilityRole="button" style={s.chip} onPress={() => addExercise(p)}>
-                  <Text style={s.chipText}>+ {p}</Text>
-                </Pressable>
-              ))}
-            </View>
-            <View style={s.row}>
-              <TextInput
-                style={[s.input, { flex: 1 }]}
-                value={customName}
-                onChangeText={setCustomName}
-                placeholder="Bài tập khác…"
-                placeholderTextColor={C.mutedOnDark}
-                accessibilityLabel="Tên bài tập khác"
-                maxLength={80}
-                onSubmitEditing={() => addExercise(customName)}
-              />
-              <Pressable accessibilityRole="button" style={s.addBtn} onPress={() => addExercise(customName)}>
-                <Feather name="plus" size={22} color={C.ink} />
-              </Pressable>
-            </View>
+            <Pressable
+              accessibilityRole="button"
+              style={s.pickerBtn}
+              onPress={() => setPickerOpen(true)}
+            >
+              <Feather name="book-open" size={18} color={C.ink} />
+              <Text style={s.pickerBtnText}>Chọn từ thư viện</Text>
+            </Pressable>
+            {catalogUnavailable && (
+              <>
+                <Text style={s.hint}>
+                  Thư viện bài tập API chưa sẵn sàng — dùng tạm nhập tên bài dự phòng.
+                </Text>
+                <View style={s.row}>
+                  <TextInput
+                    style={[s.input, { flex: 1 }]}
+                    value={customName}
+                    onChangeText={setCustomName}
+                    placeholder="Bài tập khác…"
+                    placeholderTextColor={C.mutedOnDark}
+                    accessibilityLabel="Tên bài tập khác"
+                    maxLength={80}
+                    onSubmitEditing={() => addExercise(customName)}
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Thêm bài tập"
+                    style={s.addBtn}
+                    onPress={() => addExercise(customName)}
+                  >
+                    <Feather name="plus" size={22} color={C.ink} />
+                  </Pressable>
+                </View>
+              </>
+            )}
 
             {exercises.map((ex) => (
               <View key={ex.key} style={s.exercise}>
@@ -701,6 +751,22 @@ export function WorkoutLogPanel({
           </>
         )}
       </ScrollView>
+      {pickerOpen && (
+        <Modal
+          visible={pickerOpen}
+          animationType="slide"
+          onRequestClose={() => setPickerOpen(false)}
+        >
+          <ExerciseLibraryPanel
+            baseUrl={baseUrl}
+            session={session}
+            onBack={() => setPickerOpen(false)}
+            onSelectExercise={handlePickExercise}
+            onCatalogUnavailable={markCatalogUnavailable}
+            onCatalogAvailable={markCatalogAvailable}
+          />
+        </Modal>
+      )}
     </View>
   );
 }
@@ -730,6 +796,8 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   h1: { color: "white", fontSize: 24, fontWeight: "800", flexShrink: 1 },
+  progressLink: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", paddingVertical: 8 },
+  progressLinkText: { color: C.lime, fontWeight: "800" },
   h2: { color: "white", fontSize: 17, fontWeight: "800", marginTop: 6 },
   tabs: { flexDirection: "row", backgroundColor: "#1E1E24", borderRadius: 16, padding: 4, gap: 4 },
   tab: { flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: "center" },
@@ -872,4 +940,14 @@ const s = StyleSheet.create({
   bigUnit: { fontSize: 16, fontWeight: "700" },
   darkPill: { backgroundColor: C.ink, borderRadius: 14, paddingVertical: 12, alignItems: "center", marginTop: 4 },
   darkPillText: { color: C.lime, fontWeight: "800" },
+  pickerBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: C.lime,
+    borderRadius: 14,
+    paddingVertical: 13,
+  },
+  pickerBtnText: { color: C.ink, fontWeight: "800", fontSize: 15 },
 });

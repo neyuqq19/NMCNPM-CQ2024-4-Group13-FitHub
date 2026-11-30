@@ -1,5 +1,6 @@
 export * from "./constants";
 export * from "./working-slots";
+export * from "./pa5-quyen";
 
 export type Role = "ADMIN" | "TRAINER" | "MEMBER";
 export type Platform = "WEB" | "MOBILE";
@@ -10,6 +11,7 @@ export interface CurrentUser {
   email: string | null;
   phone: string | null;
   role: Role;
+  capabilities?: string[];
 }
 
 export interface LoginRequest {
@@ -402,6 +404,7 @@ export interface WorkoutSetInput {
   weightKg: number;
 }
 export interface WorkoutExerciseInput {
+  exerciseId?: string | null;
   exerciseName: string;
   sets: WorkoutSetInput[];
 }
@@ -427,6 +430,7 @@ export interface WorkoutSetDto {
 }
 export interface WorkoutExerciseDto {
   id: string;
+  exerciseId?: string | null;
   exerciseName: string;
   orderIndex: number;
   sets: WorkoutSetDto[];

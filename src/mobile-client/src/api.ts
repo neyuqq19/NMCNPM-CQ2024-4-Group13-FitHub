@@ -56,6 +56,12 @@ export async function mobileRequest<T>(
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
+  const externalSignal = options.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) controller.abort();
+    else externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+  }
   try {
     let response: Response;
     try {
@@ -69,6 +75,12 @@ export async function mobileRequest<T>(
         signal: controller.signal,
       });
     } catch {
+      if (externalSignal?.aborted) {
+        throw new MobileApiError(0, {
+          code: "ABORTED",
+          message: "Yêu cầu đã bị hủy.",
+        });
+      }
       throw new MobileApiError(0, {
         code: "NETWORK_ERROR",
         message:
@@ -88,6 +100,7 @@ export async function mobileRequest<T>(
     return body;
   } finally {
     clearTimeout(timer);
+    if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
   }
 }
 export async function loginMobile(
@@ -342,3 +355,76 @@ export const registerPushDevice = async (
     },
     session.accessToken,
   );
+
+// ===== UC12 — Thư viện bài tập =====
+
+export interface ExerciseQueryParams {
+  query?: string;
+  muscleGroup?: string;
+  equipmentCode?: string;
+  movementType?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export const getExerciseFilters = (
+  baseUrl: string,
+  session: MobileSession,
+  signal?: AbortSignal,
+) =>
+  mobileRequest<import("@fithub/contracts").ExerciseFilterOptionsDto>(
+    baseUrl,
+    "/api/exercises/filters",
+    { signal },
+    session.accessToken,
+  );
+
+export const getExercises = (
+  baseUrl: string,
+  session: MobileSession,
+  query: ExerciseQueryParams = {},
+  signal?: AbortSignal,
+) => {
+  const params = new URLSearchParams();
+  if (query.query?.trim()) params.set("query", query.query.trim());
+  if (query.muscleGroup) params.set("muscleGroup", query.muscleGroup);
+  if (query.equipmentCode) params.set("equipmentCode", query.equipmentCode);
+  if (query.movementType) params.set("movementType", query.movementType);
+  params.set("page", String(query.page ?? 1));
+  params.set("pageSize", String(query.pageSize ?? 20));
+  return mobileRequest<import("@fithub/contracts").ExercisePageDto>(
+    baseUrl,
+    `/api/exercises?${params.toString()}`,
+    { signal },
+    session.accessToken,
+  );
+};
+
+export const getExerciseDetail = (
+  baseUrl: string,
+  session: MobileSession,
+  id: string,
+  signal?: AbortSignal,
+) =>
+  mobileRequest<import("@fithub/contracts").ExerciseDetailDto>(
+    baseUrl,
+    `/api/exercises/${encodeURIComponent(id)}`,
+    { signal },
+    session.accessToken,
+  );
+
+// ===== UC14 — Tiến độ 1RM & phục hồi =====
+export const getMyProgress = (
+  baseUrl: string,
+  session: MobileSession,
+  query: { from: string; to: string },
+  signal?: AbortSignal,
+) => {
+  const params = new URLSearchParams({ from: query.from, to: query.to });
+  return mobileRequest<import("@fithub/contracts").MemberProgressResponse>(
+    baseUrl,
+    `/api/progress/my?${params.toString()}`,
+    { signal },
+    session.accessToken,
+  );
+};
