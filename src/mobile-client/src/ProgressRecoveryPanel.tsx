@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as Crypto from "expo-crypto";
 import Feather from "@expo/vector-icons/Feather";
 import {
   ActivityIndicator,
@@ -15,8 +16,11 @@ import type {
   ExerciseProgressPointDto,
   MemberProgressResponse,
   RecoveryState,
+  ActivityLevel,
+  BodyMetricsDto,
+  UpdateBodyMetricsRequest,
 } from "@fithub/contracts";
-import { MobileApiError, getMyProgress } from "./api";
+import { MobileApiError, getMyProgress, updateMyBodyMetrics } from "./api";
 import { MobileBackHeader } from "./MobileBackHeader";
 import { formatDateTimeVN } from "./dateFormat";
 import { C } from "./theme";
@@ -288,6 +292,12 @@ export function ProgressRecoveryPanel({
 
         {data && (
           <>
+            <BodyMetricsCard
+              baseUrl={baseUrl}
+              session={session}
+              metrics={data.bodyMetrics ?? null}
+              onUpdated={(bodyMetrics) => setData((current) => current ? { ...current, bodyMetrics } : current)}
+            />
             <View style={s.card}>
               <View style={s.sectionHeading}>
                 <Text style={s.sectionTitle}>Tiến độ 1RM ước tính</Text>
@@ -337,6 +347,159 @@ export function ProgressRecoveryPanel({
       </ScrollView>
     </View>
   );
+}
+
+const activityOptions: { value: ActivityLevel; label: string }[] = [
+  { value: "SEDENTARY", label: "Ít vận động" },
+  { value: "LIGHT", label: "Nhẹ" },
+  { value: "MODERATE", label: "Vừa" },
+  { value: "ACTIVE", label: "Năng động" },
+  { value: "VERY_ACTIVE", label: "Rất năng động" },
+];
+const missingLabels: Record<string, string> = {
+  birthDate: "ngày sinh", dateOfBirth: "ngày sinh", DATE_OF_BIRTH: "ngày sinh",
+  BIRTH_DATE: "ngày sinh", gender: "giới tính", GENDER: "giới tính",
+  heightCm: "chiều cao", HEIGHT_CM: "chiều cao", weightKg: "cân nặng",
+  WEIGHT_KG: "cân nặng", activityLevel: "mức độ vận động", ACTIVITY_LEVEL: "mức độ vận động",
+};
+
+function BodyMetricsCard({
+  baseUrl, session, metrics, onUpdated,
+}: {
+  baseUrl: string;
+  session: MobileSession;
+  metrics: BodyMetricsDto | null;
+  onUpdated: (metrics: BodyMetricsDto) => void;
+}) {
+  const [height, setHeight] = useState(metrics?.heightCm == null ? "" : String(metrics.heightCm));
+  const [weight, setWeight] = useState(metrics?.weightKg == null ? "" : String(metrics.weightKg));
+  const [activity, setActivity] = useState<ActivityLevel | null>(metrics?.activityLevel ?? null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>( {} );
+  const pending = useRef<UpdateBodyMetricsRequest | null>(null);
+
+  useEffect(() => {
+    setHeight(metrics?.heightCm == null ? "" : String(metrics.heightCm));
+    setWeight(metrics?.weightKg == null ? "" : String(metrics.weightKg));
+    setActivity(metrics?.activityLevel ?? null);
+  }, [metrics?.heightCm, metrics?.weightKg, metrics?.activityLevel]);
+
+  const updateDraft = (setter: (value: string) => void) => (value: string) => {
+    setter(value);
+    pending.current = null;
+    setMessage("");
+    setFieldErrors({});
+  };
+  async function send(body: UpdateBodyMetricsRequest) {
+    setBusy(true);
+    setMessage("");
+    setFieldErrors({});
+    try {
+      const result = await updateMyBodyMetrics(baseUrl, session, body);
+      onUpdated(result);
+      pending.current = null;
+      setFormOpen(false);
+      setMessage("Đã cập nhật số đo từ máy chủ.");
+    } catch (reason) {
+      if (reason instanceof MobileApiError) {
+        if (reason.status === 404) setMessage("API cập nhật BMI/TDEE chưa được tích hợp trên máy chủ (404).");
+        else if (reason.status === 400 || reason.status === 422) {
+          const errors = reason.body.fieldErrors ?? {};
+          setFieldErrors(Object.fromEntries(Object.entries(errors).map(([key, value]) => [key, Array.isArray(value) ? value.join(", ") : value])));
+          setMessage(reason.body.message || "Hãy kiểm tra lại thông tin số đo.");
+        } else if (reason.body.code === "NETWORK_ERROR" || reason.status === 0 || reason.status >= 500) {
+          setMessage("Mất kết nối hoặc máy chủ tạm thời không phản hồi. Có thể thử lại với cùng yêu cầu.");
+        } else setMessage(reason.body.message);
+      } else setMessage(reason instanceof Error ? reason.message : "Không thể cập nhật số đo.");
+    } finally { setBusy(false); }
+  }
+  function submit() {
+    if (busy) return;
+    const h = Number(height.replace(",", "."));
+    const w = Number(weight.replace(",", "."));
+    const errors: Record<string, string> = {};
+    if (!Number.isFinite(h) || h < 100 || h > 250) errors.heightCm = "Chiều cao phải từ 100 đến 250 cm.";
+    if (!Number.isFinite(w) || w < 20 || w > 500) errors.weightKg = "Cân nặng phải từ 20 đến 500 kg.";
+    if (!activity) errors.activityLevel = "Chọn mức độ vận động.";
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) return;
+    const body: UpdateBodyMetricsRequest = pending.current ?? {
+      requestId: Crypto.randomUUID(), heightCm: h, weightKg: w, activityLevel: activity!,
+    };
+    pending.current = body;
+    void send(body);
+  }
+  const number = (value: number | null, suffix = "") => value == null
+    ? "Chưa đủ dữ liệu"
+    : `${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(value)}${suffix}`;
+
+  return (
+    <View style={s.card} testID="body-metrics-card">
+      <View style={s.sectionHeading}>
+        <Text style={s.sectionTitle}>Chỉ số cơ thể</Text>
+        <Pressable accessibilityRole="button" onPress={() => setFormOpen((open) => !open)}>
+          <Text style={s.retry}>{formOpen ? "Đóng biểu mẫu" : "Cập nhật số đo"}</Text>
+        </Pressable>
+      </View>
+      {metrics ? (
+        <>
+          <View style={s.metricGrid}>
+            <Metric label="BMI" value={number(metrics.bmi)} />
+            <Metric label="Phân loại BMI" value={metrics.bmiCategory || "Chưa đủ dữ liệu"} />
+            <Metric label="BMR" value={number(metrics.bmr, " kcal/ngày")} />
+            <Metric label="TDEE" value={number(metrics.tdee, " kcal/ngày")} />
+            <Metric label="Chiều cao" value={number(metrics.heightCm, " cm")} />
+            <Metric label="Cân nặng" value={number(metrics.weightKg, " kg")} />
+            <Metric label="Vận động" value={activityOptions.find((item) => item.value === metrics.activityLevel)?.label ?? "Chưa đủ dữ liệu"} />
+            <Metric label="Thời điểm đo" value={metrics.measuredAt ? formatDateTimeVN(metrics.measuredAt) : "Chưa ghi nhận"} />
+          </View>
+          {metrics.bmi == null || metrics.tdee == null ? (
+            <Text style={s.hint}>Còn thiếu {metrics.missingInputs.map((item) => missingLabels[item] ?? item.replace(/([A-Z])/g, " $1").replace(/[_-]/g, " ").toLowerCase()).join(", ") || "thông tin hồ sơ"}. Hãy bổ sung hồ sơ và số đo để máy chủ tính toán.</Text>
+          ) : null}
+        </>
+      ) : (
+        <Text style={s.hint}>Máy chủ chưa trả về chỉ số cơ thể. Hãy bổ sung hồ sơ và thử cập nhật số đo.</Text>
+      )}
+      {formOpen && (
+        <View style={s.metricsForm}>
+          <View style={s.rangeRow}>
+            <View style={s.dateField}>
+              <Text style={s.label}>Chiều cao (cm)</Text>
+              <TextInput accessibilityLabel="Chiều cao (cm)" keyboardType="decimal-pad" value={height} onChangeText={updateDraft(setHeight)} style={s.dateInput} />
+              {fieldErrors.heightCm ? <Text style={s.error}>{fieldErrors.heightCm}</Text> : null}
+            </View>
+            <View style={s.dateField}>
+              <Text style={s.label}>Cân nặng (kg)</Text>
+              <TextInput accessibilityLabel="Cân nặng (kg)" keyboardType="decimal-pad" value={weight} onChangeText={updateDraft(setWeight)} style={s.dateInput} />
+              {fieldErrors.weightKg ? <Text style={s.error}>{fieldErrors.weightKg}</Text> : null}
+            </View>
+          </View>
+          <Text style={s.label}>Mức độ vận động</Text>
+          <View style={s.activityOptions}>
+            {activityOptions.map((option) => (
+              <Pressable key={option.value} accessibilityRole="button" accessibilityState={{ selected: activity === option.value }} style={[s.activityOption, activity === option.value && s.presetSelected]} onPress={() => { setActivity(option.value); pending.current = null; setFieldErrors({}); }}>
+                <Text style={[s.presetText, activity === option.value && s.presetTextSelected]}>{option.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {fieldErrors.activityLevel ? <Text style={s.error}>{fieldErrors.activityLevel}</Text> : null}
+          {message ? <Text accessibilityLiveRegion="polite" style={s.error}>{message}</Text> : null}
+          <Pressable accessibilityRole="button" disabled={busy} style={[s.applyButton, busy && { opacity: 0.6 }]} onPress={submit}>
+            {busy ? <ActivityIndicator color={C.ink} /> : <Text style={s.applyText}>Lưu số đo</Text>}
+          </Pressable>
+          {!!message && pending.current && !busy && (message.includes("Mất kết nối") || message.includes("tạm thời")) && (
+            <Pressable accessibilityRole="button" onPress={() => void send(pending.current!)}><Text style={s.retry}>Thử lại cùng yêu cầu</Text></Pressable>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return <View style={s.metricItem}><Text style={s.label}>{label}</Text><Text style={s.metricValue}>{value}</Text></View>;
 }
 
 function ExerciseProgress({ exercise }: { exercise: ExerciseProgressDto }) {
@@ -526,12 +689,19 @@ const s = StyleSheet.create({
   inlineError: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, padding: 12, backgroundColor: "#291D22", borderRadius: 12 },
   retry: { color: C.lime, fontWeight: "800", paddingVertical: 6 },
   empty: { color: C.mutedOnDark, textAlign: "center", paddingVertical: 20, lineHeight: 21 },
+  hint: { color: C.mutedOnDark, fontSize: 12, lineHeight: 18 },
   exerciseChoices: { gap: 8, paddingRight: 8 },
   exerciseChoice: { paddingHorizontal: 13, paddingVertical: 10, borderRadius: 999, backgroundColor: "#292831", borderWidth: 1, borderColor: "#45434E" },
   exerciseChoiceSelected: { backgroundColor: C.lime, borderColor: C.lime },
   exerciseChoiceText: { color: "white", fontSize: 13, fontWeight: "700" },
   exerciseChoiceTextSelected: { color: C.ink },
   progressContent: { gap: 12 },
+  metricGrid: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
+  metricItem: { width: "48%", flexGrow: 1, minHeight: 62, justifyContent: "center", padding: 11, gap: 4, backgroundColor: "#25242C", borderRadius: 13 },
+  metricValue: { color: "white", fontSize: 14, fontWeight: "800" },
+  metricsForm: { gap: 10, paddingTop: 8, borderTopWidth: 1, borderColor: "#35343D" },
+  activityOptions: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
+  activityOption: { paddingHorizontal: 11, paddingVertical: 9, borderRadius: 12, backgroundColor: "#28272F", borderWidth: 1, borderColor: "#3A3943" },
   prSummary: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 13, backgroundColor: "#25242C", borderRadius: 14 },
   noPr: { color: "#D1CED8", fontSize: 14, fontWeight: "700", marginTop: 5 },
   prValue: { color: C.lime, fontSize: 25, fontWeight: "900", marginTop: 1 },

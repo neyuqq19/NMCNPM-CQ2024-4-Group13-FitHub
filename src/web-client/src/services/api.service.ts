@@ -16,6 +16,8 @@ import type {
   MemberPage,
   MemberOverviewDto,
   PackageDto,
+  OperationsReportBucket,
+  OperationsReportDto,
   ResolveMaintenanceRequest,
   RetireEquipmentRequest,
   UpdateEquipmentRequest,
@@ -66,6 +68,13 @@ export async function fetchFromApi<T>(
     });
   }
   return body as T;
+}
+export function getOperationsReport(
+  query: { from: string; to: string; bucket: OperationsReportBucket },
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams(query);
+  return fetchFromApi<OperationsReportDto>(`/api/reports/operations?${params}`, { signal });
 }
 export const apiService = {
   login: (body: LoginRequest) =>

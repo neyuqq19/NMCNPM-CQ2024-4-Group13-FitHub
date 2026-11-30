@@ -154,6 +154,7 @@ export function ExerciseLibraryPanel({
   session,
   onBack,
   onNotifications,
+  onOpenAssistant,
   onSelectExercise,
   onCatalogUnavailable,
   onCatalogAvailable,
@@ -162,6 +163,7 @@ export function ExerciseLibraryPanel({
   session: MobileSession;
   onBack: () => void;
   onNotifications?: () => void;
+  onOpenAssistant?: () => void;
   onSelectExercise?: (exercise: ExerciseSummaryDto) => void;
   onCatalogUnavailable?: () => void;
   onCatalogAvailable?: () => void;
@@ -325,6 +327,10 @@ export function ExerciseLibraryPanel({
     <View style={s.root}>
       <View style={s.headerWrap}>
         <MobileBackHeader onBack={onBack} onNotifications={onNotifications} />
+        {onOpenAssistant && <Pressable accessibilityRole="button" style={{ flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 8, alignSelf: "flex-start" }} onPress={onOpenAssistant}>
+          <Feather name="message-circle" size={16} color={C.lime} />
+          <Text style={{ color: C.lime, fontWeight: "800", fontSize: 12 }}>Hỏi Trợ lý tập luyện AI</Text>
+        </Pressable>}
       </View>
       <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
         <View style={s.titleRow}>

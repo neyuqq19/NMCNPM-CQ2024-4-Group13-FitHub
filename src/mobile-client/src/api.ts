@@ -24,6 +24,7 @@ export class MobileApiError extends Error {
       message: string;
       retryAt?: string;
       verification?: EmailVerification;
+      fieldErrors?: Record<string, string | string[]>;
     },
   ) {
     super(body.message);
@@ -428,3 +429,61 @@ export const getMyProgress = (
     session.accessToken,
   );
 };
+
+export const updateMyBodyMetrics = (
+  baseUrl: string,
+  session: MobileSession,
+  body: import("@fithub/contracts").UpdateBodyMetricsRequest,
+) =>
+  mobileRequest<import("@fithub/contracts").BodyMetricsDto>(
+    baseUrl,
+    "/api/progress/my/body-metrics",
+    { method: "PUT", body: JSON.stringify(body) },
+    session.accessToken,
+  );
+
+export const chatWithExerciseAssistant = (
+  baseUrl: string,
+  session: MobileSession,
+  body: import("@fithub/contracts").AiChatRequest,
+) =>
+  mobileRequest<import("@fithub/contracts").AiChatResponse>(
+    baseUrl,
+    "/api/ai/exercise-assistant/chat",
+    { method: "POST", body: JSON.stringify(body) },
+    session.accessToken,
+  );
+
+export const getWorkout = (baseUrl: string, session: MobileSession, id: string) =>
+  mobileRequest<WorkoutSessionDto>(
+    baseUrl,
+    `/api/workouts/${encodeURIComponent(id)}`,
+    {},
+    session.accessToken,
+  );
+
+export const requestExerciseSwapSuggestions = (
+  baseUrl: string,
+  session: MobileSession,
+  body: import("@fithub/contracts").SwapSuggestionsRequest,
+) =>
+  mobileRequest<import("@fithub/contracts").SwapSuggestionsResponse>(
+    baseUrl,
+    "/api/ai/exercise-swap/suggestions",
+    { method: "POST", body: JSON.stringify(body) },
+    session.accessToken,
+  );
+
+export const replaceWorkoutExercise = (
+  baseUrl: string,
+  session: MobileSession,
+  sessionId: string,
+  workoutExerciseId: string,
+  body: import("@fithub/contracts").ReplaceWorkoutExerciseRequest,
+) =>
+  mobileRequest<import("@fithub/contracts").ReplaceWorkoutExerciseResponse>(
+    baseUrl,
+    `/api/workouts/${encodeURIComponent(sessionId)}/exercises/${encodeURIComponent(workoutExerciseId)}/replace`,
+    { method: "POST", body: JSON.stringify(body) },
+    session.accessToken,
+  );

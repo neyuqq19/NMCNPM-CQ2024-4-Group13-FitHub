@@ -1,6 +1,7 @@
 import { MobileBackHeader } from "./MobileBackHeader";
 // UC13 — Nhật ký tập luyện (WKO-01..05).
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import * as Crypto from "expo-crypto";
 import {
   ActivityIndicator,
   Modal,
@@ -13,16 +14,25 @@ import {
 } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import type {
+  ExerciseEquipmentInstanceDto,
   ExerciseSummaryDto,
   PersonalRecordDto,
+  ReplaceWorkoutExerciseRequest,
+  SwapOptionDto,
+  SwapReason,
+  SwapSuggestionsRequest,
   WorkoutHistoryResponse,
   WorkoutSessionDto,
   WorkoutSetType,
 } from "@fithub/contracts";
 import {
   deleteWorkout,
+  getExerciseDetail,
   getMyPersonalRecords,
   getMyWorkouts,
+  getWorkout,
+  replaceWorkoutExercise,
+  requestExerciseSwapSuggestions,
   saveWorkout,
   MobileApiError,
 } from "./api";
@@ -207,12 +217,14 @@ export function WorkoutLogPanel({
   onBack,
   onNotifications,
   onOpenProgress,
+  onOpenAssistant,
 }: {
   baseUrl: string;
   session: MobileSession;
   onBack: () => void;
   onNotifications?: () => void;
   onOpenProgress?: () => void;
+  onOpenAssistant?: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("log");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -224,6 +236,20 @@ export function WorkoutLogPanel({
   const [exercises, setExercises] = useState<ExerciseDraft[]>([]);
   const [customName, setCustomName] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerReplacementKey, setPickerReplacementKey] = useState<string | null>(null);
+  const [swapTarget, setSwapTarget] = useState<ExerciseDraft | null>(null);
+  const [swapReason, setSwapReason] = useState<SwapReason>("EQUIPMENT_OCCUPIED");
+  const [discomfortReported, setDiscomfortReported] = useState(false);
+  const [equipmentInstances, setEquipmentInstances] = useState<ExerciseEquipmentInstanceDto[]>([]);
+  const [occupiedEquipmentIds, setOccupiedEquipmentIds] = useState<string[]>([]);
+  const [swapResponse, setSwapResponse] = useState<import("@fithub/contracts").SwapSuggestionsResponse | null>(null);
+  const [selectedSwap, setSelectedSwap] = useState<SwapOptionDto | null>(null);
+  const [confirmSwapOpen, setConfirmSwapOpen] = useState(false);
+  const [swapBusy, setSwapBusy] = useState(false);
+  const [swapError, setSwapError] = useState("");
+  const [swapNotice, setSwapNotice] = useState("");
+  const swapPending = useRef<SwapSuggestionsRequest | null>(null);
+  const replacePending = useRef<ReplaceWorkoutExerciseRequest | null>(null);
   const [catalogUnavailable, setCatalogUnavailable] = useState(false);
   const markCatalogUnavailable = useCallback(() => setCatalogUnavailable(true), []);
   const markCatalogAvailable = useCallback(() => setCatalogUnavailable(false), []);
@@ -290,7 +316,120 @@ export function WorkoutLogPanel({
   }
   function handlePickExercise(ex: ExerciseSummaryDto) {
     setPickerOpen(false);
+    if (pickerReplacementKey) {
+      if (exercises.some((item) => item.key !== pickerReplacementKey && item.exerciseId === ex.id)) {
+        setPickerReplacementKey(null);
+        setFormError(`Bài "${ex.name}" đã có trong buổi tập.`);
+        return;
+      }
+      setExercises((list) => list.map((item) => item.key === pickerReplacementKey
+        ? { ...item, exerciseId: ex.id, workoutExerciseId: null, name: ex.name }
+        : item));
+      setPickerReplacementKey(null);
+      setFormError("");
+      return;
+    }
     addExercise(ex.name, ex.id);
+  }
+
+  async function loadEquipment(target: ExerciseDraft) {
+    setEquipmentInstances([]);
+    if (!target.exerciseId) return;
+    try {
+      const detail = await getExerciseDetail(baseUrl, session, target.exerciseId);
+      setEquipmentInstances(detail.equipmentStatus.instances ?? []);
+    } catch {
+      // Equipment instances are optional; the AI request still works with [].
+      setEquipmentInstances([]);
+    }
+  }
+  function openSwap(target: ExerciseDraft) {
+    setSwapTarget(target);
+    setSwapReason("EQUIPMENT_OCCUPIED");
+    setDiscomfortReported(false);
+    setOccupiedEquipmentIds([]);
+    setSwapResponse(null);
+    setSelectedSwap(null);
+    setSwapError("");
+    setSwapNotice("");
+    swapPending.current = null;
+    replacePending.current = null;
+    void loadEquipment(target);
+  }
+  async function requestSuggestions() {
+    if (!swapTarget || !editingId || !swapTarget.workoutExerciseId || swapBusy) return;
+    const request = swapPending.current ?? {
+      requestId: Crypto.randomUUID(),
+      workoutSessionId: editingId,
+      workoutExerciseId: swapTarget.workoutExerciseId,
+      reason: swapReason,
+      occupiedEquipmentIds,
+      discomfortReported,
+    };
+    swapPending.current = request;
+    setSwapBusy(true); setSwapError(""); setSwapNotice("");
+    try {
+      const response = await requestExerciseSwapSuggestions(baseUrl, session, request);
+      setSwapResponse({ ...response, options: response.options.slice(0, 3) });
+      swapPending.current = null;
+    } catch (reason) {
+      if (reason instanceof MobileApiError) {
+        if (reason.status === 404) setSwapError("API gợi ý đổi bài tập chưa được tích hợp trên máy chủ (404).");
+        else if (reason.status === 422 && reason.body.code === "SAFETY_REVIEW_REQUIRED") setSwapError("Cần dừng tập và trao đổi với huấn luyện viên hoặc nhân viên y tế trước khi tiếp tục.");
+        else if (reason.status === 422 && reason.body.code === "NO_SAFE_ALTERNATIVE") setSwapError("Không có phương án thay thế an toàn. Hãy dừng bài tập và nhờ huấn luyện viên hỗ trợ.");
+        else if (reason.status === 422 && reason.body.code === "AI_OUTPUT_REJECTED") setSwapError("Đề xuất không vượt qua kiểm tra an toàn. Hãy nhờ huấn luyện viên hỗ trợ.");
+        else if (reason.status === 503 || reason.body.code === "AI_UNAVAILABLE") setSwapError("AI hiện tạm thời không khả dụng. Có thể thử lại cùng yêu cầu.");
+        else if (reason.status === 0 || reason.body.code === "NETWORK_ERROR") setSwapError("Mất kết nối. Thử lại sẽ gửi cùng requestId và nội dung.");
+        else setSwapError(reason.body.message);
+      } else setSwapError(errorText(reason));
+    } finally { setSwapBusy(false); }
+  }
+  async function confirmSwap() {
+    if (!swapTarget || !editingId || !swapTarget.workoutExerciseId || !swapResponse || !selectedSwap || swapBusy) return;
+    const request = replacePending.current ?? {
+      requestId: Crypto.randomUUID(),
+      suggestionId: swapResponse.suggestionId,
+      replacementExerciseId: selectedSwap.exerciseId,
+      expectedSessionUpdatedAt: swapResponse.sessionUpdatedAt,
+    };
+    replacePending.current = request;
+    setSwapBusy(true); setSwapError("");
+    try {
+      const response = await replaceWorkoutExercise(baseUrl, session, editingId, swapTarget.workoutExerciseId, request);
+      edit(response.session);
+      setSwapTarget(null); setSwapResponse(null); setSelectedSwap(null);
+      setConfirmSwapOpen(false);
+      replacePending.current = null;
+      setSwapNotice("");
+      await loadLists();
+    } catch (reason) {
+      if (reason instanceof MobileApiError && reason.status === 409 && reason.body.code === "SESSION_CHANGED") {
+        replacePending.current = null;
+        swapPending.current = null;
+        setSwapResponse(null); setSelectedSwap(null);
+        setConfirmSwapOpen(false);
+        try {
+          const fresh = await getWorkout(baseUrl, session, editingId);
+          edit(fresh);
+          const current = fresh.exercises.find((exercise) => exercise.id === swapTarget.workoutExerciseId);
+          if (current) {
+            const currentTarget: ExerciseDraft = { key: uid(), exerciseId: current.exerciseId ?? null, workoutExerciseId: current.id, name: current.exerciseName, sets: [] };
+            setSwapTarget(currentTarget);
+            void loadEquipment(currentTarget);
+            setSwapNotice("Buổi tập đã thay đổi. Đã tải dữ liệu mới; hãy xin gợi ý mới trước khi đổi bài.");
+          } else {
+            setSwapTarget(null);
+            setFormError("Buổi tập đã thay đổi và bài này không còn trong buổi tập. Đã tải phiên bản mới nhất.");
+          }
+        } catch { setSwapError("Buổi tập đã thay đổi. Không ghi đè dữ liệu; vui lòng tải lại lịch sử."); }
+      } else if (reason instanceof MobileApiError && reason.status === 404) setSwapError("API xác nhận đổi bài tập chưa được tích hợp trên máy chủ (404).");
+      else if (reason instanceof MobileApiError && (reason.status === 0 || reason.body.code === "NETWORK_ERROR" || reason.status >= 500)) setSwapError("Không nhận được kết quả xác nhận. Có thể thử lại cùng requestId.");
+      else if (reason instanceof MobileApiError && reason.status === 409 && reason.body.code === "IDEMPOTENCY_KEY_REUSED") {
+        replacePending.current = null; setSwapResponse(null); setSelectedSwap(null);
+        setSwapError("Yêu cầu bị từ chối vì requestId đã gắn với nội dung khác. Hãy xin gợi ý mới.");
+      }
+      else setSwapError(reason instanceof MobileApiError ? reason.body.message : errorText(reason));
+    } finally { setSwapBusy(false); }
   }
   function patchSet(exKey: string, setKey: string, patch: Partial<SetDraft>) {
     setExercises((list) =>
@@ -415,6 +554,12 @@ export function WorkoutLogPanel({
             <Text style={s.progressLinkText}>Tiến độ 1RM & Phục hồi</Text>
           </Pressable>
         )}
+        {onOpenAssistant && (
+          <Pressable accessibilityRole="button" style={s.progressLink} onPress={onOpenAssistant}>
+            <Feather name="message-circle" size={17} color={C.lime} />
+            <Text style={s.progressLinkText}>Hỏi Trợ lý tập luyện AI</Text>
+          </Pressable>
+        )}
 
         <View style={s.tabs}>
           {(
@@ -536,6 +681,14 @@ export function WorkoutLogPanel({
                   </Pressable>
                 </View>
                 <Text style={s.hint}>W khởi động · R hiệp chính · D drop set · F tới thất bại</Text>
+                <Pressable accessibilityRole="button" style={s.swapButton} onPress={() => {
+                  if (editingId && ex.workoutExerciseId) openSwap(ex);
+                  else { setPickerReplacementKey(ex.key); setPickerOpen(true); }
+                }}>
+                  <Feather name="repeat" size={15} color={C.lime} />
+                  <Text style={s.swapButtonText}>{editingId && ex.workoutExerciseId ? "Không thể / không phù hợp tập bài này" : "Đổi bài từ thư viện (buổi nháp)"}</Text>
+                </Pressable>
+                {!(editingId && ex.workoutExerciseId) && <Text style={s.hint}>Buổi nháp chưa lưu trên máy chủ; hãy lưu buổi tập trước để xin gợi ý AI.</Text>}
                 {ex.sets.map((st, i) => {
                   const e1rm = epley(st.setType, toNum(st.kg), Number(st.reps));
                   return (
@@ -761,12 +914,69 @@ export function WorkoutLogPanel({
             baseUrl={baseUrl}
             session={session}
             onBack={() => setPickerOpen(false)}
+            onOpenAssistant={onOpenAssistant}
             onSelectExercise={handlePickExercise}
             onCatalogUnavailable={markCatalogUnavailable}
             onCatalogAvailable={markCatalogAvailable}
           />
         </Modal>
       )}
+      <Modal visible={!!swapTarget} animationType="slide" onRequestClose={() => { if (!swapBusy) setSwapTarget(null); }}>
+        <View style={s.swapModal}>
+          <View style={s.between}>
+            <Text style={s.swapTitle}>Gợi ý đổi bài</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Đóng gợi ý đổi bài" disabled={swapBusy} onPress={() => setSwapTarget(null)}><Feather name="x" size={22} color="white" /></Pressable>
+          </View>
+          <Text style={s.swapMeta}>Bài hiện tại: {swapTarget?.name}</Text>
+          {!swapResponse ? <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 24 }}>
+            <Text style={s.label}>Lý do</Text>
+            {([
+              ["EQUIPMENT_OCCUPIED", "Thiết bị đang có người dùng"],
+              ["EQUIPMENT_SUSPECTED_FAULT", "Nghi thiết bị bị lỗi"],
+              ["EXERCISE_UNSUITABLE", "Bài tập không phù hợp"],
+            ] as [SwapReason, string][]).map(([value, label]) => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: swapReason === value }} style={[s.reasonOption, swapReason === value && s.reasonSelected]} onPress={() => { setSwapReason(value); swapPending.current = null; }}><Text style={s.swapMeta}>{label}</Text></Pressable>)}
+            {equipmentInstances.length > 0 ? <View style={{ gap: 6 }}>
+              <Text style={s.label}>Thiết bị đang bị chiếm (không bắt buộc)</Text>
+              {equipmentInstances.map((item) => {
+                const selected = occupiedEquipmentIds.includes(item.id);
+                return <Pressable key={item.id} accessibilityRole="checkbox" accessibilityState={{ checked: selected }} style={s.equipmentOption} onPress={() => { setOccupiedEquipmentIds((ids) => selected ? ids.filter((id) => id !== item.id) : [...ids, item.id]); swapPending.current = null; }}><Feather name={selected ? "check-square" : "square"} size={17} color={C.lime} /><Text style={s.swapMeta}>{item.name} · {item.zone} · {item.status}</Text></Pressable>;
+              })}
+            </View> : <Text style={s.hint}>Máy chủ chưa cung cấp danh sách thiết bị cụ thể; sẽ gửi danh sách rỗng.</Text>}
+            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: discomfortReported }} style={s.equipmentOption} onPress={() => { setDiscomfortReported((value) => !value); swapPending.current = null; }}><Feather name={discomfortReported ? "check-square" : "square"} size={17} color={discomfortReported ? "#FF9AA6" : C.lime} /><Text style={s.swapMeta}>Tôi đang đau hoặc khó chịu khi tập bài này</Text></Pressable>
+            {discomfortReported ? <Text style={s.safeHint}>Nếu đau hoặc khó chịu, hãy dừng bài tập và hỏi huấn luyện viên. Không cố tập xuyên cơn đau.</Text> : null}
+            {swapError ? <Text accessibilityRole="alert" style={s.error}>{swapError}</Text> : null}
+            <Pressable accessibilityRole="button" disabled={swapBusy} style={s.primary} onPress={() => void requestSuggestions()}>{swapBusy ? <ActivityIndicator color={C.ink} /> : <Text style={s.primaryText}>Xin gợi ý thay thế</Text>}</Pressable>
+            {swapPending.current && swapError && (swapError.includes("Mất kết nối") || swapError.includes("tạm thời")) && <Pressable accessibilityRole="button" disabled={swapBusy} onPress={() => void requestSuggestions()}><Text style={s.link}>Thử lại cùng yêu cầu</Text></Pressable>}
+          </ScrollView> : <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 24 }}>
+            <Text style={s.hint}>Tối đa 3 lựa chọn do máy chủ đề xuất. Chưa có thay đổi nào được lưu.</Text>
+            {swapResponse.options.map((option) => <View key={option.exerciseId} style={s.swapOption}>
+              <Text style={s.swapOptionTitle}>{option.name}</Text>
+              <Text style={s.swapMeta}>Dụng cụ: {option.equipment.length ? option.equipment.map((item) => item.label).join(", ") : "Không cần dụng cụ"}</Text>
+              <Text style={s.swapMeta}>Lý do: {option.reason}</Text>
+              {option.suggestedSets != null || option.suggestedReps != null ? <Text style={s.swapMeta}>Gợi ý: {option.suggestedSets ?? "—"} hiệp × {option.suggestedReps ?? "—"} lần</Text> : null}
+              {option.memberHistory ? <Text style={s.swapMeta}>Lịch sử gần nhất: {option.memberHistory.lastWeightKg} kg × {option.memberHistory.lastReps} lần · {option.memberHistory.isPR ? "PR" : ""}</Text> : <Text style={s.hint}>Chưa có lịch sử cá nhân.</Text>}
+              <Text style={s.label}>Hướng dẫn</Text>
+              {option.instructions.map((line, index) => <Text key={index} style={s.swapMeta}>{index + 1}. {line}</Text>)}
+              {option.safetyNotes?.map((line, index) => <Text key={`safe-${index}`} style={s.safeHint}>Lưu ý an toàn: {line}</Text>)}
+              <Pressable accessibilityRole="button" style={s.swapButton} onPress={() => { setSelectedSwap(option); setConfirmSwapOpen(true); }}><Text style={s.swapButtonText}>Chọn phương án này</Text></Pressable>
+            </View>)}
+            {swapNotice ? <Text accessibilityLiveRegion="polite" style={s.safeHint}>{swapNotice}</Text> : null}
+            {swapError ? <Text accessibilityRole="alert" style={s.error}>{swapError}</Text> : null}
+            {replacePending.current && swapError && (swapError.includes("Không nhận được") || swapError.includes("tạm thời")) ? <Pressable accessibilityRole="button" disabled={swapBusy} onPress={() => void confirmSwap()}><Text style={s.link}>Thử lại xác nhận cùng yêu cầu</Text></Pressable> : null}
+            <Pressable accessibilityRole="button" disabled={swapBusy} onPress={() => { setSwapResponse(null); setSelectedSwap(null); swapPending.current = null; replacePending.current = null; }}><Text style={s.link}>Chọn lý do khác</Text></Pressable>
+          </ScrollView>}
+          <Modal transparent visible={confirmSwapOpen} animationType="fade" onRequestClose={() => setConfirmSwapOpen(false)}>
+            <View style={s.confirmBackdrop}><View style={s.confirmDialog}>
+              <Text style={s.swapTitle}>Xác nhận thay bài</Text>
+              <Text style={s.swapMeta}>Bài “{swapTarget?.name}” sẽ được thay bằng “{selectedSwap?.name}” trong buổi tập đã lưu.</Text>
+              <Text style={s.safeHint}>Chỉ thay đổi sau khi máy chủ xác nhận thành công.</Text>
+              {swapError ? <Text accessibilityRole="alert" style={s.error}>{swapError}</Text> : null}
+              <Pressable accessibilityRole="button" disabled={swapBusy} style={s.primary} onPress={() => void confirmSwap()}>{swapBusy ? <ActivityIndicator color={C.ink} /> : <Text style={s.primaryText}>Xác nhận thay bài</Text>}</Pressable>
+              <Pressable accessibilityRole="button" disabled={swapBusy} onPress={() => setConfirmSwapOpen(false)}><Text style={s.link}>Quay lại xem lựa chọn</Text></Pressable>
+            </View></View>
+          </Modal>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -798,7 +1008,21 @@ const s = StyleSheet.create({
   h1: { color: "white", fontSize: 24, fontWeight: "800", flexShrink: 1 },
   progressLink: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", paddingVertical: 8 },
   progressLinkText: { color: C.lime, fontWeight: "800" },
+  swapButton: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", paddingHorizontal: 11, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: "#57545F", backgroundColor: "#222128" },
+  swapButtonText: { color: C.lime, fontWeight: "800", fontSize: 12 },
+  swapModal: { flex: 1, padding: 18, paddingTop: 35, backgroundColor: "#121215", gap: 12 },
+  swapTitle: { color: "white", fontSize: 21, fontWeight: "900" },
+  swapMeta: { color: "#E3E1E9", fontSize: 13, lineHeight: 19 },
+  reasonOption: { padding: 12, borderRadius: 12, borderWidth: 1, borderColor: "#403F49", backgroundColor: "#222128" },
+  reasonSelected: { borderColor: C.lime, backgroundColor: "#303728" },
+  equipmentOption: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 8 },
+  safeHint: { color: "#FFE2A0", fontSize: 13, lineHeight: 19, padding: 10, backgroundColor: "#352D20", borderRadius: 10 },
+  swapOption: { gap: 8, padding: 13, borderRadius: 15, borderWidth: 1, borderColor: "#3E3D47", backgroundColor: "#222128" },
+  swapOptionTitle: { color: C.lime, fontWeight: "900", fontSize: 17 },
+  confirmBackdrop: { flex: 1, backgroundColor: "#000A", justifyContent: "center", padding: 22 },
+  confirmDialog: { padding: 18, borderRadius: 20, backgroundColor: "#24232B", gap: 12, borderWidth: 1, borderColor: "#4A4853" },
   h2: { color: "white", fontSize: 17, fontWeight: "800", marginTop: 6 },
+  label: { color: "#C4C2CC", fontSize: 12, fontWeight: "800" },
   tabs: { flexDirection: "row", backgroundColor: "#1E1E24", borderRadius: 16, padding: 4, gap: 4 },
   tab: { flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: "center" },
   tabOn: { backgroundColor: C.lime },

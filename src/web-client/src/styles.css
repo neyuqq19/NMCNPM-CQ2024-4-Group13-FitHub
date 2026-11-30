@@ -1591,6 +1591,7 @@ button.member-action {
   .no-print {
     display: none !important;
   }
+}
 .trainer-tags, .trainer-specialty {
   display: flex;
   gap: 8px;

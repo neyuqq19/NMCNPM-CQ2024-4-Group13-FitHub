@@ -22,6 +22,7 @@ import {
   ChevronRight,
   Package,
   Dumbbell,
+  ChartNoAxesColumn,
 } from "lucide-react";
 import { Brand, Notice, PageHeading } from "./components";
 import { AdminLogin } from "./pages/AdminLogin";
@@ -29,6 +30,7 @@ import { TrainerSchedule } from "./pages/TrainerSchedule";
 import { PtBookingsPage } from "./pages/PtBookings";
 import { TrainerDetail, TrainerList } from "./pages/Trainers";
 import { Dashboard } from "./pages/Dashboard";
+import { OperationsReport } from "./pages/OperationsReport";
 
 import { CheckInPage } from "./pages/CheckIn";
 import { MemberList, MemberDetail, MemberForm } from "./pages/Members";
@@ -72,6 +74,7 @@ function Shell({
   }
 
   const location = useLocation();
+  const canViewReport = user.role === "ADMIN" && (user.capabilities === undefined || user.capabilities.includes("REPORTS_VIEW"));
   useEffect(() => {
     setMenu(false);
     window.scrollTo(0, 0);
@@ -154,6 +157,10 @@ function Shell({
                 <LayoutGrid size={22} />
                 {!collapsed && <span>Tổng quan</span>}
               </NavLink>
+              {canViewReport && <NavLink to="/reports/operations" title={collapsed ? "Báo cáo vận hành" : undefined}>
+                <ChartNoAxesColumn size={22} />
+                {!collapsed && <span>Báo cáo vận hành</span>}
+              </NavLink>}
               {!collapsed && <p className="nav-label">NGHIỆP VỤ QUẦY LỄ TÂN</p>}
               <NavLink to="/members" title={collapsed ? "Hội viên" : undefined}>
                 <Users size={22} />
@@ -381,6 +388,7 @@ export function App() {
               )
             }
           />
+          <Route path="reports/operations" element={<OperationsReport user={user!} />} />
           <Route path="trainers" element={<TrainerList />} />
           <Route path="trainers/:id" element={<TrainerDetail />} />
           <Route path="*" element={<NotFound />} />

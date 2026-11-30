@@ -35,12 +35,14 @@ export function HomePanel({
   progressRequest,
   onNavigate,
   onOpenProgress,
+  onOpenAssistant,
 }: {
   session: MobileSession;
   baseUrl: string;
   progressRequest: number;
   onNavigate: (screen: ScreenId) => void;
   onOpenProgress: () => void;
+  onOpenAssistant: () => void;
 }) {
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const progressY = useRef(0);
@@ -222,6 +224,13 @@ export function HomePanel({
           onPress={() => onNavigate("13_EXERCISE_LIBRARY")}
         >
           <Text style={[s.buttonText, { color: lime }]}>Thư viện bài tập</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          style={[s.button, { marginBottom: 12, backgroundColor: "#262630" }]}
+          onPress={onOpenAssistant}
+        >
+          <Text style={[s.buttonText, { color: lime }]}>Hỏi Trợ lý tập luyện AI</Text>
         </Pressable>
         <View style={[s.card, { backgroundColor: "#C2B3FA" }]}>
           <Text style={s.title}>Mã QR vào phòng tập</Text>

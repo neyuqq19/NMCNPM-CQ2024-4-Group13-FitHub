@@ -87,6 +87,7 @@ export type ActivityLevel =
   | "VERY_ACTIVE";
 
 export interface BodyMetricsDto {
+  /** Height and weight for the latest server-side calculation. */
   heightCm: number | null;
   weightKg: number | null;
   activityLevel: ActivityLevel | null;
@@ -99,6 +100,7 @@ export interface BodyMetricsDto {
 }
 
 export interface UpdateBodyMetricsRequest {
+  /** Reuse this id with the same payload when retrying a timed-out request. */
   requestId: string;
   heightCm: number;
   weightKg: number;
@@ -143,7 +145,9 @@ export interface MemberProgressResponse {
 // ----- UC19: AI Exercise Assistant & Swap -----
 
 export interface AiChatRequest {
+  /** Unique per submitted message; keep stable for retries of that message. */
   requestId: string;
+  /** Null for a new screen session; never persist this chat client-side. */
   conversationId: string | null;
   message: string;
 }
@@ -161,6 +165,7 @@ export type SwapReason =
   | "EXERCISE_UNSUITABLE";
 
 export interface SwapSuggestionsRequest {
+  /** Unique per suggestion attempt; retry with the unchanged body. */
   requestId: string;
   workoutSessionId: string;
   workoutExerciseId: string;
@@ -188,6 +193,7 @@ export interface SwapSuggestionsResponse {
 }
 
 export interface ReplaceWorkoutExerciseRequest {
+  /** Unique per replacement attempt; retry with the unchanged body. */
   requestId: string;
   suggestionId: string;
   replacementExerciseId: string;
@@ -243,6 +249,7 @@ export interface OperationsReportDto {
   ptUtilization: {
     openedSlots: number | null;
     bookedSlots: number | null;
+    /** Server percentage: bookedSlots / openedSlots * 100. */
     ratePercent: number | null;
     completedWithMemberConfirmation: number | null;
   };
