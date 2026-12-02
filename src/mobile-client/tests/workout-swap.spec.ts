@@ -13,9 +13,9 @@ const exerciseId = "11111111-1111-4111-8111-111111111111";
 const sessionId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const workoutExerciseId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const session = {
-  id: sessionId, title: "Upper Day", performedOn: "2026-11-30", durationMinutes: 45,
+  id: sessionId, title: "Upper Day", performedOn: "2026-11-30", performedAt: null, status: "IN_PROGRESS", durationMinutes: 45,
   notes: null, totalVolume: 240, createdAt: "2026-11-30T01:00:00.000Z", updatedAt: "2026-11-30T02:00:00.000Z",
-  exercises: [{ id: workoutExerciseId, exerciseId, exerciseName: "Bench Press", orderIndex: 0,
+  exercises: [{ id: workoutExerciseId, exerciseId, exerciseName: "Bench Press", orderIndex: 0, isCompleted: false,
     sets: [{ id: "set-1", setNumber: 1, setType: "R", reps: 8, weightKg: 30, volume: 240, estimated1RM: 38, isPR: false }] }],
   newRecords: [],
 };
@@ -28,43 +28,53 @@ test("UC19 swap caps suggestions and changes a saved exercise only after confirm
   await page.route("**/api/workouts/my?**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(history) }));
   await page.route("**/api/workouts/my/records", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
   await page.route(`**/api/exercises/${exerciseId}`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
-    id: exerciseId, code: "EX-1", name: "Bench Press", thumbnailUrl: null, primaryMuscleGroup: { code: "CHEST", label: "Ngực" },
-    equipment: [{ code: "BARBELL", label: "Đòn tạ" }], movementType: { code: "PUSH", label: "Đẩy" }, equipmentState: "AVAILABLE",
-    summary: "Đẩy tạ nằm", secondaryMuscleGroups: [], instructions: [], safetyNotes: [], commonMistakes: [], media: [],
-    equipmentStatus: { status: "OPERATIONAL", operationalCount: 1, asOf: "2026-11-30T02:00:00.000Z", instances: [{ id: "machine-1", code: "BENCH-1", name: "Ghế đẩy 1", zone: "A", status: "AVAILABLE" }] }, memberHistory: null,
+    id: exerciseId, code: "EX-1", name: "Bench Press", thumbnailUrl: null, primaryMuscle: "CHEST",
+    equipment: ["BARBELL"], movementPattern: "PUSH", equipmentState: "AVAILABLE",
+    secondaryMuscles: [], instructions: [], safetyNotes: [], commonMistakes: [], media: [],
+    equipmentStatus: { status: "AVAILABLE", operationalCount: 1, asOf: "2026-11-30T02:00:00.000Z", instances: [{ id: "machine-1", code: "BENCH-1", name: "Ghế đẩy 1", zone: "A", status: "AVAILABLE" }] },
   }) }));
-  await page.route("**/api/ai/exercise-swap/suggestions", async (route) => {
+  await page.route("**/api/ai/exercise-assistant/swap-suggestions", async (route) => {
     suggestionBodies.push(route.request().postDataJSON() as Record<string, unknown>);
     if (suggestionBodies.length === 1) {
       await route.fulfill({ status: 422, contentType: "application/json", body: JSON.stringify({ code: "NO_SAFE_ALTERNATIVE", message: "Không có phương án an toàn." }) });
       return;
     }
     if (suggestionBodies.length === 2) { await route.abort("failed"); return; }
-    const options = [1, 2, 3, 4].map((n) => ({ exerciseId: `swap-${n}`, name: `Thay thế ${n}`, equipment: [], reason: "Tập cùng nhóm cơ", instructions: ["Giữ nhịp ổn định"], suggestedSets: 3, suggestedReps: 10, safetyNotes: ["Dừng nếu đau"], memberHistory: null }));
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ suggestionId: "suggestion-1", sessionUpdatedAt: session.updatedAt, options }) });
+    const options = [1, 2, 3, 4].map((n) => ({
+      exerciseId: `swap-${n}`,
+      exerciseName: `Thay thế ${n}`,
+      primaryMuscle: "CHEST",
+      movementPattern: "PUSH",
+      equipmentCode: "DUMBBELL",
+      rationale: "Tập cùng nhóm cơ ngực",
+      equipmentAvailabilityNote: "Còn trống tại khu tự do",
+    }));
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ suggestionId: "suggestion-1", workoutSessionId: sessionId, workoutExerciseId, expiresAt: "2026-12-03T12:00:00.000Z", options }) });
   });
   await page.route(`**/api/workouts/${sessionId}/exercises/${workoutExerciseId}/replace`, async (route) => {
     replaceBodies.push(route.request().postDataJSON() as Record<string, unknown>);
     if (replaceBodies.length === 1) { await route.abort("failed"); return; }
     const replacement = { ...session, updatedAt: "2026-11-30T03:00:00.000Z", exercises: [{ ...session.exercises[0], id: workoutExerciseId, exerciseId: "swap-1", exerciseName: "Thay thế 1" }] };
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ session: replacement, replacedExerciseId: exerciseId, replacementExerciseId: "swap-1", replacedAt: replacement.updatedAt }) });
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ session: replacement, replacedWorkoutExerciseId: workoutExerciseId, previousExerciseName: "Bench Press", newExerciseId: "swap-1", newExerciseName: "Thay thế 1" }) });
   });
   await login(page, f.email, f.password);
   await page.getByRole("button", { name: "Mở nhật ký tập luyện" }).click();
   await page.getByRole("tab", { name: "Lịch sử" }).click();
+  await expect(page.getByText("Đang tập", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: /Upper Day/ }).click();
   await page.getByRole("button", { name: "Sửa", exact: true }).click();
   await page.getByRole("button", { name: "Không thể \/ không phù hợp tập bài này" }).click();
   await page.getByRole("checkbox", { name: /Ghế đẩy 1/ }).click();
   await page.getByRole("button", { name: "Xin gợi ý thay thế" }).click();
   await expect(page.getByText(/Không có phương án thay thế an toàn/)).toBeVisible();
-  await page.getByRole("button", { name: "Bài tập không phù hợp" }).click();
+  await page.getByRole("button", { name: "Muốn đổi sang bài tương đương khác" }).click();
   await page.getByRole("button", { name: "Xin gợi ý thay thế" }).click();
   await expect(page.getByText(/Mất kết nối/)).toBeVisible();
   await page.getByRole("button", { name: "Thử lại cùng yêu cầu" }).click();
   await expect(page.getByText("Thay thế 3")).toBeVisible();
   await expect(page.getByText("Thay thế 4")).toHaveCount(0);
-  await expect(page.getByText("3 hiệp × 10 lần").first()).toBeVisible();
+  await expect(page.getByText(/Nhóm cơ: Ngực/).first()).toBeVisible();
+  await expect(page.getByText(/Tập cùng nhóm cơ ngực/).first()).toBeVisible();
   expect(suggestionBodies[0]?.occupiedEquipmentIds).toEqual(["machine-1"]);
   expect(suggestionBodies[0]?.workoutSessionId).toBe(sessionId);
   expect(suggestionBodies[1]).toEqual(suggestionBodies[2]);
@@ -73,7 +83,7 @@ test("UC19 swap caps suggestions and changes a saved exercise only after confirm
   await expect(page.getByText(/Bài “Bench Press” sẽ được thay bằng “Thay thế 1”/)).toBeVisible();
   expect(replaceBodies).toHaveLength(0);
   await page.getByRole("button", { name: "Xác nhận thay bài" }).click();
-  await expect(page.getByText(/Không nhận được kết quả xác nhận/)).toBeVisible();
+  await expect(page.getByText(/Không nhận được kết quả xác nhận/).first()).toBeVisible();
   await page.getByRole("button", { name: "Quay lại xem lựa chọn" }).click();
   await page.getByRole("button", { name: "Thử lại xác nhận cùng yêu cầu" }).click();
   await expect(page.getByLabel("Thay thế 1 hiệp 1 mức tạ kg")).toBeVisible();
@@ -89,9 +99,9 @@ test("UC19 SESSION_CHANGED reloads latest completed sets and discards old sugges
   await page.route("**/api/workouts/my?**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(history) }));
   await page.route("**/api/workouts/my/records", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
   await page.route(`**/api/exercises/${exerciseId}`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
-    id: exerciseId, code: "EX-1", name: "Bench Press", thumbnailUrl: null, primaryMuscleGroup: { code: "CHEST", label: "Ngực" }, equipment: [], movementType: { code: "PUSH", label: "Đẩy" }, equipmentState: "AVAILABLE", summary: "", secondaryMuscleGroups: [], instructions: [], safetyNotes: [], commonMistakes: [], media: [], equipmentStatus: { status: "OPERATIONAL", operationalCount: 0, asOf: session.updatedAt }, memberHistory: null,
+    id: exerciseId, code: "EX-1", name: "Bench Press", thumbnailUrl: null, primaryMuscle: "CHEST", equipment: [], movementPattern: "PUSH", equipmentState: "AVAILABLE", secondaryMuscles: [], instructions: [], safetyNotes: [], commonMistakes: [], media: [], equipmentStatus: { status: "AVAILABLE", operationalCount: 0, asOf: session.updatedAt, instances: [] },
   }) }));
-  await page.route("**/api/ai/exercise-swap/suggestions", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ suggestionId: "suggestion-old", sessionUpdatedAt: session.updatedAt, options: [{ exerciseId: "swap-old", name: "Gợi ý cũ", equipment: [], reason: "Lý do", instructions: ["Giữ kiểm soát"], suggestedSets: 3, suggestedReps: 8, memberHistory: null }] }) }));
+  await page.route("**/api/ai/exercise-assistant/swap-suggestions", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ suggestionId: "suggestion-old", workoutSessionId: sessionId, workoutExerciseId, expiresAt: "2026-12-03T12:00:00.000Z", options: [{ exerciseId: "swap-old", exerciseName: "Gợi ý cũ", primaryMuscle: "CHEST", movementPattern: "PUSH", equipmentCode: "DUMBBELL", rationale: "Lý do", equipmentAvailabilityNote: "Còn trống" }] }) }));
   await page.route(`**/api/workouts/${sessionId}/exercises/${workoutExerciseId}/replace`, (route) => route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ code: "SESSION_CHANGED", message: "Buổi tập đã thay đổi." }) }));
   await page.route(`**/api/workouts/${sessionId}`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(freshSession) }));
   await login(page, f.email, f.password);
@@ -112,11 +122,22 @@ test("UC19 SESSION_CHANGED reloads latest completed sets and discards old sugges
 
 test("UC19 draft fallback replaces through the catalog picker and keeps entered sets", async ({ page }) => {
   const f = await checkInFixture(true);
-  const bench = { id: exerciseId, code: "EX-1", name: "Bench Press", thumbnailUrl: null, primaryMuscleGroup: { code: "CHEST", label: "Ngực" }, equipment: [], movementType: { code: "PUSH", label: "Đẩy" }, equipmentState: "AVAILABLE" };
-  const replacement = { ...bench, id: "22222222-2222-4222-8222-222222222222", name: "Push-up" };
+  const bench = {
+    id: exerciseId,
+    code: "EX-1",
+    name: "Bench Press",
+    status: "ACTIVE",
+    thumbnailUrl: null,
+    primaryMuscle: "CHEST",
+    secondaryMuscles: ["TRICEPS"],
+    equipmentCode: "BARBELL",
+    movementPattern: "PUSH",
+    equipmentState: "AVAILABLE",
+  };
+  const replacement = { ...bench, id: "22222222-2222-4222-8222-222222222222", name: "Push-up", equipmentCode: "BODYWEIGHT" };
   await page.route("**/api/workouts/my?**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...history, items: [], total: 0 }) }));
   await page.route("**/api/workouts/my/records", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
-  await page.route("**/api/exercises/filters", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ muscleGroups: [], equipment: [], movementTypes: [] }) }));
+  await page.route("**/api/exercises/filters", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ muscleGroups: [], equipmentCodes: [], movementPatterns: [] }) }));
   await page.route("**/api/exercises?*", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [bench, replacement], total: 2, page: 1, pageSize: 20 }) }));
   await login(page, f.email, f.password);
   await page.getByRole("button", { name: "Mở nhật ký tập luyện" }).click();
@@ -130,4 +151,34 @@ test("UC19 draft fallback replaces through the catalog picker and keeps entered 
   await expect(page.getByLabel("Push-up hiệp 1 mức tạ kg")).toHaveValue("40");
   await expect(page.getByLabel("Push-up hiệp 1 số lần")).toHaveValue("10");
   await expect(page.getByText(/Buổi nháp chưa lưu trên máy chủ/)).toBeVisible();
+});
+
+test("UC19 live integration: IN_PROGRESS session + AI swap (FAKE mode) persists replacement to PostgreSQL", async ({ page }) => {
+  const f = await checkInFixture(true);
+  await login(page, f.email, f.password);
+  await page.getByRole("button", { name: "Mở nhật ký tập luyện" }).click();
+  await page.getByLabel("Tiêu đề buổi tập").fill("Live Swap Session");
+  await page.getByRole("button", { name: "Đang tập", exact: true }).click();
+  await page.getByRole("button", { name: "Chọn từ thư viện" }).click();
+  await page.getByRole("button", { name: "Chọn Bench Press" }).click();
+  await page.getByLabel("Bench Press hiệp 1 mức tạ kg").fill("60");
+  await page.getByLabel("Bench Press hiệp 1 số lần").fill("8");
+  await page.getByRole("button", { name: "Lưu buổi tập" }).click();
+  await expect(page.getByTestId("save-result")).toContainText("Live Swap Session");
+
+  await page.getByRole("tab", { name: "Lịch sử" }).click();
+  await expect(page.getByText("Đang tập", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /Live Swap Session/ }).click();
+  await page.getByRole("button", { name: "Sửa", exact: true }).click();
+  await page.getByRole("button", { name: "Không thể \/ không phù hợp tập bài này" }).click();
+  await page.getByRole("button", { name: "Xin gợi ý thay thế" }).click();
+  await expect(page.getByRole("button", { name: "Chọn phương án này" }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Chọn phương án này" }).first().click();
+  await page.getByRole("button", { name: "Xác nhận thay bài" }).click();
+  await expect(page.getByLabel(/hiệp 1 mức tạ kg/)).not.toHaveAttribute("aria-label", /Bench Press/);
+  await page.reload();
+  await page.getByRole("button", { name: "Mở nhật ký tập luyện" }).click();
+  await page.getByRole("tab", { name: "Lịch sử" }).click();
+  await page.getByRole("button", { name: /Live Swap Session/ }).click();
+  await expect(page.getByText(/Dumbbell Chest Press|Push-up|Seated Chest Press Machine/).first()).toBeVisible();
 });

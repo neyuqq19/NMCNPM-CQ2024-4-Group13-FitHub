@@ -58,3 +58,53 @@ test("UC19 chat reports AI_UNAVAILABLE and keeps the failed question retryable",
   expect(bodies[0]?.requestId).toBeTruthy();
   expect(bodies[0]?.message).toBe("Cách khởi động trước khi chạy?");
 });
+
+test("UC19 CONVERSATION_EXPIRED clears conversationId on retry and reports AI_RATE_LIMITED", async ({ page }) => {
+  const f = await checkInFixture(true);
+  const bodies: Record<string, unknown>[] = [];
+  await page.route("**/api/ai/exercise-assistant/chat", async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    bodies.push(body);
+    if (bodies.length === 1) {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversationId: "conv-old", answer: "Trả lời đầu.", safetyNotice: null, referencedExerciseIds: [], generatedAt: "2026-12-03T02:00:00.000Z" }) });
+      return;
+    }
+    if (bodies.length === 2) {
+      await route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ code: "CONVERSATION_EXPIRED", message: "Phiên hết hạn" }) });
+      return;
+    }
+    if (bodies.length === 3) {
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ conversationId: "conv-new", answer: "Mở phiên mới thành công.", safetyNotice: null, referencedExerciseIds: [], generatedAt: "2026-12-03T02:01:00.000Z" }) });
+      return;
+    }
+    await route.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ code: "AI_RATE_LIMITED", message: "Quá giới hạn" }) });
+  });
+  await login(page, f.email, f.password);
+  await page.getByRole("button", { name: "Hỏi Trợ lý tập luyện AI" }).click();
+
+  await page.getByLabel("Câu hỏi cho trợ lý").fill("Câu 1");
+  await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
+  await expect(page.getByText("Trả lời đầu.")).toBeVisible();
+
+  await page.getByLabel("Câu hỏi cho trợ lý").fill("Câu 2");
+  await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
+  await expect(page.getByText(/Phiên trò chuyện cũ đã hết hạn/)).toBeVisible();
+  await page.getByRole("button", { name: "Thử lại câu hỏi cũ" }).click();
+  await expect(page.getByText("Mở phiên mới thành công.")).toBeVisible();
+  expect(bodies[1]?.conversationId).toBe("conv-old");
+  expect(bodies[2]?.conversationId).toBeNull();
+  expect(bodies[2]?.requestId).toBe(bodies[1]?.requestId);
+
+  await page.getByLabel("Câu hỏi cho trợ lý").fill("Câu 3");
+  await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
+  await expect(page.getByText(/gửi quá nhiều câu hỏi liên tiếp/)).toBeVisible();
+});
+
+test("UC19 live integration: AI assistant responds from local backend (FAKE mode)", async ({ page }) => {
+  const f = await checkInFixture(true);
+  await login(page, f.email, f.password);
+  await page.getByRole("button", { name: "Hỏi Trợ lý tập luyện AI" }).click();
+  await page.getByLabel("Câu hỏi cho trợ lý").fill("Cách giữ nhịp thở khi tập bench press?");
+  await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
+  await expect(page.getByText(/giờ Việt Nam/)).toBeVisible();
+});

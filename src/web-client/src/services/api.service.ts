@@ -15,16 +15,15 @@ import type {
   MemberDetailDto,
   MemberPage,
   MemberOverviewDto,
+  OperationsReportDto,
   PackageDto,
-  Pa5FrontendProposed,
   ResolveMaintenanceRequest,
   RetireEquipmentRequest,
   UpdateEquipmentRequest,
   UpdateMemberRequest,
   UpdatePackageRequest,
 } from "@fithub/contracts";
-type OperationsReportBucket = Pa5FrontendProposed.OperationsReportBucket;
-type OperationsReportDto = Pa5FrontendProposed.OperationsReportDto;
+type OperationsReportBucket = OperationsReportDto["period"]["bucket"];
 const API_BASE =
   (import.meta as unknown as { env?: Record<string, string> }).env
     ?.VITE_API_BASE_URL || "http://127.0.0.1:3000";

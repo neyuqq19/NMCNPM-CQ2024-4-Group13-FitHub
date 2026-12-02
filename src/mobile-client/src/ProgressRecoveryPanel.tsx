@@ -11,17 +11,20 @@ import {
   View,
 } from "react-native";
 import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
-import type { Pa5FrontendProposed } from "@fithub/contracts";
-type ExerciseProgressDto = Pa5FrontendProposed.ExerciseProgressDto;
-type ExerciseProgressPointDto = Pa5FrontendProposed.ExerciseProgressPointDto;
-type MemberProgressResponse = Pa5FrontendProposed.MemberProgressResponse;
-type RecoveryState = Pa5FrontendProposed.RecoveryState;
-type ActivityLevel = Pa5FrontendProposed.ActivityLevel;
-type BodyMetricsDto = Pa5FrontendProposed.BodyMetricsDto;
-type UpdateBodyMetricsRequest = Pa5FrontendProposed.UpdateBodyMetricsRequest;
+import type {
+  ActivityLevel,
+  BodyMetricsDto,
+  MuscleRecoveryDto,
+  MuscleRecoveryStatus,
+  ProgressExercisePointDto,
+  ProgressExerciseSeriesDto,
+  ProgressSummaryResponseDto,
+  UpdateBodyMetricsRequest,
+} from "@fithub/contracts";
 import { MobileApiError, getMyProgress, updateMyBodyMetrics } from "./api";
 import { MobileBackHeader } from "./MobileBackHeader";
 import { formatDateTimeVN } from "./dateFormat";
+import { labelForMuscle } from "./exerciseLabels";
 import { C } from "./theme";
 import type { MobileSession } from "./types";
 
@@ -72,7 +75,7 @@ function formatDate(value: string) {
   }).format(date);
 }
 
-function isBaselinePoint(point: ExerciseProgressPointDto, index: number) {
+function isBaselinePoint(point: ProgressExercisePointDto, index: number) {
   return point.isBaseline ?? (index === 0 && !point.isPR);
 }
 
@@ -82,14 +85,16 @@ function progressError(error: unknown) {
     if (error.status === 401) return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
     if (error.status === 403) return "Bạn không có quyền xem dữ liệu tiến độ này.";
     if (error.status === 404) return "API tiến độ & phục hồi chưa được tích hợp trên máy chủ (404).";
-    if (error.body.code === "INVALID_RANGE") return "Khoảng ngày không hợp lệ. Hãy kiểm tra ngày bắt đầu và kết thúc.";
+    if (error.body.code === "INVALID_RANGE" || error.body.code === "VALIDATION_ERROR") {
+      return error.body.message || "Khoảng ngày không hợp lệ. Hãy kiểm tra ngày bắt đầu và kết thúc.";
+    }
     if (error.body.code === "NETWORK_ERROR") return "Mất kết nối mạng. Hãy thử làm mới dữ liệu.";
     return error.body.message;
   }
   return error instanceof Error ? error.message : "Không thể tải dữ liệu tiến độ.";
 }
 
-const recoveryAppearance: Record<RecoveryState, { label: string; color: string; icon: React.ComponentProps<typeof Feather>["name"] }> = {
+const recoveryAppearance: Record<MuscleRecoveryStatus, { label: string; color: string; icon: React.ComponentProps<typeof Feather>["name"] }> = {
   RED: { label: "Chưa phục hồi (RED)", color: "#F16A72", icon: "alert-circle" },
   YELLOW: { label: "Đang phục hồi (YELLOW)", color: "#F2B84B", icon: "clock" },
   GREEN: { label: "Sẵn sàng (GREEN)", color: "#78B85A", icon: "check-circle" },
@@ -115,7 +120,7 @@ export function ProgressRecoveryPanel({
   const [draftTo, setDraftTo] = useState(initialRange.to);
   const [preset, setPreset] = useState<Preset | null>(30);
   const [rangeError, setRangeError] = useState("");
-  const [data, setData] = useState<MemberProgressResponse | null>(null);
+  const [data, setData] = useState<ProgressSummaryResponseDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -131,9 +136,9 @@ export function ProgressRecoveryPanel({
         if (controller.signal.aborted) return;
         setData(response);
         setExerciseId((current) =>
-          current && response.exerciseProgress.some((exercise) => exercise.exerciseId === current)
+          current && response.exerciseSeries.some((exercise) => exercise.exerciseId === current)
             ? current
-            : response.exerciseProgress[0]?.exerciseId ?? null,
+            : response.exerciseSeries[0]?.exerciseId ?? null,
         );
       })
       .catch((reason: unknown) => {
@@ -154,8 +159,8 @@ export function ProgressRecoveryPanel({
   }, [baseUrl, session.accessToken, range.from, range.to, refreshKey]);
 
   const selectedExercise =
-    data?.exerciseProgress.find((exercise) => exercise.exerciseId === exerciseId) ??
-    data?.exerciseProgress[0] ??
+    data?.exerciseSeries.find((exercise) => exercise.exerciseId === exerciseId) ??
+    data?.exerciseSeries[0] ??
     null;
 
   function selectPreset(days: Preset) {
@@ -264,6 +269,19 @@ export function ProgressRecoveryPanel({
             </Text>
           </View>
         )}
+        {data?.freshness === "NO_DATA" && (
+          <View style={s.currentBanner} accessibilityLiveRegion="polite">
+            <Feather name="info" size={17} color="#AAA9B2" />
+            <Text style={s.currentText}>
+              Chưa có dữ liệu tập luyện chuẩn hóa trong kỳ (NO_DATA) · asOf {formatDateTimeVN(data.asOf)} (giờ Việt Nam)
+            </Text>
+          </View>
+        )}
+        {data?.hasUnmappedWorkouts && (
+          <Text style={s.hint}>
+            Một số buổi tập cũ chưa liên kết bài tập chuẩn nên chưa được tính vào phục hồi hoặc 1RM.
+          </Text>
+        )}
 
         {!data && loading && <ActivityIndicator color={C.lime} style={{ marginVertical: 24 }} />}
         {data && loading && (
@@ -300,14 +318,14 @@ export function ProgressRecoveryPanel({
             <View style={s.card}>
               <View style={s.sectionHeading}>
                 <Text style={s.sectionTitle}>Tiến độ 1RM ước tính</Text>
-                <Text style={s.rangeMeta}>{formatDate(data.period.from)} – {formatDate(data.period.to)}</Text>
+                <Text style={s.rangeMeta}>{formatDate(data.from)} – {formatDate(data.to)}</Text>
               </View>
-              {data.exerciseProgress.length === 0 ? (
+              {data.exerciseSeries.length === 0 ? (
                 <Text style={s.empty}>Chưa có dữ liệu 1RM trong kỳ này.</Text>
               ) : (
                 <>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.exerciseChoices}>
-                    {data.exerciseProgress.map((exercise) => (
+                    {data.exerciseSeries.map((exercise) => (
                       <Pressable
                         key={exercise.exerciseId}
                         accessibilityRole="button"
@@ -328,12 +346,12 @@ export function ProgressRecoveryPanel({
 
             <View style={s.card}>
               <Text style={s.sectionTitle}>Bản đồ phục hồi nhóm cơ</Text>
-              {data.muscleRecovery.length === 0 ? (
+              {data.recoveryHeatmap.length === 0 ? (
                 <Text style={s.empty}>Chưa có dữ liệu phục hồi trong kỳ này.</Text>
               ) : (
                 <View style={s.recoveryList}>
-                  {data.muscleRecovery.map((muscle) => (
-                    <RecoveryCard key={muscle.muscleGroup.code} muscle={muscle} />
+                  {data.recoveryHeatmap.map((muscle) => (
+                    <RecoveryCard key={muscle.muscleGroup} muscle={muscle} />
                   ))}
                 </View>
               )}
@@ -404,7 +422,10 @@ function BodyMetricsCard({
     } catch (reason) {
       if (reason instanceof MobileApiError) {
         if (reason.status === 404) setMessage("API cập nhật BMI/TDEE chưa được tích hợp trên máy chủ (404).");
-        else if (reason.status === 400 || reason.status === 422) {
+        else if (reason.status === 409 && reason.body.code === "IDEMPOTENCY_KEY_REUSED") {
+          pending.current = null;
+          setMessage("Yêu cầu trước đó đã sử dụng mã định danh trùng. Vui lòng bấm lưu lại để tạo lượt gửi mới.");
+        } else if (reason.status === 400 || reason.status === 422) {
           const errors = reason.body.fieldErrors ?? {};
           setFieldErrors(Object.fromEntries(Object.entries(errors).map(([key, value]) => [key, Array.isArray(value) ? value.join(", ") : value])));
           setMessage(reason.body.message || "Hãy kiểm tra lại thông tin số đo.");
@@ -501,34 +522,43 @@ function Metric({ label, value }: { label: string; value: string }) {
   return <View style={s.metricItem}><Text style={s.label}>{label}</Text><Text style={s.metricValue}>{value}</Text></View>;
 }
 
-function ExerciseProgress({ exercise }: { exercise: ExerciseProgressDto }) {
+function ExerciseProgress({ exercise }: { exercise: ProgressExerciseSeriesDto }) {
   const [tooltipIndex, setTooltipIndex] = useState<number | null>(null);
-  const points = exercise.history;
-  const selectedIndex = tooltipIndex ?? points.length - 1;
-  const selectedPoint = points[selectedIndex];
+  const points = exercise.points;
+  const chartPoints = points.filter(
+    (point): point is ProgressExercisePointDto & { best1RM: number } => point.best1RM !== null,
+  );
+  const selectedIndex = tooltipIndex ?? chartPoints.length - 1;
+  const selectedPoint = chartPoints[selectedIndex];
   const selectedIsBaseline = selectedPoint ? isBaselinePoint(selectedPoint, selectedIndex) : false;
 
   return (
     <View style={s.progressContent}>
       <View style={s.prSummary}>
         <View>
-          <Text style={s.label}>Kỷ lục trong kỳ</Text>
-          {exercise.currentPRKg === null ? (
+          <Text style={s.label}>Kỷ lục hiện tại</Text>
+          {exercise.currentRecord === null ? (
             <Text style={s.noPr}>Chưa có kỷ lục 1RM trong kỳ</Text>
           ) : (
-            <Text style={s.prValue}>{formatKg(exercise.currentPRKg)} kg</Text>
+            <Text style={s.prValue}>{formatKg(exercise.currentRecord.oneRepMax)} kg</Text>
           )}
         </View>
         <Feather name="trending-up" size={22} color={C.lime} />
       </View>
       {points.length ? (
         <>
-          <ProgressChart points={points} onSelectPoint={setTooltipIndex} />
-          {selectedPoint && (
-            <Text style={s.tooltip} accessibilityLiveRegion="polite">
-              {formatDate(selectedPoint.performedOn)} · {formatKg(selectedPoint.estimated1RMKg)} kg
-              {selectedIsBaseline ? " · Mốc cơ sở" : selectedPoint.isPR ? " · PR" : ""}
-            </Text>
+          {chartPoints.length ? (
+            <>
+              <ProgressChart points={chartPoints} onSelectPoint={setTooltipIndex} />
+              {selectedPoint && (
+                <Text style={s.tooltip} accessibilityLiveRegion="polite">
+                  {formatDate(selectedPoint.performedOn)} · {formatKg(selectedPoint.best1RM)} kg
+                  {selectedIsBaseline ? " · Mốc cơ sở" : selectedPoint.isPR ? " · PR" : ""}
+                </Text>
+              )}
+            </>
+          ) : (
+            <Text style={s.empty}>Chưa có hiệp chính (R) có mức tạ để tính 1RM.</Text>
           )}
           <ProgressTable points={points} />
         </>
@@ -543,7 +573,7 @@ function ProgressChart({
   points,
   onSelectPoint,
 }: {
-  points: ExerciseProgressPointDto[];
+  points: (ProgressExercisePointDto & { best1RM: number })[];
   onSelectPoint: (index: number) => void;
 }) {
   const width = 330;
@@ -552,7 +582,7 @@ function ProgressChart({
   const right = 12;
   const top = 14;
   const bottom = 32;
-  const values = points.map((point) => point.estimated1RMKg);
+  const values = points.map((point) => point.best1RM);
   const min = Math.min(...values);
   const max = Math.max(...values);
   const padding = max === min ? Math.max(Math.abs(max) * 0.08, 1) : (max - min) * 0.15;
@@ -564,7 +594,7 @@ function ProgressChart({
     ? left + chartWidth / 2
     : left + (index / (points.length - 1)) * chartWidth;
   const yAt = (value: number) => top + ((high - value) / (high - low)) * chartHeight;
-  const polylinePoints = points.map((point, index) => `${xAt(index)},${yAt(point.estimated1RMKg)}`).join(" ");
+  const polylinePoints = points.map((point, index) => `${xAt(index)},${yAt(point.best1RM)}`).join(" ");
   const gridValues = [high, (high + low) / 2, low];
   return (
     <View style={s.chartWrap}>
@@ -588,13 +618,13 @@ function ProgressChart({
           <Circle
             key={`${point.performedOn}-${index}`}
             cx={xAt(index)}
-            cy={yAt(point.estimated1RMKg)}
+            cy={yAt(point.best1RM)}
             r={point.isPR ? 7 : 5}
             fill={point.isPR ? "#F3C969" : isBaselinePoint(point, index) ? "#BDA8FF" : C.lime}
             stroke="#17171B"
             strokeWidth="2"
             accessible
-            accessibilityLabel={`${formatDate(point.performedOn)}, ${formatKg(point.estimated1RMKg)} kg${isBaselinePoint(point, index) ? ", mốc cơ sở" : ""}${point.isPR ? ", kỷ lục cá nhân" : ""}`}
+            accessibilityLabel={`${formatDate(point.performedOn)}, ${formatKg(point.best1RM)} kg${isBaselinePoint(point, index) ? ", mốc cơ sở" : ""}${point.isPR ? ", kỷ lục cá nhân" : ""}`}
             onPress={() => onSelectPoint(index)}
           />
         ))}
@@ -612,7 +642,7 @@ function ProgressChart({
   );
 }
 
-function ProgressTable({ points }: { points: ExerciseProgressPointDto[] }) {
+function ProgressTable({ points }: { points: ProgressExercisePointDto[] }) {
   return (
     <View style={s.table} testID="progress-1rm-table" role="table" accessibilityLabel="Bảng dữ liệu tiến độ 1RM">
       <View style={[s.tableRow, s.tableHeader]} role="row">
@@ -623,7 +653,9 @@ function ProgressTable({ points }: { points: ExerciseProgressPointDto[] }) {
       {points.map((point, index) => (
         <View key={`${point.performedOn}-${index}`} style={s.tableRow} role="row">
           <Text style={s.tableCell} role="cell">{formatDate(point.performedOn)}</Text>
-          <Text style={s.tableCell} role="cell">{formatKg(point.estimated1RMKg)} kg</Text>
+          <Text style={s.tableCell} role="cell">
+            {point.best1RM === null ? "—" : `${formatKg(point.best1RM)} kg`}
+          </Text>
           <Text style={s.tableCell} role="cell">
             {isBaselinePoint(point, index) ? "Mốc cơ sở" : point.isPR ? "PR" : "—"}
           </Text>
@@ -633,12 +665,12 @@ function ProgressTable({ points }: { points: ExerciseProgressPointDto[] }) {
   );
 }
 
-function RecoveryCard({ muscle }: { muscle: MemberProgressResponse["muscleRecovery"][number] }) {
-  const appearance = recoveryAppearance[muscle.recoveryState];
+function RecoveryCard({ muscle }: { muscle: MuscleRecoveryDto }) {
+  const appearance = recoveryAppearance[muscle.status];
   return (
     <View style={s.recoveryCard}>
       <View style={s.recoveryTop}>
-        <Text style={s.muscleName}>{muscle.muscleGroup.label}</Text>
+        <Text style={s.muscleName}>{labelForMuscle(muscle.muscleGroup)}</Text>
         <View style={[s.stateBadge, { backgroundColor: `${appearance.color}22`, borderColor: appearance.color }]}>
           <Feather name={appearance.icon} size={15} color={appearance.color} />
           <Text style={[s.stateText, { color: appearance.color }]}>{appearance.label}</Text>
@@ -646,9 +678,11 @@ function RecoveryCard({ muscle }: { muscle: MemberProgressResponse["muscleRecove
       </View>
       <Text style={s.recoveryMeta}>{muscle.hardSetsLast72h} hiệp nặng trong 72 giờ</Text>
       <Text style={s.recoveryMeta}>
-        {muscle.lastHardSetAt
-          ? `Hiệp nặng gần nhất: ${formatDateTimeVN(muscle.lastHardSetAt)} (giờ Việt Nam)`
-          : "Chưa ghi nhận hiệp nặng gần đây."}
+        {muscle.lastTrainedAt
+          ? `Hiệp nặng gần nhất: ${formatDateTimeVN(muscle.lastTrainedAt)} (giờ Việt Nam)`
+          : muscle.timestampSource === "DATE_ONLY"
+            ? "Buổi tập thiếu mốc giờ chính xác (DATE_ONLY)."
+            : "Chưa ghi nhận hiệp nặng gần đây."}
       </Text>
     </View>
   );

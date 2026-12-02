@@ -2,8 +2,7 @@ import React, { useRef, useState } from "react";
 import * as Crypto from "expo-crypto";
 import Feather from "@expo/vector-icons/Feather";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import type { Pa5FrontendProposed } from "@fithub/contracts";
-type AiChatRequest = Pa5FrontendProposed.AiChatRequest;
+import type { AiChatRequest } from "@fithub/contracts";
 import { chatWithExerciseAssistant, MobileApiError } from "./api";
 import { MobileBackHeader } from "./MobileBackHeader";
 import { formatDateTimeVN } from "./dateFormat";
@@ -15,7 +14,13 @@ type ChatItem = { id: string; role: "member" | "assistant"; text: string; genera
 function chatError(error: unknown) {
   if (!(error instanceof MobileApiError)) return error instanceof Error ? error.message : "Không thể gửi câu hỏi.";
   if (error.status === 401 || error.status === 403) return "Phiên đăng nhập không còn quyền sử dụng trợ lý. Vui lòng đăng nhập lại hoặc liên hệ hỗ trợ.";
+  if (error.body.code === "CONVERSATION_EXPIRED" || error.body.code === "CONVERSATION_NOT_FOUND") {
+    return "Phiên trò chuyện cũ đã hết hạn. Bấm thử lại để mở cuộc trò chuyện mới.";
+  }
   if (error.status === 404) return "API Trợ lý tập luyện AI chưa được tích hợp trên máy chủ (404).";
+  if (error.status === 429 || error.body.code === "AI_RATE_LIMITED") {
+    return "Bạn đã gửi quá nhiều câu hỏi liên tiếp. Vui lòng đợi một lát rồi thử lại.";
+  }
   if (error.body.code === "AI_UNAVAILABLE" || error.status === 503) return "Trợ lý AI hiện tạm thời không khả dụng. Bạn có thể thử lại.";
   if (error.body.code === "AI_OUTPUT_REJECTED") return "Câu trả lời không vượt qua kiểm tra an toàn. Hãy thử diễn đạt câu hỏi kỹ thuật khác.";
   if (error.body.code === "NETWORK_ERROR" || error.status === 0) return "Mất kết nối mạng. Thử lại sẽ gửi cùng câu hỏi và requestId.";
@@ -50,6 +55,19 @@ export function AssistantPanel({ baseUrl, session, onBack, onNotifications }: {
         pending.current = null;
         setBlocked(true);
         setError("");
+      } else if (
+        reason instanceof MobileApiError &&
+        ((reason.status === 409 && reason.body.code === "CONVERSATION_EXPIRED") ||
+          reason.body.code === "CONVERSATION_NOT_FOUND")
+      ) {
+        setConversationId(null);
+        if (pending.current) {
+          pending.current = {
+            ...pending.current,
+            body: { ...pending.current.body, conversationId: null },
+          };
+        }
+        setError(chatError(reason));
       } else setError(chatError(reason));
     } finally {
       setBusy(false);

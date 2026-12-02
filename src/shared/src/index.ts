@@ -1,7 +1,5 @@
 export * from "./constants";
 export * from "./working-slots";
-// Keep Quyen's proposed PA5 frontend DTOs namespaced until frontend & backend contracts are aligned.
-export * as Pa5FrontendProposed from "./pa5-quyen";
 
 export type Role = "ADMIN" | "TRAINER" | "MEMBER";
 export type Platform = "WEB" | "MOBILE";
@@ -901,6 +899,14 @@ export interface ExerciseMediaDto {
   thumbnailUrl: string | null;
 }
 
+export interface ExerciseEquipmentInstanceDto {
+  id: string;
+  code: string;
+  name: string;
+  zone: string;
+  status: EquipmentStatus;
+}
+
 export interface ExerciseSummaryDto {
   id: string;
   code: string;
@@ -910,6 +916,7 @@ export interface ExerciseSummaryDto {
   secondaryMuscles: MuscleGroupCode[];
   movementPattern: MovementPatternCode;
   equipmentCode: ExerciseEquipmentCode;
+  equipmentState: ExerciseEquipmentAvailabilityState;
   thumbnailUrl: string | null;
 }
 
@@ -919,6 +926,7 @@ export interface ExerciseEquipmentStatusDto {
   operationalCount: number | null;
   asOf: string;
   note: string;
+  instances?: ExerciseEquipmentInstanceDto[];
 }
 
 export interface ExerciseDetailDto extends ExerciseSummaryDto {
@@ -991,6 +999,32 @@ export interface MuscleRecoveryDto {
   timestampSource: TimestampSource;
 }
 
+export type ActivityLevel =
+  | "SEDENTARY"
+  | "LIGHT"
+  | "MODERATE"
+  | "ACTIVE"
+  | "VERY_ACTIVE";
+
+export interface BodyMetricsDto {
+  heightCm: number | null;
+  weightKg: number | null;
+  activityLevel: ActivityLevel | null;
+  measuredAt: string | null;
+  bmi: number | null;
+  bmiCategory: string | null;
+  bmr: number | null;
+  tdee: number | null;
+  missingInputs: string[];
+}
+
+export interface UpdateBodyMetricsRequest {
+  requestId: string;
+  heightCm: number;
+  weightKg: number;
+  activityLevel: ActivityLevel;
+}
+
 export interface ProgressSummaryResponseDto {
   from: string;
   to: string;
@@ -999,6 +1033,7 @@ export interface ProgressSummaryResponseDto {
   hasUnmappedWorkouts: boolean;
   exerciseSeries: ProgressExerciseSeriesDto[];
   recoveryHeatmap: MuscleRecoveryDto[];
+  bodyMetrics?: BodyMetricsDto | null;
 }
 
 // ===== UC18 — Kế hoạch tập cá nhân hóa bằng AI =====

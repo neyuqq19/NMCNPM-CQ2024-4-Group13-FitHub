@@ -1,4 +1,4 @@
-// UC14 (Ticket 04) — Progress 1RM/PR, Recovery Heatmap, stale/empty/range states.
+// UC14 — Progress 1RM/PR, Recovery Heatmap, stale/NO_DATA/range states & live BMI/TDEE persistence.
 import { test, expect, type Page } from "@playwright/test";
 import { checkInFixture } from "../../backend/test/check-in-fixture";
 
@@ -11,65 +11,107 @@ async function login(page: Page, email: string, password: string) {
 }
 
 const PROGRESS_90D = {
-  period: { from: "2026-09-01", to: "2026-11-30", timeZone: "Asia/Ho_Chi_Minh" },
+  from: "2026-09-01",
+  to: "2026-11-30",
   asOf: "2026-11-30T09:00:00.000Z",
-  sourceUpdatedAt: "2026-11-30T08:55:00.000Z",
   freshness: "STALE",
-  exerciseProgress: [
+  hasUnmappedWorkouts: false,
+  exerciseSeries: [
     {
       exerciseId: "ex-bench",
       exerciseName: "Bench Press",
-      history: [
-        { performedOn: "2026-10-01", estimated1RMKg: 70, isPR: false, isBaseline: true },
-        { performedOn: "2026-11-15", estimated1RMKg: 77.5, isPR: true, isBaseline: false },
+      primaryMuscle: "CHEST",
+      currentRecord: {
+        oneRepMax: 77.5,
+        weightKg: 70,
+        reps: 3,
+        achievedOn: "2026-11-15",
+        isBaseline: false,
+        isPR: true,
+      },
+      points: [
+        { sessionId: "s1", performedOn: "2026-10-01", performedAt: null, best1RM: 70, totalVolume: 700, isPR: false, isBaseline: true },
+        { sessionId: "s2", performedOn: "2026-11-15", performedAt: null, best1RM: 77.5, totalVolume: 775, isPR: true, isBaseline: false },
       ],
-      currentPRKg: 77.5,
     },
     {
       exerciseId: "ex-squat",
       exerciseName: "Back Squat",
-      history: [],
-      currentPRKg: null,
+      primaryMuscle: "QUADS",
+      currentRecord: null,
+      points: [],
     },
   ],
-  muscleRecovery: [
+  recoveryHeatmap: [
     {
-      muscleGroup: { code: "CHEST", label: "Ngực" },
+      muscleGroup: "CHEST",
+      status: "RED",
       hardSetsLast72h: 6,
-      lastHardSetAt: "2026-11-30T02:00:00.000Z",
-      recoveryState: "RED",
+      hoursSinceLastHardSet: 10,
+      lastTrainedAt: "2026-11-30T02:00:00.000Z",
+      freshness: "CURRENT",
+      timestampSource: "EXACT_TIMESTAMP",
     },
     {
-      muscleGroup: { code: "BACK", label: "Lưng" },
+      muscleGroup: "BACK",
+      status: "YELLOW",
       hardSetsLast72h: 3,
-      lastHardSetAt: "2026-11-28T02:00:00.000Z",
-      recoveryState: "YELLOW",
+      hoursSinceLastHardSet: 55,
+      lastTrainedAt: "2026-11-28T02:00:00.000Z",
+      freshness: "CURRENT",
+      timestampSource: "EXACT_TIMESTAMP",
     },
     {
-      muscleGroup: { code: "LEGS", label: "Chân" },
+      muscleGroup: "QUADS",
+      status: "GREEN",
       hardSetsLast72h: 0,
-      lastHardSetAt: "2026-11-25T02:00:00.000Z",
-      recoveryState: "GREEN",
+      hoursSinceLastHardSet: 80,
+      lastTrainedAt: "2026-11-25T02:00:00.000Z",
+      freshness: "CURRENT",
+      timestampSource: "EXACT_TIMESTAMP",
     },
     {
-      muscleGroup: { code: "SHOULDERS", label: "Vai" },
+      muscleGroup: "SHOULDERS",
+      status: "NO_DATA",
       hardSetsLast72h: 0,
-      lastHardSetAt: null,
-      recoveryState: "NO_DATA",
+      hoursSinceLastHardSet: null,
+      lastTrainedAt: null,
+      freshness: "NO_DATA",
+      timestampSource: "NONE",
     },
   ],
-  bodyMetrics: { heightCm: 170, weightKg: 68, activityLevel: "MODERATE", measuredAt: "2026-11-29T02:00:00.000Z", bmi: 23.5, bmiCategory: "Bình thường", bmr: 1580, tdee: 2449, missingInputs: [] },
+  bodyMetrics: {
+    heightCm: 170,
+    weightKg: 68,
+    activityLevel: "MODERATE",
+    measuredAt: "2026-11-29T02:00:00.000Z",
+    bmi: 23.5,
+    bmiCategory: "Bình thường",
+    bmr: 1580,
+    tdee: 2449,
+    missingInputs: [],
+  },
 };
 
 const PROGRESS_7D = {
   ...PROGRESS_90D,
   freshness: "CURRENT",
-  exerciseProgress: [
+  exerciseSeries: [
     {
       exerciseId: "ex-ohp",
       exerciseName: "Overhead Press",
-      history: [{ performedOn: "2026-11-28", estimated1RMKg: 45, isPR: false, isBaseline: true }],
-      currentPRKg: 45,
+      primaryMuscle: "SHOULDERS",
+      currentRecord: {
+        oneRepMax: 45,
+        weightKg: 40,
+        reps: 4,
+        achievedOn: "2026-11-28",
+        isBaseline: true,
+        isPR: false,
+      },
+      points: [
+        { sessionId: "s3", performedOn: "2026-11-28", performedAt: null, best1RM: 45, totalVolume: 450, isPR: false, isBaseline: true },
+      ],
     },
   ],
 };
@@ -87,7 +129,6 @@ test("UC14: 30d default, stale response ignored on preset switch, 1RM chart+tabl
     queries.push({ from, to });
 
     if (queries.length === 2) {
-      // Second request (7d) is artificially slow so third request (90d) must win.
       await new Promise((r) => setTimeout(r, 450));
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(PROGRESS_7D) });
       return;
@@ -100,33 +141,28 @@ test("UC14: 30d default, stale response ignored on preset switch, 1RM chart+tabl
   await expect(page.getByText("Tiến độ & Phục hồi", { exact: true })).toBeVisible();
   await expect(page.getByTestId("body-metrics-card")).toContainText("2.449 kcal/ngày");
 
-  // Default 30d window fetched.
   expect(queries[0]?.from).toBeTruthy();
   expect(queries[0]?.to).toBeTruthy();
 
-  // Switch 7d (slow) then 90d -> 90d wins.
   await page.getByRole("button", { name: "7 ngày", exact: true }).click();
   await page.getByRole("button", { name: "90 ngày", exact: true }).click();
-  await expect(page.getByText("77,5 kg")).toBeVisible();
+  await expect(page.getByRole("cell", { name: "77,5 kg" })).toBeVisible();
   await page.waitForTimeout(550);
-  await expect(page.getByText("77,5 kg")).toBeVisible();
+  await expect(page.getByRole("cell", { name: "77,5 kg" })).toBeVisible();
   await expect(page.getByText("Overhead Press")).toHaveCount(0);
 
-  // STALE banner and accessible table + recovery labels.
   await expect(page.getByText(/Dữ liệu cũ/i)).toBeVisible();
   await expect(page.getByTestId("progress-1rm-table")).toBeVisible();
-  await expect(page.getByText("Mốc cơ sở")).toBeVisible();
-  await expect(page.getByText(/Chưa phục hồi \(RED\)/)).toBeVisible();
-  await expect(page.getByText(/Đang phục hồi \(YELLOW\)/)).toBeVisible();
-  await expect(page.getByText(/Sẵn sàng \(GREEN\)/)).toBeVisible();
-  await expect(page.getByText(/Chưa đủ dữ liệu \(NO_DATA\)/)).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Mốc cơ sở" })).toBeVisible();
+  await expect(page.getByText(/Chưa phục hồi \(RED\)/).first()).toBeVisible();
+  await expect(page.getByText(/Đang phục hồi \(YELLOW\)/).first()).toBeVisible();
+  await expect(page.getByText(/Sẵn sàng \(GREEN\)/).first()).toBeVisible();
+  await expect(page.getByText(/Chưa đủ dữ liệu \(NO_DATA\)/).first()).toBeVisible();
   await expect(page.getByText(/ước tính theo nhật ký tập/i)).toBeVisible();
 
-  // Switch to exercise with null PR -> not shown as 0 kg.
   await page.getByRole("button", { name: "Back Squat", exact: true }).click();
   await expect(page.getByText(/Chưa có kỷ lục 1RM trong kỳ/i)).toBeVisible();
 
-  // Invalid date range from > to shows validation error without calling API.
   const countBefore = queries.length;
   await page.getByLabel("Từ ngày").fill("2026-12-01");
   await page.getByLabel("Đến ngày").fill("2026-11-01");
@@ -137,7 +173,7 @@ test("UC14: 30d default, stale response ignored on preset switch, 1RM chart+tabl
 
 test("UC14 BMI/TDEE: missing inputs stay explicit and metric retry reuses requestId", async ({ page }) => {
   const f = await checkInFixture(true);
-  const metric = { heightCm: 170, weightKg: 68, activityLevel: "MODERATE", measuredAt: null, bmi: null, bmiCategory: null, bmr: null, tdee: null, missingInputs: ["birthDate", "gender"] };
+  const metric = { heightCm: 170, weightKg: 68, activityLevel: "MODERATE", measuredAt: null, bmi: null, bmiCategory: null, bmr: null, tdee: null, missingInputs: ["dateOfBirth", "gender"] };
   await page.route("**/api/progress/my?*", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...PROGRESS_90D, bodyMetrics: metric }) }));
   const requests: Record<string, unknown>[] = [];
   await page.route("**/api/progress/my/body-metrics", async (route) => {
@@ -172,4 +208,21 @@ test("UC14 BMI/TDEE: missing inputs stay explicit and metric retry reuses reques
   expect(requests).toHaveLength(3);
   expect(requests[1]).toEqual(requests[2]);
   expect(requests[1]?.requestId).toBeTruthy();
+});
+
+test("UC14 live integration: BMI updates persist across reloads against PostgreSQL", async ({ page }) => {
+  const f = await checkInFixture(true);
+  await login(page, f.email, f.password);
+  await page.getByRole("button", { name: "Xem tiến độ 1RM & Phục hồi" }).click();
+  await expect(page.getByText(/Chưa có dữ liệu tập luyện chuẩn hóa trong kỳ \(NO_DATA\)/)).toBeVisible();
+  await page.getByRole("button", { name: "Cập nhật số đo" }).click();
+  await page.getByLabel("Chiều cao (cm)").fill("170");
+  await page.getByLabel("Cân nặng (kg)").fill("68");
+  await page.getByRole("button", { name: "Vừa", exact: true }).click();
+  await page.getByRole("button", { name: "Lưu số đo" }).click();
+  await expect(page.getByTestId("body-metrics-card")).toContainText("23,5");
+  await expect(page.getByTestId("body-metrics-card")).toContainText("Bình thường");
+  await page.reload();
+  await page.getByRole("button", { name: "Xem tiến độ 1RM & Phục hồi" }).click();
+  await expect(page.getByTestId("body-metrics-card")).toContainText("23,5");
 });

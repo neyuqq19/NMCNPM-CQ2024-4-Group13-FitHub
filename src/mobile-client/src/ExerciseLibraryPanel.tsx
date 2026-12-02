@@ -12,14 +12,27 @@ import {
 } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { useVideoPlayer, VideoView } from "expo-video";
-import type { Pa5FrontendProposed } from "@fithub/contracts";
-type ExerciseCodeLabel = Pa5FrontendProposed.ExerciseCodeLabel;
-type ExerciseDetailDto = Pa5FrontendProposed.ExerciseDetailDto;
-type ExerciseFilterOptionsDto = Pa5FrontendProposed.ExerciseFilterOptionsDto;
-type ExerciseMediaDto = Pa5FrontendProposed.ExerciseMediaDto;
-type ExercisePageDto = Pa5FrontendProposed.ExercisePageDto;
-type ExerciseSummaryDto = Pa5FrontendProposed.ExerciseSummaryDto;
-import { getExerciseDetail, getExerciseFilters, getExercises, MobileApiError } from "./api";
+import type {
+  ExerciseDetailDto,
+  ExerciseFilterOptionsDto,
+  ExerciseHistorySessionDto,
+  ExerciseMediaDto,
+  ExercisePageDto,
+  ExerciseSummaryDto,
+} from "@fithub/contracts";
+import {
+  getExerciseDetail,
+  getExerciseFilters,
+  getExerciseHistory,
+  getExercises,
+  MobileApiError,
+} from "./api";
+import {
+  labelForEquipment,
+  labelForEquipmentState,
+  labelForMovement,
+  labelForMuscle,
+} from "./exerciseLabels";
 import { MobileBackHeader } from "./MobileBackHeader";
 import { formatDateTimeVN } from "./dateFormat";
 import { C } from "./theme";
@@ -112,7 +125,7 @@ function FilterRow({
   onSelect,
 }: {
   title: string;
-  options: ExerciseCodeLabel[];
+  options: { code: string; label: string }[];
   selected: string;
   onSelect: (code: string) => void;
 }) {
@@ -184,6 +197,8 @@ export function ExerciseLibraryPanel({
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<ExerciseDetailDto | null>(null);
+  const [history, setHistory] = useState<ExerciseHistorySessionDto[]>([]);
+  const [historyError, setHistoryError] = useState<string | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<{ notFound: boolean; message: string } | null>(null);
   const [detailRetry, setDetailRetry] = useState(0);
@@ -224,10 +239,10 @@ export function ExerciseLibraryPanel({
       baseUrl,
       session,
       {
-        query,
-        muscleGroup: muscleGroup || undefined,
-        equipmentCode: equipmentCode || undefined,
-        movementType: movementType || undefined,
+        q: query,
+        muscle: muscleGroup || undefined,
+        equipment: equipmentCode || undefined,
+        movement: movementType || undefined,
         page,
         pageSize: PAGE_SIZE,
       },
@@ -266,17 +281,41 @@ export function ExerciseLibraryPanel({
   useEffect(() => {
     if (!selectedId) {
       setDetail(null);
+      setHistory([]);
+      setHistoryError(null);
       setDetailError(null);
       setDetailLoading(false);
       return;
     }
     const controller = new AbortController();
     setDetail(null);
+    setHistory([]);
+    setHistoryError(null);
     setDetailError(null);
     setDetailLoading(true);
-    getExerciseDetail(baseUrl, session, selectedId, controller.signal)
-      .then((res) => {
-        if (!controller.signal.aborted) setDetail(res);
+    const historyPromise =
+      session.user.role === "MEMBER"
+        ? getExerciseHistory(baseUrl, session, selectedId, controller.signal)
+            .then((rows) => ({ rows, error: null as string | null }))
+            .catch((e) => {
+              if (controller.signal.aborted || (e instanceof MobileApiError && e.body.code === "ABORTED")) {
+                return { rows: [] as ExerciseHistorySessionDto[], error: null as string | null };
+              }
+              return {
+                rows: [] as ExerciseHistorySessionDto[],
+                error: e instanceof Error ? e.message : "Không tải được lịch sử tập cá nhân.",
+              };
+            })
+        : Promise.resolve({ rows: [] as ExerciseHistorySessionDto[], error: null as string | null });
+    Promise.all([
+      getExerciseDetail(baseUrl, session, selectedId, controller.signal),
+      historyPromise,
+    ])
+      .then(([res, histResult]) => {
+        if (controller.signal.aborted) return;
+        setDetail(res);
+        setHistory(histResult.rows);
+        setHistoryError(histResult.error);
       })
       .catch((e) => {
         if (controller.signal.aborted || (e instanceof MobileApiError && e.body.code === "ABORTED")) return;
@@ -380,13 +419,13 @@ export function ExerciseLibraryPanel({
             />
             <FilterRow
               title="Dụng cụ"
-              options={filters.equipment}
+              options={filters.equipmentCodes}
               selected={equipmentCode}
               onSelect={(v) => updateFilter(setEquipmentCode, v)}
             />
             <FilterRow
               title="Kiểu vận động"
-              options={filters.movementTypes}
+              options={filters.movementPatterns}
               selected={movementType}
               onSelect={(v) => updateFilter(setMovementType, v)}
             />
@@ -446,17 +485,18 @@ export function ExerciseLibraryPanel({
                     <Text style={s.codeText}>{item.code}</Text>
                     <Text style={s.cardTitle}>{item.name}</Text>
                     <Text style={s.cardMeta}>
-                      {item.primaryMuscleGroup.label} · {item.movementType.label}
+                      {labelForMuscle(item.primaryMuscle, filters)} ·{" "}
+                      {labelForMovement(item.movementPattern, filters)}
                     </Text>
                     <Text style={s.cardMeta}>
-                      Dụng cụ: {item.equipment.length ? item.equipment.map((e) => e.label).join(", ") : "Không cần dụng cụ"}
+                      Dụng cụ: {labelForEquipment(item.equipmentCode, filters)}
                     </Text>
                   </View>
                 </View>
                 <View style={s.cardFooter}>
                   <View style={s.stateBadge}>
                     <Text style={s.stateText}>
-                      {item.equipmentState}
+                      {labelForEquipmentState(item.equipmentState)}
                     </Text>
                   </View>
                   {onSelectExercise && (
@@ -536,36 +576,39 @@ export function ExerciseLibraryPanel({
                   </Pressable>
                 </View>
               </View>
-            ) : detail ? (
+            ) : detail ? (() => {
+              const latestSession = history[0] ?? null;
+              const bestSet = latestSession
+                ? [...latestSession.sets].sort(
+                    (a, b) => (b.estimated1RM ?? 0) - (a.estimated1RM ?? 0),
+                  )[0] ?? null
+                : null;
+              return (
               <View style={s.detailBody}>
                 <Text style={s.codeText}>{detail.code}</Text>
                 <Text style={s.h1}>{detail.name}</Text>
-                <Text style={s.detailSummary}>{detail.summary}</Text>
 
                 <View style={s.detailMetaBox}>
                   <Text style={s.cardMeta}>
-                    Nhóm cơ chính: {detail.primaryMuscleGroup.label}
+                    Nhóm cơ chính: {labelForMuscle(detail.primaryMuscle, filters)}
                   </Text>
                   <Text style={s.cardMeta}>
                     Nhóm cơ phụ:{" "}
-                    {detail.secondaryMuscleGroups.length
-                      ? detail.secondaryMuscleGroups.map((g) => g.label).join(", ")
+                    {detail.secondaryMuscles.length
+                      ? detail.secondaryMuscles.map((g) => labelForMuscle(g, filters)).join(", ")
                       : "Không có"}
                   </Text>
                   <Text style={s.cardMeta}>
-                    Kiểu vận động: {detail.movementType.label}
+                    Kiểu vận động: {labelForMovement(detail.movementPattern, filters)}
                   </Text>
                   <Text style={s.cardMeta}>
-                    Dụng cụ:{" "}
-                    {detail.equipment.length
-                      ? detail.equipment.map((e) => e.label).join(", ")
-                      : "Không cần dụng cụ"}
+                    Dụng cụ: {labelForEquipment(detail.equipmentCode, filters)}
                   </Text>
                 </View>
 
                 {detail.media.length > 0 && (
                   <View style={s.detailSection}>
-                    <Text style={s.detailSectionTitle}>Hình ảnh & Video minh họa</Text>
+                    <Text style={s.detailSectionTitle}>Hình ảnh &amp; Video minh họa</Text>
                     {detail.media.map((m, idx) => (
                       <MediaItem key={`${m.url}-${idx}`} media={m} />
                     ))}
@@ -575,23 +618,41 @@ export function ExerciseLibraryPanel({
                 <View style={s.detailSection}>
                   <Text style={s.detailSectionTitle}>Trạng thái thiết bị</Text>
                   <Text style={s.detailText}>
-                    {detail.equipmentStatus.status} · {detail.equipmentStatus.operationalCount} thiết bị hoạt động
+                    {labelForEquipmentState(detail.equipmentStatus.equipmentState)}
+                    {detail.equipmentStatus.operationalCount !== null
+                      ? ` · ${detail.equipmentStatus.operationalCount} thiết bị hoạt động`
+                      : ""}
                   </Text>
+                  <Text style={s.muted}>{detail.equipmentStatus.note}</Text>
                   <Text style={s.muted}>
-                    Cập nhật lúc {formatDateTimeVN(detail.equipmentStatus.asOf)} (chỉ phản ánh trạng thái kỹ thuật, không đảm bảo máy đang trống).
+                    Cập nhật lúc {formatDateTimeVN(detail.equipmentStatus.asOf)}
                   </Text>
+                  {detail.equipmentStatus.instances && detail.equipmentStatus.instances.length > 0 && (
+                    <View style={{ gap: 4, marginTop: 4 }}>
+                      {detail.equipmentStatus.instances.map((inst) => (
+                        <Text key={inst.id} style={s.cardMeta}>
+                          • {inst.name} ({inst.code}) · {inst.zone} · {inst.status}
+                        </Text>
+                      ))}
+                    </View>
+                  )}
                 </View>
 
                 <View style={s.detailSection}>
                   <Text style={s.detailSectionTitle}>Lịch sử cá nhân</Text>
-                  {detail.memberHistory ? (
+                  {historyError ? (
+                    <Text style={s.noticeText}>{historyError}</Text>
+                  ) : latestSession && bestSet ? (
                     <Text style={s.detailText}>
-                      Lần gần nhất ({formatDateTimeVN(detail.memberHistory.lastPerformedAt)}):{" "}
-                      {detail.memberHistory.lastWeightKg} kg × {detail.memberHistory.lastReps} lần
-                      {detail.memberHistory.estimated1RM !== null
-                        ? ` · 1RM ≈ ${detail.memberHistory.estimated1RM} kg`
+                      Lần gần nhất (
+                      {latestSession.performedAt
+                        ? formatDateTimeVN(latestSession.performedAt)
+                        : latestSession.performedOn}
+                      ): {bestSet.weightKg} kg × {bestSet.reps} lần
+                      {bestSet.estimated1RM !== null
+                        ? ` · 1RM ≈ ${bestSet.estimated1RM} kg`
                         : ""}
-                      {detail.memberHistory.isPR ? " 🏆 PR" : ""}
+                      {bestSet.isPR ? " 🏆 PR" : ""}
                     </Text>
                   ) : (
                     <Text style={s.muted}>Chưa có lịch sử tập bài này</Text>
@@ -643,7 +704,8 @@ export function ExerciseLibraryPanel({
                   </Pressable>
                 )}
               </View>
-            ) : null}
+              );
+            })() : null}
           </ScrollView>
         </View>
         </Modal>

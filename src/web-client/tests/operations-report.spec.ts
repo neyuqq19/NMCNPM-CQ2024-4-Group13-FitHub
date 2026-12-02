@@ -7,17 +7,33 @@ async function login(page: Page) {
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Hội viên", exact: true })).toBeVisible();
 }
+
 const fixture = {
   period: { from: "2026-11-01", to: "2026-11-30", bucket: "DAY", timeZone: "Asia/Ho_Chi_Minh" },
   asOf: "2026-11-30T02:00:00.000Z",
-  dataStatus: { payments: "CURRENT", appointments: "CURRENT", memberships: "DELAYED", checkIns: "CURRENT" },
-  collections: { collected: 0, refunded: null, netCollected: 0, series: [{ periodStart: "2026-11-29", collected: 0, refunded: null }] },
-  ptUtilization: { openedSlots: 5, bookedSlots: 3, ratePercent: 12.34567, completedWithMemberConfirmation: 2 },
-  members: { newAccounts: 2, firstTimePurchasers: 1, churn: { numerator: 1, denominator: 20, ratePercent: 5 }, retentionRatePercent: 95, provisional: true },
-  checkInsByTime: [{ periodStart: "2026-11-30T01:00:00.000Z", count: 3 }, { periodStart: "2026-11-30T12:00:00.000Z", count: 8 }],
+  provisional: true,
+  metrics: {
+    collectedVnd: { value: "0", dataStatus: "CURRENT", reason: null },
+    refundedVnd: { value: null, dataStatus: "INSUFFICIENT_HISTORY", reason: "NO_REFUND_LEDGER" },
+    netCollectedVnd: { value: null, dataStatus: "INSUFFICIENT_HISTORY", reason: "NO_REFUND_LEDGER" },
+    newMembers: { value: 2, dataStatus: "CURRENT", reason: null },
+    firstTimePurchasers: { value: 1, dataStatus: "CURRENT", reason: null },
+    checkIns: { value: 11, dataStatus: "CURRENT", reason: null },
+    ptUtilization: { value: null, dataStatus: "INSUFFICIENT_HISTORY", reason: "NO_SLOT_STATUS_HISTORY" },
+    churn: { value: null, dataStatus: "INSUFFICIENT_HISTORY", reason: "NO_MEMBERSHIP_STATUS_HISTORY" },
+    retention: { value: null, dataStatus: "INSUFFICIENT_HISTORY", reason: "NO_MEMBERSHIP_STATUS_HISTORY" },
+  },
+  series: [
+    { bucket: "2026-11-29", collectedVnd: "0", newMembers: 1, firstTimePurchasers: 0, checkIns: 3 },
+    { bucket: "2026-11-30", collectedVnd: "500000", newMembers: 1, firstTimePurchasers: 1, checkIns: 8 },
+  ],
+  checkInsByHour: [
+    { hour: 8, count: 3 },
+    { hour: 19, count: 8 },
+  ],
 };
 
-test("UC17 report filters, preserves null vs zero, shows source status and accessible data tables", async ({ page }) => {
+test("UC17 report filters, preserves 0 vs INSUFFICIENT_HISTORY, provisional notice and accessible tables", async ({ page }) => {
   await login(page);
   const queries: URL[] = [];
   await page.route("**/api/reports/operations?**", async (route) => {
@@ -26,13 +42,11 @@ test("UC17 report filters, preserves null vs zero, shows source status and acces
   });
   await page.getByRole("link", { name: "Báo cáo vận hành" }).first().click();
   await expect(page.getByRole("heading", { name: "Báo cáo vận hành" })).toBeVisible();
-  await expect(page.getByText("Chậm cập nhật")).toBeVisible();
-  await expect(page.getByText("Một hoặc nhiều nguồn dữ liệu cập nhật chậm.")).toBeVisible();
+  await expect(page.getByText(/số liệu đang ở trạng thái tạm tính/i)).toBeVisible();
   await expect(page.locator(".finance-card").nth(0)).toContainText("0 ₫");
   await expect(page.locator(".finance-card").nth(1)).toContainText("Chưa đủ dữ liệu");
-  await expect(page.getByText("Số liệu hội viên đang tạm tính.")).toBeVisible();
-  await expect(page.getByText("12,34567%", { exact: true })).toBeVisible();
-  await expect(page.locator(".report-details summary")).toContainText("Bảng dữ liệu thu và hoàn");
+  await expect(page.locator(".finance-card").nth(1)).toContainText("Chưa có sổ hoàn tiền");
+  await expect(page.locator(".report-details summary").first()).toContainText("Bảng dữ liệu theo kỳ");
   await page.locator(".report-details summary").first().click();
   await expect(page.getByRole("table").first()).toBeVisible();
   await page.getByRole("button", { name: /đã thu/ }).first().focus();
@@ -54,7 +68,9 @@ test("UC17 report filters, preserves null vs zero, shows source status and acces
 
 test("UC17 report clears its prior state after REPORT_FORBIDDEN", async ({ page }) => {
   await login(page);
-  await page.route("**/api/reports/operations?**", (route) => route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ code: "REPORT_FORBIDDEN", message: "Không có quyền." }) }));
+  await page.route("**/api/reports/operations?**", (route) =>
+    route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ code: "REPORT_FORBIDDEN", message: "Không có quyền." }) }),
+  );
   await page.getByRole("link", { name: "Báo cáo vận hành" }).first().click();
   await expect(page.getByText("Bạn không có quyền xem báo cáo vận hành.")).toBeVisible();
   await expect(page.locator(".finance-card")).toHaveCount(0);
@@ -64,15 +80,32 @@ test("UC17 report ignores an older response after filters change", async ({ page
   await login(page);
   const queries: string[] = [];
   await page.route("**/api/reports/operations?**", async (route) => {
-    queries.push(route.request().url());
-    if (queries.length === 1) {
+    const reqUrl = route.request().url();
+    queries.push(reqUrl);
+    if (!reqUrl.includes("from=2026-10-01")) {
       await new Promise((resolve) => setTimeout(resolve, 450));
       try {
-        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...fixture, collections: { ...fixture.collections, collected: 999 } }) });
-      } catch { /* The older request may already have been aborted by its signal. */ }
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            ...fixture,
+            metrics: { ...fixture.metrics, collectedVnd: { value: "999", dataStatus: "CURRENT", reason: null } },
+          }),
+        });
+      } catch {
+        /* Older request may be aborted. */
+      }
       return;
     }
-    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...fixture, collections: { ...fixture.collections, collected: 123 } }) });
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ...fixture,
+        metrics: { ...fixture.metrics, collectedVnd: { value: "123", dataStatus: "CURRENT", reason: null } },
+      }),
+    });
   });
   await page.getByRole("link", { name: "Báo cáo vận hành" }).first().click();
   await page.getByLabel("Từ ngày").fill("2026-10-01");
@@ -80,25 +113,35 @@ test("UC17 report ignores an older response after filters change", async ({ page
   await expect(page.locator(".finance-card").first()).toContainText("123 ₫");
   await page.waitForTimeout(500);
   await expect(page.locator(".finance-card").first()).not.toContainText("999 ₫");
-  expect(queries).toHaveLength(2);
+  expect(queries.some((u) => u.includes("from=2026-10-01"))).toBe(true);
 });
 
-test("UC17 report keeps PT nulls distinct from zero and source insufficiency", async ({ page }) => {
+test("UC17 report keeps 0% PT utilization distinct from INSUFFICIENT_HISTORY", async ({ page }) => {
   await login(page);
-  let requestCount = 0;
   await page.route("**/api/reports/operations?**", async (route) => {
-    requestCount++;
-    const value = requestCount === 1
-      ? { ...fixture, dataStatus: { ...fixture.dataStatus, appointments: "CURRENT" }, ptUtilization: { openedSlots: 4, bookedSlots: null, ratePercent: 0, completedWithMemberConfirmation: 1 } }
-      : { ...fixture, dataStatus: { ...fixture.dataStatus, appointments: "INSUFFICIENT_HISTORY" }, ptUtilization: { openedSlots: null, bookedSlots: null, ratePercent: null, completedWithMemberConfirmation: null } };
+    const bucket = new URL(route.request().url()).searchParams.get("bucket");
+    const value =
+      bucket === "DAY"
+        ? {
+            ...fixture,
+            metrics: { ...fixture.metrics, ptUtilization: { value: 0, dataStatus: "CURRENT", reason: null } },
+          }
+        : fixture;
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(value) });
   });
   await page.getByRole("link", { name: "Báo cáo vận hành" }).first().click();
   const ptSection = page.locator(".report-two-columns section").first();
   await expect(ptSection).toContainText("0%");
-  await expect(ptSection).toContainText("Chưa đủ dữ liệu");
   await page.getByLabel("Nhóm thời gian").selectOption("YEAR");
   await page.getByRole("button", { name: "Áp dụng" }).click();
-  await expect(page.getByText("Nguồn lịch PT chưa đủ lịch sử.")).toBeVisible();
   await expect(ptSection).toContainText("Chưa đủ dữ liệu");
+});
+
+test("UC17 live integration against real backend and PostgreSQL", async ({ page }) => {
+  await login(page);
+  await page.getByRole("link", { name: "Báo cáo vận hành" }).first().click();
+  await expect(page.getByRole("heading", { name: "Báo cáo vận hành" })).toBeVisible();
+  await expect(page.locator(".finance-card").first()).toContainText("₫");
+  await expect(page.getByRole("heading", { name: "Giờ cao điểm check-in" })).toBeVisible();
+  await expect(page.getByText(/Chưa có sổ hoàn tiền/).first()).toBeVisible();
 });

@@ -360,10 +360,10 @@ export const registerPushDevice = async (
 // ===== UC12 — Thư viện bài tập =====
 
 export interface ExerciseQueryParams {
-  query?: string;
-  muscleGroup?: string;
-  equipmentCode?: string;
-  movementType?: string;
+  q?: string;
+  muscle?: string;
+  equipment?: string;
+  movement?: string;
   page?: number;
   pageSize?: number;
 }
@@ -373,7 +373,7 @@ export const getExerciseFilters = (
   session: MobileSession,
   signal?: AbortSignal,
 ) =>
-  mobileRequest<import("@fithub/contracts").Pa5FrontendProposed.ExerciseFilterOptionsDto>(
+  mobileRequest<import("@fithub/contracts").ExerciseFilterOptionsDto>(
     baseUrl,
     "/api/exercises/filters",
     { signal },
@@ -387,13 +387,13 @@ export const getExercises = (
   signal?: AbortSignal,
 ) => {
   const params = new URLSearchParams();
-  if (query.query?.trim()) params.set("query", query.query.trim());
-  if (query.muscleGroup) params.set("muscleGroup", query.muscleGroup);
-  if (query.equipmentCode) params.set("equipmentCode", query.equipmentCode);
-  if (query.movementType) params.set("movementType", query.movementType);
+  if (query.q?.trim()) params.set("q", query.q.trim());
+  if (query.muscle) params.set("muscle", query.muscle);
+  if (query.equipment) params.set("equipment", query.equipment);
+  if (query.movement) params.set("movement", query.movement);
   params.set("page", String(query.page ?? 1));
   params.set("pageSize", String(query.pageSize ?? 20));
-  return mobileRequest<import("@fithub/contracts").Pa5FrontendProposed.ExercisePageDto>(
+  return mobileRequest<import("@fithub/contracts").ExercisePageDto>(
     baseUrl,
     `/api/exercises?${params.toString()}`,
     { signal },
@@ -407,9 +407,22 @@ export const getExerciseDetail = (
   id: string,
   signal?: AbortSignal,
 ) =>
-  mobileRequest<import("@fithub/contracts").Pa5FrontendProposed.ExerciseDetailDto>(
+  mobileRequest<import("@fithub/contracts").ExerciseDetailDto>(
     baseUrl,
     `/api/exercises/${encodeURIComponent(id)}`,
+    { signal },
+    session.accessToken,
+  );
+
+export const getExerciseHistory = (
+  baseUrl: string,
+  session: MobileSession,
+  id: string,
+  signal?: AbortSignal,
+) =>
+  mobileRequest<import("@fithub/contracts").ExerciseHistorySessionDto[]>(
+    baseUrl,
+    `/api/exercises/${encodeURIComponent(id)}/history`,
     { signal },
     session.accessToken,
   );
@@ -422,7 +435,7 @@ export const getMyProgress = (
   signal?: AbortSignal,
 ) => {
   const params = new URLSearchParams({ from: query.from, to: query.to });
-  return mobileRequest<import("@fithub/contracts").Pa5FrontendProposed.MemberProgressResponse>(
+  return mobileRequest<import("@fithub/contracts").ProgressSummaryResponseDto>(
     baseUrl,
     `/api/progress/my?${params.toString()}`,
     { signal },
@@ -433,9 +446,9 @@ export const getMyProgress = (
 export const updateMyBodyMetrics = (
   baseUrl: string,
   session: MobileSession,
-  body: import("@fithub/contracts").Pa5FrontendProposed.UpdateBodyMetricsRequest,
+  body: import("@fithub/contracts").UpdateBodyMetricsRequest,
 ) =>
-  mobileRequest<import("@fithub/contracts").Pa5FrontendProposed.BodyMetricsDto>(
+  mobileRequest<import("@fithub/contracts").BodyMetricsDto>(
     baseUrl,
     "/api/progress/my/body-metrics",
     { method: "PUT", body: JSON.stringify(body) },
@@ -445,9 +458,9 @@ export const updateMyBodyMetrics = (
 export const chatWithExerciseAssistant = (
   baseUrl: string,
   session: MobileSession,
-  body: import("@fithub/contracts").Pa5FrontendProposed.AiChatRequest,
+  body: import("@fithub/contracts").AiChatRequest,
 ) =>
-  mobileRequest<import("@fithub/contracts").Pa5FrontendProposed.AiChatResponse>(
+  mobileRequest<import("@fithub/contracts").AiChatResponse>(
     baseUrl,
     "/api/ai/exercise-assistant/chat",
     { method: "POST", body: JSON.stringify(body) },
@@ -465,11 +478,11 @@ export const getWorkout = (baseUrl: string, session: MobileSession, id: string) 
 export const requestExerciseSwapSuggestions = (
   baseUrl: string,
   session: MobileSession,
-  body: import("@fithub/contracts").Pa5FrontendProposed.SwapSuggestionsRequest,
+  body: import("@fithub/contracts").SwapSuggestionsRequest,
 ) =>
-  mobileRequest<import("@fithub/contracts").Pa5FrontendProposed.SwapSuggestionsResponse>(
+  mobileRequest<import("@fithub/contracts").SwapSuggestionsResponse>(
     baseUrl,
-    "/api/ai/exercise-swap/suggestions",
+    "/api/ai/exercise-assistant/swap-suggestions",
     { method: "POST", body: JSON.stringify(body) },
     session.accessToken,
   );
@@ -479,9 +492,9 @@ export const replaceWorkoutExercise = (
   session: MobileSession,
   sessionId: string,
   workoutExerciseId: string,
-  body: import("@fithub/contracts").Pa5FrontendProposed.ReplaceWorkoutExerciseRequest,
+  body: import("@fithub/contracts").ReplaceWorkoutExerciseRequest,
 ) =>
-  mobileRequest<import("@fithub/contracts").Pa5FrontendProposed.ReplaceWorkoutExerciseResponse>(
+  mobileRequest<import("@fithub/contracts").ReplaceWorkoutExerciseResponse>(
     baseUrl,
     `/api/workouts/${encodeURIComponent(sessionId)}/exercises/${encodeURIComponent(workoutExerciseId)}/replace`,
     { method: "POST", body: JSON.stringify(body) },

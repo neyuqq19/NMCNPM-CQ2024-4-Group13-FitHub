@@ -4,6 +4,7 @@ import { parseExerciseListQuery } from "../src/modules/exercises/exercises.valid
 import {
   buildExerciseProgressPoints,
   classifyRecoveryHours,
+  computeBodyMetrics,
   computeRecoveryHeatmap,
 } from "../src/modules/progress/progress.rules";
 import {
@@ -136,6 +137,75 @@ test("UC14: excludes warmups, flags unmapped workouts, and marks date-only sessi
   assert.equal(back.status, "NO_DATA");
   assert.equal(back.freshness, "STALE");
   assert.equal(back.timestampSource, "DATE_ONLY");
+});
+
+test("UC14: computeBodyMetrics calculates BMI, BMR, TDEE and reports missingInputs explicitly", () => {
+  const now = new Date("2026-12-03T02:00:00Z");
+
+  const male = computeBodyMetrics(
+    {
+      heightCm: 170,
+      weightKg: 68,
+      activityLevel: "MODERATE",
+      measuredAt: new Date("2026-12-01T02:00:00Z"),
+      dateOfBirth: new Date("2000-03-19T00:00:00Z"), // age 26
+      gender: "MALE",
+    },
+    now,
+  );
+  assert.equal(male.bmi, 23.5);
+  assert.equal(male.bmiCategory, "Bình thường");
+  assert.equal(male.bmr, 1618);
+  assert.equal(male.tdee, 2507);
+  assert.deepEqual(male.missingInputs, []);
+
+  const missingProfile = computeBodyMetrics(
+    {
+      heightCm: 170,
+      weightKg: 68,
+      activityLevel: "MODERATE",
+      measuredAt: now,
+      dateOfBirth: null,
+      gender: null,
+    },
+    now,
+  );
+  assert.equal(missingProfile.bmi, 23.5);
+  assert.equal(missingProfile.bmr, null);
+  assert.equal(missingProfile.tdee, null);
+  assert.deepEqual(missingProfile.missingInputs, ["dateOfBirth", "gender"]);
+
+  const otherGenderAndNoActivity = computeBodyMetrics(
+    {
+      heightCm: 170,
+      weightKg: 68,
+      activityLevel: null,
+      measuredAt: now,
+      dateOfBirth: new Date("2000-03-19T00:00:00Z"),
+      gender: "OTHER",
+    },
+    now,
+  );
+  assert.equal(otherGenderAndNoActivity.bmi, 23.5);
+  assert.equal(otherGenderAndNoActivity.bmr, null);
+  assert.equal(otherGenderAndNoActivity.tdee, null);
+  assert.deepEqual(otherGenderAndNoActivity.missingInputs, ["activityLevel", "gender"]);
+
+  const missingMeasures = computeBodyMetrics(
+    {
+      heightCm: null,
+      weightKg: null,
+      activityLevel: "ACTIVE",
+      measuredAt: null,
+      dateOfBirth: new Date("2000-03-19T00:00:00Z"),
+      gender: "FEMALE",
+    },
+    now,
+  );
+  assert.equal(missingMeasures.bmi, null);
+  assert.equal(missingMeasures.bmr, null);
+  assert.equal(missingMeasures.tdee, null);
+  assert.deepEqual(missingMeasures.missingInputs, ["heightCm", "weightKg"]);
 });
 
 // ===== UC18 Tests =====
