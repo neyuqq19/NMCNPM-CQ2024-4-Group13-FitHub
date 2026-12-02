@@ -7,6 +7,7 @@ import {
 } from "@prisma/client";
 import { calculateEpley1RM, type WorkoutSetType } from "@fithub/contracts";
 import { hashPassword } from "../src/modules/auth/password";
+import { seedUc12Catalog } from "./seed-uc12";
 
 const seedDatabaseUrl = process.env.DIRECT_URL || process.env.DATABASE_URL;
 const db = new PrismaClient({
@@ -530,6 +531,7 @@ async function main() {
     },
     { timeout: 15000 },
   );
+  await seedUc12Catalog(db);
   console.log(
     "Demo seed complete. Existing records and passwords were preserved.",
   );

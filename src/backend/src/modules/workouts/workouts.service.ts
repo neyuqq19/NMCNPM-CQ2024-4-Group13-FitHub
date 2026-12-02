@@ -86,11 +86,43 @@ export class WorkoutsService {
     return row.exercises.map((e) => e.exerciseKey);
   }
 
+  private async resolveCatalogExercises(tx: Tx, input: ParsedWorkout) {
+    const ids = [...new Set(input.exercises.map((e) => e.exerciseId).filter((x): x is string => x !== null))];
+    if (!ids.length) return input;
+    const found = await tx.exercise.findMany({
+      where: { id: { in: ids }, status: "ACTIVE" },
+      select: { id: true, name: true },
+    });
+    const map = new Map(found.map((f) => [f.id, f.name]));
+    for (const id of ids) {
+      if (!map.has(id)) {
+        throw new NotFoundException({
+          code: "EXERCISE_NOT_FOUND",
+          message: "Một hoặc nhiều bài tập từ thư viện không tồn tại hoặc đã lưu trữ.",
+        });
+      }
+    }
+    return {
+      ...input,
+      exercises: input.exercises.map((e) => {
+        if (!e.exerciseId) return e;
+        const canonicalName = map.get(e.exerciseId)!;
+        return {
+          ...e,
+          exerciseName: canonicalName,
+          exerciseKey: exerciseKey(canonicalName),
+        };
+      }),
+    };
+  }
+
   private exercisesData(input: ParsedWorkout) {
     return input.exercises.map((e) => ({
+      exerciseId: e.exerciseId,
       exerciseName: e.exerciseName,
       exerciseKey: e.exerciseKey,
       orderIndex: e.orderIndex,
+      isCompleted: e.isCompleted,
       sets: {
         create: e.sets.map((s) => ({
           setNumber: s.setNumber,
@@ -139,6 +171,7 @@ export class WorkoutsService {
       const holder = exercises.find((e) => e.session.id === record.sessionId)!;
       const set = await tx.workoutSet.findUniqueOrThrow({ where: { id: record.setId } });
       const data = {
+        exerciseId: holder.exerciseId,
         exerciseName: holder.exerciseName,
         oneRepMax: record.oneRepMax,
         weightKg: set.weightKg,
@@ -158,8 +191,10 @@ export class WorkoutsService {
   private toDto(row: SessionRow): WorkoutSessionDto {
     const exercises = row.exercises.map((e) => ({
       id: e.id,
+      exerciseId: e.exerciseId ?? null,
       exerciseName: e.exerciseName,
       orderIndex: e.orderIndex,
+      isCompleted: e.isCompleted,
       sets: e.sets.map((s) => {
         const weightKg = Number(s.weightKg);
         return {
@@ -178,6 +213,8 @@ export class WorkoutsService {
       id: row.id,
       title: row.title,
       performedOn: day(row.performedOn),
+      performedAt: row.performedAt ? row.performedAt.toISOString() : null,
+      status: row.status as WorkoutSessionDto["status"],
       durationMinutes: row.durationMinutes,
       notes: row.notes,
       totalVolume: Number(row.totalVolume),
@@ -201,14 +238,17 @@ export class WorkoutsService {
   /** WKO-01 */
   async create(header: string | undefined, body: unknown) {
     const memberId = await this.member(header);
-    const input = parseWorkoutInput(body, this.now());
+    const rawInput = parseWorkoutInput(body, this.now());
     return this.db.$transaction(async (tx) => {
       await this.lock(tx, memberId);
+      const input = await this.resolveCatalogExercises(tx, rawInput);
       const created = await tx.workoutSession.create({
         data: {
           memberId,
           title: input.title,
           performedOn: asDate(input.performedOn),
+          performedAt: input.performedAt,
+          status: input.status,
           durationMinutes: input.durationMinutes,
           notes: input.notes,
           totalVolume: this.volume(input),
@@ -224,16 +264,19 @@ export class WorkoutsService {
   /** WKO-02 (A1) */
   async update(header: string | undefined, id: string, body: unknown) {
     const memberId = await this.member(header);
-    const input = parseWorkoutInput(body, this.now());
+    const rawInput = parseWorkoutInput(body, this.now());
     return this.db.$transaction(async (tx) => {
       await this.lock(tx, memberId);
       const oldKeys = await this.owned(tx, memberId, id);
+      const input = await this.resolveCatalogExercises(tx, rawInput);
       await tx.workoutExercise.deleteMany({ where: { sessionId: id } });
       await tx.workoutSession.update({
         where: { id },
         data: {
           title: input.title,
           performedOn: asDate(input.performedOn),
+          performedAt: input.performedAt,
+          status: input.status,
           durationMinutes: input.durationMinutes,
           notes: input.notes,
           totalVolume: this.volume(input),
