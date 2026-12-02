@@ -12,6 +12,9 @@ import { MembershipsModule } from './modules/memberships/memberships.module';
 import { EquipmentsModule } from './modules/equipments/equipments.module';
 import { TrainersModule } from './modules/trainers/trainers.module';
 import { PtBookingsModule } from './modules/pt-bookings/pt-bookings.module';
+import { ExercisesModule } from './modules/exercises/exercises.module';
+import { ProgressModule } from './modules/progress/progress.module';
+import { AiModule } from './modules/ai/ai.module';
 
 @Module({
   imports: [
@@ -27,6 +30,9 @@ import { PtBookingsModule } from './modules/pt-bookings/pt-bookings.module';
     EquipmentsModule,
     TrainersModule,
     PtBookingsModule,
+    ExercisesModule,
+    ProgressModule,
+    AiModule,
   ],
   controllers: [AppController],
 })
