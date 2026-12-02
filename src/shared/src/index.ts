@@ -401,14 +401,21 @@ export interface WorkoutSetInput {
   reps: number;
   weightKg: number;
 }
+export type WorkoutSessionStatus = "IN_PROGRESS" | "COMPLETED";
+
 export interface WorkoutExerciseInput {
+  exerciseId?: string | null;
   exerciseName: string;
+  isCompleted?: boolean;
   sets: WorkoutSetInput[];
 }
 export interface CreateWorkoutSessionRequest {
   title: string;
   /** YYYY-MM-DD, local gym date; not in the future. */
   performedOn: string;
+  /** Optional ISO UTC timestamp for exact 48h/72h recovery calculation (UC14). */
+  performedAt?: string | null;
+  status?: WorkoutSessionStatus;
   durationMinutes?: number | null;
   notes?: string | null;
   exercises: WorkoutExerciseInput[];
@@ -427,14 +434,18 @@ export interface WorkoutSetDto {
 }
 export interface WorkoutExerciseDto {
   id: string;
+  exerciseId: string | null;
   exerciseName: string;
   orderIndex: number;
+  isCompleted: boolean;
   sets: WorkoutSetDto[];
 }
 export interface WorkoutSessionDto {
   id: string;
   title: string;
   performedOn: string;
+  performedAt: string | null;
+  status: WorkoutSessionStatus;
   durationMinutes: number | null;
   notes: string | null;
   totalVolume: number;
@@ -836,3 +847,332 @@ export interface AppointmentActionResponse {
   ptSessionOutcome: PtSessionOutcome | null;
   ptAvailable: number;
 }
+
+// ===== UC12 — Thư viện bài tập chuẩn hóa =====
+export type ExerciseStatus = "ACTIVE" | "ARCHIVED";
+
+export type MuscleGroupCode =
+  | "CHEST"
+  | "BACK"
+  | "SHOULDERS"
+  | "BICEPS"
+  | "TRICEPS"
+  | "QUADS"
+  | "HAMSTRINGS"
+  | "GLUTES"
+  | "CALVES"
+  | "CORE"
+  | "FULL_BODY";
+
+export type MovementPatternCode =
+  | "PUSH"
+  | "PULL"
+  | "HINGE"
+  | "SQUAT"
+  | "LUNGE"
+  | "CARRY"
+  | "CORE"
+  | "CARDIO";
+
+export type ExerciseEquipmentCode =
+  | "BODYWEIGHT"
+  | "BARBELL"
+  | "DUMBBELL"
+  | "KETTLEBELL"
+  | "CABLE"
+  | "MACHINE"
+  | "BENCH"
+  | "CARDIO_MACHINE"
+  | "OTHER";
+
+export type ExerciseEquipmentAvailabilityState =
+  | "AVAILABLE"
+  | "UNAVAILABLE"
+  | "UNKNOWN";
+
+export interface ExerciseMediaDto {
+  id: string;
+  type: "VIDEO" | "GIF" | "IMAGE";
+  url: string;
+  thumbnailUrl: string | null;
+}
+
+export interface ExerciseSummaryDto {
+  id: string;
+  code: string;
+  name: string;
+  status: ExerciseStatus;
+  primaryMuscle: MuscleGroupCode;
+  secondaryMuscles: MuscleGroupCode[];
+  movementPattern: MovementPatternCode;
+  equipmentCode: ExerciseEquipmentCode;
+  thumbnailUrl: string | null;
+}
+
+export interface ExerciseEquipmentStatusDto {
+  equipmentCode: ExerciseEquipmentCode;
+  equipmentState: ExerciseEquipmentAvailabilityState;
+  operationalCount: number | null;
+  asOf: string;
+  note: string;
+}
+
+export interface ExerciseDetailDto extends ExerciseSummaryDto {
+  instructions: string[];
+  safetyNotes: string[];
+  commonMistakes: string[];
+  media: ExerciseMediaDto[];
+  equipmentStatus: ExerciseEquipmentStatusDto;
+}
+
+export interface ExercisePageDto {
+  items: ExerciseSummaryDto[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface ExerciseFilterOptionsDto {
+  muscleGroups: { code: MuscleGroupCode; label: string }[];
+  movementPatterns: { code: MovementPatternCode; label: string }[];
+  equipmentCodes: { code: ExerciseEquipmentCode; label: string }[];
+}
+
+export interface ExerciseHistorySessionDto {
+  sessionId: string;
+  sessionTitle: string;
+  performedOn: string;
+  performedAt: string | null;
+  exerciseName: string;
+  sets: WorkoutSetDto[];
+}
+
+// ===== UC14 — Tiến độ, PR và phục hồi =====
+export type ProgressFreshness = "CURRENT" | "STALE" | "NO_DATA";
+export type MuscleRecoveryStatus = "RED" | "YELLOW" | "GREEN" | "NO_DATA";
+export type TimestampSource = "EXACT_TIMESTAMP" | "DATE_ONLY" | "NONE";
+
+export interface ProgressExercisePointDto {
+  sessionId: string;
+  performedOn: string;
+  performedAt: string | null;
+  best1RM: number | null;
+  totalVolume: number;
+  isPR: boolean;
+  isBaseline: boolean;
+}
+
+export interface ProgressExerciseSeriesDto {
+  exerciseId: string;
+  exerciseName: string;
+  primaryMuscle: MuscleGroupCode;
+  currentRecord: {
+    oneRepMax: number;
+    weightKg: number;
+    reps: number;
+    achievedOn: string;
+    isBaseline: boolean;
+    isPR: boolean;
+  } | null;
+  points: ProgressExercisePointDto[];
+}
+
+export interface MuscleRecoveryDto {
+  muscleGroup: MuscleGroupCode;
+  status: MuscleRecoveryStatus;
+  hardSetsLast72h: number;
+  hoursSinceLastHardSet: number | null;
+  lastTrainedAt: string | null;
+  freshness: ProgressFreshness;
+  timestampSource: TimestampSource;
+}
+
+export interface ProgressSummaryResponseDto {
+  from: string;
+  to: string;
+  asOf: string;
+  freshness: ProgressFreshness;
+  hasUnmappedWorkouts: boolean;
+  exerciseSeries: ProgressExerciseSeriesDto[];
+  recoveryHeatmap: MuscleRecoveryDto[];
+}
+
+// ===== UC18 — Kế hoạch tập cá nhân hóa bằng AI =====
+export type TrainingGoal = "MUSCLE_GAIN" | "FAT_LOSS" | "FITNESS";
+export type WeekdayCode = "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN";
+export type HealthDisclosureStatus = "ANSWERED_NONE" | "HAS_LIMITATIONS" | "NOT_ANSWERED";
+export type HealthLimitationCode =
+  | "KNEE_PAIN"
+  | "LOWER_BACK_PAIN"
+  | "SHOULDER_PAIN"
+  | "WRIST_PAIN"
+  | "HYPERTENSION"
+  | "CARDIO_RESTRICTION"
+  | "POST_SURGERY";
+
+export interface TrainingPlanPreviewRequest {
+  requestId: string;
+  goal: TrainingGoal;
+  daysPerWeek: number;
+  availableDays: WeekdayCode[];
+  sessionMinutes: 45 | 60;
+  equipmentCodes: ExerciseEquipmentCode[];
+  healthDisclosure: {
+    status: HealthDisclosureStatus;
+    limitationCodes?: HealthLimitationCode[];
+  };
+}
+
+export interface TrainingPlanDayExerciseDto {
+  exerciseId: string;
+  exerciseName: string;
+  primaryMuscle: MuscleGroupCode;
+  equipmentCode: ExerciseEquipmentCode;
+  sets: number;
+  reps: string;
+  restSeconds: number;
+  notes?: string;
+}
+
+export interface TrainingPlanDayDto {
+  dayOfWeek: WeekdayCode;
+  focus: string;
+  estimatedMinutes: number;
+  exercises: TrainingPlanDayExerciseDto[];
+}
+
+export type TrainingPlanDraftStatus = "READY" | "APPLIED" | "EXPIRED";
+
+export interface TrainingPlanDraftDto {
+  draftId: string;
+  version: number;
+  status: TrainingPlanDraftStatus;
+  goal: TrainingGoal;
+  daysPerWeek: number;
+  availableDays: WeekdayCode[];
+  sessionMinutes: 45 | 60;
+  equipmentCodes: ExerciseEquipmentCode[];
+  healthDisclosure: {
+    status: HealthDisclosureStatus;
+    limitationCodes: HealthLimitationCode[];
+  };
+  days: TrainingPlanDayDto[];
+  validationWarnings: string[];
+  generatedAt: string;
+  expiresAt: string;
+}
+
+export interface ApplyTrainingPlanRequest {
+  requestId: string;
+  expectedVersion: number;
+}
+
+export interface TrainingPlanDto {
+  id: string;
+  draftId: string;
+  version: number;
+  goal: TrainingGoal;
+  daysPerWeek: number;
+  availableDays: WeekdayCode[];
+  sessionMinutes: 45 | 60;
+  days: TrainingPlanDayDto[];
+  validationWarnings: string[];
+  appliedAt: string;
+}
+
+export interface CurrentTrainingPlanResponse {
+  plan: TrainingPlanDto | null;
+}
+
+// ===== UC19 — Trợ lý tập luyện & đổi bài =====
+export interface AiChatRequest {
+  requestId: string;
+  conversationId?: string | null;
+  message: string;
+}
+
+export interface AiChatResponse {
+  conversationId: string;
+  answer: string;
+  safetyNotice: string | null;
+  referencedExerciseIds: string[];
+  generatedAt: string;
+}
+
+export type SwapReason =
+  | "EQUIPMENT_OCCUPIED"
+  | "EQUIPMENT_BROKEN"
+  | "DISCOMFORT"
+  | "PREFERENCE";
+
+export interface SwapSuggestionsRequest {
+  requestId: string;
+  workoutSessionId: string;
+  workoutExerciseId: string;
+  reason: SwapReason;
+  occupiedEquipmentIds?: string[];
+  discomfortReported?: boolean;
+  limitationCodes?: HealthLimitationCode[];
+}
+
+export interface SwapSuggestionOptionDto {
+  exerciseId: string;
+  exerciseName: string;
+  primaryMuscle: MuscleGroupCode;
+  movementPattern: MovementPatternCode;
+  equipmentCode: ExerciseEquipmentCode;
+  rationale: string;
+  equipmentAvailabilityNote: string;
+}
+
+export interface SwapSuggestionsResponse {
+  suggestionId: string;
+  workoutSessionId: string;
+  workoutExerciseId: string;
+  expiresAt: string;
+  options: SwapSuggestionOptionDto[];
+}
+
+export interface ReplaceWorkoutExerciseRequest {
+  requestId: string;
+  suggestionId: string;
+  replacementExerciseId: string;
+  expectedSessionUpdatedAt: string;
+}
+
+export interface ReplaceWorkoutExerciseResponse {
+  session: WorkoutSessionDto;
+  replacedWorkoutExerciseId: string;
+  previousExerciseName: string;
+  newExerciseId: string;
+  newExerciseName: string;
+}
+
+export type Pa5ErrorCode =
+  | "VALIDATION_ERROR"
+  | "ROLE_FORBIDDEN"
+  | "FORBIDDEN"
+  | "MEMBER_PROFILE_NOT_FOUND"
+  | "EXERCISE_NOT_FOUND"
+  | "WORKOUT_NOT_FOUND"
+  | "WORKOUT_EXERCISE_NOT_FOUND"
+  | "DRAFT_NOT_FOUND"
+  | "DRAFT_EXPIRED"
+  | "DRAFT_ALREADY_APPLIED"
+  | "DRAFT_VERSION_CONFLICT"
+  | "CONVERSATION_NOT_FOUND"
+  | "CONVERSATION_EXPIRED"
+  | "SUGGESTION_NOT_FOUND"
+  | "SUGGESTION_EXPIRED"
+  | "SUGGESTION_MISMATCH"
+  | "SUGGESTION_ALREADY_CONSUMED"
+  | "SESSION_NOT_MODIFIABLE"
+  | "SESSION_CHANGED"
+  | "EXERCISE_ALREADY_COMPLETED"
+  | "DUPLICATE_EXERCISE_IN_SESSION"
+  | "IDEMPOTENCY_KEY_REUSED"
+  | "AI_UNAVAILABLE"
+  | "AI_RATE_LIMITED"
+  | "AI_OUTPUT_REJECTED"
+  | "SAFETY_REVIEW_REQUIRED"
+  | "NO_SAFE_ALTERNATIVE";
