@@ -17,6 +17,30 @@ if (
   );
 }
 const env = { ...process.env, DATABASE_URL: url, DIRECT_URL: url };
+const selected = process.argv.slice(2);
+const testFiles = [
+  "test/database.test.ts",
+  "test/members.test.ts",
+  "test/auth-registration.test.ts",
+  "test/check-ins.test.ts",
+  "test/sales.test.ts",
+  "test/packages-memberships.test.ts",
+  "test/equipments.test.ts",
+  "test/workouts-rules.test.ts",
+  "test/workouts.test.ts",
+  "test/trainers.test.ts",
+  "test/working-slots.test.ts",
+  "src/trainers/__tests__/trainers.service.spec.ts",
+  "test/notifications-rules.test.ts",
+  "test/notifications.test.ts",
+  "src/workouts/__tests__/workouts.service.spec.ts",
+  "test/pt-bookings-rules.test.ts",
+  "test/pt-bookings.test.ts",
+  "test/pa5-backend.test.ts",
+  "test/pa5-acceptance.test.ts",
+];
+if (selected.some((name) => !testFiles.includes(name)))
+  throw new Error("Select only known database test files.");
 for (const args of [
   [resolve(root, "node_modules/prisma/build/index.js"), "migrate", "deploy"],
   [
@@ -24,23 +48,7 @@ for (const args of [
     "tsx",
     "--test",
     "--test-concurrency=1",
-    "test/database.test.ts",
-    "test/members.test.ts",
-    "test/auth-registration.test.ts",
-    "test/check-ins.test.ts",
-    "test/sales.test.ts",
-    "test/packages-memberships.test.ts",
-    "test/equipments.test.ts",
-    "test/workouts-rules.test.ts",
-    "test/workouts.test.ts",
-    "test/trainers.test.ts",
-    "test/working-slots.test.ts",
-    "src/trainers/__tests__/trainers.service.spec.ts",
-    "test/notifications-rules.test.ts",
-    "test/notifications.test.ts",
-    "src/workouts/__tests__/workouts.service.spec.ts",
-    "test/pt-bookings-rules.test.ts",
-    "test/pt-bookings.test.ts",
+    ...(selected.length ? selected : testFiles),
   ],
 ]) {
   const result = spawnSync(process.execPath, args, {

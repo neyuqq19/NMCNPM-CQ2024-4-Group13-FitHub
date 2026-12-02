@@ -1,0 +1,109 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "127.0.0.1:55439"
+
+22 migrations found in prisma/migrations
+
+Applying migration `202611060001_initial`
+Applying migration `202611060002_integrity`
+Applying migration `202611070001_member_audit_reason`
+Applying migration `202611070002_member_code_sequence`
+Applying migration `202611070003_email_verification`
+Applying migration `202611070004_check_in`
+Applying migration `202611070005_access_window_snapshot`
+Applying migration `202611080001_sales_codes`
+Applying migration `202611110001_trainer_profiles`
+Applying migration `202611110002_working_slots`
+Applying migration `202611110003_trainer_work_status`
+Applying migration `202611120001_uc05_packages_freeze`
+Applying migration `202611120001_workout_log`
+Applying migration `202611120002_notifications`
+Applying migration `202611120002_uc10_equipments`
+Applying migration `202611130001_uc05_freeze_lifecycle_fix`
+Applying migration `20261113164641_uc15_payments`
+Applying migration `20261114000001_uc15_failed_status`
+Applying migration `20261114000002_uc15_payment_alignment`
+Applying migration `20261115000001_uc08_appointments`
+Applying migration `202612020001_scrum114_backend`
+Applying migration `202612020002_pa5_report_indexes`
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.19.3 -> 8.0.0-rc.36                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202611060001_initial/
+    └─ migration.sql
+  └─ 202611060002_integrity/
+    └─ migration.sql
+  └─ 202611070001_member_audit_reason/
+    └─ migration.sql
+  └─ 202611070002_member_code_sequence/
+    └─ migration.sql
+  └─ 202611070003_email_verification/
+    └─ migration.sql
+  └─ 202611070004_check_in/
+    └─ migration.sql
+  └─ 202611070005_access_window_snapshot/
+    └─ migration.sql
+  └─ 202611080001_sales_codes/
+    └─ migration.sql
+  └─ 202611110001_trainer_profiles/
+    └─ migration.sql
+  └─ 202611110002_working_slots/
+    └─ migration.sql
+  └─ 202611110003_trainer_work_status/
+    └─ migration.sql
+  └─ 202611120001_uc05_packages_freeze/
+    └─ migration.sql
+  └─ 202611120001_workout_log/
+    └─ migration.sql
+  └─ 202611120002_notifications/
+    └─ migration.sql
+  └─ 202611120002_uc10_equipments/
+    └─ migration.sql
+  └─ 202611130001_uc05_freeze_lifecycle_fix/
+    └─ migration.sql
+  └─ 20261113164641_uc15_payments/
+    └─ migration.sql
+  └─ 20261114000001_uc15_failed_status/
+    └─ migration.sql
+  └─ 20261114000002_uc15_payment_alignment/
+    └─ migration.sql
+  └─ 20261115000001_uc08_appointments/
+    └─ migration.sql
+  └─ 202612020001_scrum114_backend/
+    └─ migration.sql
+  └─ 202612020002_pa5_report_indexes/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+✔ UC09: ownership, ended-time guard, signed QR, atomic completion and stable idempotency (1044.0078ms)
+✔ UC09: renewal revokes old challenge; expiry boundary and cross-appointment payloads fail (109.7739ms)
+✔ UC09: different concurrent request IDs / NO_SHOW race have exactly one terminal transition (126.4139ms)
+✔ UC09: transaction rollback preserves challenge/appointment when accrual write fails (99.0927ms)
+✔ UC11: safe lookup and real private image storage enforce identity/MIME/expiry (179.8697ms)
+✔ UC11: expired worker leases recover, concurrent workers claim each event once, and inbox survives (50.3464ms)
+✔ UC11: atomic create, duplicate replay, attachments, ownership and Admin UC10 resolution (268.611ms)
+✔ UC11: competing reporters / bad attachments rollback without duplicate history (78.7904ms)
+✔ UC11: rate limit is persistent and outbox failures do not roll back incidents (232.5312ms)
+✔ UC17: VN date boundaries, all-history first purchase, test exclusions and honest unavailable metrics (160.3346ms)
+✔ UC11: three-image cap and reused upload rollback supplements; legacy incident is still readable (156.5287ms)
+✔ UC09: different config affects new accruals only; expired QR stays rejected after service restart (98.4035ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7220.2788
+Clean-cluster migration and PA5 tests passed. No existing DB was reset.
