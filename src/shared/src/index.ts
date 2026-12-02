@@ -840,3 +840,4 @@ export interface AppointmentActionResponse {
   ptSessionOutcome: PtSessionOutcome | null;
   ptAvailable: number;
 }
+export * from "./pa5";

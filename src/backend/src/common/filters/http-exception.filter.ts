@@ -35,7 +35,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       message = Array.isArray(respObj.message)
         ? respObj.message.join("; ")
         : respObj.message || message;
-      code = respObj.code || code;
+      code = respObj.code || (status === 400 && Array.isArray(respObj.message) ? "VALIDATION_ERROR" : code);
     }
 
     response.status(status).json({

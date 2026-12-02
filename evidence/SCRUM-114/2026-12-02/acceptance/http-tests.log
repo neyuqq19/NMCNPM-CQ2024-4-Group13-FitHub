@@ -1,0 +1,29 @@
+
+> fithub@0.1.0 test:acceptance:pa5
+> npm run build -w @fithub/contracts && node scripts/test-database.mjs test/pa5-acceptance.test.ts
+
+
+> @fithub/contracts@0.1.0 build
+> tsc
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "127.0.0.1:55432"
+
+22 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+✔ Acceptance HTTP: every PA5 read/write route enforces session and report capability (1566.7048ms)
+✔ Acceptance HTTP: real trainer/member completion, durable replay and revoked login (592.3606ms)
+✔ Acceptance HTTP: incident lifecycle, binary owner-only upload and sanitized input (365.3173ms)
+✔ Acceptance HTTP: month/year boundaries, Decimal money and zero versus unavailable (110.2845ms)
+✔ Acceptance worker: each event gets a fresh 60s lease after a slow previous delivery (256.5338ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10515.3668

@@ -24,6 +24,8 @@
     "db:status": "npm run db:status -w @fithub/api",
     "db:studio": "npm run db:studio -w @fithub/api",
     "db:test": "node scripts/test-database.mjs",
+    "test:pa5": "npm run build -w @fithub/contracts && node scripts/test-database.mjs test/pa5-backend.test.ts",
+    "test:acceptance:pa5": "npm run build -w @fithub/contracts && node scripts/test-database.mjs test/pa5-acceptance.test.ts",
     "db:local": "node scripts/local-postgres.mjs",
     "test": "npm run build -w @fithub/contracts && npm run test -w @fithub/api",
     "test:e2e": "node scripts/test-e2e.mjs",
