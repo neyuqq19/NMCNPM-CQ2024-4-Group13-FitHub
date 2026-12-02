@@ -41,6 +41,8 @@ for (const args of [
     "src/workouts/__tests__/workouts.service.spec.ts",
     "test/pt-bookings-rules.test.ts",
     "test/pt-bookings.test.ts",
+    "test/uc12-uc14-uc18-uc19-rules.test.ts",
+    "test/uc12-uc14-uc18-uc19.test.ts",
   ],
 ]) {
   const result = spawnSync(process.execPath, args, {

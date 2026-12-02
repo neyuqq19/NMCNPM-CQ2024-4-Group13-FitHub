@@ -142,3 +142,34 @@ Lịch sử dụng ngày và giờ của phòng tập (Asia/Ho_Chi_Minh). Mỗi 
 | GET | `/api/trainers/:id/available-slots?date=YYYY-MM-DD` | Mọi tài khoản đăng nhập được tra cứu. Trả mảng ca OPEN chưa bắt đầu của PT đang ACTIVE, theo thứ tự giờ bắt đầu. |
 
 Khung đăng ký 06:00–22:00, thời lượng ca 60 phút và đệm tối thiểu 15 phút. `400 RANGE_TOO_SHORT` khi dải giờ dưới 60 phút, `409 SLOT_OVERLAP` khi trùng giờ hoặc thiếu đệm. Báo bận, mở lại hoặc xóa ca còn dưới 24 giờ trả `400 NOTICE_TOO_LATE`. Ca BOOKED trả `409 SLOT_ALREADY_BOOKED` và phải xử lý lịch hẹn qua UC08. Đọc danh sách ca trống không giữ chỗ.
+
+### UC12 — Thư viện bài tập chuẩn hóa
+
+| Phương thức | Đường dẫn | Quyền & Mô tả |
+| --- | --- | --- |
+| GET | `/api/exercises/filters` | `MEMBER`, `TRAINER`. Trả danh sách enum chuẩn (`muscleGroups`, `movementPatterns`, `equipmentCodes`). |
+| GET | `/api/exercises` | `MEMBER`, `TRAINER`. Hỗ trợ `q`, `muscle`, `equipment`, `movement`, `page` (mặc định 1), `pageSize` (mặc định 20, tối đa 100). Chỉ trả bài `ACTIVE`. |
+| GET | `/api/exercises/:id` | `MEMBER`, `TRAINER`. Chi tiết bài tập, media tùy chọn, `equipmentStatus` (không lộ `qrCodePayload`). Trả `404 EXERCISE_NOT_FOUND` nếu thiếu hoặc `ARCHIVED`. |
+| GET | `/api/exercises/:id/history` | `MEMBER` only (`TRAINER` nhận `403 ROLE_FORBIDDEN`). Lịch sử tập cá nhân gắn `exerciseId`, trả `[]` nếu rỗng. |
+
+### UC14 — Tiến độ, PR và phục hồi
+
+| Phương thức | Đường dẫn | Quyền & Mô tả |
+| --- | --- | --- |
+| GET | `/api/progress/my` | `MEMBER` only (`Cache-Control: no-store`). Query `from=YYYY-MM-DD&to=YYYY-MM-DD`. Trả chuỗi 1RM/PR theo `exerciseId` và `recoveryHeatmap` 72h (`RED < 48h`, `YELLOW 48–72h`, `GREEN >= 72h`, loại hiệp `W`, chỉ tính buổi `COMPLETED` và bài `isCompleted = true`). Log cũ không có `performedAt` trả `timestampSource: "DATE_ONLY"`, `freshness: "STALE"`, `status: "NO_DATA"`. |
+
+### UC18 — Kế hoạch tập cá nhân hóa bằng AI
+
+| Phương thức | Đường dẫn | Quyền & Mô tả |
+| --- | --- | --- |
+| POST | `/api/ai/training-plans/preview` | `MEMBER`. Validate khảo sát, gọi AI qua `AI_PROVIDER`, kiểm định theo catalog UC12, lưu `TrainingPlanDraft` (TTL 24h, idempotent theo `requestId`). Lỗi: `400 VALIDATION_ERROR`, `409 IDEMPOTENCY_KEY_REUSED`, `422 SAFETY_REVIEW_REQUIRED` / `AI_OUTPUT_REJECTED`, `503 AI_UNAVAILABLE`. |
+| POST | `/api/ai/training-plans/:draftId/apply` | `MEMBER` owner. Gửi `{ requestId, expectedVersion }`. Transaction atomic kiểm tra owner, expiry, version (`409 DRAFT_VERSION_CONFLICT` nếu có bản nháp mới hơn) và đánh dấu `TrainingPlan` hiện hành. |
+| GET | `/api/ai/training-plans/my/current` | `MEMBER`. Trả `{ plan }` hoặc `{ plan: null }`. |
+
+### UC19 — Trợ lý tập luyện & Đổi bài
+
+| Phương thức | Đường dẫn | Quyền & Mô tả |
+| --- | --- | --- |
+| POST | `/api/ai/exercise-assistant/chat` | `MEMBER`. Hỏi đáp kỹ thuật dựa trên catalog UC12, chặn truy vấn đau cấp tính (`422 SAFETY_REVIEW_REQUIRED`), không sửa DB nghiệp vụ. |
+| POST | `/api/ai/exercise-assistant/swap-suggestions` | `MEMBER`. Chỉ cho buổi `IN_PROGRESS` và bài `isCompleted = false` có `exerciseId`. Gợi ý tối đa 3 bài từ catalog UC12 (trừ thiết bị bận/hỏng). |
+| POST | `/api/workouts/:sessionId/exercises/:workoutExerciseId/replace` | `MEMBER`. Gửi `{ requestId, suggestionId, replacementExerciseId, expectedSessionUpdatedAt }`. Cập nhật atomic không xóa hiệp đã tập/PR; sai version trả `409 SESSION_CHANGED`, trùng `requestId` khác payload trả `409 IDEMPOTENCY_KEY_REUSED`. |
