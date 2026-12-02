@@ -14,17 +14,18 @@ import {
 } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import type {
-  ExerciseEquipmentInstanceDto,
-  ExerciseSummaryDto,
+  Pa5FrontendProposed,
   PersonalRecordDto,
-  ReplaceWorkoutExerciseRequest,
-  SwapOptionDto,
-  SwapReason,
-  SwapSuggestionsRequest,
   WorkoutHistoryResponse,
   WorkoutSessionDto,
   WorkoutSetType,
 } from "@fithub/contracts";
+type ExerciseEquipmentInstanceDto = Pa5FrontendProposed.ExerciseEquipmentInstanceDto;
+type ExerciseSummaryDto = Pa5FrontendProposed.ExerciseSummaryDto;
+type ReplaceWorkoutExerciseRequest = Pa5FrontendProposed.ReplaceWorkoutExerciseRequest;
+type SwapOptionDto = Pa5FrontendProposed.SwapOptionDto;
+type SwapReason = Pa5FrontendProposed.SwapReason;
+type SwapSuggestionsRequest = Pa5FrontendProposed.SwapSuggestionsRequest;
 import {
   deleteWorkout,
   getExerciseDetail,
@@ -242,7 +243,7 @@ export function WorkoutLogPanel({
   const [discomfortReported, setDiscomfortReported] = useState(false);
   const [equipmentInstances, setEquipmentInstances] = useState<ExerciseEquipmentInstanceDto[]>([]);
   const [occupiedEquipmentIds, setOccupiedEquipmentIds] = useState<string[]>([]);
-  const [swapResponse, setSwapResponse] = useState<import("@fithub/contracts").SwapSuggestionsResponse | null>(null);
+  const [swapResponse, setSwapResponse] = useState<Pa5FrontendProposed.SwapSuggestionsResponse | null>(null);
   const [selectedSwap, setSelectedSwap] = useState<SwapOptionDto | null>(null);
   const [confirmSwapOpen, setConfirmSwapOpen] = useState(false);
   const [swapBusy, setSwapBusy] = useState(false);

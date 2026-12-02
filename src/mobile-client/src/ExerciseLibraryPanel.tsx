@@ -12,14 +12,13 @@ import {
 } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { useVideoPlayer, VideoView } from "expo-video";
-import type {
-  ExerciseCodeLabel,
-  ExerciseDetailDto,
-  ExerciseFilterOptionsDto,
-  ExerciseMediaDto,
-  ExercisePageDto,
-  ExerciseSummaryDto,
-} from "@fithub/contracts";
+import type { Pa5FrontendProposed } from "@fithub/contracts";
+type ExerciseCodeLabel = Pa5FrontendProposed.ExerciseCodeLabel;
+type ExerciseDetailDto = Pa5FrontendProposed.ExerciseDetailDto;
+type ExerciseFilterOptionsDto = Pa5FrontendProposed.ExerciseFilterOptionsDto;
+type ExerciseMediaDto = Pa5FrontendProposed.ExerciseMediaDto;
+type ExercisePageDto = Pa5FrontendProposed.ExercisePageDto;
+type ExerciseSummaryDto = Pa5FrontendProposed.ExerciseSummaryDto;
 import { getExerciseDetail, getExerciseFilters, getExercises, MobileApiError } from "./api";
 import { MobileBackHeader } from "./MobileBackHeader";
 import { formatDateTimeVN } from "./dateFormat";

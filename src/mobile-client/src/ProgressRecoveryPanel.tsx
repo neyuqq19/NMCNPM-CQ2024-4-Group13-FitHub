@@ -11,15 +11,14 @@ import {
   View,
 } from "react-native";
 import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
-import type {
-  ExerciseProgressDto,
-  ExerciseProgressPointDto,
-  MemberProgressResponse,
-  RecoveryState,
-  ActivityLevel,
-  BodyMetricsDto,
-  UpdateBodyMetricsRequest,
-} from "@fithub/contracts";
+import type { Pa5FrontendProposed } from "@fithub/contracts";
+type ExerciseProgressDto = Pa5FrontendProposed.ExerciseProgressDto;
+type ExerciseProgressPointDto = Pa5FrontendProposed.ExerciseProgressPointDto;
+type MemberProgressResponse = Pa5FrontendProposed.MemberProgressResponse;
+type RecoveryState = Pa5FrontendProposed.RecoveryState;
+type ActivityLevel = Pa5FrontendProposed.ActivityLevel;
+type BodyMetricsDto = Pa5FrontendProposed.BodyMetricsDto;
+type UpdateBodyMetricsRequest = Pa5FrontendProposed.UpdateBodyMetricsRequest;
 import { MobileApiError, getMyProgress, updateMyBodyMetrics } from "./api";
 import { MobileBackHeader } from "./MobileBackHeader";
 import { formatDateTimeVN } from "./dateFormat";

@@ -1,0 +1,265 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+} from "@nestjs/common";
+import type {
+  MuscleGroupCode,
+  ProgressExerciseSeriesDto,
+  ProgressSummaryResponseDto,
+  WorkoutSetType,
+} from "@fithub/contracts";
+import { PrismaService } from "../../database/prisma.service";
+import { AuthService } from "../auth/auth.service";
+import { todayInGym } from "../workouts/workouts.validation";
+import {
+  buildExerciseProgressPoints,
+  computeRecoveryHeatmap,
+  type ProgressSessionInput,
+} from "./progress.rules";
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidIsoDate(s: string): boolean {
+  if (!DATE_RE.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
+function addDays(dateStr: string, delta: number): string {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + delta);
+  return d.toISOString().slice(0, 10);
+}
+
+@Injectable()
+export class ProgressService {
+  constructor(
+    @Inject(PrismaService) private readonly db: PrismaService,
+    @Inject(AuthService) private readonly auth: AuthService,
+  ) {}
+
+  now() {
+    return new Date();
+  }
+
+  private async requireMemberProfile(header?: string) {
+    const user = await this.auth.validateSession(header);
+    if (user.role !== "MEMBER") {
+      throw new ForbiddenException({
+        code: "ROLE_FORBIDDEN",
+        message: "Chỉ hội viên mới có thể xem tiến độ và phục hồi cá nhân.",
+      });
+    }
+    const profile = await this.db.memberProfile.findUnique({
+      where: { userId: user.id },
+      select: { id: true },
+    });
+    if (!profile) {
+      throw new ForbiddenException({
+        code: "MEMBER_PROFILE_NOT_FOUND",
+        message: "Tài khoản chưa có hồ sơ hội viên.",
+      });
+    }
+    return profile.id;
+  }
+
+  async getMyProgress(
+    header: string | undefined,
+    query: Record<string, string | undefined> = {},
+  ): Promise<ProgressSummaryResponseDto> {
+    const memberId = await this.requireMemberProfile(header);
+    const currentNow = this.now();
+    const today = todayInGym(currentNow);
+
+    const to = query.to ?? today;
+    const from = query.from ?? addDays(to, -29);
+
+    const errors: Record<string, string> = {};
+    if (!isValidIsoDate(from)) errors.from = "Ngày bắt đầu không hợp lệ (YYYY-MM-DD).";
+    if (!isValidIsoDate(to)) errors.to = "Ngày kết thúc không hợp lệ (YYYY-MM-DD).";
+    if (!errors.from && !errors.to && from > to) {
+      errors.from = "Ngày bắt đầu không được lớn hơn ngày kết thúc.";
+    }
+    if (Object.keys(errors).length) {
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Khoảng thời gian thống kê không hợp lệ.",
+        fieldErrors: errors,
+      });
+    }
+
+    const fromDate = new Date(`${from}T00:00:00Z`);
+    const toDate = new Date(`${to}T00:00:00Z`);
+
+    const [rangeSessions, recoveryWindowSessions, records] = await Promise.all([
+      this.db.workoutSession.findMany({
+        where: {
+          memberId,
+          status: "COMPLETED",
+          performedOn: { gte: fromDate, lte: toDate },
+        },
+        include: {
+          exercises: {
+            where: { isCompleted: true },
+            include: {
+              exercise: { select: { id: true, name: true, primaryMuscle: true } },
+              sets: { orderBy: { setNumber: "asc" } },
+            },
+          },
+        },
+        orderBy: [{ performedOn: "asc" }, { createdAt: "asc" }],
+      }),
+      this.db.workoutSession.findMany({
+        where: {
+          memberId,
+          status: "COMPLETED",
+          performedOn: { gte: new Date(`${addDays(today, -30)}T00:00:00Z`) },
+        },
+        include: {
+          exercises: {
+            where: { isCompleted: true },
+            include: {
+              exercise: { select: { id: true, name: true, primaryMuscle: true } },
+              sets: { orderBy: { setNumber: "asc" } },
+            },
+          },
+        },
+      }),
+      this.db.personalRecord.findMany({
+        where: { memberId, exerciseId: { not: null } },
+      }),
+    ]);
+
+    const recordByExerciseId = new Map(
+      records.filter((r) => r.exerciseId).map((r) => [r.exerciseId!, r]),
+    );
+
+    const groupedByExercise = new Map<
+      string,
+      {
+        exerciseName: string;
+        primaryMuscle: MuscleGroupCode;
+        sessions: {
+          sessionId: string;
+          performedOn: string;
+          performedAt: Date | null;
+          sets: { setType: WorkoutSetType; reps: number; weightKg: number }[];
+        }[];
+      }
+    >();
+
+    let hasUnmappedInRange = false;
+
+    for (const s of rangeSessions) {
+      const performedOn = s.performedOn.toISOString().slice(0, 10);
+      for (const ex of s.exercises) {
+        if (!ex.exerciseId || !ex.exercise) {
+          hasUnmappedInRange = true;
+          continue;
+        }
+        let entry = groupedByExercise.get(ex.exerciseId);
+        if (!entry) {
+          entry = {
+            exerciseName: ex.exercise.name,
+            primaryMuscle: ex.exercise.primaryMuscle as MuscleGroupCode,
+            sessions: [],
+          };
+          groupedByExercise.set(ex.exerciseId, entry);
+        }
+        entry.sessions.push({
+          sessionId: s.id,
+          performedOn,
+          performedAt: s.performedAt,
+          sets: ex.sets.map((st) => ({
+            setType: st.setType as WorkoutSetType,
+            reps: st.reps,
+            weightKg: Number(st.weightKg),
+          })),
+        });
+      }
+    }
+
+    const exerciseIdsInRange = [...groupedByExercise.keys()];
+    const priorBestMap = new Map<string, number>();
+    if (exerciseIdsInRange.length > 0) {
+      const priorExercises = await this.db.workoutExercise.findMany({
+        where: {
+          exerciseId: { in: exerciseIdsInRange },
+          isCompleted: true,
+          session: { memberId, status: "COMPLETED", performedOn: { lt: fromDate } },
+        },
+        select: {
+          exerciseId: true,
+          sets: { select: { estimated1RM: true } },
+        },
+      });
+      for (const pe of priorExercises) {
+        if (!pe.exerciseId) continue;
+        for (const st of pe.sets) {
+          if (st.estimated1RM === null) continue;
+          const val = Number(st.estimated1RM);
+          const cur = priorBestMap.get(pe.exerciseId);
+          if (cur === undefined || val > cur) priorBestMap.set(pe.exerciseId, val);
+        }
+      }
+    }
+
+    const exerciseSeries: ProgressExerciseSeriesDto[] = [];
+    for (const [exerciseId, data] of groupedByExercise.entries()) {
+      const rec = recordByExerciseId.get(exerciseId);
+      exerciseSeries.push({
+        exerciseId,
+        exerciseName: data.exerciseName,
+        primaryMuscle: data.primaryMuscle,
+        currentRecord: rec
+          ? {
+              oneRepMax: Number(rec.oneRepMax),
+              weightKg: Number(rec.weightKg),
+              reps: rec.reps,
+              achievedOn: rec.achievedOn.toISOString().slice(0, 10),
+              isBaseline: rec.isBaseline,
+              isPR: !rec.isBaseline,
+            }
+          : null,
+        points: buildExerciseProgressPoints(
+          data.sessions,
+          priorBestMap.get(exerciseId) ?? null,
+        ),
+      });
+    }
+
+    const recoveryInputs: ProgressSessionInput[] = recoveryWindowSessions.map((s) => ({
+      sessionId: s.id,
+      performedOn: s.performedOn.toISOString().slice(0, 10),
+      performedAt: s.performedAt,
+      exercises: s.exercises.map((ex) => ({
+        exerciseId: ex.exerciseId,
+        exerciseName: ex.exerciseName,
+        primaryMuscle: (ex.exercise?.primaryMuscle as MuscleGroupCode) ?? null,
+        isCompleted: ex.isCompleted,
+        sets: ex.sets.map((st) => ({
+          setType: st.setType as WorkoutSetType,
+          reps: st.reps,
+          weightKg: Number(st.weightKg),
+        })),
+      })),
+    }));
+
+    const recovery = computeRecoveryHeatmap(recoveryInputs, currentNow);
+
+    return {
+      from,
+      to,
+      asOf: currentNow.toISOString(),
+      freshness:
+        rangeSessions.length === 0 && recovery.freshness === "NO_DATA"
+          ? "NO_DATA"
+          : recovery.freshness,
+      hasUnmappedWorkouts: hasUnmappedInRange || recovery.hasUnmapped,
+      exerciseSeries,
+      recoveryHeatmap: recovery.heatmap,
+    };
+  }
+}

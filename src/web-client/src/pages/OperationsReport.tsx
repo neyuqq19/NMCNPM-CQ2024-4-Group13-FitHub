@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import type { CurrentUser, OperationsReportBucket, OperationsReportDto } from "@fithub/contracts";
+import type { CurrentUser, Pa5FrontendProposed } from "@fithub/contracts";
+type OperationsReportBucket = Pa5FrontendProposed.OperationsReportBucket;
+type OperationsReportDto = Pa5FrontendProposed.OperationsReportDto;
 import { ApiError, getOperationsReport } from "../services/api.service";
 import { Notice, PageHeading } from "../components";
 import "./OperationsReport.css";
