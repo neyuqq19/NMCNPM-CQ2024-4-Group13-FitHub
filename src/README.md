@@ -47,5 +47,6 @@ API/database tests và Playwright chỉ nhận database local tên `fithub_test`
 - [Hợp đồng API](docs/API_SPECIFICATION.md)
 - [Kết quả kiểm thử UC04](docs/UC04-TEST-REPORT.md)
 - [Database](docs/DATABASE.md)
+- [SCRUM-114: backend UC09/UC11/UC17, migration và fixture](docs/SCRUM-114-BACKEND.md)
 
 Các thao tác sửa hồ sơ không đổi liên hệ đăng nhập, trạng thái tài khoản hay quyền gói. Tài khoản tạo tại quầy cần quy trình xác minh riêng; ngừng sử dụng bảo toàn lịch sử và chưa có chức năng khôi phục trong đợt này.

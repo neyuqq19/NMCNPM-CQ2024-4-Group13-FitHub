@@ -10,6 +10,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed:pa5": "tsx prisma/seed-pa5.ts",
     "test": "node ../scripts/test-database.mjs",
     "db:status": "prisma migrate status",
     "db:studio": "prisma studio --browser none --hostname 127.0.0.1 --port 5555"

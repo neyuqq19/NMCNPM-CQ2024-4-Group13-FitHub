@@ -89,6 +89,9 @@ model User {
   notifications       Notification[]
   pushDevices         PushDevice[]
   verifiedAppointments Appointment[]      @relation("AppointmentVerifier")
+  apiRequests          ApiMutation[]
+  incidentImages       IncidentImage[]
+  incidentSupplements  IncidentSupplement[]
 }
 
 model Session {
@@ -140,8 +143,15 @@ model MemberProfile {
   memberships        Membership[]
   checkInQrs         CheckInQr[]
   checkIns           CheckInRecord[]
-  workoutSessions    WorkoutSession[]
-  personalRecords    PersonalRecord[]
+  workoutSessions       WorkoutSession[]
+  personalRecords       PersonalRecord[]
+  trainingPlanDrafts    TrainingPlanDraft[]
+  trainingPlans         TrainingPlan[]
+  aiConversations       AiConversation[]
+  swapSuggestions       ExerciseSwapSuggestion[]
+  exerciseReplacements  ExerciseReplacementLog[]
+
+  @@index([createdAt])
 }
 
 model Package {
@@ -310,6 +320,7 @@ model CheckInRecord {
   checkedInAt   DateTime           @db.Timestamptz(3)
 
   @@index([memberId, checkedInAt])
+  @@index([checkedInAt])
 }
 
 // ===== UC13 — Nhật ký tập luyện (SAD 4.9, UCSpec 3.4.4) =====
@@ -322,36 +333,49 @@ enum WorkoutSetType {
   F
 }
 
+enum WorkoutSessionStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
 model WorkoutSession {
-  id              String            @id @default(uuid()) @db.Uuid
-  memberId        String            @db.Uuid
-  member          MemberProfile     @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  id              String               @id @default(uuid()) @db.Uuid
+  memberId        String               @db.Uuid
+  member          MemberProfile        @relation(fields: [memberId], references: [id], onDelete: Restrict)
   title           String
   // Local gym calendar date (Asia/Ho_Chi_Minh).
-  performedOn     DateTime          @db.Date
+  performedOn     DateTime             @db.Date
+  // Exact completion/training timestamp for 48h/72h recovery calculation (UC14).
+  performedAt     DateTime?            @db.Timestamptz(3)
+  status          WorkoutSessionStatus @default(COMPLETED)
   durationMinutes Int?
   notes           String?
   // BR01: sum of reps * weightKg over every set in the session.
-  totalVolume     Decimal           @default(0) @db.Decimal(12, 2)
-  createdAt       DateTime          @default(now()) @db.Timestamptz(3)
-  updatedAt       DateTime          @updatedAt @db.Timestamptz(3)
+  totalVolume     Decimal              @default(0) @db.Decimal(12, 2)
+  createdAt       DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime             @updatedAt @db.Timestamptz(3)
   exercises       WorkoutExercise[]
 
   @@index([memberId, performedOn])
+  @@index([memberId, performedAt])
 }
 
 model WorkoutExercise {
   id           String         @id @default(uuid()) @db.Uuid
   sessionId    String         @db.Uuid
   session      WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exerciseId   String?        @db.Uuid
+  exercise     Exercise?      @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
   exerciseName String
   // Lower-cased, whitespace-collapsed name; records are matched on this key.
   exerciseKey  String
   orderIndex   Int
+  isCompleted  Boolean        @default(true)
   sets         WorkoutSet[]
 
   @@unique([sessionId, exerciseKey])
   @@index([exerciseKey])
+  @@index([exerciseId])
 }
 
 model WorkoutSet {
@@ -373,6 +397,8 @@ model PersonalRecord {
   id           String        @id @default(uuid()) @db.Uuid
   memberId     String        @db.Uuid
   member       MemberProfile @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  exerciseId   String?       @db.Uuid
+  exercise     Exercise?     @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
   exerciseName String
   exerciseKey  String
   oneRepMax    Decimal       @db.Decimal(8, 2)
@@ -387,6 +413,7 @@ model PersonalRecord {
   updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
 
   @@unique([memberId, exerciseKey])
+  @@index([memberId, exerciseId])
 }
 
 enum FreezeStatus {
@@ -418,6 +445,7 @@ enum TrainerWorkStatus {
 }
 
 model TrainerProfile {
+  commissions     CommissionAccrual[]
   workStatus      TrainerWorkStatus      @default(ACTIVE)
   workingSlots    WorkingSlot[]
   appointments    Appointment[]
@@ -517,6 +545,10 @@ model Equipment {
 }
 
 model EquipmentIncident {
+  incidentType   IncidentType?
+  images         IncidentImage[]
+  supplements    IncidentSupplement[]
+  noticeEvents   IncidentNotice[]
   id             String           @id @default(uuid()) @db.Uuid
   equipmentId    String           @db.Uuid
   equipment      Equipment        @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
@@ -697,6 +729,9 @@ enum PtSessionState {
 }
 
 model Appointment {
+  completedAt         DateTime?         @db.Timestamptz(3)
+  completionChallenges CompletionChallenge[]
+  commission          CommissionAccrual?
   id                  String            @id @default(uuid()) @db.Uuid
   code                String            @unique
   memberId            String            @db.Uuid
@@ -721,4 +756,296 @@ model Appointment {
   @@index([memberId, status])
   @@index([trainerId, status])
   @@index([slotId])
+}
+
+// SCRUM-114: additive PA5 data. Legacy incidents/completions are not backfilled.
+enum IncidentType {
+  DAMAGE
+  ELECTRICAL
+  NOISE
+  OTHER
+}
+
+model ApiMutation {
+  id          String   @id @default(uuid()) @db.Uuid
+  actorId     String   @db.Uuid
+  actor       User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action      String
+  requestId   String   @db.Uuid
+  fingerprint String
+  result      Json
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([actorId, action, requestId])
+  @@index([actorId, action, createdAt])
+}
+
+model CompletionChallenge {
+  id            String      @id @default(uuid()) @db.Uuid
+  appointmentId String      @db.Uuid
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  payloadHash   String      @unique
+  issuedAt      DateTime    @db.Timestamptz(3)
+  expiresAt     DateTime    @db.Timestamptz(3)
+  consumedAt    DateTime?   @db.Timestamptz(3)
+  revokedAt     DateTime?   @db.Timestamptz(3)
+
+  @@index([appointmentId, expiresAt])
+}
+
+model CommissionAccrual {
+  id            String         @id @default(uuid()) @db.Uuid
+  appointmentId String         @unique @db.Uuid
+  appointment   Appointment    @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  trainerId     String         @db.Uuid
+  trainer       TrainerProfile @relation(fields: [trainerId], references: [id], onDelete: Restrict)
+  amountVnd     Int
+  status        String         @default("ACCRUED")
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([trainerId, createdAt])
+}
+
+// Private binary storage: no public URLs, no object-storage credentials needed.
+model IncidentImage {
+  id           String             @id @default(uuid()) @db.Uuid
+  uploadedById String             @db.Uuid
+  uploadedBy   User               @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  incidentId   String?            @db.Uuid
+  incident     EquipmentIncident? @relation(fields: [incidentId], references: [id], onDelete: Restrict)
+  content      Bytes
+  contentHash  String
+  mimeType     String
+  sizeBytes    Int
+  expiresAt    DateTime           @db.Timestamptz(3)
+  createdAt    DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@index([uploadedById, createdAt])
+  @@index([incidentId])
+}
+
+model IncidentSupplement {
+  id           String            @id @default(uuid()) @db.Uuid
+  incidentId   String            @db.Uuid
+  incident     EquipmentIncident @relation(fields: [incidentId], references: [id], onDelete: Restrict)
+  reporterId   String            @db.Uuid
+  reporter     User              @relation(fields: [reporterId], references: [id], onDelete: Restrict)
+  description  String
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+
+  @@index([incidentId, createdAt])
+}
+
+// Durable admin inbox + outbox. A failed push never removes the incident/inbox.
+model IncidentNotice {
+  id           String            @id @default(uuid()) @db.Uuid
+  incidentId   String            @db.Uuid
+  incident     EquipmentIncident @relation(fields: [incidentId], references: [id], onDelete: Restrict)
+  kind         String
+  status       String            @default("PENDING")
+  attempts     Int               @default(0)
+  lastError    String?
+  leaseUntil   DateTime?          @db.Timestamptz(3)
+  createdAt    DateTime           @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+}
+
+// ===== UC12 — Thư viện bài tập chuẩn hóa =====
+
+enum ExerciseStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum MuscleGroupCode {
+  CHEST
+  BACK
+  SHOULDERS
+  BICEPS
+  TRICEPS
+  QUADS
+  HAMSTRINGS
+  GLUTES
+  CALVES
+  CORE
+  FULL_BODY
+}
+
+enum MovementPatternCode {
+  PUSH
+  PULL
+  HINGE
+  SQUAT
+  LUNGE
+  CARRY
+  CORE
+  CARDIO
+}
+
+enum ExerciseEquipmentCode {
+  BODYWEIGHT
+  BARBELL
+  DUMBBELL
+  KETTLEBELL
+  CABLE
+  MACHINE
+  BENCH
+  CARDIO_MACHINE
+  OTHER
+}
+
+enum ExerciseMediaType {
+  VIDEO
+  GIF
+  IMAGE
+}
+
+model Exercise {
+  id                String                 @id @default(uuid()) @db.Uuid
+  code              String                 @unique
+  name              String
+  normalizedName    String                 @unique
+  status            ExerciseStatus         @default(ACTIVE)
+  primaryMuscle     MuscleGroupCode
+  secondaryMuscles  MuscleGroupCode[]      @default([])
+  movementPattern   MovementPatternCode
+  equipmentCode     ExerciseEquipmentCode
+  equipmentCategory EquipmentCategory?
+  instructions      String[]               @default([])
+  safetyNotes       String[]               @default([])
+  commonMistakes    String[]               @default([])
+  contraindications String[]               @default([])
+  createdAt         DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime               @updatedAt @db.Timestamptz(3)
+  media             ExerciseMedia[]
+  workoutExercises  WorkoutExercise[]
+  personalRecords   PersonalRecord[]
+
+  @@index([status, primaryMuscle])
+  @@index([status, equipmentCode])
+  @@index([status, movementPattern])
+}
+
+model ExerciseMedia {
+  id           String            @id @default(uuid()) @db.Uuid
+  exerciseId   String            @db.Uuid
+  exercise     Exercise          @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  type         ExerciseMediaType
+  url          String
+  thumbnailUrl String?
+  sortOrder    Int               @default(0)
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+
+  @@index([exerciseId, sortOrder])
+}
+
+// ===== UC18 & UC19 — AI Training Plan & Exercise Assistant =====
+
+enum TrainingGoal {
+  MUSCLE_GAIN
+  FAT_LOSS
+  FITNESS
+}
+
+enum TrainingPlanDraftStatus {
+  READY
+  APPLIED
+  EXPIRED
+}
+
+model TrainingPlanDraft {
+  id                     String                  @id @default(uuid()) @db.Uuid
+  memberId               String                  @db.Uuid
+  member                 MemberProfile           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  requestId              String                  @db.Uuid
+  payloadHash            String
+  version                Int                     @default(1)
+  status                 TrainingPlanDraftStatus @default(READY)
+  goal                   TrainingGoal
+  daysPerWeek            Int
+  availableDays          String[]
+  sessionMinutes         Int
+  equipmentCodes         String[]
+  healthDisclosureStatus String
+  limitationCodes        String[]                @default([])
+  sanitizedDays          Json
+  validationWarnings     String[]                @default([])
+  applyRequestId         String?                 @db.Uuid
+  generatedAt            DateTime                @default(now()) @db.Timestamptz(3)
+  expiresAt              DateTime                @db.Timestamptz(3)
+  appliedAt              DateTime?               @db.Timestamptz(3)
+  trainingPlan           TrainingPlan?
+
+  @@unique([memberId, requestId])
+  @@index([memberId, status, expiresAt])
+}
+
+model TrainingPlan {
+  id                 String        @id @default(uuid()) @db.Uuid
+  memberId           String        @db.Uuid
+  member             MemberProfile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  draftId            String        @unique @db.Uuid
+  draft              TrainingPlanDraft @relation(fields: [draftId], references: [id], onDelete: Restrict)
+  version            Int
+  isCurrent          Boolean       @default(true)
+  goal               TrainingGoal
+  daysPerWeek        Int
+  availableDays      String[]
+  sessionMinutes     Int
+  days               Json
+  validationWarnings String[]      @default([])
+  appliedAt          DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([memberId, isCurrent])
+}
+
+model AiConversation {
+  id            String        @id @default(uuid()) @db.Uuid
+  memberId      String        @db.Uuid
+  member        MemberProfile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  lastRequestId String?       @db.Uuid
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  expiresAt     DateTime      @db.Timestamptz(3)
+
+  @@index([memberId, expiresAt])
+}
+
+model ExerciseSwapSuggestion {
+  id                     String        @id @default(uuid()) @db.Uuid
+  memberId               String        @db.Uuid
+  member                 MemberProfile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  requestId              String        @db.Uuid
+  payloadHash            String
+  workoutSessionId       String        @db.Uuid
+  workoutExerciseId      String        @db.Uuid
+  sourceSessionUpdatedAt DateTime      @db.Timestamptz(3)
+  reason                 String
+  optionExerciseIds      String[]
+  optionsJson            Json
+  expiresAt              DateTime      @db.Timestamptz(3)
+  consumedAt             DateTime?     @db.Timestamptz(3)
+  createdAt              DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@unique([memberId, requestId])
+  @@index([memberId, workoutSessionId, expiresAt])
+}
+
+model ExerciseReplacementLog {
+  id                  String        @id @default(uuid()) @db.Uuid
+  memberId            String        @db.Uuid
+  member              MemberProfile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  requestId           String        @db.Uuid
+  payloadHash         String        @default("")
+  suggestionId        String        @db.Uuid
+  workoutSessionId    String        @db.Uuid
+  workoutExerciseId   String        @db.Uuid
+  previousExerciseId  String?       @db.Uuid
+  previousExerciseName String
+  newExerciseId       String        @db.Uuid
+  newExerciseName     String
+  createdAt           DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@unique([memberId, requestId])
+  @@index([workoutSessionId, workoutExerciseId])
 }

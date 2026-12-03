@@ -111,3 +111,14 @@ Quyền phụ trách schema/migration/seed. Liệu dùng User/MemberProfile; H�
 Khi nhóm tạo Supabase, cấu hình URL backend và URL migration riêng phù hợp project, rà soát quyền DB/RLS/schema được công khai, rồi áp dụng migration có kiểm soát. Lần này chưa tạo project hoặc kết nối Supabase.
 
 Tham khảo triển khai: [Prisma 6 custom migrations](https://www.prisma.io/docs/orm/v6/prisma-migrate/workflows/customizing-migrations), [PostgreSQL deferred constraint triggers](https://www.postgresql.org/docs/18/sql-createtrigger.html).
+
+## Bổ sung PA5 (UC12, UC14, UC18, UC19)
+
+| Bảng / Cột mới | Mục đích | Ghi chú migration |
+| --- | --- | --- |
+| `Exercise`, `ExerciseMedia` | Danh mục bài tập chuẩn hóa (`code`, `normalizedName` unique, nhóm cơ, dụng cụ, kiểu vận động, media). | `202612020001_uc12_exercise_library` |
+| `WorkoutExercise.exerciseId`, `PersonalRecord.exerciseId` | Liên kết nullable tới `Exercise`, giữ nguyên `exerciseKey` cho log cũ. | `202612020001_uc12_exercise_library` |
+| `WorkoutSession.performedAt` | Mốc thời gian thực (`TIMESTAMPTZ(3)`) phục vụ ngưỡng 48h/72h UC14. | `202612020002_uc14_progress_performed_at` |
+| `WorkoutSession.status`, `WorkoutExercise.isCompleted` | Phân biệt buổi `IN_PROGRESS` / `COMPLETED` và bài đã tập xong để UC19 đổi bài an toàn. | `202612020003_uc18_uc19_ai_and_replace` |
+| `TrainingPlanDraft`, `TrainingPlan` | Lưu bản nháp có TTL 24h, version, idempotency và lịch sử kế hoạch đã áp dụng (UC18). | `202612020003_uc18_uc19_ai_and_replace` |
+| `AiConversation`, `ExerciseSwapSuggestion`, `ExerciseReplacementLog` | Phiên chat ngắn hạn, gợi ý đổi bài có TTL 30 phút và nhật ký/idempotency `payloadHash` thay bài (UC19). | `202612020003` & `202612020004` |

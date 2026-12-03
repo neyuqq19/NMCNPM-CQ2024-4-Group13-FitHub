@@ -1,1 +1,14 @@
-{"compilerOptions":{"target":"ES2022","module":"CommonJS","moduleResolution":"node","strict":true,"esModuleInterop":true,"experimentalDecorators":true,"emitDecoratorMetadata":true,"outDir":"dist","skipLibCheck":true},"include":["src/**/*.ts","prisma/seed.ts"]}
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "strict": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "outDir": "dist",
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts", "prisma/seed.ts", "prisma/seed-pa5.ts"]
+}

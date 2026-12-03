@@ -70,4 +70,6 @@ export type ScreenId =
   | "10_WORKOUT_LOG"
   | "10_TRAINERS"
   | "11_NOTIFICATIONS"
-  | "12_PURCHASE";
+  | "12_PURCHASE"
+  | "INCIDENT_REPORT"
+  | "TRAINING_PLAN";

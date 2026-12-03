@@ -1,0 +1,146 @@
+{
+  "task": "SCRUM-114",
+  "branch": "codex/scrum-114-backend",
+  "baseCommit": "15a183f108cd44c4cefa60464ff501e0b9148ea1",
+  "workingTreeDirty": true,
+  "recordedAt": "2026-12-02T09:41:41.227Z",
+  "results": {
+    "backendDatabase": {
+      "passed": 147,
+      "failed": 0
+    },
+    "cleanCluster": {
+      "migrations": 22,
+      "pa5Passed": 12,
+      "failed": 0
+    },
+    "typecheck": "passed",
+    "build": "passed with pre-existing CSS/bundle warnings"
+  },
+  "files": [
+    {
+      "path": "docs/management/KE_HOACH_SCRUM_114.md",
+      "sha256": "e70bf26fa70e6c7be0601e041f434c8c03bd64166e6536535b7a6ba9b98b32ae"
+    },
+    {
+      "path": "docs/test/SCRUM-114-TEST-REPORT.md",
+      "sha256": "dfe7623f2aa023f6c69b67c8b9d4a3da014d2b11f02877b3aa8581f798531fe3"
+    },
+    {
+      "path": "evidence/SCRUM-114/2026-12-02/backend-tests.log",
+      "sha256": "9c523218d57299e18a76f802af6f4f393d9fa6a20de7daa828fc98e32b8d887b"
+    },
+    {
+      "path": "evidence/SCRUM-114/2026-12-02/clean-database-tests.log",
+      "sha256": "9a557d7ae8a738bce2115f1f7bb3b88af0ace476804624d0abc86f9821cafa1f"
+    },
+    {
+      "path": "src/README.md",
+      "sha256": "dab28d7b33dc40ad0c5c8dc2006c11ec02caf1e627e04314b8740a9d4dbaf2a6"
+    },
+    {
+      "path": "src/backend/.env.example",
+      "sha256": "cfb8c5f233f48bc85105b689eb6d5ff32988f4205f3f37c4493746cf4f744358"
+    },
+    {
+      "path": "src/backend/package.json",
+      "sha256": "f122c79b724985711abc97ba689f9e44dfc9d54723ce6f3406ab29007a353dd0"
+    },
+    {
+      "path": "src/backend/prisma/migrations/202612020001_scrum114_backend/migration.sql",
+      "sha256": "faace294c967cf803d93f410a1450fdaf06141e964bc5c131fcd7bbb2d4f55c7"
+    },
+    {
+      "path": "src/backend/prisma/migrations/202612020002_pa5_report_indexes/migration.sql",
+      "sha256": "108b9a9df285038cd0ba3d0ec4b8cb30ab481f30a1a2d5285252d8f7e4160ba9"
+    },
+    {
+      "path": "src/backend/prisma/schema.prisma",
+      "sha256": "94e9a57f52059a0e24028df7a6b94de94a37abea2306f9605786f07769eb0236"
+    },
+    {
+      "path": "src/backend/prisma/seed-pa5.ts",
+      "sha256": "2fba2166b188caacb195ae761a5d513286c1ee62720ac857681fd19c5637b515"
+    },
+    {
+      "path": "src/backend/src/app.module.ts",
+      "sha256": "9169ffc5cdd1625bbf049bbe416bba31445812d52c37b7e6832cf09250d9cc9e"
+    },
+    {
+      "path": "src/backend/src/common/filters/http-exception.filter.ts",
+      "sha256": "c2c16f82813d6a621dbcae2a4583ff2f7fdac9f82ad66573b663db0637ff8569"
+    },
+    {
+      "path": "src/backend/src/modules/pa5/completion.service.ts",
+      "sha256": "d31791861d392e92ec95b584b62996dc113316f0a758e20c60989f5bff282a11"
+    },
+    {
+      "path": "src/backend/src/modules/pa5/incident-notices.service.ts",
+      "sha256": "34c860a70764bb4e0f8224eaffc38e681a7fbf0496eaef9005ab39bf7c15ceb3"
+    },
+    {
+      "path": "src/backend/src/modules/pa5/incidents.service.ts",
+      "sha256": "24e290e96ecfff9557fa2170b939d7e70829f2894d47de0b89587a0c73631690"
+    },
+    {
+      "path": "src/backend/src/modules/pa5/pa5.common.ts",
+      "sha256": "cf863be0b5de78d2f0ef059fc6b78ca9a593f293c3fc24b17a1bf6a25164daf0"
+    },
+    {
+      "path": "src/backend/src/modules/pa5/pa5.dto.ts",
+      "sha256": "ff55b7f3a4f08a0509eb0c7cb38bccde156ec41a2e1b92123b0e806df413e43e"
+    },
+    {
+      "path": "src/backend/src/modules/pa5/pa5.module.ts",
+      "sha256": "6d4dca44e70a625af7cd77764ba8fe07fd67c697d9fb36c5db64affec858eda0"
+    },
+    {
+      "path": "src/backend/src/modules/pa5/reports.service.ts",
+      "sha256": "a38f9824e81e0b294f23e89656b0569d594adb6373e3365526c34b0eeaea336f"
+    },
+    {
+      "path": "src/backend/test/pa5-backend.test.ts",
+      "sha256": "86007eb72c8b683644d23bf93314d5a6d0cac82d925604ec04cafeeb62740f82"
+    },
+    {
+      "path": "src/backend/tsconfig.json",
+      "sha256": "d5c954baecf6cb43dc5403a3ad984a176c636fa663f71ab4c5ab3aca1ce4b243"
+    },
+    {
+      "path": "src/docs/SCRUM-114-BACKEND.md",
+      "sha256": "b26ad2eee98f5e4c73e6be83ac5055fa3f62f2d966cf94ad5158f7e4a77fd68c"
+    },
+    {
+      "path": "src/docs/api-contracts/README.md",
+      "sha256": "a7ef90e91a8ae1fbe7b65623ba0f69a18f465490f768674ae9d0b1433a3af712"
+    },
+    {
+      "path": "src/docs/api-contracts/UC09-completion-qr.md",
+      "sha256": "250cca90537605363fefe0c9598a6fb0b95bfc2d558d5a58a8732969d32dc0e5"
+    },
+    {
+      "path": "src/docs/api-contracts/UC11-equipment-incident.md",
+      "sha256": "2211cb409fde85556f020498f48759620dac5e4ee25f851d466ee010e919d087"
+    },
+    {
+      "path": "src/docs/api-contracts/UC17-operations-report.md",
+      "sha256": "6ee95d36d039a4c937bb7a757dc4e8ccd0f84422916231d6e9f5e1f89d8ecb56"
+    },
+    {
+      "path": "src/package.json",
+      "sha256": "49b045def51fe94a729dfa016700ffb3ce8703cb9440d979882f4fb45e7d9073"
+    },
+    {
+      "path": "src/scripts/test-database.mjs",
+      "sha256": "96c1da1ef9a5b292f29b5f45f1b1879afda4e418430a629fdaa85342492a6167"
+    },
+    {
+      "path": "src/shared/src/index.ts",
+      "sha256": "b75c477edec591fbc42418ecd8f09fce6a567d535fbe5f4fb370ac4bcdb6fc3b"
+    },
+    {
+      "path": "src/shared/src/pa5.ts",
+      "sha256": "6e8d466770f9266e8dc614a93aa6401397c3d060dd9540d69b1fcc1f840f836d"
+    }
+  ]
+}

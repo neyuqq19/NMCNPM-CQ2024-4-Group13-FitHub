@@ -214,6 +214,11 @@ export function HomePanel({
         >
           <Text style={s.buttonText}>Tìm huấn luyện viên</Text>
         </Pressable>
+        <Pressable accessibilityRole="button" style={s.taskLink} onPress={() => onNavigate("INCIDENT_REPORT")}>
+          <Feather name="tool" size={20} color={lime} />
+          <Text style={s.taskLabel}>Báo sự cố thiết bị</Text>
+          <Feather name="chevron-right" size={18} color={lime} />
+        </Pressable>
         <View style={[s.card, { backgroundColor: "#C2B3FA" }]}>
           <Text style={s.title}>Mã QR vào phòng tập</Text>
           <View style={s.qrInner}>
@@ -282,6 +287,11 @@ export function HomePanel({
               </>
             )}
           </View>
+          <Pressable accessibilityRole="button" style={s.taskLink} onPress={() => onNavigate("TRAINING_PLAN")}>
+            <Feather name="calendar" size={20} color={lime} />
+            <Text style={s.taskLabel}>Kế hoạch tập bằng AI</Text>
+            <Feather name="chevron-right" size={18} color={lime} />
+          </Pressable>
           {/* UC13: mở Nhật ký tập luyện */}
           <WorkoutSummaryCard
             baseUrl={baseUrl}
@@ -304,6 +314,8 @@ export function HomePanel({
   );
 }
 const s = StyleSheet.create({
+  taskLink: { minHeight: 52, padding: 12, marginVertical: 6, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#242429", borderRadius: 14 },
+  taskLabel: { color: "white", flex: 1, fontSize: 16, fontWeight: "600" },
   root: { flex: 1, backgroundColor: "#121215" },
   content: { padding: 16, width: "100%", maxWidth: 720, alignSelf: "center" },
   header: {

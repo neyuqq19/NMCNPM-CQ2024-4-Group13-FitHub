@@ -23,6 +23,7 @@ export class MobileApiError extends Error {
       code?: string;
       message: string;
       retryAt?: string;
+      fieldErrors?: Record<string, string>;
       verification?: EmailVerification;
     },
   ) {
@@ -53,9 +54,10 @@ export async function mobileRequest<T>(
   path: string,
   options: RequestInit = {},
   token?: string,
+  timeoutMs = 12000,
 ): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     let response: Response;
     try {

@@ -19,6 +19,24 @@
       },
       "usesCleartextTraffic": true
     },
-    "plugins": ["expo-secure-store"]
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Cho phép FitHub quét mã QR lịch PT và thiết bị.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Cho phép chọn ảnh đính kèm phiếu sự cố thiết bị.",
+          "microphonePermission": false,
+          "cameraPermission": "Cho phép FitHub quét mã QR lịch PT và thiết bị."
+        }
+      ]
+    ]
   }
 }

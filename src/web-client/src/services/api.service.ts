@@ -33,10 +33,10 @@ export class ApiError extends Error {
     super(body.message);
   }
 }
-export async function fetchFromApi<T>(
+async function request(
   path: string,
   options: RequestInit = {},
-): Promise<T> {
+): Promise<Response> {
   const token = sessionStorage.getItem("fithub_token");
   const headers = new Headers(options.headers);
   headers.set("Content-Type", "application/json");
@@ -55,17 +55,31 @@ export async function fetchFromApi<T>(
       message: "Không kết nối được máy chủ. Kiểm tra kết nối rồi thử lại.",
     });
   }
-  if (response.status === 204) return undefined as T;
+  if (response.ok) return response;
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    if (response.status === 401 && !path.endsWith("/login"))
-      window.dispatchEvent(new Event("fithub:session-expired"));
-    throw new ApiError(response.status, {
-      ...body,
-      message: body.message || "Không thể thực hiện yêu cầu.",
-    });
-  }
-  return body as T;
+  if (response.status === 401 && !path.endsWith("/login"))
+    window.dispatchEvent(new Event("fithub:session-expired"));
+  throw new ApiError(response.status, {
+    ...body,
+    message: body.message || "Không thể thực hiện yêu cầu.",
+  });
+}
+
+export async function fetchFromApi<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const response = await request(path, options);
+  return response.status === 204
+    ? (undefined as T)
+    : response.json().catch(() => ({}));
+}
+
+export async function fetchIncidentImage(id: string): Promise<Blob> {
+  const response = await request(
+    `/api/incidents/uploads/${encodeURIComponent(id)}/content`,
+  );
+  return response.blob();
 }
 export const apiService = {
   login: (body: LoginRequest) =>
