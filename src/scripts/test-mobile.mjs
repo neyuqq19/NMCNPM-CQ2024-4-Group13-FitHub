@@ -20,6 +20,7 @@ const env = {
   SEED_PASSWORD: "FitHubDemo!2026",
   PORT: "3101",
   VITE_API_BASE_URL: "http://127.0.0.1:3101",
+  AI_PROVIDER_MODE: process.env.AI_PROVIDER_MODE || "FAKE",
 };
 for (const [cwd, args] of [
   [

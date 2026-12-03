@@ -34,6 +34,7 @@ import type {
   MyMembershipDetailDto,
 } from "@fithub/contracts";
 import { clearSession, loadSession, saveSession } from "./src/session";
+import { MemberTaskPanel } from "./src/MemberTaskPanel";
 import { HomePanel } from "./src/HomePanel";
 import { PtBookingPanel } from "./src/PtBookingPanel";
 import { PackagePurchasePanel } from "./src/PackagePurchasePanel";
@@ -1074,6 +1075,10 @@ export default function App() {
               </View>
             );
           })()}
+
+        {session && (screen === "TRAINING_PLAN" || screen === "INCIDENT_REPORT") && (
+          <MemberTaskPanel baseUrl={apiBaseUrl} token={session.accessToken} key={screen} plan={screen === "TRAINING_PLAN"} onBack={() => setScreen("01_HOME")} />
+        )}
 
         {screen === "12_PURCHASE" && session && (
           <PackagePurchasePanel

@@ -36,6 +36,7 @@ import { OperationsReport } from "./pages/OperationsReport";
 import { CheckInPage } from "./pages/CheckIn";
 import { MemberList, MemberDetail, MemberForm } from "./pages/Members";
 import { PackagesPage } from "./pages/Packages";
+import { IncidentInbox } from "./pages/IncidentInbox";
 import { EquipmentsPage, EquipmentDetailPage } from "./pages/Equipments";
 import {
   PackagePage,
@@ -360,6 +361,7 @@ export function App() {
               <Route path="check-in" element={<CheckInPage />} />
               <Route path="packages" element={<PackagesPage />} />
               <Route path="equipments" element={<EquipmentsPage />} />
+              <Route path="equipments/incidents" element={<IncidentInbox />} />
               <Route path="equipments/:id" element={<EquipmentDetailPage />} />
               <Route path="members" element={<MemberList />} />
               <Route path="members/new" element={<MemberForm />} />

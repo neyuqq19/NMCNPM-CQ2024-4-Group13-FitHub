@@ -54,9 +54,10 @@ export async function mobileRequest<T>(
   path: string,
   options: RequestInit = {},
   token?: string,
+  timeoutMs = 12000,
 ): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   const externalSignal = options.signal;
   const onExternalAbort = () => controller.abort();
   if (externalSignal) {

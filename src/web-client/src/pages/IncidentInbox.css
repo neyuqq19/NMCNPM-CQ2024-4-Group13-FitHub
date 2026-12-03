@@ -1,0 +1,45 @@
+.incident-inbox .field {
+  min-width: 0;
+}
+.incident-inbox select {
+  max-width: 100%;
+}
+.incident-id {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 12ch;
+  max-width: 20ch;
+}
+.incident-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.65rem 1.25rem;
+}
+.incident-facts dt {
+  color: var(--muted);
+}
+.incident-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.incident-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.incident-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.incident-images img {
+  display: block;
+  max-width: 100%;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+@media (max-width: 600px) {
+  .incident-inbox .search-bar {
+    display: grid;
+  }
+}

@@ -609,6 +609,7 @@ export function EquipmentsPage() {
         }
       />
 
+      <Link className="button" to="/equipments/incidents">Xem phiếu sự cố</Link>
       {notice && <Notice>{notice}</Notice>}
       {error && <Notice error>{error}</Notice>}
 

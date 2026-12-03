@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
+  CompletionQrDto,
   AppointmentActionResponse,
   AppointmentDto,
   AppointmentPageDto,
@@ -10,6 +11,7 @@ import type {
 import { Badge, Empty, Notice, PageHeading, StatusDropdown } from "../components";
 import { useResource } from "../hooks/useResource";
 import { fetchFromApi } from "../services/api.service";
+import { BrowserQRCodeSvgWriter } from "@zxing/browser";
 import "./PtBookings.css";
 
 const PT_COMPENSATION_HOURS = 6;
@@ -53,6 +55,77 @@ const range = (a: AppointmentDto) =>
 
 function errorMessage(e: unknown) {
   return e instanceof Error ? e.message : "Không thực hiện được thao tác.";
+}
+
+function TrainerCompletionQr({ appointment }: { appointment: AppointmentDto }) {
+  const [challenge, setChallenge] = useState<{
+    payload: string;
+    deadline: number;
+  }>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const inFlight = useRef(false);
+  const now = performance.now();
+  const payload =
+    challenge && now < challenge.deadline ? challenge.payload : "";
+  const graphic = useMemo(
+    () =>
+      payload
+        ? new BrowserQRCodeSvgWriter().write(payload, 220, 220).outerHTML
+        : "",
+    [payload],
+  );
+  async function issue() {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setError("");
+    setChallenge(undefined);
+    const requestedAt = performance.now();
+    try {
+      const qr = await fetchFromApi<CompletionQrDto>(
+        `/api/appointments/${appointment.id}/completion-qr`,
+        { method: "POST" },
+      );
+      setChallenge({
+        payload: qr.qrPayload,
+        deadline:
+          requestedAt + Date.parse(qr.expiresAt) - Date.parse(qr.serverNow),
+      });
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }
+  return (
+    <div>
+      {payload && challenge ? (
+        <>
+          <div
+            role="img"
+            aria-label={`Mã xác nhận lịch ${appointment.code}`}
+            style={{ background: "white", width: "fit-content" }}
+            dangerouslySetInnerHTML={{ __html: graphic }}
+          />
+          <p>Còn {Math.ceil((challenge.deadline - now) / 1000)} giây</p>
+          <details>
+            <summary>Mã nhập thủ công</summary>
+            <code style={{ overflowWrap: "anywhere" }}>{payload}</code>
+          </details>
+        </>
+      ) : (
+        <>
+          {challenge && <p role="status">Mã QR đã hết hạn.</p>}
+          <button className="button outline" disabled={busy} onClick={issue}>
+            {busy ? "Đang tạo mã…" : "Tạo QR xác nhận"}
+          </button>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
 }
 
 export function PtBookingsPage({ role }: { role: Role }) {
@@ -238,6 +311,14 @@ export function PtBookingsPage({ role }: { role: Role }) {
                               PT hủy lịch
                             </button>
                           )}
+                          {confirmed &&
+                            ended &&
+                            role === "TRAINER" &&
+                            a.ptSessionState === "HELD" &&
+                            Date.parse(a.endTime) - Date.parse(a.startTime) >=
+                              3600000 && (
+                              <TrainerCompletionQr appointment={a} />
+                            )}
                           {confirmed && ended && role === "ADMIN" && (
                             <button
                               className="button outline"

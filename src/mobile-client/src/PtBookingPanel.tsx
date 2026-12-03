@@ -18,6 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type {
   AppointmentActionResponse,
   AppointmentDto,
+  ConfirmCompletionRequest,
   AppointmentPageDto,
   AppointmentPreviewDto,
   TrainerListResponse,
@@ -25,7 +26,10 @@ import type {
   TrainerSummaryDto,
   WorkingSlotDto,
 } from "@fithub/contracts";
-import { mobileRequest } from "./api";
+import { MobileApiError, mobileRequest } from "./api";
+import { randomUUID } from "expo-crypto";
+import QrScanner from "./QrScanner";
+import { canComplete, confirmCompletion } from "./services/ptCompletion";
 import { C } from "./theme";
 
 type Connection = { baseUrl: string; token: string };
@@ -438,6 +442,195 @@ function TrainerDetail({
     </Modal>
   );
 }
+const completionErrors: Record<string, string> = {
+  QR_INVALID: "Mã không hợp lệ hoặc không khớp lịch. Hãy kiểm tra mã với PT.",
+  QR_EXPIRED: "Mã đã hết hạn. Hãy yêu cầu PT cấp mã mới.",
+  QR_ALREADY_USED: "Mã đã dùng hoặc bị thu hồi. Hãy yêu cầu PT cấp mã mới.",
+  APPOINTMENT_NOT_FOUND: "Không tìm thấy lịch hẹn. Hãy tải lại danh sách.",
+  APPOINTMENT_NOT_CONFIRMED: "Lịch không còn ở trạng thái có thể xác nhận.",
+  SESSION_NOT_ENDED:
+    "Chỉ xác nhận sau khi ca tập dài ít nhất 60 phút đã kết thúc.",
+  FORBIDDEN: "Bạn không có quyền xác nhận lịch này.",
+  INVALID_SESSION: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+  IDEMPOTENCY_KEY_REUSED:
+    "Yêu cầu trùng mã xử lý. Vui lòng đóng và mở lại lịch.",
+};
+
+function CompletionCode({
+  appointment,
+  onClose,
+  onCompleted,
+  ...connection
+}: Connection & {
+  appointment: AppointmentDto;
+  onClose: () => void;
+  onCompleted: (appointment: AppointmentDto) => void;
+}) {
+  const [scanning, setScanning] = useState(false);
+  const [payload, setPayload] = useState("");
+  const [review, setReview] = useState(false);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [retryable, setRetryable] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const request = useRef<ConfirmCompletionRequest | null>(null);
+  const sending = useRef(false);
+  function prepare(value: string) {
+    setScanning(false);
+    const code = value.trim();
+    if (!code || code.length > 1024) {
+      setMessage("Vui lòng nhập mã QR hợp lệ do PT cung cấp.");
+      return;
+    }
+    setPayload(code);
+    setMessage("");
+    setReview(true);
+  }
+
+  async function submit() {
+    if (sending.current || blocked || !review) return;
+    sending.current = true;
+    setBusy(true);
+    setMessage("");
+    try {
+      request.current ??= { requestId: randomUUID(), qrPayload: payload };
+      const result = await confirmCompletion(
+        connection.baseUrl,
+        connection.token,
+        appointment.id,
+        request.current,
+      );
+      if (
+        result.appointment?.id !== appointment.id ||
+        result.appointment?.status !== "COMPLETED"
+      ) {
+        throw new Error("UNCONFIRMED_RESPONSE");
+      }
+      onCompleted(result.appointment);
+    } catch (cause) {
+      if (
+        !(cause instanceof MobileApiError) ||
+        !cause.status ||
+        cause.status >= 500 ||
+        cause.status === 408 ||
+        cause.status === 429
+      ) {
+        setRetryable(true);
+        setMessage(
+          "Chưa nhận được kết quả xác nhận. Hãy thử lại cùng yêu cầu.",
+        );
+      } else {
+        const code = cause.body.code ?? "";
+        setRetryable(false);
+        setMessage(completionErrors[code] ?? cause.message);
+        if (["QR_INVALID", "QR_EXPIRED", "QR_ALREADY_USED"].includes(code)) {
+          request.current = null;
+          setReview(false);
+          setPayload("");
+        } else {
+          setBlocked(true);
+        }
+      }
+    } finally {
+      sending.current = false;
+      setBusy(false);
+    }
+  }
+
+  if (scanning)
+    return <QrScanner onScan={prepare} onClose={() => setScanning(false)} />;
+  return (
+    <Modal
+      transparent
+      animationType="fade"
+      onRequestClose={() => {
+        if (!sending.current) onClose();
+      }}
+    >
+      <SafeAreaView style={s.backdrop}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={s.modalContent}
+        >
+          <View style={s.card}>
+            <Text accessibilityRole="header" style={s.name}>
+              Xác nhận hoàn tất buổi PT
+            </Text>
+            <Text style={s.text}>
+              Lịch {appointment.code} · PT {appointment.trainer.displayName}
+            </Text>
+            <Text style={s.meta}>
+              {formatDay(appointment.workDate)} · {slotTime(appointment)}
+            </Text>
+            {review ? (
+              <>
+                <Text style={s.text}>
+                  Bạn xác nhận đã hoàn thành buổi tập này?
+                </Text>
+                <Action
+                  label={
+                    busy
+                      ? "Đang xác nhận…"
+                      : retryable
+                        ? "Thử lại xác nhận"
+                        : "Xác nhận hoàn tất"
+                  }
+                  disabled={busy || blocked}
+                  onPress={() => void submit()}
+                />
+                {!retryable && !blocked && (
+                  <Action
+                    secondary
+                    label="Đổi mã"
+                    disabled={busy}
+                    onPress={() => {
+                      setReview(false);
+                      setMessage("");
+                      setPayload("");
+                      request.current = null;
+                    }}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                <Action
+                  label="Mở camera quét QR"
+                  onPress={() => {
+                    setMessage("");
+                    setScanning(true);
+                  }}
+                />
+                <Text style={s.text}>Hoặc nhập mã do PT cung cấp</Text>
+                <TextInput
+                  accessibilityLabel="Mã QR do PT cung cấp"
+                  style={s.input}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  value={payload}
+                  onChangeText={setPayload}
+                />
+                <Action
+                  secondary
+                  label="Kiểm tra lịch"
+                  disabled={!payload.trim()}
+                  onPress={() => prepare(payload)}
+                />
+              </>
+            )}
+            {!!message && (
+              <Text accessibilityRole="alert" style={s.warn}>
+                {message}
+              </Text>
+            )}
+            <Action secondary label="Đóng" disabled={busy} onPress={onClose} />
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </Modal>
+  );
+}
+
 const statuses: Record<AppointmentDto["status"], string> = {
   CONFIRMED: "Đã xác nhận",
   CANCELLED_BY_MEMBER: "Bạn đã hủy",
@@ -454,6 +647,8 @@ function MyAppointments({
     connection,
     `/api/appointments/my?v=${version}`,
   );
+  const [completion, setCompletion] = useState<AppointmentDto>();
+  const [receipt, setReceipt] = useState<AppointmentDto>();
   const [expanded, setExpanded] = useState(false);
   const [tab, setTab] = useState("Sắp tới");
   const [target, setTarget] = useState<AppointmentDto>();
@@ -555,6 +750,16 @@ function MyAppointments({
                       ? "Chờ xác nhận kết quả"
                       : statuses[a.status]}
                   </Text>
+                  {canComplete(a) && (
+                    <Action
+                      label="Quét mã xác nhận"
+                      accessibilityLabel={`Quét mã xác nhận lịch ${a.code}`}
+                      onPress={() => {
+                        setReceipt(undefined);
+                        setCompletion(a);
+                      }}
+                    />
+                  )}
                   {a.compensationGranted && (
                     <Text style={s.specialty}>
                       Đã hoàn 1 buổi và đền bù thêm 1 buổi
@@ -575,6 +780,41 @@ function MyAppointments({
         </>
       ) : (
         <RequestStatus error={error} retry={retry} />
+      )}
+      {completion && (
+        <CompletionCode
+          {...connection}
+          appointment={completion}
+          onClose={() => {
+            setCompletion(undefined);
+            retry();
+          }}
+          onCompleted={(confirmed) => {
+            setReceipt(confirmed);
+            setCompletion(undefined);
+            setTab("Đã hoàn thành");
+            onChanged();
+          }}
+        />
+      )}
+      {receipt && (
+        <View style={s.inset} accessibilityLiveRegion="polite">
+          <Text accessibilityRole="header" style={s.name}>
+            Biên nhận hoàn tất buổi PT
+          </Text>
+          <Text style={s.specialty}>Đã hoàn thành · COMPLETED</Text>
+          <Text style={s.text}>
+            Lịch {receipt.code} · PT {receipt.trainer.displayName}
+          </Text>
+          <Text style={s.meta}>
+            {formatDay(receipt.workDate)} · {slotTime(receipt)}
+          </Text>
+          <Action
+            secondary
+            label="Đóng biên nhận"
+            onPress={() => setReceipt(undefined)}
+          />
+        </View>
       )}
       {!!note && (
         <Text accessibilityRole="alert" style={s.text}>
