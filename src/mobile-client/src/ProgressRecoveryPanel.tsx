@@ -3,6 +3,7 @@ import * as Crypto from "expo-crypto";
 import Feather from "@expo/vector-icons/Feather";
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -626,9 +627,13 @@ function ProgressChart({
             fill={point.isPR ? "#F3C969" : isBaselinePoint(point, index) ? "#BDA8FF" : C.lime}
             stroke="#17171B"
             strokeWidth="2"
-            accessible
-            accessibilityLabel={`${formatDate(point.performedOn)}, ${formatKg(point.best1RM)} kg${isBaselinePoint(point, index) ? ", mốc cơ sở" : ""}${point.isPR ? ", kỷ lục cá nhân" : ""}`}
-            onPress={() => onSelectPoint(index)}
+            {...(Platform.OS !== "web"
+              ? {
+                  accessible: true,
+                  accessibilityLabel: `${formatDate(point.performedOn)}, ${formatKg(point.best1RM)} kg${isBaselinePoint(point, index) ? ", mốc cơ sở" : ""}${point.isPR ? ", kỷ lục cá nhân" : ""}`,
+                  onPress: () => onSelectPoint(index),
+                }
+              : {})}
           />
         ))}
         {points.map((point, index) => (
@@ -643,6 +648,26 @@ function ProgressChart({
         <Text style={s.legend}><Text style={{ color: "#BDA8FF" }}>●</Text> Mốc cơ sở</Text>
         <Text style={s.legend}><Text style={{ color: "#F3C969" }}>●</Text> Kỷ lục PR</Text>
       </View>
+      {Platform.OS === "web" && points.length > 1 && (
+        <View style={s.pointPickRow}>
+          {points.map((point, index) => {
+            const shortDate = /^\d{4}-\d{2}-\d{2}$/.test(point.performedOn)
+              ? `${point.performedOn.slice(8, 10)}/${point.performedOn.slice(5, 7)}`
+              : point.performedOn;
+            return (
+              <Pressable
+                key={`pick-${point.performedOn}-${index}`}
+                accessibilityRole="button"
+                accessibilityLabel={`Xem mốc ${formatDate(point.performedOn)}`}
+                style={s.pointPickBtn}
+                onPress={() => onSelectPoint(index)}
+              >
+                <Text style={s.pointPickText}>{shortDate}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 }
@@ -748,6 +773,9 @@ const s = StyleSheet.create({
   chartAxisLabel: { color: C.mutedOnDark, fontSize: 10, marginBottom: -8, paddingLeft: 4 },
   legendRow: { flexDirection: "row", justifyContent: "center", gap: 20, marginTop: -3 },
   legend: { color: C.mutedOnDark, fontSize: 11 },
+  pointPickRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 8 },
+  pointPickBtn: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999, backgroundColor: "#25242D", borderWidth: 1, borderColor: "#3A3945" },
+  pointPickText: { color: "#D5D4DF", fontSize: 11, fontWeight: "700" },
   table: { borderWidth: 1, borderColor: "#393842", borderRadius: 12, overflow: "hidden" },
   tableRow: { flexDirection: "row", minHeight: 40, alignItems: "center", borderTopWidth: 1, borderTopColor: "#35343D" },
   tableHeader: { backgroundColor: "#292831", borderTopWidth: 0 },

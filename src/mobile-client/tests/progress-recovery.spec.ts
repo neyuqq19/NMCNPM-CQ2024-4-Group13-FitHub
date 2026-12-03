@@ -120,6 +120,12 @@ test("UC14: 30d default, stale response ignored on preset switch, 1RM chart+tabl
   page,
 }) => {
   const f = await checkInFixture(true);
+  const svgErrors: string[] = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && /WebShape|onStartShouldSetResponder|non-boolean attribute/i.test(msg.text())) {
+      svgErrors.push(msg.text());
+    }
+  });
   const queries: Array<{ from: string | null; to: string | null }> = [];
 
   await page.route("**/api/progress/my?*", async (route) => {
@@ -153,6 +159,9 @@ test("UC14: 30d default, stale response ignored on preset switch, 1RM chart+tabl
 
   await expect(page.getByText(/Dữ liệu từ lần tải trước/i)).toBeVisible();
   await expect(page.getByTestId("progress-1rm-table")).toBeVisible();
+  await page.getByRole("button", { name: "Xem mốc 01/10/2026" }).click();
+  await expect(page.getByText(/01\/10\/2026 · 70 kg · Mốc cơ sở/)).toBeVisible();
+  expect(svgErrors).toEqual([]);
   await expect(page.getByRole("cell", { name: "Mốc cơ sở" })).toBeVisible();
   await expect(page.getByText("Chưa phục hồi").first()).toBeVisible();
   await expect(page.getByText("Đang phục hồi").first()).toBeVisible();
