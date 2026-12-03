@@ -2,6 +2,7 @@ import { BadRequestException } from "@nestjs/common";
 import {
   WORKOUT_LIMITS as L,
   WORKOUT_SET_TYPES,
+  type WorkoutSessionStatus,
   type WorkoutSetType,
 } from "@fithub/contracts";
 
@@ -12,14 +13,18 @@ export interface ParsedSet {
   weightKg: number;
 }
 export interface ParsedExercise {
+  exerciseId: string | null;
   exerciseName: string;
   exerciseKey: string;
   orderIndex: number;
+  isCompleted: boolean;
   sets: ParsedSet[];
 }
 export interface ParsedWorkout {
   title: string;
   performedOn: string;
+  performedAt: Date | null;
+  status: WorkoutSessionStatus;
   durationMinutes: number | null;
   notes: string | null;
   exercises: ParsedExercise[];
@@ -58,7 +63,8 @@ export function parseWorkoutInput(body: unknown, now = new Date()): ParsedWorkou
   if (!isRecord(body)) invalid({ form: "Dữ liệu không hợp lệ." });
   const b = body;
   const errors: Record<string, string> = {};
-  const allowed = ["title", "performedOn", "durationMinutes", "notes", "exercises"];
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const allowed = ["title", "performedOn", "performedAt", "status", "durationMinutes", "notes", "exercises"];
   for (const key of Object.keys(b))
     if (!allowed.includes(key)) errors[key] = "Trường này không được hỗ trợ.";
 
@@ -75,6 +81,29 @@ export function parseWorkoutInput(body: unknown, now = new Date()): ParsedWorkou
     errors.performedOn = "Ngày tập không hợp lệ (định dạng YYYY-MM-DD).";
   else if (performedOn > todayInGym(now))
     errors.performedOn = "Ngày tập không được nằm trong tương lai.";
+
+  let performedAt: Date | null = null;
+  if (b.performedAt !== undefined && b.performedAt !== null) {
+    if (typeof b.performedAt !== "string" || !Number.isFinite(Date.parse(b.performedAt))) {
+      errors.performedAt = "Thời điểm tập (performedAt) phải là ISO timestamp hợp lệ.";
+    } else {
+      const parsedAt = new Date(b.performedAt);
+      if (parsedAt.getTime() > now.getTime() + 5 * 60 * 1000) {
+        errors.performedAt = "Thời điểm tập không được nằm trong tương lai.";
+      } else {
+        performedAt = parsedAt;
+      }
+    }
+  }
+
+  let status: WorkoutSessionStatus = "COMPLETED";
+  if (b.status !== undefined && b.status !== null) {
+    if (b.status !== "IN_PROGRESS" && b.status !== "COMPLETED") {
+      errors.status = "Trạng thái buổi tập chỉ nhận IN_PROGRESS hoặc COMPLETED.";
+    } else {
+      status = b.status;
+    }
+  }
 
   let durationMinutes: number | null = null;
   if (b.durationMinutes !== undefined && b.durationMinutes !== null) {
@@ -102,6 +131,20 @@ export function parseWorkoutInput(body: unknown, now = new Date()): ParsedWorkou
   const exercises: ParsedExercise[] = b.exercises.map((raw, i) => {
     const path = `exercises[${i}]`;
     if (!isRecord(raw)) invalid({ [path]: "Bài tập không hợp lệ." });
+    let exerciseId: string | null = null;
+    if (raw.exerciseId !== undefined && raw.exerciseId !== null && raw.exerciseId !== "") {
+      if (typeof raw.exerciseId !== "string" || !UUID_RE.test(raw.exerciseId)) {
+        invalid({ [`${path}.exerciseId`]: "exerciseId phải là UUID hợp lệ." });
+      }
+      exerciseId = raw.exerciseId;
+    }
+    let isCompleted = true;
+    if (raw.isCompleted !== undefined && raw.isCompleted !== null) {
+      if (typeof raw.isCompleted !== "boolean") {
+        invalid({ [`${path}.isCompleted`]: "isCompleted phải là boolean." });
+      }
+      isCompleted = raw.isCompleted;
+    }
     const name = typeof raw.exerciseName === "string" ? collapse(raw.exerciseName) : "";
     if (!name || name.length > L.exerciseNameMax)
       invalid({ [`${path}.exerciseName`]: `Tên bài tập cần từ 1 đến ${L.exerciseNameMax} ký tự.` });
@@ -138,8 +181,8 @@ export function parseWorkoutInput(body: unknown, now = new Date()): ParsedWorkou
         weightKg: Math.round((s.weightKg as number) * 100) / 100,
       };
     });
-    return { exerciseName: name, exerciseKey: key, orderIndex: i, sets };
+    return { exerciseId, exerciseName: name, exerciseKey: key, orderIndex: i, isCompleted, sets };
   });
 
-  return { title, performedOn, durationMinutes, notes, exercises };
+  return { title, performedOn, performedAt, status, durationMinutes, notes, exercises };
 }
