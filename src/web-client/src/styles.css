@@ -373,11 +373,11 @@ th {
   font-weight: 500;
   color: var(--muted);
   background: #f1f5f9;
-  padding: 14px 16px;
+  padding: 13px 12px;
   border-bottom: 1px solid var(--border);
 }
 td {
-  padding: 16px 16px;
+  padding: 14px 12px;
   border-bottom: 1px solid #dce4ed;
 }
 tbody tr:nth-child(even) {
@@ -416,7 +416,9 @@ tbody tr:nth-child(even) {
 .field > input,
 .field > select,
 .field > textarea,
-.field > .password-control {
+.field > .password-control,
+.field > .status-dropdown,
+.field > .search-input-box {
   margin-top: 4px;
 }
 .field-error {
@@ -872,7 +874,8 @@ textarea:focus-visible {
 }
 .member-table th,
 .member-table td {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
   vertical-align: middle;
 }
 .member-table .table-link {
@@ -923,25 +926,25 @@ textarea:focus-visible {
 
 /* Per-member actions stay visible when the table scrolls on smaller screens. */
 .member-table {
-  min-width: 900px;
+  min-width: 820px;
 }
 .member-table th:nth-child(1) {
-  width: 11%;
+  width: 10%;
 }
 .member-table th:nth-child(2) {
-  width: 18%;
+  width: 17%;
 }
 .member-table th:nth-child(3) {
   width: 22%;
 }
 .member-table th:nth-child(4) {
-  width: 15%;
+  width: 16%;
 }
 .member-table th:nth-child(5) {
-  width: 20%;
+  width: 23%;
 }
 .member-table th:nth-child(6) {
-  width: 14%;
+  width: 12%;
 }
 .member-action-heading,
 .member-action-cell {
@@ -1217,6 +1220,7 @@ button.member-action {
   font-size: 13px;
   font-weight: 500;
   line-height: 1.5;
+  white-space: nowrap;
   background: #f1f5f9;
   color: #475569;
 }
@@ -1515,6 +1519,10 @@ button.member-action {
   min-height: 40px;
   padding: 0 12px;
 }
+.equipment-filter-row-1 .status-dropdown {
+  min-width: 0;
+  width: 100%;
+}
 .equipment-search-box {
   position: relative;
   display: flex;
@@ -1633,7 +1641,8 @@ button.member-action {
 }
 .trainer-tags .badge {
   border-radius: 8px;
-  background: var(--input);
+  background: #e2e8f0;
+  color: #334155;
   padding: 3px 8px;
 }
 .trainer-fields {
@@ -1686,6 +1695,10 @@ button.member-action {
 /* Shared table centering, search box & status dropdown */
 .col-center {
   text-align: center !important;
+}
+.col-wrap {
+  white-space: normal;
+  min-width: 140px;
 }
 .status-dot.neutral {
   background: #94a3b8;

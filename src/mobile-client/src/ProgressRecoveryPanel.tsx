@@ -633,7 +633,9 @@ function ProgressChart({
         ))}
         {points.map((point, index) => (
           <SvgText key={`date-${point.performedOn}-${index}`} x={xAt(index)} y={height - 10} fill="#AAA9B2" fontSize="9" textAnchor="middle">
-            {point.performedOn.slice(5)}
+            {/^\d{4}-\d{2}-\d{2}$/.test(point.performedOn)
+              ? `${point.performedOn.slice(8, 10)}/${point.performedOn.slice(5, 7)}`
+              : point.performedOn.slice(5)}
           </SvgText>
         ))}
       </Svg>

@@ -62,11 +62,11 @@ export function TrainerList() {
         <form className="search-bar" onSubmit={filter}>
           <label className="field">
             Tên huấn luyện viên
-            <input name="q" type="search" />
+            <input name="q" type="search" placeholder="Nhập tên hoặc mã PT..." />
           </label>
           <label className="field">
             Chuyên môn
-            <input name="specialty" type="search" />
+            <input name="specialty" type="search" placeholder="VD: Yoga, Strength..." />
           </label>
           <button className="button primary">Tìm kiếm</button>
         </form>

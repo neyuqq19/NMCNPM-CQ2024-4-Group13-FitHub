@@ -205,6 +205,7 @@ export function ExerciseLibraryPanel({
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<{ notFound: boolean; message: string } | null>(null);
   const [detailRetry, setDetailRetry] = useState(0);
+  const [failedThumbIds, setFailedThumbIds] = useState<Record<string, boolean>>({});
 
   const listAbort = useRef<AbortController | null>(null);
   const listSeq = useRef(0);
@@ -468,17 +469,44 @@ export function ExerciseLibraryPanel({
             <Text style={s.countMeta}>
               Hiển thị {items.length} / {total} bài tập
             </Text>
-            {items.map((item) => (
-              <Pressable
-                key={item.id}
-                accessibilityRole="button"
-                accessibilityLabel={item.name}
-                style={s.card}
-                onPress={() => setSelectedId(item.id)}
-              >
-                <View style={s.cardTop}>
-                  {item.thumbnailUrl ? (
-                    <Image source={{ uri: item.thumbnailUrl }} style={s.thumb} resizeMode="cover" />
+            {items.map((item) => {
+              const stateStyle =
+                item.equipmentState === "AVAILABLE"
+                  ? s.stateAvailable
+                  : item.equipmentState === "UNAVAILABLE"
+                    ? s.stateUnavailable
+                    : s.stateUnknown;
+              const stateTextStyle =
+                item.equipmentState === "AVAILABLE"
+                  ? s.stateTextAvailable
+                  : item.equipmentState === "UNAVAILABLE"
+                    ? s.stateTextUnavailable
+                    : s.stateTextUnknown;
+              const stateDotStyle =
+                item.equipmentState === "AVAILABLE"
+                  ? s.stateDotAvailable
+                  : item.equipmentState === "UNAVAILABLE"
+                    ? s.stateDotUnavailable
+                    : s.stateDotUnknown;
+              return (
+              <View key={item.id} style={s.card}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={item.name}
+                  style={s.cardTop}
+                  onPress={() => setSelectedId(item.id)}
+                >
+                  {item.thumbnailUrl && !failedThumbIds[item.id] ? (
+                    <Image
+                      source={{ uri: item.thumbnailUrl }}
+                      style={s.thumb}
+                      resizeMode="cover"
+                      onError={() =>
+                        setFailedThumbIds((prev) =>
+                          prev[item.id] ? prev : { ...prev, [item.id]: true },
+                        )
+                      }
+                    />
                   ) : (
                     <View style={s.thumbFallback}>
                       <Feather name="activity" size={22} color={C.lime} />
@@ -495,10 +523,11 @@ export function ExerciseLibraryPanel({
                       Dụng cụ: {labelForEquipment(item.equipmentCode, filters)}
                     </Text>
                   </View>
-                </View>
+                </Pressable>
                 <View style={s.cardFooter}>
-                  <View style={s.stateBadge}>
-                    <Text style={s.stateText}>
+                  <View style={[s.stateBadge, stateStyle]}>
+                    <View style={[s.stateDot, stateDotStyle]} />
+                    <Text style={[s.stateText, stateTextStyle]}>
                       {labelForEquipmentState(item.equipmentState)}
                     </Text>
                   </View>
@@ -513,8 +542,9 @@ export function ExerciseLibraryPanel({
                     </Pressable>
                   )}
                 </View>
-              </Pressable>
-            ))}
+              </View>
+              );
+            })}
 
             {items.length < total && (
               <Pressable
@@ -621,7 +651,20 @@ export function ExerciseLibraryPanel({
 
                 <View style={s.detailSection}>
                   <Text style={s.detailSectionTitle}>Trạng thái thiết bị</Text>
-                  <Text style={s.detailText}>
+                  <Text
+                    style={[
+                      s.detailText,
+                      {
+                        fontWeight: "700",
+                        color:
+                          detail.equipmentStatus.equipmentState === "AVAILABLE"
+                            ? "#8DC86A"
+                            : detail.equipmentStatus.equipmentState === "UNAVAILABLE"
+                              ? "#F2B84B"
+                              : "#AAA9B2",
+                      },
+                    ]}
+                  >
                     {labelForEquipmentState(detail.equipmentStatus.equipmentState)}
                     {detail.equipmentStatus.operationalCount !== null
                       ? ` · ${detail.equipmentStatus.operationalCount} máy sẵn sàng`
@@ -855,12 +898,25 @@ const s = StyleSheet.create({
   cardMeta: { color: "#B9B8C3", fontSize: 13 },
   stateBadge: {
     alignSelf: "flex-start",
-    backgroundColor: "#252530",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     borderRadius: 999,
+    borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  stateText: { color: "#D5D4DF", fontSize: 12, fontWeight: "700" },
+  stateAvailable: { backgroundColor: "#1E2E20", borderColor: "#3B5F3D" },
+  stateUnavailable: { backgroundColor: "#342919", borderColor: "#6E5225" },
+  stateUnknown: { backgroundColor: "#252530", borderColor: "#3C3C46" },
+  stateDot: { width: 7, height: 7, borderRadius: 999 },
+  stateDotAvailable: { backgroundColor: "#78B85A" },
+  stateDotUnavailable: { backgroundColor: "#F2B84B" },
+  stateDotUnknown: { backgroundColor: "#AAA9B2" },
+  stateText: { fontSize: 12, fontWeight: "700" },
+  stateTextAvailable: { color: "#8DC86A" },
+  stateTextUnavailable: { color: "#F2B84B" },
+  stateTextUnknown: { color: "#D5D4DF" },
   cardFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   selectCardBtn: {
     backgroundColor: C.lime,

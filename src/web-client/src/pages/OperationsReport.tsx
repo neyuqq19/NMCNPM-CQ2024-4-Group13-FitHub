@@ -73,6 +73,12 @@ function formatVnd(value: string) {
   }
 }
 
+const bucketLabel: Record<OperationsReportBucket, string> = {
+  DAY: "Theo ngày",
+  MONTH: "Theo tháng",
+  YEAR: "Theo năm",
+};
+
 const statusLabel: Record<string, string> = {
   CURRENT: "Hiện tại",
   INSUFFICIENT_HISTORY: "Chưa đủ dữ liệu",
@@ -297,7 +303,7 @@ export function OperationsReport({ user }: { user: CurrentUser }) {
               <strong>Kỳ báo cáo</strong>
               <span>
                 {formatBucketLabel(report.period.from)} – {formatBucketLabel(report.period.to)} ·{" "}
-                {report.period.bucket}
+                {bucketLabel[report.period.bucket] ?? report.period.bucket}
               </span>
             </div>
             <div>

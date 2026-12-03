@@ -28,8 +28,8 @@ function chatError(error: unknown) {
   return error.body.message;
 }
 
-export function AssistantPanel({ baseUrl, session, onBack, onNotifications }: {
-  baseUrl: string; session: MobileSession; onBack: () => void; onNotifications?: () => void;
+export function AssistantPanel({ baseUrl, session, onBack, backLabel, onNotifications }: {
+  baseUrl: string; session: MobileSession; onBack: () => void; backLabel?: string; onNotifications?: () => void;
 }) {
   const [text, setText] = useState("");
   const [items, setItems] = useState<ChatItem[]>([]);
@@ -98,12 +98,24 @@ export function AssistantPanel({ baseUrl, session, onBack, onNotifications }: {
   }, []);
 
   return <KeyboardAvoidingView style={s.root} enabled={Platform.OS === "ios"} behavior="padding" keyboardVerticalOffset={Platform.OS === "ios" ? insets.top : 0}>
-    {!blocked && <View style={s.header}><MobileBackHeader onBack={onBack} onNotifications={onNotifications} /></View>}
+    {!blocked && <View style={s.header}><MobileBackHeader onBack={onBack} backLabel={backLabel} onNotifications={onNotifications} /></View>}
     <View style={s.content}>
       <Text style={s.title}>Trợ lý tập luyện AI</Text>
       <Text style={s.caption}>Hỏi về kỹ thuật và cách tập an toàn. Trợ lý không chẩn đoán y tế, không sửa giáo án hoặc nhật ký.</Text>
       <ScrollView ref={scroll} style={s.messages} contentContainerStyle={s.messageList} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
-        {!items.length && <Text style={s.empty}>Ví dụ: “Làm sao giữ lưng ổn định khi squat?”</Text>}
+        {!items.length && !blocked && (
+          <View style={s.emptyWrap}>
+            <Text style={s.empty}>Câu hỏi gợi ý (chạm để điền nhanh):</Text>
+            {[
+              "Làm sao giữ lưng ổn định khi squat?",
+              "Nên nghỉ bao lâu giữa các hiệp tạ nặng?",
+            ].map((sample) => (
+              <Pressable key={sample} accessibilityRole="button" style={s.sampleChip} onPress={() => setText(sample)}>
+                <Text style={s.sampleChipText}>“{sample}”</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
         {items.map((item) => <View key={item.id} style={[s.bubble, item.role === "member" ? s.memberBubble : s.assistantBubble]}>
           <Text style={[s.role, item.role === "member" && s.memberRole]}>{item.role === "member" ? "Bạn" : "Trợ lý"}</Text>
           <Text style={[s.message, item.role === "member" && s.memberMessage]}>{item.text}</Text>
@@ -136,8 +148,19 @@ const s = StyleSheet.create({
   title: { color: "white", fontWeight: "900", fontSize: 26 },
   caption: { color: "#C3C1CC", lineHeight: 19, fontSize: 13 },
   messages: { flex: 1, backgroundColor: "#1B1B22", borderRadius: 18 },
-  messageList: { padding: 14, gap: 10, flexGrow: 1, justifyContent: "flex-end" },
-  empty: { color: "#AAA8B4", textAlign: "center", marginVertical: 24 },
+  messageList: { padding: 14, gap: 10, flexGrow: 1 },
+  emptyWrap: { gap: 8, marginTop: 8 },
+  empty: { color: "#AAA8B4", fontSize: 13 },
+  sampleChip: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 12,
+    backgroundColor: "#24242E",
+    borderWidth: 1,
+    borderColor: "#3D3C49",
+  },
+  sampleChipText: { color: "#E3E1EC", fontSize: 13 },
   bubble: { maxWidth: "88%", padding: 12, borderRadius: 16, gap: 5 },
   memberBubble: { alignSelf: "flex-end", backgroundColor: "#D2EE64" },
   assistantBubble: { alignSelf: "flex-start", backgroundColor: "#2B2A33", borderWidth: 1, borderColor: "#41404B" },

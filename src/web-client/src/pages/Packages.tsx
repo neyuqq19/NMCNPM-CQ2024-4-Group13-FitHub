@@ -512,7 +512,7 @@ export function PackagesPage() {
                       <td>
                         <strong>{pkg.code}</strong>
                       </td>
-                      <td>
+                      <td className="col-wrap">
                         <strong>{pkg.name}</strong>
                         {pkg.durationMonths >= 6 && (
                           <div style={{ fontSize: 12, opacity: 0.8 }}>
@@ -522,7 +522,7 @@ export function PackagesPage() {
                       </td>
                       <td className="col-center">{pkg.durationMonths} tháng</td>
                       <td>{money(pkg.price)}</td>
-                      <td>
+                      <td className="col-wrap">
                         <div>{accessWindowLabel[windowKey]}</div>
                         <div style={{ fontSize: 12, opacity: 0.8 }}>
                           {pkg.grantsGymAccess

@@ -7,6 +7,12 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+@media (min-width: 1151px) {
+  .dashboard-controls {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+}
 .dashboard-controls label {
   font-size: 12px;
   color: #52617a;
@@ -15,7 +21,7 @@
 }
 .dashboard-controls input {
   min-height: 42px;
-  width: 170px;
+  width: 152px;
   background: white;
 }
 .dashboard-range {
@@ -42,17 +48,17 @@
 .dashboard-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  gap: 14px;
   margin-bottom: 24px;
 }
 .dashboard-stat {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
+  gap: 12px;
   background: white;
   border: 1px solid #e1e6ef;
   border-radius: 18px;
-  padding: 22px;
+  padding: 18px;
   min-width: 0;
   animation: dashboard-enter 0.3s ease-out;
 }
@@ -60,14 +66,14 @@
   text-transform: uppercase;
   font-size: 12px;
   color: #53617b;
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-weight: 500;
 }
 .dashboard-stat strong {
-  font-size: 29px;
-  line-height: 1.2;
+  font-size: clamp(19px, 1.55vw, 24px);
+  line-height: 1.25;
   display: block;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .dashboard-stat small {
   display: block;
@@ -79,9 +85,9 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 50px;
-  height: 50px;
-  border-radius: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
   background: #e1f8f3;
   color: #009f8d;
 }
@@ -292,6 +298,11 @@
   }
   to {
     transform: scaleY(1);
+  }
+}
+@media (max-width: 1340px) {
+  .dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 1200px) {

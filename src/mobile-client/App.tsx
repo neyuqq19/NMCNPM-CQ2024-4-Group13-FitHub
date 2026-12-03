@@ -1156,6 +1156,13 @@ export default function App() {
               baseUrl={apiBaseUrl}
               session={session}
               onBack={() => setScreen(assistantReturnScreen)}
+              backLabel={
+                assistantReturnScreen === "10_WORKOUT_LOG"
+                  ? "Về nhật ký tập luyện"
+                  : assistantReturnScreen === "13_EXERCISE_LIBRARY"
+                    ? "Về thư viện bài tập"
+                    : "Về trang chủ"
+              }
               onNotifications={() => setScreen("11_NOTIFICATIONS")}
             />
           </View>

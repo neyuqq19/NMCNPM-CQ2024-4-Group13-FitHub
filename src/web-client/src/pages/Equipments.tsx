@@ -379,6 +379,12 @@ const severityLabel: Record<IncidentSeverity, string> = {
   HIGH: "Nghiêm trọng (Ngừng vận hành ngay)",
 };
 
+const severityShortLabel: Record<IncidentSeverity, string> = {
+  LOW: "Thấp",
+  MEDIUM: "Trung bình",
+  HIGH: "Nghiêm trọng",
+};
+
 function formatDate(value?: string | null) {
   if (!value) return "Chưa cập nhật";
   const formatted = isoToDdMmYyyy(value);
@@ -821,7 +827,7 @@ export function EquipmentsPage() {
                 id="filter-eq-search"
                 value={q}
                 onChange={setQ}
-                placeholder="Tìm theo mã thiết bị (EQ-...) hoặc tên máy..."
+                placeholder="Mã (EQ-...) hoặc tên máy"
               />
             </div>
 
@@ -963,8 +969,10 @@ export function EquipmentsPage() {
                             whiteSpace: "normal",
                           }}
                         >
-                          Sự cố mở ({eq.openIncident.severity}):{" "}
-                          {eq.openIncident.description}
+                          Sự cố mở (
+                          {severityShortLabel[eq.openIncident.severity] ??
+                            eq.openIncident.severity}
+                          ): {eq.openIncident.description}
                         </div>
                       )}
                     </td>
