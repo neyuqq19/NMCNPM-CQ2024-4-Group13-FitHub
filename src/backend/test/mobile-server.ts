@@ -19,6 +19,7 @@ if (
 )
   throw Error("Test-only server requires isolated fithub_test.");
 process.env.OTP_HASH_SECRET = randomUUID() + randomUUID();
+process.env.AI_PROVIDER_MODE = process.env.AI_PROVIDER_MODE || "FAKE";
 async function start() {
   const app = await NestFactory.create(AppModule, { logger: false });
   const day = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);

@@ -8,7 +8,7 @@ import type {
   PtSessionOutcome,
   Role,
 } from "@fithub/contracts";
-import { Badge, Empty, Notice, PageHeading } from "../components";
+import { Badge, Empty, Notice, PageHeading, StatusDropdown } from "../components";
 import { useResource } from "../hooks/useResource";
 import { fetchFromApi } from "../services/api.service";
 import { BrowserQRCodeSvgWriter } from "@zxing/browser";
@@ -223,18 +223,19 @@ export function PtBookingsPage({ role }: { role: Role }) {
       {message && <Notice>{message}</Notice>}
       {failure && !cancelling && <Notice error>{failure}</Notice>}
       <div className="search-bar pt-filters">
-        <select
-          aria-label="Trạng thái lịch hẹn"
+        <StatusDropdown
+          ariaLabel="Trạng thái lịch hẹn"
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="">Tất cả trạng thái</option>
-          {(Object.keys(statusLabel) as AppointmentStatus[]).map((s) => (
-            <option key={s} value={s}>
-              {statusLabel[s]}
-            </option>
-          ))}
-        </select>
+          onChange={setStatus}
+          options={[
+            { value: "", label: "Tất cả trạng thái" },
+            { value: "CONFIRMED", label: statusLabel.CONFIRMED, tone: "success" },
+            { value: "COMPLETED", label: statusLabel.COMPLETED, tone: "success" },
+            { value: "CANCELLED_BY_PT", label: statusLabel.CANCELLED_BY_PT, tone: "warning" },
+            { value: "CANCELLED_BY_MEMBER", label: statusLabel.CANCELLED_BY_MEMBER, tone: "neutral" },
+            { value: "NO_SHOW", label: statusLabel.NO_SHOW, tone: "danger" },
+          ]}
+        />
         <label>
           Từ ngày{" "}
           <input

@@ -16,7 +16,13 @@ import type {
   ReconcilePaymentRequest,
   RegisterMembershipRequest,
 } from "@fithub/contracts";
-import { Empty, Notice, PageHeading } from "../components";
+import {
+  Empty,
+  Notice,
+  PageHeading,
+  SearchInput,
+  StatusDropdown,
+} from "../components";
 import { fetchFromApi } from "../services/api.service";
 import { useResource } from "../hooks/useResource";
 import { date, money, packageEnd, today } from "../data";
@@ -715,25 +721,27 @@ export function HistoryPage() {
           change({ q: search, page: "1" });
         }}
       >
-        <input
-          className="search-field"
-          aria-label="Tìm giao dịch"
-          placeholder="Mã giao dịch, mã hoặc tên hội viên"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <select
-          aria-label="Trạng thái giao dịch"
+        <div className="search-field">
+          <SearchInput
+            ariaLabel="Tìm giao dịch"
+            placeholder="Mã giao dịch, mã hoặc tên hội viên"
+            value={search}
+            onChange={setSearch}
+          />
+        </div>
+        <StatusDropdown
+          ariaLabel="Trạng thái giao dịch"
           value={params.get("status") || ""}
-          onChange={(e) => change({ status: e.target.value, page: "1" })}
-        >
-          <option value="">Tất cả trạng thái</option>
-          <option value="PENDING">Chờ thanh toán</option>
-          <option value="CONFIRMED">Đã thu</option>
-          <option value="CANCELLED">Đã hủy</option>
-          <option value="FAILED">Thanh toán thất bại</option>
-          <option value="NEEDS_REVIEW">Cần đối soát</option>
-        </select>
+          onChange={(next) => change({ status: next, page: "1" })}
+          options={[
+            { value: "", label: "Tất cả trạng thái" },
+            { value: "CONFIRMED", label: "Đã thu", tone: "success" },
+            { value: "PENDING", label: "Chờ thanh toán", tone: "warning" },
+            { value: "NEEDS_REVIEW", label: "Cần đối soát", tone: "warning" },
+            { value: "CANCELLED", label: "Đã hủy", tone: "neutral" },
+            { value: "FAILED", label: "Thanh toán thất bại", tone: "danger" },
+          ]}
+        />
         <button className="button primary">Tìm kiếm</button>
         {params.get("member") && (
           <Link className="button outline" to="/history">

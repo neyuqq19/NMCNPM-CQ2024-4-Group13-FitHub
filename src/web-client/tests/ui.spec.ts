@@ -101,7 +101,8 @@ test("UC04: field errors, duplicate contact, search/filter/empty list", async ({
   await expect(page.locator("tbody tr")).toHaveCount(1);
   await page
     .getByRole("combobox", { name: "Trạng thái tài khoản", exact: true })
-    .selectOption("DEACTIVATED");
+    .click();
+  await page.getByRole("option", { name: "Ngừng sử dụng" }).click();
   await expect(
     page.getByText("Không tìm thấy hội viên", { exact: true }),
   ).toBeVisible();

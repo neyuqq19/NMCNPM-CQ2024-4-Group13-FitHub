@@ -94,6 +94,23 @@ test("UC12 integration: pagination, combined q+muscle filter, role isolation, em
     .expect(200);
   assert.ok(filtered.body.total >= 1);
   assert.ok(filtered.body.items.every((x: any) => x.name.toLowerCase().includes("bench")));
+  assert.ok(
+    filtered.body.items.every((x: any) =>
+      ["AVAILABLE", "UNAVAILABLE", "UNKNOWN"].includes(x.equipmentState),
+    ),
+  );
+
+  // Detail exposes equipmentStatus.instances without admin qrCodePayload or notes
+  const detail = await api
+    .get(`/api/exercises/${filtered.body.items[0].id}`)
+    .set(auth(member.token))
+    .expect(200);
+  assert.ok(Array.isArray(detail.body.equipmentStatus.instances));
+  for (const inst of detail.body.equipmentStatus.instances) {
+    assert.ok(inst.id && inst.code && inst.name && inst.zone);
+    assert.equal(inst.qrCodePayload, undefined);
+    assert.equal(inst.notes, undefined);
+  }
 
   // Role permissions
   await api.get("/api/exercises/filters").set(auth(trainer.token)).expect(200);
@@ -166,6 +183,64 @@ test("UC14 integration: recovery 48h/72h, excludes IN_PROGRESS & isCompleted=fal
   // Member 2 has NO_DATA (no leakage)
   const prog2 = await api.get(`/api/progress/my?from=${today}&to=${today}`).set(auth(m2.token)).expect(200);
   assert.equal(prog2.body.freshness, "NO_DATA");
+});
+
+test("UC14 integration: PUT /api/progress/my/body-metrics validates, persists, enforces idempotency and reflects in GET /api/progress/my", async () => {
+  const m1 = await createAccount("MEMBER");
+  const trainer = await createAccount("TRAINER");
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+
+  await db.memberProfile.update({
+    where: { id: m1.memberId! },
+    data: { dateOfBirth: new Date("2000-03-19T00:00:00Z"), gender: "MALE" },
+  });
+
+  // Role forbidden for TRAINER
+  await api
+    .put("/api/progress/my/body-metrics")
+    .set(auth(trainer.token))
+    .send({ requestId: randomUUID(), heightCm: 170, weightKg: 68, activityLevel: "MODERATE" })
+    .expect(403);
+
+  // Validation error -> 400 VALIDATION_ERROR with fieldErrors
+  const bad = await api
+    .put("/api/progress/my/body-metrics")
+    .set(auth(m1.token))
+    .send({ requestId: randomUUID(), heightCm: 50, weightKg: 68, activityLevel: "MODERATE" })
+    .expect(400);
+  assert.equal(bad.body.code, "VALIDATION_ERROR");
+  assert.ok(bad.body.fieldErrors?.heightCm);
+
+  // Valid update + idempotent retry + mismatch 409
+  const reqId = randomUUID();
+  const payload = { requestId: reqId, heightCm: 170, weightKg: 68, activityLevel: "MODERATE" };
+  const updated = await api
+    .put("/api/progress/my/body-metrics")
+    .set(auth(m1.token))
+    .send(payload)
+    .expect(200);
+  assert.equal(updated.body.bmi, 23.5);
+  assert.equal(updated.body.bmiCategory, "Bình thường");
+  assert.ok(updated.body.bmr > 1500 && updated.body.tdee > 2300);
+  assert.deepEqual(updated.body.missingInputs, []);
+
+  const replay = await api
+    .put("/api/progress/my/body-metrics")
+    .set(auth(m1.token))
+    .send(payload)
+    .expect(200);
+  assert.equal(replay.body.measuredAt, updated.body.measuredAt);
+
+  await api
+    .put("/api/progress/my/body-metrics")
+    .set(auth(m1.token))
+    .send({ ...payload, weightKg: 70 })
+    .expect(409);
+
+  // Reflected in GET /api/progress/my
+  const prog = await api.get(`/api/progress/my?from=${today}&to=${today}`).set(auth(m1.token)).expect(200);
+  assert.equal(prog.body.bodyMetrics.bmi, 23.5);
+  assert.equal(prog.body.bodyMetrics.tdee, updated.body.tdee);
 });
 
 test("UC18 integration: preview idempotency, stale draft version conflict, atomic apply & current", async () => {

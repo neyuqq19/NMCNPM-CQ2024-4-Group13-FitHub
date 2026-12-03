@@ -15,6 +15,7 @@ import type {
   MemberDetailDto,
   MemberPage,
   MemberOverviewDto,
+  OperationsReportDto,
   PackageDto,
   ResolveMaintenanceRequest,
   RetireEquipmentRequest,
@@ -22,6 +23,7 @@ import type {
   UpdateMemberRequest,
   UpdatePackageRequest,
 } from "@fithub/contracts";
+type OperationsReportBucket = OperationsReportDto["period"]["bucket"];
 const API_BASE =
   (import.meta as unknown as { env?: Record<string, string> }).env
     ?.VITE_API_BASE_URL || "http://127.0.0.1:3000";
@@ -80,6 +82,13 @@ export async function fetchIncidentImage(id: string): Promise<Blob> {
     `/api/incidents/uploads/${encodeURIComponent(id)}/content`,
   );
   return response.blob();
+}
+export function getOperationsReport(
+  query: { from: string; to: string; bucket: OperationsReportBucket },
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams(query);
+  return fetchFromApi<OperationsReportDto>(`/api/reports/operations?${params}`, { signal });
 }
 export const apiService = {
   login: (body: LoginRequest) =>

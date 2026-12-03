@@ -5,6 +5,8 @@ import {
   Injectable,
 } from "@nestjs/common";
 import type {
+  ActivityLevel,
+  BodyMetricsDto,
   MuscleGroupCode,
   ProgressExerciseSeriesDto,
   ProgressSummaryResponseDto,
@@ -12,12 +14,15 @@ import type {
 } from "@fithub/contracts";
 import { PrismaService } from "../../database/prisma.service";
 import { AuthService } from "../auth/auth.service";
+import { mutation } from "../pa5/pa5.common";
 import { todayInGym } from "../workouts/workouts.validation";
 import {
   buildExerciseProgressPoints,
+  computeBodyMetrics,
   computeRecoveryHeatmap,
   type ProgressSessionInput,
 } from "./progress.rules";
+import { parseBodyMetricsInput } from "./progress.validation";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -54,7 +59,15 @@ export class ProgressService {
     }
     const profile = await this.db.memberProfile.findUnique({
       where: { userId: user.id },
-      select: { id: true },
+      select: {
+        id: true,
+        dateOfBirth: true,
+        gender: true,
+        heightCm: true,
+        weightKg: true,
+        activityLevel: true,
+        bodyMetricsMeasuredAt: true,
+      },
     });
     if (!profile) {
       throw new ForbiddenException({
@@ -62,14 +75,39 @@ export class ProgressService {
         message: "Tài khoản chưa có hồ sơ hội viên.",
       });
     }
-    return profile.id;
+    return { user, profile };
+  }
+
+  private buildMemberBodyMetrics(
+    profile: {
+      dateOfBirth: Date | null;
+      gender: "MALE" | "FEMALE" | "OTHER" | null;
+      heightCm: { toString(): string } | number | null;
+      weightKg: { toString(): string } | number | null;
+      activityLevel: string | null;
+      bodyMetricsMeasuredAt: Date | null;
+    },
+    asOf: Date,
+  ): BodyMetricsDto {
+    return computeBodyMetrics(
+      {
+        heightCm: profile.heightCm === null ? null : Number(profile.heightCm),
+        weightKg: profile.weightKg === null ? null : Number(profile.weightKg),
+        activityLevel: (profile.activityLevel as ActivityLevel | null) ?? null,
+        measuredAt: profile.bodyMetricsMeasuredAt,
+        dateOfBirth: profile.dateOfBirth,
+        gender: profile.gender,
+      },
+      asOf,
+    );
   }
 
   async getMyProgress(
     header: string | undefined,
     query: Record<string, string | undefined> = {},
   ): Promise<ProgressSummaryResponseDto> {
-    const memberId = await this.requireMemberProfile(header);
+    const { profile } = await this.requireMemberProfile(header);
+    const memberId = profile.id;
     const currentNow = this.now();
     const today = todayInGym(currentNow);
 
@@ -248,6 +286,7 @@ export class ProgressService {
     }));
 
     const recovery = computeRecoveryHeatmap(recoveryInputs, currentNow);
+    const bodyMetrics = this.buildMemberBodyMetrics(profile, currentNow);
 
     return {
       from,
@@ -260,6 +299,53 @@ export class ProgressService {
       hasUnmappedWorkouts: hasUnmappedInRange || recovery.hasUnmapped,
       exerciseSeries,
       recoveryHeatmap: recovery.heatmap,
+      bodyMetrics,
     };
+  }
+
+  async updateMyBodyMetrics(
+    header: string | undefined,
+    body: unknown,
+  ): Promise<BodyMetricsDto> {
+    const { user, profile } = await this.requireMemberProfile(header);
+    const input = parseBodyMetricsInput(body);
+    const currentNow = this.now();
+
+    return this.db.$transaction((tx) =>
+      mutation(
+        tx,
+        user,
+        "UPDATE_BODY_METRICS",
+        input.requestId,
+        {
+          heightCm: input.heightCm,
+          weightKg: input.weightKg,
+          activityLevel: input.activityLevel,
+        },
+        async () => {
+          await tx.$queryRaw`SELECT "id" FROM "MemberProfile" WHERE "id" = ${profile.id}::uuid FOR UPDATE`;
+          const updated = await tx.memberProfile.update({
+            where: { id: profile.id },
+            data: {
+              heightCm: input.heightCm,
+              weightKg: input.weightKg,
+              activityLevel: input.activityLevel,
+              bodyMetricsMeasuredAt: currentNow,
+              version: { increment: 1 },
+            },
+            select: {
+              dateOfBirth: true,
+              gender: true,
+              heightCm: true,
+              weightKg: true,
+              activityLevel: true,
+              bodyMetricsMeasuredAt: true,
+            },
+          });
+
+          return this.buildMemberBodyMetrics(updated, currentNow);
+        },
+      ),
+    );
   }
 }

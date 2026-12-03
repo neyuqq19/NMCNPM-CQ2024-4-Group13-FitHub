@@ -59,6 +59,14 @@ enum Gender {
   OTHER
 }
 
+enum ActivityLevel {
+  SEDENTARY
+  LIGHT
+  MODERATE
+  ACTIVE
+  VERY_ACTIVE
+}
+
 model User {
   id                  String              @id @default(uuid()) @db.Uuid
   email               String?             @unique
@@ -133,9 +141,11 @@ model MemberProfile {
   dateOfBirth        DateTime?        @db.Date
   address            String?
   gender             Gender?
-  heightCm           Decimal?         @db.Decimal(5, 2)
-  weightKg           Decimal?         @db.Decimal(5, 2)
-  injuryHistory      String?
+  heightCm              Decimal?         @db.Decimal(5, 2)
+  weightKg              Decimal?         @db.Decimal(5, 2)
+  activityLevel         ActivityLevel?
+  bodyMetricsMeasuredAt DateTime?        @db.Timestamptz(3)
+  injuryHistory         String?
   // API updates must match and increment this version to prevent lost updates.
   version            Int              @default(0)
   createdAt          DateTime         @default(now()) @db.Timestamptz(3)

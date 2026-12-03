@@ -23,8 +23,8 @@ export class MobileApiError extends Error {
       code?: string;
       message: string;
       retryAt?: string;
-      fieldErrors?: Record<string, string>;
       verification?: EmailVerification;
+      fieldErrors?: Record<string, string | string[]>;
     },
   ) {
     super(body.message);
@@ -58,6 +58,12 @@ export async function mobileRequest<T>(
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const externalSignal = options.signal;
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) controller.abort();
+    else externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+  }
   try {
     let response: Response;
     try {
@@ -71,6 +77,12 @@ export async function mobileRequest<T>(
         signal: controller.signal,
       });
     } catch {
+      if (externalSignal?.aborted) {
+        throw new MobileApiError(0, {
+          code: "ABORTED",
+          message: "Yêu cầu đã bị hủy.",
+        });
+      }
       throw new MobileApiError(0, {
         code: "NETWORK_ERROR",
         message:
@@ -90,6 +102,7 @@ export async function mobileRequest<T>(
     return body;
   } finally {
     clearTimeout(timer);
+    if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
   }
 }
 export async function loginMobile(
@@ -342,5 +355,149 @@ export const registerPushDevice = async (
         pushToken,
       } satisfies import("@fithub/contracts").RegisterPushDeviceRequest),
     },
+    session.accessToken,
+  );
+
+// ===== UC12 — Thư viện bài tập =====
+
+export interface ExerciseQueryParams {
+  q?: string;
+  muscle?: string;
+  equipment?: string;
+  movement?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+export const getExerciseFilters = (
+  baseUrl: string,
+  session: MobileSession,
+  signal?: AbortSignal,
+) =>
+  mobileRequest<import("@fithub/contracts").ExerciseFilterOptionsDto>(
+    baseUrl,
+    "/api/exercises/filters",
+    { signal },
+    session.accessToken,
+  );
+
+export const getExercises = (
+  baseUrl: string,
+  session: MobileSession,
+  query: ExerciseQueryParams = {},
+  signal?: AbortSignal,
+) => {
+  const params = new URLSearchParams();
+  if (query.q?.trim()) params.set("q", query.q.trim());
+  if (query.muscle) params.set("muscle", query.muscle);
+  if (query.equipment) params.set("equipment", query.equipment);
+  if (query.movement) params.set("movement", query.movement);
+  params.set("page", String(query.page ?? 1));
+  params.set("pageSize", String(query.pageSize ?? 20));
+  return mobileRequest<import("@fithub/contracts").ExercisePageDto>(
+    baseUrl,
+    `/api/exercises?${params.toString()}`,
+    { signal },
+    session.accessToken,
+  );
+};
+
+export const getExerciseDetail = (
+  baseUrl: string,
+  session: MobileSession,
+  id: string,
+  signal?: AbortSignal,
+) =>
+  mobileRequest<import("@fithub/contracts").ExerciseDetailDto>(
+    baseUrl,
+    `/api/exercises/${encodeURIComponent(id)}`,
+    { signal },
+    session.accessToken,
+  );
+
+export const getExerciseHistory = (
+  baseUrl: string,
+  session: MobileSession,
+  id: string,
+  signal?: AbortSignal,
+) =>
+  mobileRequest<import("@fithub/contracts").ExerciseHistorySessionDto[]>(
+    baseUrl,
+    `/api/exercises/${encodeURIComponent(id)}/history`,
+    { signal },
+    session.accessToken,
+  );
+
+// ===== UC14 — Tiến độ 1RM & phục hồi =====
+export const getMyProgress = (
+  baseUrl: string,
+  session: MobileSession,
+  query: { from: string; to: string },
+  signal?: AbortSignal,
+) => {
+  const params = new URLSearchParams({ from: query.from, to: query.to });
+  return mobileRequest<import("@fithub/contracts").ProgressSummaryResponseDto>(
+    baseUrl,
+    `/api/progress/my?${params.toString()}`,
+    { signal },
+    session.accessToken,
+  );
+};
+
+export const updateMyBodyMetrics = (
+  baseUrl: string,
+  session: MobileSession,
+  body: import("@fithub/contracts").UpdateBodyMetricsRequest,
+) =>
+  mobileRequest<import("@fithub/contracts").BodyMetricsDto>(
+    baseUrl,
+    "/api/progress/my/body-metrics",
+    { method: "PUT", body: JSON.stringify(body) },
+    session.accessToken,
+  );
+
+export const chatWithExerciseAssistant = (
+  baseUrl: string,
+  session: MobileSession,
+  body: import("@fithub/contracts").AiChatRequest,
+) =>
+  mobileRequest<import("@fithub/contracts").AiChatResponse>(
+    baseUrl,
+    "/api/ai/exercise-assistant/chat",
+    { method: "POST", body: JSON.stringify(body) },
+    session.accessToken,
+  );
+
+export const getWorkout = (baseUrl: string, session: MobileSession, id: string) =>
+  mobileRequest<WorkoutSessionDto>(
+    baseUrl,
+    `/api/workouts/${encodeURIComponent(id)}`,
+    {},
+    session.accessToken,
+  );
+
+export const requestExerciseSwapSuggestions = (
+  baseUrl: string,
+  session: MobileSession,
+  body: import("@fithub/contracts").SwapSuggestionsRequest,
+) =>
+  mobileRequest<import("@fithub/contracts").SwapSuggestionsResponse>(
+    baseUrl,
+    "/api/ai/exercise-assistant/swap-suggestions",
+    { method: "POST", body: JSON.stringify(body) },
+    session.accessToken,
+  );
+
+export const replaceWorkoutExercise = (
+  baseUrl: string,
+  session: MobileSession,
+  sessionId: string,
+  workoutExerciseId: string,
+  body: import("@fithub/contracts").ReplaceWorkoutExerciseRequest,
+) =>
+  mobileRequest<import("@fithub/contracts").ReplaceWorkoutExerciseResponse>(
+    baseUrl,
+    `/api/workouts/${encodeURIComponent(sessionId)}/exercises/${encodeURIComponent(workoutExerciseId)}/replace`,
+    { method: "POST", body: JSON.stringify(body) },
     session.accessToken,
   );

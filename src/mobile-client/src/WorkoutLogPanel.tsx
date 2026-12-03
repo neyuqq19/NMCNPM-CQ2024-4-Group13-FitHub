@@ -1,8 +1,10 @@
 import { MobileBackHeader } from "./MobileBackHeader";
 // UC13 — Nhật ký tập luyện (WKO-01..05).
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import * as Crypto from "expo-crypto";
 import {
   ActivityIndicator,
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,24 +12,38 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Feather from "@expo/vector-icons/Feather";
 import type {
+  ExerciseEquipmentInstanceDto,
+  ExerciseSummaryDto,
   PersonalRecordDto,
+  ReplaceWorkoutExerciseRequest,
+  SwapReason,
+  SwapSuggestionOptionDto,
+  SwapSuggestionsRequest,
+  SwapSuggestionsResponse,
   WorkoutHistoryResponse,
   WorkoutSessionDto,
+  WorkoutSessionStatus,
   WorkoutSetType,
 } from "@fithub/contracts";
 import {
   deleteWorkout,
+  getExerciseDetail,
   getMyPersonalRecords,
   getMyWorkouts,
+  getWorkout,
+  replaceWorkoutExercise,
+  requestExerciseSwapSuggestions,
   saveWorkout,
   MobileApiError,
 } from "./api";
+import { formatEquipmentInstanceStatus, labelForEquipment, labelForMovement, labelForMuscle } from "./exerciseLabels";
+import { ExerciseLibraryPanel } from "./ExerciseLibraryPanel";
 import { C } from "./theme";
 import type { MobileSession } from "./types";
 
-const PRESETS = ["Bench Press", "Back Squat", "Deadlift", "Overhead Press", "Lat Pulldown", "Barbell Row"];
 const SET_TYPES: { type: WorkoutSetType; label: string }[] = [
   { type: "W", label: "Khởi động" },
   { type: "R", label: "Hiệp chính" },
@@ -38,7 +54,14 @@ const REST_OPTIONS = [60, 90, 120];
 const gold = "#FFD54A";
 
 type SetDraft = { key: string; setType: WorkoutSetType; kg: string; reps: string; done: boolean };
-type ExerciseDraft = { key: string; name: string; sets: SetDraft[] };
+type ExerciseDraft = {
+  key: string;
+  exerciseId: string | null;
+  workoutExerciseId?: string | null;
+  name: string;
+  isCompleted: boolean;
+  sets: SetDraft[];
+};
 type Tab = "log" | "history" | "records";
 
 let seq = 0;
@@ -198,20 +221,46 @@ export function WorkoutLogPanel({
   session,
   onBack,
   onNotifications,
+  onOpenProgress,
+  onOpenAssistant,
 }: {
   baseUrl: string;
   session: MobileSession;
   onBack: () => void;
   onNotifications?: () => void;
+  onOpenProgress?: () => void;
+  onOpenAssistant?: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("log");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingUpdatedAt, setEditingUpdatedAt] = useState<string | null>(null);
+  const [editingPerformedAt, setEditingPerformedAt] = useState<string | null>(null);
+  const [editingPerformedOn, setEditingPerformedOn] = useState<string | null>(null);
+  const [sessionStatus, setSessionStatus] = useState<WorkoutSessionStatus>("COMPLETED");
   const [title, setTitle] = useState("");
   const [performedOn, setPerformedOn] = useState(todayVN());
   const [duration, setDuration] = useState("");
   const [notes, setNotes] = useState("");
   const [exercises, setExercises] = useState<ExerciseDraft[]>([]);
   const [customName, setCustomName] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerReplacementKey, setPickerReplacementKey] = useState<string | null>(null);
+  const [swapTarget, setSwapTarget] = useState<ExerciseDraft | null>(null);
+  const [swapReason, setSwapReason] = useState<SwapReason>("EQUIPMENT_OCCUPIED");
+  const [discomfortReported, setDiscomfortReported] = useState(false);
+  const [equipmentInstances, setEquipmentInstances] = useState<ExerciseEquipmentInstanceDto[]>([]);
+  const [occupiedEquipmentIds, setOccupiedEquipmentIds] = useState<string[]>([]);
+  const [swapResponse, setSwapResponse] = useState<SwapSuggestionsResponse | null>(null);
+  const [selectedSwap, setSelectedSwap] = useState<SwapSuggestionOptionDto | null>(null);
+  const [confirmSwapOpen, setConfirmSwapOpen] = useState(false);
+  const [swapBusy, setSwapBusy] = useState(false);
+  const [swapError, setSwapError] = useState("");
+  const [swapNotice, setSwapNotice] = useState("");
+  const swapPending = useRef<SwapSuggestionsRequest | null>(null);
+  const replacePending = useRef<ReplaceWorkoutExerciseRequest | null>(null);
+  const [catalogUnavailable, setCatalogUnavailable] = useState(false);
+  const markCatalogUnavailable = useCallback(() => setCatalogUnavailable(true), []);
+  const markCatalogAvailable = useCallback(() => setCatalogUnavailable(false), []);
   const [restSeconds, setRestSeconds] = useState(90);
   const [restRun, setRestRun] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -250,6 +299,10 @@ export function WorkoutLogPanel({
 
   function resetForm() {
     setEditingId(null);
+    setEditingUpdatedAt(null);
+    setEditingPerformedAt(null);
+    setEditingPerformedOn(null);
+    setSessionStatus("COMPLETED");
     setTitle("");
     setPerformedOn(todayVN());
     setDuration("");
@@ -257,17 +310,177 @@ export function WorkoutLogPanel({
     setExercises([]);
     setFormError("");
   }
-  function addExercise(name: string) {
+  function addExercise(name: string, exerciseId: string | null = null) {
     const n = name.trim().replace(/\s+/g, " ");
     if (!n) return;
-    if (exercises.some((e) => e.name.toLowerCase() === n.toLowerCase())) {
+    if (
+      (exerciseId && exercises.some((e) => e.exerciseId === exerciseId)) ||
+      (!exerciseId && exercises.some((e) => !e.exerciseId && e.name.toLowerCase() === n.toLowerCase()))
+    ) {
       setFormError(`Bài "${n}" đã có trong buổi tập.`);
       return;
     }
     setFormError("");
     setSaved(null);
-    setExercises((list) => [...list, { key: uid(), name: n, sets: [newSet()] }]);
+    setExercises((list) => [
+      ...list,
+      {
+        key: uid(),
+        exerciseId,
+        name: n,
+        isCompleted: sessionStatus === "COMPLETED",
+        sets: [newSet()],
+      },
+    ]);
     setCustomName("");
+  }
+  function handlePickExercise(ex: ExerciseSummaryDto) {
+    setPickerOpen(false);
+    if (pickerReplacementKey) {
+      if (exercises.some((item) => item.key !== pickerReplacementKey && item.exerciseId === ex.id)) {
+        setPickerReplacementKey(null);
+        setFormError(`Bài "${ex.name}" đã có trong buổi tập.`);
+        return;
+      }
+      setExercises((list) => list.map((item) => item.key === pickerReplacementKey
+        ? { ...item, exerciseId: ex.id, workoutExerciseId: null, name: ex.name, isCompleted: sessionStatus === "COMPLETED" }
+        : item));
+      setPickerReplacementKey(null);
+      setFormError("");
+      return;
+    }
+    addExercise(ex.name, ex.id);
+  }
+
+  async function loadEquipment(target: ExerciseDraft) {
+    setEquipmentInstances([]);
+    if (!target.exerciseId) return;
+    try {
+      const detail = await getExerciseDetail(baseUrl, session, target.exerciseId);
+      setEquipmentInstances(detail.equipmentStatus.instances ?? []);
+    } catch {
+      // Equipment instances are optional; the AI request still works with [].
+      setEquipmentInstances([]);
+    }
+  }
+  function openSwap(target: ExerciseDraft) {
+    setSwapTarget(target);
+    setSwapReason("EQUIPMENT_OCCUPIED");
+    setDiscomfortReported(false);
+    setOccupiedEquipmentIds([]);
+    setSwapResponse(null);
+    setSelectedSwap(null);
+    setSwapError("");
+    setSwapNotice("");
+    swapPending.current = null;
+    replacePending.current = null;
+    void loadEquipment(target);
+  }
+  async function requestSuggestions() {
+    if (!swapTarget || !editingId || !swapTarget.workoutExerciseId || swapBusy) return;
+    const request = swapPending.current ?? {
+      requestId: Crypto.randomUUID(),
+      workoutSessionId: editingId,
+      workoutExerciseId: swapTarget.workoutExerciseId,
+      reason: swapReason,
+      occupiedEquipmentIds,
+      discomfortReported,
+    };
+    swapPending.current = request;
+    setSwapBusy(true); setSwapError(""); setSwapNotice("");
+    try {
+      const response = await requestExerciseSwapSuggestions(baseUrl, session, request);
+      setSwapResponse({ ...response, options: response.options.slice(0, 3) });
+      swapPending.current = null;
+    } catch (reason) {
+      if (reason instanceof MobileApiError) {
+        if (reason.status === 404) setSwapError("API gợi ý đổi bài tập chưa được tích hợp trên máy chủ (404).");
+        else if (reason.status === 409 && reason.body.code === "SESSION_NOT_MODIFIABLE") setSwapError("Chỉ buổi tập ở trạng thái Đang tập mới có thể xin gợi ý đổi bài.");
+        else if (reason.status === 409 && reason.body.code === "EXERCISE_ALREADY_COMPLETED") setSwapError("Bài tập này đã đánh dấu hoàn thành nên không thể đổi bài.");
+        else if (reason.status === 422 && reason.body.code === "SAFETY_REVIEW_REQUIRED") setSwapError("Cần dừng tập và trao đổi với huấn luyện viên hoặc nhân viên y tế trước khi tiếp tục.");
+        else if (reason.status === 422 && reason.body.code === "NO_SAFE_ALTERNATIVE") setSwapError("Không có phương án thay thế an toàn. Hãy dừng bài tập và nhờ huấn luyện viên hỗ trợ.");
+        else if (reason.status === 422 && reason.body.code === "AI_OUTPUT_REJECTED") setSwapError("Đề xuất không vượt qua kiểm tra an toàn. Hãy nhờ huấn luyện viên hỗ trợ.");
+        else if (reason.status === 429 || reason.body.code === "AI_RATE_LIMITED") setSwapError("Bạn đã yêu cầu gợi ý quá nhanh. Vui lòng đợi một lát rồi thử lại.");
+        else if (reason.status === 503 || reason.body.code === "AI_UNAVAILABLE") setSwapError("AI hiện tạm thời không khả dụng. Có thể thử lại cùng yêu cầu.");
+        else if (reason.status === 0 || reason.body.code === "NETWORK_ERROR") setSwapError("Mất kết nối. Thử lại sẽ gửi cùng requestId và nội dung.");
+        else setSwapError(reason.body.message);
+      } else setSwapError(errorText(reason));
+    } finally { setSwapBusy(false); }
+  }
+  async function confirmSwap() {
+    if (!swapTarget || !editingId || !swapTarget.workoutExerciseId || !swapResponse || !selectedSwap || swapBusy || !editingUpdatedAt) return;
+    const request = replacePending.current ?? {
+      requestId: Crypto.randomUUID(),
+      suggestionId: swapResponse.suggestionId,
+      replacementExerciseId: selectedSwap.exerciseId,
+      expectedSessionUpdatedAt: editingUpdatedAt,
+    };
+    replacePending.current = request;
+    setSwapBusy(true); setSwapError("");
+    try {
+      const response = await replaceWorkoutExercise(baseUrl, session, editingId, swapTarget.workoutExerciseId, request);
+      edit(response.session);
+      setSwapTarget(null); setSwapResponse(null); setSelectedSwap(null);
+      setConfirmSwapOpen(false);
+      replacePending.current = null;
+      setSwapNotice("");
+      await loadLists();
+    } catch (reason) {
+      if (reason instanceof MobileApiError && reason.status === 409 && reason.body.code === "SESSION_CHANGED") {
+        replacePending.current = null;
+        swapPending.current = null;
+        setSwapResponse(null); setSelectedSwap(null);
+        setConfirmSwapOpen(false);
+        try {
+          const fresh = await getWorkout(baseUrl, session, editingId);
+          edit(fresh);
+          const current = fresh.exercises.find((exercise) => exercise.id === swapTarget.workoutExerciseId);
+          if (current) {
+            const currentTarget: ExerciseDraft = {
+              key: uid(),
+              exerciseId: current.exerciseId ?? null,
+              workoutExerciseId: current.id,
+              name: current.exerciseName,
+              isCompleted: current.isCompleted ?? false,
+              sets: [],
+            };
+            setSwapTarget(currentTarget);
+            void loadEquipment(currentTarget);
+            setSwapNotice("Buổi tập đã thay đổi. Đã tải dữ liệu mới; hãy xin gợi ý mới trước khi đổi bài.");
+          } else {
+            setSwapTarget(null);
+            setFormError("Buổi tập đã thay đổi và bài này không còn trong buổi tập. Đã tải phiên bản mới nhất.");
+          }
+        } catch { setSwapError("Buổi tập đã thay đổi. Không ghi đè dữ liệu; vui lòng tải lại lịch sử."); }
+      } else if (
+        reason instanceof MobileApiError &&
+        (reason.status === 410 ||
+          reason.body.code === "SUGGESTION_EXPIRED" ||
+          reason.body.code === "SUGGESTION_ALREADY_CONSUMED")
+      ) {
+        replacePending.current = null;
+        swapPending.current = null;
+        setSwapResponse(null); setSelectedSwap(null);
+        setConfirmSwapOpen(false);
+        setSwapError(
+          reason.body.code === "SUGGESTION_ALREADY_CONSUMED"
+            ? "Gợi ý đổi bài này đã được sử dụng trước đó. Hãy xin gợi ý mới."
+            : "Gợi ý đổi bài đã hết hạn. Hãy xin gợi ý mới.",
+        );
+      } else if (reason instanceof MobileApiError && reason.status === 409 && reason.body.code === "SESSION_NOT_MODIFIABLE") {
+        setConfirmSwapOpen(false);
+        setSwapError("Buổi tập không còn ở trạng thái Đang tập nên không thể thay bài.");
+      } else if (reason instanceof MobileApiError && reason.status === 409 && reason.body.code === "EXERCISE_ALREADY_COMPLETED") {
+        setConfirmSwapOpen(false);
+        setSwapError("Bài tập này đã đánh dấu hoàn thành nên không thể thay thế.");
+      } else if (reason instanceof MobileApiError && reason.status === 404) setSwapError("API xác nhận đổi bài tập chưa được tích hợp trên máy chủ (404).");
+      else if (reason instanceof MobileApiError && (reason.status === 0 || reason.body.code === "NETWORK_ERROR" || reason.status >= 500)) setSwapError("Không nhận được kết quả xác nhận. Có thể thử lại cùng requestId.");
+      else if (reason instanceof MobileApiError && reason.status === 409 && reason.body.code === "IDEMPOTENCY_KEY_REUSED") {
+        replacePending.current = null; setSwapResponse(null); setSelectedSwap(null);
+        setSwapError("Yêu cầu bị từ chối vì requestId đã gắn với nội dung khác. Hãy xin gợi ý mới.");
+      }
+      else setSwapError(reason instanceof MobileApiError ? reason.body.message : errorText(reason));
+    } finally { setSwapBusy(false); }
   }
   function patchSet(exKey: string, setKey: string, patch: Partial<SetDraft>) {
     setExercises((list) =>
@@ -292,28 +505,63 @@ export function WorkoutLogPanel({
     patchSet(ex.key, st.key, { done: !st.done });
   }
 
+  function isValidSetDraft(st: SetDraft) {
+    const kg = toNum(st.kg);
+    const reps = Number(st.reps);
+    return (
+      st.kg.trim() !== "" &&
+      kg >= 0 &&
+      kg <= 1000 &&
+      Number.isInteger(reps) &&
+      reps >= 1 &&
+      reps <= 500
+    );
+  }
+
   async function submit() {
     setFormError("");
+    const inProgress = sessionStatus === "IN_PROGRESS";
     const payloadExercises = exercises
       .map((e) => ({
+        ...(e.exerciseId ? { exerciseId: e.exerciseId } : {}),
         exerciseName: e.name,
+        isCompleted: inProgress ? e.isCompleted : true,
         sets: e.sets
-          .filter((st) => st.done)
+          .filter((st) => (inProgress ? st.done || isValidSetDraft(st) : st.done))
           .map((st) => ({ setType: st.setType, reps: Number(st.reps), weightKg: toNum(st.kg) })),
       }))
       .filter((e) => e.sets.length);
     if (!title.trim()) return setFormError("Nhập tiêu đề buổi tập.");
     if (!payloadExercises.length)
-      return setFormError("Cần ít nhất 1 hiệp đã tích hoàn thành (✓) để lưu buổi tập.");
+      return setFormError(
+        inProgress
+          ? "Cần ít nhất 1 hiệp có mức tạ (0–1000 kg) và số lần (1–500) để lưu buổi đang tập."
+          : "Cần ít nhất 1 hiệp đã tích hoàn thành (✓) để lưu buổi tập.",
+      );
     const minutes = duration.trim() ? Number(duration) : null;
     if (minutes !== null && (!Number.isInteger(minutes) || minutes < 1 || minutes > 600))
       return setFormError("Thời lượng là số phút từ 1 đến 600.");
+    const performedAt = inProgress
+      ? null
+      : editingId && performedOn === editingPerformedOn && editingPerformedAt
+        ? editingPerformedAt
+        : performedOn === todayVN()
+          ? new Date().toISOString()
+          : null;
     setSaving(true);
     try {
       const result = await saveWorkout(
         baseUrl,
         session,
-        { title, performedOn, durationMinutes: minutes, notes: notes.trim() || null, exercises: payloadExercises },
+        {
+          title,
+          performedOn,
+          performedAt,
+          status: sessionStatus,
+          durationMinutes: minutes,
+          notes: notes.trim() || null,
+          exercises: payloadExercises,
+        },
         editingId ?? undefined,
       );
       setSaved(result);
@@ -329,6 +577,11 @@ export function WorkoutLogPanel({
 
   function edit(w: WorkoutSessionDto) {
     setEditingId(w.id);
+    setEditingUpdatedAt(w.updatedAt);
+    setEditingPerformedAt(w.performedAt ?? null);
+    setEditingPerformedOn(w.performedOn);
+    const nextStatus = w.status ?? "COMPLETED";
+    setSessionStatus(nextStatus);
     setTitle(w.title);
     setPerformedOn(w.performedOn);
     setDuration(w.durationMinutes ? String(w.durationMinutes) : "");
@@ -336,13 +589,16 @@ export function WorkoutLogPanel({
     setExercises(
       w.exercises.map((e) => ({
         key: uid(),
+        exerciseId: e.exerciseId ?? null,
+        workoutExerciseId: e.id,
         name: e.exerciseName,
+        isCompleted: e.isCompleted ?? nextStatus !== "IN_PROGRESS",
         sets: e.sets.map((st) => ({
           key: uid(),
           setType: st.setType,
           kg: String(st.weightKg),
           reps: String(st.reps),
-          done: true,
+          done: nextStatus !== "IN_PROGRESS" ? true : (e.isCompleted ?? false),
         })),
       })),
     );
@@ -378,6 +634,22 @@ export function WorkoutLogPanel({
         <View style={s.header}>
           <Text style={s.h1}>Nhật ký tập luyện</Text>
         </View>
+        {onOpenProgress && (
+          <Pressable
+            accessibilityRole="button"
+            style={s.progressLink}
+            onPress={onOpenProgress}
+          >
+            <Feather name="trending-up" size={17} color={C.lime} />
+            <Text style={s.progressLinkText}>Tiến độ & Phục hồi</Text>
+          </Pressable>
+        )}
+        {onOpenAssistant && (
+          <Pressable accessibilityRole="button" style={s.progressLink} onPress={onOpenAssistant}>
+            <Feather name="message-circle" size={17} color={C.lime} />
+            <Text style={s.progressLinkText}>Hỏi Trợ lý tập luyện AI</Text>
+          </Pressable>
+        )}
 
         <View style={s.tabs}>
           {(
@@ -448,35 +720,101 @@ export function WorkoutLogPanel({
                 maxLength={3}
               />
             </View>
-
-            <Text style={s.h2}>Thêm bài tập</Text>
-            <View style={s.wrap}>
-              {PRESETS.map((p) => (
-                <Pressable key={p} accessibilityRole="button" style={s.chip} onPress={() => addExercise(p)}>
-                  <Text style={s.chipText}>+ {p}</Text>
+            <View style={s.row}>
+              {([
+                ["COMPLETED", "Đã hoàn thành"],
+                ["IN_PROGRESS", "Đang tập"],
+              ] as [WorkoutSessionStatus, string][]).map(([statusValue, label]) => (
+                <Pressable
+                  key={statusValue}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: sessionStatus === statusValue }}
+                  style={[s.chip, sessionStatus === statusValue && { backgroundColor: C.lime, borderColor: C.lime }]}
+                  onPress={() => {
+                    setSessionStatus(statusValue);
+                    if (statusValue === "IN_PROGRESS" && !editingId) {
+                      setExercises((list) => list.map((e) => ({ ...e, isCompleted: e.sets.some((st) => st.done) })));
+                    } else if (statusValue === "COMPLETED") {
+                      setExercises((list) =>
+                        list.map((e) => ({
+                          ...e,
+                          isCompleted: true,
+                          sets: e.sets.map((st) => (st.done || isValidSetDraft(st) ? { ...st, done: true } : st)),
+                        })),
+                      );
+                    }
+                  }}
+                >
+                  <Text style={[s.chipText, sessionStatus === statusValue && { color: C.ink }]}>{label}</Text>
                 </Pressable>
               ))}
             </View>
-            <View style={s.row}>
-              <TextInput
-                style={[s.input, { flex: 1 }]}
-                value={customName}
-                onChangeText={setCustomName}
-                placeholder="Bài tập khác…"
-                placeholderTextColor={C.mutedOnDark}
-                accessibilityLabel="Tên bài tập khác"
-                maxLength={80}
-                onSubmitEditing={() => addExercise(customName)}
-              />
-              <Pressable accessibilityRole="button" style={s.addBtn} onPress={() => addExercise(customName)}>
-                <Feather name="plus" size={22} color={C.ink} />
-              </Pressable>
-            </View>
+            {sessionStatus === "IN_PROGRESS" && (
+              <Text style={s.hint}>Chế độ Đang tập cho phép lưu trước các bài chưa tích ✓ và dùng AI gợi ý đổi bài.</Text>
+            )}
+
+            <Text style={s.h2}>Thêm bài tập</Text>
+            <Pressable
+              accessibilityRole="button"
+              style={s.pickerBtn}
+              onPress={() => setPickerOpen(true)}
+            >
+              <Feather name="book-open" size={18} color={C.ink} />
+              <Text style={s.pickerBtnText}>Chọn từ thư viện</Text>
+            </Pressable>
+            {catalogUnavailable && (
+              <>
+                <Text style={s.hint}>
+                  Thư viện bài tập API chưa sẵn sàng — dùng tạm nhập tên bài dự phòng.
+                </Text>
+                <View style={s.row}>
+                  <TextInput
+                    style={[s.input, { flex: 1 }]}
+                    value={customName}
+                    onChangeText={setCustomName}
+                    placeholder="Bài tập khác…"
+                    placeholderTextColor={C.mutedOnDark}
+                    accessibilityLabel="Tên bài tập khác"
+                    maxLength={80}
+                    onSubmitEditing={() => addExercise(customName)}
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Thêm bài tập"
+                    style={s.addBtn}
+                    onPress={() => addExercise(customName)}
+                  >
+                    <Feather name="plus" size={22} color={C.ink} />
+                  </Pressable>
+                </View>
+              </>
+            )}
 
             {exercises.map((ex) => (
               <View key={ex.key} style={s.exercise}>
                 <View style={s.between}>
-                  <Text style={s.exerciseName}>{ex.name}</Text>
+                  <View style={s.exerciseHeaderLeft}>
+                    <Text style={s.exerciseName}>{ex.name}</Text>
+                    <View
+                      style={[
+                        s.setProgressBadge,
+                        ex.sets.filter((st) => st.done).length === ex.sets.length &&
+                          ex.sets.length > 0 &&
+                          s.setProgressDone,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          s.setProgressText,
+                          ex.sets.filter((st) => st.done).length === ex.sets.length &&
+                            ex.sets.length > 0 &&
+                            s.setProgressTextDone,
+                        ]}
+                      >
+                        {ex.sets.filter((st) => st.done).length}/{ex.sets.length} hiệp xong
+                      </Text>
+                    </View>
+                  </View>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Bỏ bài ${ex.name}`}
@@ -485,7 +823,43 @@ export function WorkoutLogPanel({
                     <Feather name="x" size={20} color={C.mutedOnDark} />
                   </Pressable>
                 </View>
+                {sessionStatus === "IN_PROGRESS" && (
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: ex.isCompleted }}
+                    style={[s.chip, { alignSelf: "flex-start" }, ex.isCompleted && { backgroundColor: C.lime, borderColor: C.lime }]}
+                    onPress={() =>
+                      setExercises((list) =>
+                        list.map((item) => (item.key === ex.key ? { ...item, isCompleted: !item.isCompleted } : item)),
+                      )
+                    }
+                  >
+                    <Text style={[s.chipText, ex.isCompleted && { color: C.ink }]}>
+                      {ex.isCompleted ? "Đã xong bài này" : "Đang tập bài này"}
+                    </Text>
+                  </Pressable>
+                )}
                 <Text style={s.hint}>W khởi động · R hiệp chính · D drop set · F tới thất bại</Text>
+                <Pressable accessibilityRole="button" style={s.swapButton} onPress={() => {
+                  if (editingId && ex.workoutExerciseId && sessionStatus === "IN_PROGRESS" && !ex.isCompleted) openSwap(ex);
+                  else { setPickerReplacementKey(ex.key); setPickerOpen(true); }
+                }}>
+                  <Feather name="repeat" size={15} color={C.lime} />
+                  <Text style={s.swapButtonText}>
+                    {editingId && ex.workoutExerciseId && sessionStatus === "IN_PROGRESS" && !ex.isCompleted
+                      ? "Không thể / không phù hợp tập bài này"
+                      : !(editingId && ex.workoutExerciseId)
+                        ? "Đổi bài từ thư viện (buổi nháp)"
+                        : "Đổi bài từ thư viện"}
+                  </Text>
+                </Pressable>
+                {!(editingId && ex.workoutExerciseId) ? (
+                  <Text style={s.hint}>Lưu buổi ở trạng thái Đang tập để dùng AI gợi ý đổi bài thay thế khi kẹt máy hoặc không phù hợp.</Text>
+                ) : sessionStatus !== "IN_PROGRESS" ? (
+                  <Text style={s.hint}>Chỉ buổi tập Đang tập mới xin gợi ý đổi bài AI được; chuyển trạng thái sang Đang tập nếu muốn đổi.</Text>
+                ) : ex.isCompleted ? (
+                  <Text style={s.hint}>Bài đã đánh dấu hoàn thành; bỏ đánh dấu để xin gợi ý đổi bài AI.</Text>
+                ) : null}
                 {ex.sets.map((st, i) => {
                   const e1rm = epley(st.setType, toNum(st.kg), Number(st.reps));
                   return (
@@ -532,7 +906,7 @@ export function WorkoutLogPanel({
                       >
                         <Feather name="check" size={18} color={st.done ? C.ink : C.mutedOnDark} />
                       </Pressable>
-                      {e1rm !== null && <Text style={s.e1rm}>1RM ≈ {fmt(e1rm)}</Text>}
+                      {e1rm !== null && <Text style={s.e1rm}>Tối đa 1 lần ≈ {fmt(e1rm)}</Text>}
                     </View>
                   );
                 })}
@@ -626,7 +1000,10 @@ export function WorkoutLogPanel({
                 >
                   <View style={s.between}>
                     <Text style={s.exerciseName}>{w.title}</Text>
-                    {w.newRecords.length > 0 && <Text style={s.prBadge}>🏆 PR</Text>}
+                    <View style={s.row}>
+                      {w.status === "IN_PROGRESS" && <Text style={s.inProgressBadge}>Đang tập</Text>}
+                      {w.newRecords.length > 0 && <Text style={s.prBadge}>🏆 PR</Text>}
+                    </View>
                   </View>
                   <Text style={s.meta}>
                     {viDate(w.performedOn)}
@@ -642,7 +1019,7 @@ export function WorkoutLogPanel({
                         {e.sets.map((st) => (
                           <Text key={st.id} style={s.meta}>
                             {st.setNumber}. [{st.setType}] {fmt(st.weightKg)} kg × {st.reps}
-                            {st.estimated1RM !== null ? ` · 1RM ${fmt(st.estimated1RM)}` : ""}
+                            {st.estimated1RM !== null ? ` · Tối đa 1 lần ${fmt(st.estimated1RM)}` : ""}
                             {st.isPR ? " 🏆" : ""}
                           </Text>
                         ))}
@@ -693,14 +1070,94 @@ export function WorkoutLogPanel({
                 </View>
                 <Text style={s.recordValue}>{fmt(r.oneRepMax)} kg</Text>
                 <Text style={s.meta}>
-                  1RM ước tính từ {fmt(r.weightKg)} kg × {r.reps} · {viDate(r.achievedOn)}
+                  Sức mạnh tối đa ước tính từ {fmt(r.weightKg)} kg × {r.reps} · {viDate(r.achievedOn)}
                 </Text>
               </View>
             ))}
-            <Text style={s.hint}>1RM theo công thức Epley: kg × (1 + reps/30), chỉ tính hiệp R có tạ.</Text>
+            <Text style={s.hint}>Sức mạnh tối đa (1 lần nâng) theo công thức Epley: kg × (1 + reps/30), chỉ tính hiệp R có tạ.</Text>
           </>
         )}
       </ScrollView>
+      {pickerOpen && (
+        <Modal
+          visible={pickerOpen}
+          animationType="slide"
+          onRequestClose={() => setPickerOpen(false)}
+        >
+          <SafeAreaProvider>
+            <SafeAreaView style={s.root}>
+              <ExerciseLibraryPanel
+                baseUrl={baseUrl}
+                session={session}
+                onBack={() => setPickerOpen(false)}
+                onOpenAssistant={onOpenAssistant}
+                onSelectExercise={handlePickExercise}
+                onCatalogUnavailable={markCatalogUnavailable}
+                onCatalogAvailable={markCatalogAvailable}
+              />
+            </SafeAreaView>
+          </SafeAreaProvider>
+        </Modal>
+      )}
+      <Modal visible={!!swapTarget} animationType="slide" onRequestClose={() => { if (!swapBusy) setSwapTarget(null); }}>
+        <SafeAreaProvider>
+        <SafeAreaView style={s.root}>
+        <View style={s.swapModal}>
+          <View style={s.between}>
+            <Text style={s.swapTitle}>Gợi ý đổi bài</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Đóng gợi ý đổi bài" disabled={swapBusy} onPress={() => setSwapTarget(null)}><Feather name="x" size={22} color="white" /></Pressable>
+          </View>
+          <Text style={s.swapMeta}>Bài hiện tại: {swapTarget?.name}</Text>
+          {!swapResponse ? <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 24 }}>
+            <Text style={s.label}>Lý do</Text>
+            {([
+              ["EQUIPMENT_OCCUPIED", "Thiết bị đang có người dùng"],
+              ["EQUIPMENT_BROKEN", "Nghi thiết bị bị hỏng / lỗi"],
+              ["PREFERENCE", "Muốn đổi sang bài tương đương khác"],
+              ["DISCOMFORT", "Khó chịu nhẹ / không phù hợp vận động"],
+            ] as [SwapReason, string][]).map(([value, label]) => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: swapReason === value }} style={[s.reasonOption, swapReason === value && s.reasonSelected]} onPress={() => { setSwapReason(value); swapPending.current = null; }}><Text style={s.swapMeta}>{label}</Text></Pressable>)}
+            {equipmentInstances.length > 0 ? <View style={{ gap: 6 }}>
+              <Text style={s.label}>Thiết bị đang bị chiếm (không bắt buộc)</Text>
+              {equipmentInstances.map((item) => {
+                const selected = occupiedEquipmentIds.includes(item.id);
+                return <Pressable key={item.id} accessibilityRole="checkbox" accessibilityState={{ checked: selected }} style={s.equipmentOption} onPress={() => { setOccupiedEquipmentIds((ids) => selected ? ids.filter((id) => id !== item.id) : [...ids, item.id]); swapPending.current = null; }}><Feather name={selected ? "check-square" : "square"} size={17} color={C.lime} /><Text style={s.swapMeta}>{item.name} · {item.zone} · {formatEquipmentInstanceStatus(item.status)}</Text></Pressable>;
+              })}
+            </View> : <Text style={s.hint}>Máy chủ chưa cung cấp danh sách thiết bị cụ thể; sẽ gửi danh sách rỗng.</Text>}
+            <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: discomfortReported }} style={s.equipmentOption} onPress={() => { setDiscomfortReported((value) => !value); swapPending.current = null; }}><Feather name={discomfortReported ? "check-square" : "square"} size={17} color={discomfortReported ? "#FF9AA6" : C.lime} /><Text style={s.swapMeta}>Tôi đang đau hoặc khó chịu khi tập bài này</Text></Pressable>
+            {discomfortReported ? <Text style={s.safeHint}>Nếu đau hoặc khó chịu, hãy dừng bài tập và hỏi huấn luyện viên. Không cố tập xuyên cơn đau.</Text> : null}
+            {swapNotice ? <Text accessibilityLiveRegion="polite" style={s.safeHint}>{swapNotice}</Text> : null}
+            {swapError ? <Text accessibilityRole="alert" style={s.error}>{swapError}</Text> : null}
+            <Pressable accessibilityRole="button" disabled={swapBusy} style={s.primary} onPress={() => void requestSuggestions()}>{swapBusy ? <ActivityIndicator color={C.ink} /> : <Text style={s.primaryText}>Xin gợi ý thay thế</Text>}</Pressable>
+            {swapPending.current && swapError && (swapError.includes("Mất kết nối") || swapError.includes("tạm thời")) && <Pressable accessibilityRole="button" disabled={swapBusy} onPress={() => void requestSuggestions()}><Text style={s.link}>Thử lại cùng yêu cầu</Text></Pressable>}
+          </ScrollView> : <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 24 }}>
+            <Text style={s.hint}>Tối đa 3 lựa chọn do máy chủ đề xuất. Chưa có thay đổi nào được lưu.</Text>
+            {swapResponse.options.map((option) => <View key={option.exerciseId} style={s.swapOption}>
+              <Text style={s.swapOptionTitle}>{option.exerciseName}</Text>
+              <Text style={s.swapMeta}>Nhóm cơ: {labelForMuscle(option.primaryMuscle)} · Kiểu chuyển động: {labelForMovement(option.movementPattern)}</Text>
+              <Text style={s.swapMeta}>Dụng cụ: {labelForEquipment(option.equipmentCode)}</Text>
+              <Text style={s.swapMeta}>Lý do gợi ý: {option.rationale}</Text>
+              <Text style={s.safeHint}>Trạng thái thiết bị: {option.equipmentAvailabilityNote}</Text>
+              <Pressable accessibilityRole="button" style={s.swapButton} onPress={() => { setSelectedSwap(option); setConfirmSwapOpen(true); }}><Text style={s.swapButtonText}>Chọn phương án này</Text></Pressable>
+            </View>)}
+            {swapNotice ? <Text accessibilityLiveRegion="polite" style={s.safeHint}>{swapNotice}</Text> : null}
+            {swapError ? <Text accessibilityRole="alert" style={s.error}>{swapError}</Text> : null}
+            {replacePending.current && swapError && (swapError.includes("Không nhận được") || swapError.includes("tạm thời")) ? <Pressable accessibilityRole="button" disabled={swapBusy} onPress={() => void confirmSwap()}><Text style={s.link}>Thử lại xác nhận cùng yêu cầu</Text></Pressable> : null}
+            <Pressable accessibilityRole="button" disabled={swapBusy} onPress={() => { setSwapResponse(null); setSelectedSwap(null); swapPending.current = null; replacePending.current = null; }}><Text style={s.link}>Chọn lý do khác</Text></Pressable>
+          </ScrollView>}
+          <Modal transparent visible={confirmSwapOpen} animationType="fade" onRequestClose={() => setConfirmSwapOpen(false)}>
+            <View style={s.confirmBackdrop}><View style={s.confirmDialog}>
+              <Text style={s.swapTitle}>Xác nhận thay bài</Text>
+              <Text style={s.swapMeta}>Bài “{swapTarget?.name}” sẽ được thay bằng “{selectedSwap?.exerciseName}” trong buổi tập đang diễn ra.</Text>
+              <Text style={s.safeHint}>Chỉ thay đổi sau khi máy chủ xác nhận thành công.</Text>
+              {swapError ? <Text accessibilityRole="alert" style={s.error}>{swapError}</Text> : null}
+              <Pressable accessibilityRole="button" disabled={swapBusy} style={s.primary} onPress={() => void confirmSwap()}>{swapBusy ? <ActivityIndicator color={C.ink} /> : <Text style={s.primaryText}>Xác nhận thay bài</Text>}</Pressable>
+              <Pressable accessibilityRole="button" disabled={swapBusy} onPress={() => setConfirmSwapOpen(false)}><Text style={s.link}>Quay lại xem lựa chọn</Text></Pressable>
+            </View></View>
+          </Modal>
+        </View>
+        </SafeAreaView>
+        </SafeAreaProvider>
+      </Modal>
     </View>
   );
 }
@@ -730,7 +1187,23 @@ const s = StyleSheet.create({
     justifyContent: "center",
   },
   h1: { color: "white", fontSize: 24, fontWeight: "800", flexShrink: 1 },
+  progressLink: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", paddingVertical: 8 },
+  progressLinkText: { color: C.lime, fontWeight: "800" },
+  swapButton: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", paddingHorizontal: 11, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: "#57545F", backgroundColor: "#222128" },
+  swapButtonText: { color: C.lime, fontWeight: "800", fontSize: 12 },
+  swapModal: { flex: 1, padding: 18, paddingTop: 14, backgroundColor: "#121215", gap: 12 },
+  swapTitle: { color: "white", fontSize: 21, fontWeight: "900" },
+  swapMeta: { color: "#E3E1E9", fontSize: 13, lineHeight: 19 },
+  reasonOption: { padding: 12, borderRadius: 12, borderWidth: 1, borderColor: "#403F49", backgroundColor: "#222128" },
+  reasonSelected: { borderColor: C.lime, backgroundColor: "#303728" },
+  equipmentOption: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 8 },
+  safeHint: { color: "#FFE2A0", fontSize: 13, lineHeight: 19, padding: 10, backgroundColor: "#352D20", borderRadius: 10 },
+  swapOption: { gap: 8, padding: 13, borderRadius: 15, borderWidth: 1, borderColor: "#3E3D47", backgroundColor: "#222128" },
+  swapOptionTitle: { color: C.lime, fontWeight: "900", fontSize: 17 },
+  confirmBackdrop: { flex: 1, backgroundColor: "#000A", justifyContent: "center", padding: 22 },
+  confirmDialog: { padding: 18, borderRadius: 20, backgroundColor: "#24232B", gap: 12, borderWidth: 1, borderColor: "#4A4853" },
   h2: { color: "white", fontSize: 17, fontWeight: "800", marginTop: 6 },
+  label: { color: "#C4C2CC", fontSize: 12, fontWeight: "800" },
   tabs: { flexDirection: "row", backgroundColor: "#1E1E24", borderRadius: 16, padding: 4, gap: 4 },
   tab: { flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: "center" },
   tabOn: { backgroundColor: C.lime },
@@ -775,6 +1248,18 @@ const s = StyleSheet.create({
   },
   exercise: { backgroundColor: "#1B1B22", borderRadius: 20, padding: 14, gap: 8, borderWidth: 1, borderColor: C.strokeDark },
   exerciseName: { color: "white", fontSize: 17, fontWeight: "800", flexShrink: 1 },
+  exerciseHeaderLeft: { flex: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  setProgressBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: "#26262E",
+    borderWidth: 1,
+    borderColor: C.strokeDark,
+  },
+  setProgressDone: { backgroundColor: "#2B3320", borderColor: "#5E7A32" },
+  setProgressText: { color: "#B9B8C3", fontSize: 11, fontWeight: "700" },
+  setProgressTextDone: { color: C.lime },
   hint: { color: C.mutedOnDark, fontSize: 12 },
   setRow: {
     flexDirection: "row",
@@ -854,6 +1339,16 @@ const s = StyleSheet.create({
     borderRadius: 999,
     overflow: "hidden",
   },
+  inProgressBadge: {
+    color: C.ink,
+    backgroundColor: C.lavender,
+    fontWeight: "900",
+    fontSize: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    overflow: "hidden",
+  },
   baseBadge: {
     color: "white",
     backgroundColor: "#3B3B42",
@@ -872,4 +1367,14 @@ const s = StyleSheet.create({
   bigUnit: { fontSize: 16, fontWeight: "700" },
   darkPill: { backgroundColor: C.ink, borderRadius: 14, paddingVertical: 12, alignItems: "center", marginTop: 4 },
   darkPillText: { color: C.lime, fontWeight: "800" },
+  pickerBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: C.lime,
+    borderRadius: 14,
+    paddingVertical: 13,
+  },
+  pickerBtnText: { color: C.ink, fontWeight: "800", fontSize: 15 },
 });

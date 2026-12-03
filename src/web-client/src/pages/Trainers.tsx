@@ -19,6 +19,12 @@ import "./TrainerProfile.css";
 
 const section = "Huấn luyện viên";
 const base = "/api/trainers";
+const accountStatusLabel: Record<string, string> = {
+  ACTIVE: "Đang hoạt động",
+  PENDING_VERIFY: "Chờ xác minh",
+  LOCKED: "Bị khóa",
+  DEACTIVATED: "Ngừng sử dụng",
+};
 
 function Specialties({ values }: { values: string[] }) {
   return (
@@ -56,11 +62,11 @@ export function TrainerList() {
         <form className="search-bar" onSubmit={filter}>
           <label className="field">
             Tên huấn luyện viên
-            <input name="q" type="search" />
+            <input name="q" type="search" placeholder="Nhập tên hoặc mã PT..." />
           </label>
           <label className="field">
             Chuyên môn
-            <input name="specialty" type="search" />
+            <input name="specialty" type="search" placeholder="VD: Yoga, Strength..." />
           </label>
           <button className="button primary">Tìm kiếm</button>
         </form>
@@ -82,9 +88,9 @@ export function TrainerList() {
                     <th>Huấn luyện viên</th>
                     <th>Liên hệ</th>
                     <th>Chuyên môn</th>
-                    <th>Kinh nghiệm</th>
-                    <th>Chứng chỉ</th>
-                    <th>Trạng thái</th>
+                    <th className="col-center">Kinh nghiệm</th>
+                    <th className="col-center">Chứng chỉ</th>
+                    <th className="col-center">Trạng thái</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -108,15 +114,15 @@ export function TrainerList() {
                       <td>
                         <Specialties values={t.specialties} />
                       </td>
-                      <td>{t.experienceYears} năm</td>
-                      <td>{t.certificationCount}</td>
-                      <td>
+                      <td className="col-center">{t.experienceYears} năm</td>
+                      <td className="col-center">{t.certificationCount}</td>
+                      <td className="col-center">
                         <Badge
                           tone={
                             t.accountStatus === "ACTIVE" ? "success" : "neutral"
                           }
                         >
-                          {t.accountStatus}
+                          {accountStatusLabel[t.accountStatus] ?? t.accountStatus}
                         </Badge>
                       </td>
                     </tr>

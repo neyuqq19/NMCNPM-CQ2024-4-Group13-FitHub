@@ -34,11 +34,15 @@ export function HomePanel({
   baseUrl,
   progressRequest,
   onNavigate,
+  onOpenProgress,
+  onOpenAssistant,
 }: {
   session: MobileSession;
   baseUrl: string;
   progressRequest: number;
   onNavigate: (screen: ScreenId) => void;
+  onOpenProgress: () => void;
+  onOpenAssistant: () => void;
 }) {
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const progressY = useRef(0);
@@ -214,6 +218,20 @@ export function HomePanel({
         >
           <Text style={s.buttonText}>Tìm huấn luyện viên</Text>
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          style={[s.button, { marginBottom: 12, backgroundColor: "#262630" }]}
+          onPress={() => onNavigate("13_EXERCISE_LIBRARY")}
+        >
+          <Text style={[s.buttonText, { color: lime }]}>Thư viện bài tập</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          style={[s.button, { marginBottom: 12, backgroundColor: "#262630" }]}
+          onPress={onOpenAssistant}
+        >
+          <Text style={[s.buttonText, { color: lime }]}>Hỏi Trợ lý tập luyện AI</Text>
+        </Pressable>
         <Pressable accessibilityRole="button" style={s.taskLink} onPress={() => onNavigate("INCIDENT_REPORT")}>
           <Feather name="tool" size={20} color={lime} />
           <Text style={s.taskLabel}>Báo sự cố thiết bị</Text>
@@ -286,6 +304,13 @@ export function HomePanel({
                 </Text>
               </>
             )}
+            <Pressable
+              accessibilityRole="button"
+              style={[s.button, { marginTop: 4 }]}
+              onPress={onOpenProgress}
+            >
+              <Text style={s.buttonText}>Xem tiến độ & Phục hồi</Text>
+            </Pressable>
           </View>
           <Pressable accessibilityRole="button" style={s.taskLink} onPress={() => onNavigate("TRAINING_PLAN")}>
             <Feather name="calendar" size={20} color={lime} />
