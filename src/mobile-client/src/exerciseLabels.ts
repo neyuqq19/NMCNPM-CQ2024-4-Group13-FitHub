@@ -1,4 +1,5 @@
 import type {
+  EquipmentStatus,
   ExerciseEquipmentAvailabilityState,
   ExerciseEquipmentCode,
   ExerciseFilterOptionsDto,
@@ -44,9 +45,9 @@ export const EQUIPMENT_LABELS: Record<ExerciseEquipmentCode, string> = {
 };
 
 export const EQUIPMENT_STATE_LABELS: Record<ExerciseEquipmentAvailabilityState, string> = {
-  AVAILABLE: "AVAILABLE · Có máy hoạt động",
-  UNAVAILABLE: "UNAVAILABLE · Tạm chưa có máy",
-  UNKNOWN: "UNKNOWN · Chưa xác định",
+  AVAILABLE: "Có thiết bị hoạt động",
+  UNAVAILABLE: "Tạm chưa có máy hoạt động",
+  UNKNOWN: "Chưa rõ tình trạng thiết bị",
 };
 
 function resolveOptionLabel<T extends string>(
@@ -80,4 +81,21 @@ export function labelForEquipment(
 
 export function labelForEquipmentState(state: ExerciseEquipmentAvailabilityState): string {
   return EQUIPMENT_STATE_LABELS[state] ?? state;
+}
+
+export const EQUIPMENT_INSTANCE_STATUS_LABELS: Record<EquipmentStatus, string> = {
+  OPERATIONAL: "Đang hoạt động",
+  OUT_OF_ORDER: "Đang bảo trì",
+  RETIRED: "Ngưng sử dụng",
+};
+
+export function formatEquipmentInstanceStatus(status: EquipmentStatus | string): string {
+  return EQUIPMENT_INSTANCE_STATUS_LABELS[status as EquipmentStatus] ?? status;
+}
+
+export function equipmentStatusColor(status: EquipmentStatus | string): string {
+  if (status === "OPERATIONAL") return "#78B85A";
+  if (status === "OUT_OF_ORDER") return "#F2B84B";
+  if (status === "RETIRED") return "#F16A72";
+  return "#AAA9B2";
 }

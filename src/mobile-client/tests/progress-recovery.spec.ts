@@ -137,7 +137,7 @@ test("UC14: 30d default, stale response ignored on preset switch, 1RM chart+tabl
   });
 
   await login(page, f.email, f.password);
-  await page.getByRole("button", { name: "Xem tiến độ 1RM & Phục hồi" }).click();
+  await page.getByRole("button", { name: "Xem tiến độ & Phục hồi" }).click();
   await expect(page.getByText("Tiến độ & Phục hồi", { exact: true })).toBeVisible();
   await expect(page.getByTestId("body-metrics-card")).toContainText("2.449 kcal/ngày");
 
@@ -151,17 +151,17 @@ test("UC14: 30d default, stale response ignored on preset switch, 1RM chart+tabl
   await expect(page.getByRole("cell", { name: "77,5 kg" })).toBeVisible();
   await expect(page.getByText("Overhead Press")).toHaveCount(0);
 
-  await expect(page.getByText(/Dữ liệu cũ/i)).toBeVisible();
+  await expect(page.getByText(/Dữ liệu từ lần tải trước/i)).toBeVisible();
   await expect(page.getByTestId("progress-1rm-table")).toBeVisible();
   await expect(page.getByRole("cell", { name: "Mốc cơ sở" })).toBeVisible();
-  await expect(page.getByText(/Chưa phục hồi \(RED\)/).first()).toBeVisible();
-  await expect(page.getByText(/Đang phục hồi \(YELLOW\)/).first()).toBeVisible();
-  await expect(page.getByText(/Sẵn sàng \(GREEN\)/).first()).toBeVisible();
-  await expect(page.getByText(/Chưa đủ dữ liệu \(NO_DATA\)/).first()).toBeVisible();
+  await expect(page.getByText("Chưa phục hồi").first()).toBeVisible();
+  await expect(page.getByText("Đang phục hồi").first()).toBeVisible();
+  await expect(page.getByText("Sẵn sàng").first()).toBeVisible();
+  await expect(page.getByText("Chưa đủ dữ liệu").first()).toBeVisible();
   await expect(page.getByText(/ước tính theo nhật ký tập/i)).toBeVisible();
 
   await page.getByRole("button", { name: "Back Squat", exact: true }).click();
-  await expect(page.getByText(/Chưa có kỷ lục 1RM trong kỳ/i)).toBeVisible();
+  await expect(page.getByText(/Chưa có kỷ lục sức mạnh trong kỳ/i)).toBeVisible();
 
   const countBefore = queries.length;
   await page.getByLabel("Từ ngày").fill("2026-12-01");
@@ -187,7 +187,7 @@ test("UC14 BMI/TDEE: missing inputs stay explicit and metric retry reuses reques
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...metric, ...payload, bmi: 23.5, bmiCategory: "Bình thường", bmr: 1580, tdee: 2449, measuredAt: "2026-11-30T02:00:00.000Z", missingInputs: [] }) });
   });
   await login(page, f.email, f.password);
-  await page.getByRole("button", { name: "Xem tiến độ 1RM & Phục hồi" }).click();
+  await page.getByRole("button", { name: "Xem tiến độ & Phục hồi" }).click();
   await expect(page.getByTestId("body-metrics-card")).toContainText("ngày sinh, giới tính");
   await expect(page.getByTestId("body-metrics-card")).toContainText("Chưa đủ dữ liệu");
   await page.getByRole("button", { name: "Cập nhật số đo" }).click();
@@ -213,8 +213,8 @@ test("UC14 BMI/TDEE: missing inputs stay explicit and metric retry reuses reques
 test("UC14 live integration: BMI updates persist across reloads against PostgreSQL", async ({ page }) => {
   const f = await checkInFixture(true);
   await login(page, f.email, f.password);
-  await page.getByRole("button", { name: "Xem tiến độ 1RM & Phục hồi" }).click();
-  await expect(page.getByText(/Chưa có dữ liệu tập luyện chuẩn hóa trong kỳ \(NO_DATA\)/)).toBeVisible();
+  await page.getByRole("button", { name: "Xem tiến độ & Phục hồi" }).click();
+  await expect(page.getByText(/Chưa có dữ liệu tập luyện trong kỳ này/)).toBeVisible();
   await page.getByRole("button", { name: "Cập nhật số đo" }).click();
   await page.getByLabel("Chiều cao (cm)").fill("170");
   await page.getByLabel("Cân nặng (kg)").fill("68");
@@ -223,6 +223,6 @@ test("UC14 live integration: BMI updates persist across reloads against PostgreS
   await expect(page.getByTestId("body-metrics-card")).toContainText("23,5");
   await expect(page.getByTestId("body-metrics-card")).toContainText("Bình thường");
   await page.reload();
-  await page.getByRole("button", { name: "Xem tiến độ 1RM & Phục hồi" }).click();
+  await page.getByRole("button", { name: "Xem tiến độ & Phục hồi" }).click();
   await expect(page.getByTestId("body-metrics-card")).toContainText("23,5");
 });

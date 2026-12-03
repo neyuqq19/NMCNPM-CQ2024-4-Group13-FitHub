@@ -150,7 +150,7 @@ test("UC19 draft fallback replaces through the catalog picker and keeps entered 
   await expect(page.getByText("Push-up", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Push-up hiệp 1 mức tạ kg")).toHaveValue("40");
   await expect(page.getByLabel("Push-up hiệp 1 số lần")).toHaveValue("10");
-  await expect(page.getByText(/Buổi nháp chưa lưu trên máy chủ/)).toBeVisible();
+  await expect(page.getByText(/dùng AI gợi ý đổi bài thay thế/)).toBeVisible();
 });
 
 test("UC19 live integration: IN_PROGRESS session + AI swap (FAKE mode) persists replacement to PostgreSQL", async ({ page }) => {

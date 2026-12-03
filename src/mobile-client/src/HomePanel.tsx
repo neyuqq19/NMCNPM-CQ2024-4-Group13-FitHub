@@ -304,7 +304,7 @@ export function HomePanel({
               style={[s.button, { marginTop: 4 }]}
               onPress={onOpenProgress}
             >
-              <Text style={s.buttonText}>Xem tiến độ 1RM & Phục hồi</Text>
+              <Text style={s.buttonText}>Xem tiến độ & Phục hồi</Text>
             </Pressable>
           </View>
           {/* UC13: mở Nhật ký tập luyện */}

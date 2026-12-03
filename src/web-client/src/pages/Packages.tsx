@@ -4,8 +4,16 @@ import type {
   PackageDto,
   UpdatePackageRequest,
 } from "@fithub/contracts";
-import { Plus, Edit3, Power, X } from "lucide-react";
-import { Badge, Empty, FieldError, Notice, PageHeading } from "../components";
+import { Plus, Edit3, Power } from "lucide-react";
+import {
+  Badge,
+  Empty,
+  FieldError,
+  Notice,
+  PageHeading,
+  SearchInput,
+  StatusDropdown,
+} from "../components";
 import { ApiError, apiService } from "../services/api.service";
 
 type AccessWindow = "REGULAR" | "OFF_PEAK";
@@ -411,65 +419,37 @@ export function PackagesPage() {
       )}
 
       <section className="panel" aria-label="Danh sách gói tập">
-        <div
-          className="search-bar"
-          style={{
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 16,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              flex: "1 1 280px",
-              maxWidth: 420,
-            }}
-          >
-            <input
-              type="search"
+        <div className="search-bar" style={{ justifyContent: "space-between", alignItems: "flex-end", marginBottom: 16 }}>
+          <div className="search-field" style={{ maxWidth: 420 }}>
+            <SearchInput
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={setSearchQuery}
               placeholder="Tìm theo mã gói (GYM01...) hoặc tên gói tập..."
-              aria-label="Tìm kiếm gói tập theo mã hoặc tên"
+              ariaLabel="Tìm kiếm gói tập theo mã hoặc tên"
             />
-            {searchQuery.trim() && (
-              <button
-                type="button"
-                className="button outline"
-                onClick={() => setSearchQuery("")}
-                title="Xóa từ khóa tìm kiếm"
-              >
-                <X size={16} aria-hidden="true" /> Xóa tìm
-              </button>
-            )}
           </div>
 
-          <div className="actions" role="group" aria-label="Lọc trạng thái gói">
-            <button
-              type="button"
-              className={`button ${filter === "ALL" ? "primary" : "outline"}`}
-              onClick={() => setFilter("ALL")}
-            >
-              Tất cả ({packages.length})
-            </button>
-            <button
-              type="button"
-              className={`button ${filter === "ACTIVE" ? "primary" : "outline"}`}
-              onClick={() => setFilter("ACTIVE")}
-            >
-              Đang mở bán ({packages.filter((p) => p.isActive !== false).length})
-            </button>
-            <button
-              type="button"
-              className={`button ${filter === "INACTIVE" ? "primary" : "outline"}`}
-              onClick={() => setFilter("INACTIVE")}
-            >
-              Ngừng kinh doanh (
-              {packages.filter((p) => p.isActive === false).length})
-            </button>
+          <div className="actions" style={{ alignItems: "center" }}>
+            <StatusDropdown
+              ariaLabel="Lọc trạng thái gói"
+              value={filter}
+              onChange={(next) => setFilter(next as FilterMode)}
+              options={[
+                { value: "ALL", label: "Tất cả trạng thái", count: packages.length },
+                {
+                  value: "ACTIVE",
+                  label: "Đang mở bán",
+                  tone: "success",
+                  count: packages.filter((p) => p.isActive !== false).length,
+                },
+                {
+                  value: "INACTIVE",
+                  label: "Ngừng kinh doanh",
+                  tone: "danger",
+                  count: packages.filter((p) => p.isActive === false).length,
+                },
+              ]}
+            />
             <button
               type="button"
               className="button outline"
@@ -513,12 +493,12 @@ export function PackagesPage() {
                 <tr>
                   <th>Mã gói</th>
                   <th>Tên gói tập</th>
-                  <th>Thời hạn</th>
+                  <th className="col-center">Thời hạn</th>
                   <th>Đơn giá</th>
                   <th>Khung giờ / Quyền lợi</th>
-                  <th>Buổi PT</th>
-                  <th>Trạng thái</th>
-                  <th>Thao tác</th>
+                  <th className="col-center">Buổi PT</th>
+                  <th className="col-center">Trạng thái</th>
+                  <th className="col-center">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
@@ -540,7 +520,7 @@ export function PackagesPage() {
                           </div>
                         )}
                       </td>
-                      <td>{pkg.durationMonths} tháng</td>
+                      <td className="col-center">{pkg.durationMonths} tháng</td>
                       <td>{money(pkg.price)}</td>
                       <td>
                         <div>{accessWindowLabel[windowKey]}</div>
@@ -550,23 +530,20 @@ export function PackagesPage() {
                             : "Không cấp quyền vào cửa"}
                         </div>
                       </td>
-                      <td>
+                      <td className="col-center">
                         {ptCount > 0 ? (
                           <Badge tone="success">Kèm {ptCount} buổi PT</Badge>
                         ) : (
                           <span>Không kèm PT</span>
                         )}
                       </td>
-                      <td>
+                      <td className="col-center">
                         <Badge tone={active ? "success" : "neutral"}>
                           {active ? "Đang mở bán" : "Ngừng kinh doanh"}
                         </Badge>
                       </td>
-                      <td>
-                        <div
-                          className="member-row-actions"
-                          style={{ justifyContent: "flex-start", gap: 8 }}
-                        >
+                      <td className="col-center">
+                        <div className="member-row-actions">
                           <button
                             type="button"
                             className="member-action"

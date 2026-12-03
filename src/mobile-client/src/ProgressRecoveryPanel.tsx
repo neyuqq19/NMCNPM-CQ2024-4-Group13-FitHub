@@ -10,7 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, G, Line, Polyline, Text as SvgText } from "react-native-svg";
 import type {
   ActivityLevel,
   BodyMetricsDto,
@@ -95,10 +95,10 @@ function progressError(error: unknown) {
 }
 
 const recoveryAppearance: Record<MuscleRecoveryStatus, { label: string; color: string; icon: React.ComponentProps<typeof Feather>["name"] }> = {
-  RED: { label: "Chưa phục hồi (RED)", color: "#F16A72", icon: "alert-circle" },
-  YELLOW: { label: "Đang phục hồi (YELLOW)", color: "#F2B84B", icon: "clock" },
-  GREEN: { label: "Sẵn sàng (GREEN)", color: "#78B85A", icon: "check-circle" },
-  NO_DATA: { label: "Chưa đủ dữ liệu (NO_DATA)", color: "#85838D", icon: "minus-circle" },
+  RED: { label: "Chưa phục hồi", color: "#F16A72", icon: "alert-circle" },
+  YELLOW: { label: "Đang phục hồi", color: "#F2B84B", icon: "clock" },
+  GREEN: { label: "Sẵn sàng", color: "#78B85A", icon: "check-circle" },
+  NO_DATA: { label: "Chưa đủ dữ liệu", color: "#85838D", icon: "minus-circle" },
 };
 
 export function ProgressRecoveryPanel({
@@ -251,8 +251,8 @@ export function ProgressRecoveryPanel({
         {data?.freshness === "STALE" && (
           <View style={s.staleBanner} accessibilityLiveRegion="polite">
             <View style={{ flex: 1 }}>
-              <Text style={s.staleTitle}>Dữ liệu cũ (STALE)</Text>
-              <Text style={s.staleText}>asOf: {formatDateTimeVN(data.asOf)} (giờ Việt Nam).</Text>
+              <Text style={s.staleTitle}>Dữ liệu từ lần tải trước</Text>
+              <Text style={s.staleText}>Cập nhật lần cuối lúc {formatDateTimeVN(data.asOf)} (giờ Việt Nam).</Text>
               {error ? <Text style={s.staleText}>{error}</Text> : null}
             </View>
             <Pressable accessibilityRole="button" style={s.refreshButton} onPress={refresh}>
@@ -265,7 +265,7 @@ export function ProgressRecoveryPanel({
           <View style={s.currentBanner} accessibilityLiveRegion="polite">
             <Feather name="check-circle" size={17} color="#8DC86A" />
             <Text style={s.currentText}>
-              Dữ liệu hiện tại (CURRENT) · asOf {formatDateTimeVN(data.asOf)} (giờ Việt Nam)
+              Dữ liệu hiện tại · Cập nhật lúc {formatDateTimeVN(data.asOf)} (giờ Việt Nam)
             </Text>
           </View>
         )}
@@ -273,13 +273,13 @@ export function ProgressRecoveryPanel({
           <View style={s.currentBanner} accessibilityLiveRegion="polite">
             <Feather name="info" size={17} color="#AAA9B2" />
             <Text style={s.currentText}>
-              Chưa có dữ liệu tập luyện chuẩn hóa trong kỳ (NO_DATA) · asOf {formatDateTimeVN(data.asOf)} (giờ Việt Nam)
+              Chưa có dữ liệu tập luyện trong kỳ này · Cập nhật lúc {formatDateTimeVN(data.asOf)} (giờ Việt Nam)
             </Text>
           </View>
         )}
         {data?.hasUnmappedWorkouts && (
           <Text style={s.hint}>
-            Một số buổi tập cũ chưa liên kết bài tập chuẩn nên chưa được tính vào phục hồi hoặc 1RM.
+            Một số buổi tập cũ chưa liên kết bài tập chuẩn nên chưa được tính vào phục hồi hoặc sức mạnh tối đa.
           </Text>
         )}
 
@@ -317,11 +317,14 @@ export function ProgressRecoveryPanel({
             />
             <View style={s.card}>
               <View style={s.sectionHeading}>
-                <Text style={s.sectionTitle}>Tiến độ 1RM ước tính</Text>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={s.sectionTitle}>Tiến độ sức mạnh tối đa</Text>
+                  <Text style={s.hint}>Mức tạ tối đa ước tính cho 1 lần nâng</Text>
+                </View>
                 <Text style={s.rangeMeta}>{formatDate(data.from)} – {formatDate(data.to)}</Text>
               </View>
               {data.exerciseSeries.length === 0 ? (
-                <Text style={s.empty}>Chưa có dữ liệu 1RM trong kỳ này.</Text>
+                <Text style={s.empty}>Chưa có dữ liệu sức mạnh tối đa trong kỳ này.</Text>
               ) : (
                 <>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.exerciseChoices}>
@@ -538,7 +541,7 @@ function ExerciseProgress({ exercise }: { exercise: ProgressExerciseSeriesDto })
         <View>
           <Text style={s.label}>Kỷ lục hiện tại</Text>
           {exercise.currentRecord === null ? (
-            <Text style={s.noPr}>Chưa có kỷ lục 1RM trong kỳ</Text>
+            <Text style={s.noPr}>Chưa có kỷ lục sức mạnh trong kỳ</Text>
           ) : (
             <Text style={s.prValue}>{formatKg(exercise.currentRecord.oneRepMax)} kg</Text>
           )}
@@ -558,12 +561,12 @@ function ExerciseProgress({ exercise }: { exercise: ProgressExerciseSeriesDto })
               )}
             </>
           ) : (
-            <Text style={s.empty}>Chưa có hiệp chính (R) có mức tạ để tính 1RM.</Text>
+            <Text style={s.empty}>Chưa có hiệp chính (R) có mức tạ để tính mức tối đa.</Text>
           )}
           <ProgressTable points={points} />
         </>
       ) : (
-        <Text style={s.empty}>Chưa có dữ liệu 1RM cho bài này trong kỳ.</Text>
+        <Text style={s.empty}>Chưa có dữ liệu sức mạnh tối đa cho bài này trong kỳ.</Text>
       )}
     </View>
   );
@@ -598,17 +601,17 @@ function ProgressChart({
   const gridValues = [high, (high + low) / 2, low];
   return (
     <View style={s.chartWrap}>
-      <Text style={s.chartAxisLabel}>1RM (kg)</Text>
-      <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} testID="progress-1rm-chart" accessibilityLabel={`Biểu đồ 1RM của ${points.length} mốc`}>
+      <Text style={s.chartAxisLabel}>Mức tạ tối đa ước tính (kg)</Text>
+      <Svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} testID="progress-1rm-chart" accessibilityLabel={`Biểu đồ sức mạnh tối đa của ${points.length} mốc`}>
         {gridValues.map((value, index) => {
           const y = top + index * (chartHeight / 2);
           return (
-            <g key={index}>
+            <G key={index}>
               <Line x1={left} y1={y} x2={width - right} y2={y} stroke="#383740" strokeDasharray="3 4" />
               <SvgText x={left - 6} y={y + 4} fill="#AAA9B2" fontSize="10" textAnchor="end">
                 {formatKg(value)}
               </SvgText>
-            </g>
+            </G>
           );
         })}
         <Line x1={left} y1={top} x2={left} y2={height - bottom} stroke="#6F6D78" />
@@ -644,10 +647,10 @@ function ProgressChart({
 
 function ProgressTable({ points }: { points: ProgressExercisePointDto[] }) {
   return (
-    <View style={s.table} testID="progress-1rm-table" role="table" accessibilityLabel="Bảng dữ liệu tiến độ 1RM">
+    <View style={s.table} testID="progress-1rm-table" role="table" accessibilityLabel="Bảng dữ liệu tiến độ sức mạnh tối đa">
       <View style={[s.tableRow, s.tableHeader]} role="row">
         <Text style={[s.tableCell, s.tableHeaderText]} role="columnheader">Ngày</Text>
-        <Text style={[s.tableCell, s.tableHeaderText]} role="columnheader">1RM ước tính</Text>
+        <Text style={[s.tableCell, s.tableHeaderText]} role="columnheader">Tối đa (1 lần)</Text>
         <Text style={[s.tableCell, s.tableHeaderText]} role="columnheader">Mốc</Text>
       </View>
       {points.map((point, index) => (
@@ -681,7 +684,7 @@ function RecoveryCard({ muscle }: { muscle: MuscleRecoveryDto }) {
         {muscle.lastTrainedAt
           ? `Hiệp nặng gần nhất: ${formatDateTimeVN(muscle.lastTrainedAt)} (giờ Việt Nam)`
           : muscle.timestampSource === "DATE_ONLY"
-            ? "Buổi tập thiếu mốc giờ chính xác (DATE_ONLY)."
+            ? "Buổi tập trước chưa ghi rõ giờ cụ thể."
             : "Chưa ghi nhận hiệp nặng gần đây."}
       </Text>
     </View>

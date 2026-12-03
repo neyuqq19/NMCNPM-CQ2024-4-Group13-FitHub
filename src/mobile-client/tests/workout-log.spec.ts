@@ -32,7 +32,7 @@ test("UC13: log sets with rest timer, baseline 1RM, then a new PR badge; history
   await expect(page.getByLabel(/Còn (89|90) giây nghỉ/)).toBeVisible();
   await page.getByText("+ Thêm hiệp").click();
   await fillSet(page, 2, "R", "100", "5");
-  await expect(page.getByText("1RM ≈ 116,67")).toBeVisible();
+  await expect(page.getByText("Tối đa 1 lần ≈ 116,67")).toBeVisible();
   await page.screenshot({ path: "test-results/workout-log-form.png", fullPage: true });
   await page.getByRole("button", { name: "Lưu buổi tập" }).click();
   await expect(page.getByTestId("save-result")).toContainText("Tổng khối lượng: 1.100 kg");

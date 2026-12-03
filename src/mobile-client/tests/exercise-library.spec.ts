@@ -227,7 +227,7 @@ test("UC12 detail: instructions, inline video & media fallback, equipment status
   await expect(page.getByText("Hạ tạ có kiểm soát xuống giữa ngực rồi đẩy lên.")).toBeVisible();
   await expect(page.getByText("Không khóa cứng khớp khuỷu tay.")).toBeVisible();
   await expect(page.getByText("Nhấc mông khỏi ghế khi đẩy nặng.")).toBeVisible();
-  await expect(page.getByText(/2 thiết bị hoạt động/)).toBeVisible();
+  await expect(page.getByText(/2 máy sẵn sàng/)).toBeVisible();
   await expect(page.getByText(/Ghế đẩy tạ \(EQ-STR-01\)/)).toBeVisible();
   await expect(page.getByText(/Cập nhật lúc/)).toBeVisible();
   await expect(page.getByText("Chưa có lịch sử tập bài này")).toBeVisible();

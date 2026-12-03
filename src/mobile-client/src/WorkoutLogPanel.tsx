@@ -12,6 +12,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Feather from "@expo/vector-icons/Feather";
 import type {
   ExerciseEquipmentInstanceDto,
@@ -38,7 +39,7 @@ import {
   saveWorkout,
   MobileApiError,
 } from "./api";
-import { labelForEquipment, labelForMovement, labelForMuscle } from "./exerciseLabels";
+import { formatEquipmentInstanceStatus, labelForEquipment, labelForMovement, labelForMuscle } from "./exerciseLabels";
 import { ExerciseLibraryPanel } from "./ExerciseLibraryPanel";
 import { C } from "./theme";
 import type { MobileSession } from "./types";
@@ -640,7 +641,7 @@ export function WorkoutLogPanel({
             onPress={onOpenProgress}
           >
             <Feather name="trending-up" size={17} color={C.lime} />
-            <Text style={s.progressLinkText}>Tiến độ 1RM & Phục hồi</Text>
+            <Text style={s.progressLinkText}>Tiến độ & Phục hồi</Text>
           </Pressable>
         )}
         {onOpenAssistant && (
@@ -792,7 +793,28 @@ export function WorkoutLogPanel({
             {exercises.map((ex) => (
               <View key={ex.key} style={s.exercise}>
                 <View style={s.between}>
-                  <Text style={s.exerciseName}>{ex.name}</Text>
+                  <View style={s.exerciseHeaderLeft}>
+                    <Text style={s.exerciseName}>{ex.name}</Text>
+                    <View
+                      style={[
+                        s.setProgressBadge,
+                        ex.sets.filter((st) => st.done).length === ex.sets.length &&
+                          ex.sets.length > 0 &&
+                          s.setProgressDone,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          s.setProgressText,
+                          ex.sets.filter((st) => st.done).length === ex.sets.length &&
+                            ex.sets.length > 0 &&
+                            s.setProgressTextDone,
+                        ]}
+                      >
+                        {ex.sets.filter((st) => st.done).length}/{ex.sets.length} hiệp xong
+                      </Text>
+                    </View>
+                  </View>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Bỏ bài ${ex.name}`}
@@ -832,7 +854,7 @@ export function WorkoutLogPanel({
                   </Text>
                 </Pressable>
                 {!(editingId && ex.workoutExerciseId) ? (
-                  <Text style={s.hint}>Buổi nháp chưa lưu trên máy chủ; hãy lưu ở trạng thái Đang tập trước để xin gợi ý AI.</Text>
+                  <Text style={s.hint}>Lưu buổi ở trạng thái Đang tập để dùng AI gợi ý đổi bài thay thế khi kẹt máy hoặc không phù hợp.</Text>
                 ) : sessionStatus !== "IN_PROGRESS" ? (
                   <Text style={s.hint}>Chỉ buổi tập Đang tập mới xin gợi ý đổi bài AI được; chuyển trạng thái sang Đang tập nếu muốn đổi.</Text>
                 ) : ex.isCompleted ? (
@@ -884,7 +906,7 @@ export function WorkoutLogPanel({
                       >
                         <Feather name="check" size={18} color={st.done ? C.ink : C.mutedOnDark} />
                       </Pressable>
-                      {e1rm !== null && <Text style={s.e1rm}>1RM ≈ {fmt(e1rm)}</Text>}
+                      {e1rm !== null && <Text style={s.e1rm}>Tối đa 1 lần ≈ {fmt(e1rm)}</Text>}
                     </View>
                   );
                 })}
@@ -997,7 +1019,7 @@ export function WorkoutLogPanel({
                         {e.sets.map((st) => (
                           <Text key={st.id} style={s.meta}>
                             {st.setNumber}. [{st.setType}] {fmt(st.weightKg)} kg × {st.reps}
-                            {st.estimated1RM !== null ? ` · 1RM ${fmt(st.estimated1RM)}` : ""}
+                            {st.estimated1RM !== null ? ` · Tối đa 1 lần ${fmt(st.estimated1RM)}` : ""}
                             {st.isPR ? " 🏆" : ""}
                           </Text>
                         ))}
@@ -1048,11 +1070,11 @@ export function WorkoutLogPanel({
                 </View>
                 <Text style={s.recordValue}>{fmt(r.oneRepMax)} kg</Text>
                 <Text style={s.meta}>
-                  1RM ước tính từ {fmt(r.weightKg)} kg × {r.reps} · {viDate(r.achievedOn)}
+                  Sức mạnh tối đa ước tính từ {fmt(r.weightKg)} kg × {r.reps} · {viDate(r.achievedOn)}
                 </Text>
               </View>
             ))}
-            <Text style={s.hint}>1RM theo công thức Epley: kg × (1 + reps/30), chỉ tính hiệp R có tạ.</Text>
+            <Text style={s.hint}>Sức mạnh tối đa (1 lần nâng) theo công thức Epley: kg × (1 + reps/30), chỉ tính hiệp R có tạ.</Text>
           </>
         )}
       </ScrollView>
@@ -1062,18 +1084,24 @@ export function WorkoutLogPanel({
           animationType="slide"
           onRequestClose={() => setPickerOpen(false)}
         >
-          <ExerciseLibraryPanel
-            baseUrl={baseUrl}
-            session={session}
-            onBack={() => setPickerOpen(false)}
-            onOpenAssistant={onOpenAssistant}
-            onSelectExercise={handlePickExercise}
-            onCatalogUnavailable={markCatalogUnavailable}
-            onCatalogAvailable={markCatalogAvailable}
-          />
+          <SafeAreaProvider>
+            <SafeAreaView style={s.root}>
+              <ExerciseLibraryPanel
+                baseUrl={baseUrl}
+                session={session}
+                onBack={() => setPickerOpen(false)}
+                onOpenAssistant={onOpenAssistant}
+                onSelectExercise={handlePickExercise}
+                onCatalogUnavailable={markCatalogUnavailable}
+                onCatalogAvailable={markCatalogAvailable}
+              />
+            </SafeAreaView>
+          </SafeAreaProvider>
         </Modal>
       )}
       <Modal visible={!!swapTarget} animationType="slide" onRequestClose={() => { if (!swapBusy) setSwapTarget(null); }}>
+        <SafeAreaProvider>
+        <SafeAreaView style={s.root}>
         <View style={s.swapModal}>
           <View style={s.between}>
             <Text style={s.swapTitle}>Gợi ý đổi bài</Text>
@@ -1092,7 +1120,7 @@ export function WorkoutLogPanel({
               <Text style={s.label}>Thiết bị đang bị chiếm (không bắt buộc)</Text>
               {equipmentInstances.map((item) => {
                 const selected = occupiedEquipmentIds.includes(item.id);
-                return <Pressable key={item.id} accessibilityRole="checkbox" accessibilityState={{ checked: selected }} style={s.equipmentOption} onPress={() => { setOccupiedEquipmentIds((ids) => selected ? ids.filter((id) => id !== item.id) : [...ids, item.id]); swapPending.current = null; }}><Feather name={selected ? "check-square" : "square"} size={17} color={C.lime} /><Text style={s.swapMeta}>{item.name} · {item.zone} · {item.status}</Text></Pressable>;
+                return <Pressable key={item.id} accessibilityRole="checkbox" accessibilityState={{ checked: selected }} style={s.equipmentOption} onPress={() => { setOccupiedEquipmentIds((ids) => selected ? ids.filter((id) => id !== item.id) : [...ids, item.id]); swapPending.current = null; }}><Feather name={selected ? "check-square" : "square"} size={17} color={C.lime} /><Text style={s.swapMeta}>{item.name} · {item.zone} · {formatEquipmentInstanceStatus(item.status)}</Text></Pressable>;
               })}
             </View> : <Text style={s.hint}>Máy chủ chưa cung cấp danh sách thiết bị cụ thể; sẽ gửi danh sách rỗng.</Text>}
             <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: discomfortReported }} style={s.equipmentOption} onPress={() => { setDiscomfortReported((value) => !value); swapPending.current = null; }}><Feather name={discomfortReported ? "check-square" : "square"} size={17} color={discomfortReported ? "#FF9AA6" : C.lime} /><Text style={s.swapMeta}>Tôi đang đau hoặc khó chịu khi tập bài này</Text></Pressable>
@@ -1127,6 +1155,8 @@ export function WorkoutLogPanel({
             </View></View>
           </Modal>
         </View>
+        </SafeAreaView>
+        </SafeAreaProvider>
       </Modal>
     </View>
   );
@@ -1161,7 +1191,7 @@ const s = StyleSheet.create({
   progressLinkText: { color: C.lime, fontWeight: "800" },
   swapButton: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", paddingHorizontal: 11, paddingVertical: 9, borderRadius: 12, borderWidth: 1, borderColor: "#57545F", backgroundColor: "#222128" },
   swapButtonText: { color: C.lime, fontWeight: "800", fontSize: 12 },
-  swapModal: { flex: 1, padding: 18, paddingTop: 35, backgroundColor: "#121215", gap: 12 },
+  swapModal: { flex: 1, padding: 18, paddingTop: 14, backgroundColor: "#121215", gap: 12 },
   swapTitle: { color: "white", fontSize: 21, fontWeight: "900" },
   swapMeta: { color: "#E3E1E9", fontSize: 13, lineHeight: 19 },
   reasonOption: { padding: 12, borderRadius: 12, borderWidth: 1, borderColor: "#403F49", backgroundColor: "#222128" },
@@ -1218,6 +1248,18 @@ const s = StyleSheet.create({
   },
   exercise: { backgroundColor: "#1B1B22", borderRadius: 20, padding: 14, gap: 8, borderWidth: 1, borderColor: C.strokeDark },
   exerciseName: { color: "white", fontSize: 17, fontWeight: "800", flexShrink: 1 },
+  exerciseHeaderLeft: { flex: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  setProgressBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: "#26262E",
+    borderWidth: 1,
+    borderColor: C.strokeDark,
+  },
+  setProgressDone: { backgroundColor: "#2B3320", borderColor: "#5E7A32" },
+  setProgressText: { color: "#B9B8C3", fontSize: 11, fontWeight: "700" },
+  setProgressTextDone: { color: C.lime },
   hint: { color: C.mutedOnDark, fontSize: 12 },
   setRow: {
     flexDirection: "row",

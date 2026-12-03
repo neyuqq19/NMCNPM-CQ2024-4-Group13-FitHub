@@ -1,7 +1,8 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as Crypto from "expo-crypto";
 import Feather from "@expo/vector-icons/Feather";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { AiChatRequest } from "@fithub/contracts";
 import { chatWithExerciseAssistant, MobileApiError } from "./api";
 import { MobileBackHeader } from "./MobileBackHeader";
@@ -87,7 +88,16 @@ export function AssistantPanel({ baseUrl, session, onBack, onNotifications }: {
     void send(body, itemId);
   }
 
-  return <View style={s.root}>
+  const insets = useSafeAreaInsets();
+  useEffect(() => {
+    const eventName = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const sub = Keyboard.addListener(eventName, () => {
+      scroll.current?.scrollToEnd({ animated: true });
+    });
+    return () => sub.remove();
+  }, []);
+
+  return <KeyboardAvoidingView style={s.root} enabled={Platform.OS === "ios"} behavior="padding" keyboardVerticalOffset={Platform.OS === "ios" ? insets.top : 0}>
     {!blocked && <View style={s.header}><MobileBackHeader onBack={onBack} onNotifications={onNotifications} /></View>}
     <View style={s.content}>
       <Text style={s.title}>Trợ lý tập luyện AI</Text>
@@ -95,10 +105,10 @@ export function AssistantPanel({ baseUrl, session, onBack, onNotifications }: {
       <ScrollView ref={scroll} style={s.messages} contentContainerStyle={s.messageList} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
         {!items.length && <Text style={s.empty}>Ví dụ: “Làm sao giữ lưng ổn định khi squat?”</Text>}
         {items.map((item) => <View key={item.id} style={[s.bubble, item.role === "member" ? s.memberBubble : s.assistantBubble]}>
-          <Text style={s.role}>{item.role === "member" ? "Bạn" : "Trợ lý"}</Text>
-          <Text style={s.message}>{item.text}</Text>
-          {item.generatedAt ? <Text style={s.timestamp}>{formatDateTimeVN(item.generatedAt)} (giờ Việt Nam)</Text> : null}
-          {item.safetyNotice ? <Text style={s.safetyNotice}>{item.safetyNotice}</Text> : null}
+          <Text style={[s.role, item.role === "member" && s.memberRole]}>{item.role === "member" ? "Bạn" : "Trợ lý"}</Text>
+          <Text style={[s.message, item.role === "member" && s.memberMessage]}>{item.text}</Text>
+          {item.generatedAt ? <Text style={[s.timestamp, item.role === "member" && s.memberTimestamp]}>{formatDateTimeVN(item.generatedAt)} (giờ Việt Nam)</Text> : null}
+          {item.safetyNotice ? <Text style={[s.safetyNotice, item.role === "member" && s.memberSafetyNotice]}>{item.safetyNotice}</Text> : null}
         </View>)}
         {busy && <View style={s.loading}><ActivityIndicator color={C.lime} /><Text style={s.muted}>Trợ lý đang trả lời…</Text></View>}
       </ScrollView>
@@ -116,7 +126,7 @@ export function AssistantPanel({ baseUrl, session, onBack, onNotifications }: {
         </View>
       </>}
     </View>
-  </View>;
+  </KeyboardAvoidingView>;
 }
 
 const s = StyleSheet.create({
@@ -129,10 +139,14 @@ const s = StyleSheet.create({
   messageList: { padding: 14, gap: 10, flexGrow: 1, justifyContent: "flex-end" },
   empty: { color: "#AAA8B4", textAlign: "center", marginVertical: 24 },
   bubble: { maxWidth: "88%", padding: 12, borderRadius: 16, gap: 5 },
-  memberBubble: { alignSelf: "flex-end", backgroundColor: "#DFFF63" },
+  memberBubble: { alignSelf: "flex-end", backgroundColor: "#D2EE64" },
   assistantBubble: { alignSelf: "flex-start", backgroundColor: "#2B2A33", borderWidth: 1, borderColor: "#41404B" },
   role: { color: "#AAA8B4", fontSize: 11, fontWeight: "800" },
+  memberRole: { color: "#3B4616" },
   message: { color: "white", lineHeight: 20 },
+  memberMessage: { color: "#141416" },
+  memberTimestamp: { color: "#434E1E" },
+  memberSafetyNotice: { color: "#3B4616" },
   timestamp: { color: "#B3B0BE", fontSize: 10, marginTop: 3 },
   safetyNotice: { color: "#E6D899", fontSize: 12, lineHeight: 17, borderTopWidth: 1, borderColor: "#514936", paddingTop: 7, marginTop: 4 },
   loading: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", padding: 10 },

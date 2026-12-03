@@ -18,7 +18,15 @@ import type {
   MemberOverviewDto,
   MembershipSummary,
 } from "@fithub/contracts";
-import { Badge, Empty, FieldError, Notice, PageHeading } from "../components";
+import {
+  Badge,
+  Empty,
+  FieldError,
+  Notice,
+  PageHeading,
+  SearchInput,
+  StatusDropdown,
+} from "../components";
 import { apiService, ApiError } from "../services/api.service";
 import { date, money } from "../data";
 import { Eye, Pencil } from "lucide-react";
@@ -294,30 +302,33 @@ export function MemberList() {
           change({ q: input.trim(), page: "1" });
         }}
       >
-        <label className="field search-field">
-          Tìm kiếm
-          <input
+        <div className="field search-field">
+          <label htmlFor="member-search-input">Tìm kiếm</label>
+          <SearchInput
+            id="member-search-input"
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={setInput}
             onCompositionStart={() => setComposing(true)}
             onCompositionEnd={() => setComposing(false)}
             placeholder="Mã, họ tên, số điện thoại hoặc email"
           />
-        </label>
-        <label className="field">
-          Trạng thái tài khoản
-          <select
+        </div>
+        <div className="field">
+          <label htmlFor="member-status-filter">Trạng thái tài khoản</label>
+          <StatusDropdown
+            id="member-status-filter"
+            ariaLabel="Trạng thái tài khoản"
             value={params.get("status") || ""}
-            onChange={(e) => change({ status: e.target.value, page: "1" })}
-          >
-            <option value="">Tất cả trạng thái</option>
-            {Object.entries(statuses).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={(nextStatus) => change({ status: nextStatus, page: "1" })}
+            options={[
+              { value: "", label: "Tất cả trạng thái" },
+              { value: "ACTIVE", label: statuses.ACTIVE, tone: "success" },
+              { value: "PENDING_VERIFY", label: statuses.PENDING_VERIFY, tone: "warning" },
+              { value: "LOCKED", label: statuses.LOCKED, tone: "warning" },
+              { value: "DEACTIVATED", label: statuses.DEACTIVATED, tone: "danger" },
+            ]}
+          />
+        </div>
         <button className="button primary">Tìm kiếm</button>
         <button
           className="button outline"

@@ -24,11 +24,18 @@ import {
   Edit3,
   Eye,
   AlertTriangle,
-  Search,
   RotateCcw,
   Calendar,
 } from "lucide-react";
-import { Badge, Empty, FieldError, Notice, PageHeading } from "../components";
+import {
+  Badge,
+  Empty,
+  FieldError,
+  Notice,
+  PageHeading,
+  SearchInput,
+  StatusDropdown,
+} from "../components";
 import { ApiError, apiService } from "../services/api.service";
 
 const DEFAULT_ZONES = [
@@ -810,21 +817,12 @@ export function EquipmentsPage() {
           <div className="equipment-filter-row-1">
             <div className="field" style={{ margin: 0 }}>
               <label htmlFor="filter-eq-search">Tìm kiếm thiết bị</label>
-              <div className="equipment-search-box">
-                <Search
-                  size={16}
-                  aria-hidden="true"
-                  className="equipment-search-icon"
-                />
-                <input
-                  id="filter-eq-search"
-                  type="search"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="Tìm theo mã thiết bị (EQ-...) hoặc tên máy..."
-                  aria-label="Tìm kiếm thiết bị"
-                />
-              </div>
+              <SearchInput
+                id="filter-eq-search"
+                value={q}
+                onChange={setQ}
+                placeholder="Tìm theo mã thiết bị (EQ-...) hoặc tên máy..."
+              />
             </div>
 
             <div className="field" style={{ margin: 0 }}>
@@ -861,52 +859,43 @@ export function EquipmentsPage() {
                 ))}
               </select>
             </div>
-          </div>
 
-          <div
-            className="equipment-status-tabs"
-            role="tablist"
-            aria-label="Lọc theo trạng thái thiết bị"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={statusFilter === "ALL"}
-              className={`equipment-status-tab ${statusFilter === "ALL" ? "active" : ""}`}
-              onClick={() => setStatusFilter("ALL")}
-            >
-              Tất cả ({overview?.total ?? items.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={statusFilter === "OPERATIONAL"}
-              className={`equipment-status-tab ${statusFilter === "OPERATIONAL" ? "active" : ""}`}
-              onClick={() => setStatusFilter("OPERATIONAL")}
-            >
-              <span className="status-dot success" aria-hidden="true" />
-              Đang hoạt động ({overview?.operational ?? 0})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={statusFilter === "OUT_OF_ORDER"}
-              className={`equipment-status-tab ${statusFilter === "OUT_OF_ORDER" ? "active" : ""}`}
-              onClick={() => setStatusFilter("OUT_OF_ORDER")}
-            >
-              <span className="status-dot warning" aria-hidden="true" />
-              Đang bảo trì ({overview?.outOfOrder ?? 0})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={statusFilter === "RETIRED"}
-              className={`equipment-status-tab ${statusFilter === "RETIRED" ? "active" : ""}`}
-              onClick={() => setStatusFilter("RETIRED")}
-            >
-              <span className="status-dot danger" aria-hidden="true" />
-              Ngưng sử dụng ({overview?.retired ?? 0})
-            </button>
+            <div className="field" style={{ margin: 0 }}>
+              <label htmlFor="filter-eq-status">Trạng thái</label>
+              <StatusDropdown
+                id="filter-eq-status"
+                ariaLabel="Lọc theo trạng thái thiết bị"
+                value={statusFilter}
+                onChange={(next) =>
+                  setStatusFilter(next as "ALL" | EquipmentStatus)
+                }
+                options={[
+                  {
+                    value: "ALL",
+                    label: "Tất cả trạng thái",
+                    count: overview?.total ?? items.length,
+                  },
+                  {
+                    value: "OPERATIONAL",
+                    label: "Đang hoạt động",
+                    tone: "success",
+                    count: overview?.operational ?? 0,
+                  },
+                  {
+                    value: "OUT_OF_ORDER",
+                    label: "Đang bảo trì",
+                    tone: "warning",
+                    count: overview?.outOfOrder ?? 0,
+                  },
+                  {
+                    value: "RETIRED",
+                    label: "Ngưng sử dụng",
+                    tone: "danger",
+                    count: overview?.retired ?? 0,
+                  },
+                ]}
+              />
+            </div>
           </div>
 
           <div className="equipment-filter-summary">

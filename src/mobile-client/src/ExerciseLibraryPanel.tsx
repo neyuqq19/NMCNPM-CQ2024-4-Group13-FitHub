@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Feather from "@expo/vector-icons/Feather";
 import { useVideoPlayer, VideoView } from "expo-video";
 import type {
@@ -31,6 +32,8 @@ import {
   labelForEquipment,
   labelForEquipmentState,
   labelForMovement,
+  equipmentStatusColor,
+  formatEquipmentInstanceStatus,
   labelForMuscle,
 } from "./exerciseLabels";
 import { MobileBackHeader } from "./MobileBackHeader";
@@ -533,7 +536,8 @@ export function ExerciseLibraryPanel({
           animationType="slide"
           onRequestClose={() => setSelectedId(null)}
         >
-        <View style={s.root}>
+        <SafeAreaProvider>
+        <SafeAreaView style={s.root}>
           <View style={s.detailTopBar}>
             <Pressable
               accessibilityRole="button"
@@ -620,7 +624,7 @@ export function ExerciseLibraryPanel({
                   <Text style={s.detailText}>
                     {labelForEquipmentState(detail.equipmentStatus.equipmentState)}
                     {detail.equipmentStatus.operationalCount !== null
-                      ? ` · ${detail.equipmentStatus.operationalCount} thiết bị hoạt động`
+                      ? ` · ${detail.equipmentStatus.operationalCount} máy sẵn sàng`
                       : ""}
                   </Text>
                   <Text style={s.muted}>{detail.equipmentStatus.note}</Text>
@@ -628,10 +632,13 @@ export function ExerciseLibraryPanel({
                     Cập nhật lúc {formatDateTimeVN(detail.equipmentStatus.asOf)}
                   </Text>
                   {detail.equipmentStatus.instances && detail.equipmentStatus.instances.length > 0 && (
-                    <View style={{ gap: 4, marginTop: 4 }}>
+                    <View style={{ gap: 6, marginTop: 6 }}>
                       {detail.equipmentStatus.instances.map((inst) => (
                         <Text key={inst.id} style={s.cardMeta}>
-                          • {inst.name} ({inst.code}) · {inst.zone} · {inst.status}
+                          • {inst.name} ({inst.code}) · {inst.zone} ·{" "}
+                          <Text style={{ color: equipmentStatusColor(inst.status), fontWeight: "700" }}>
+                            {formatEquipmentInstanceStatus(inst.status)}
+                          </Text>
                         </Text>
                       ))}
                     </View>
@@ -650,7 +657,7 @@ export function ExerciseLibraryPanel({
                         : latestSession.performedOn}
                       ): {bestSet.weightKg} kg × {bestSet.reps} lần
                       {bestSet.estimated1RM !== null
-                        ? ` · 1RM ≈ ${bestSet.estimated1RM} kg`
+                        ? ` · Tối đa 1 lần ≈ ${bestSet.estimated1RM} kg`
                         : ""}
                       {bestSet.isPR ? " 🏆 PR" : ""}
                     </Text>
@@ -707,7 +714,8 @@ export function ExerciseLibraryPanel({
               );
             })() : null}
           </ScrollView>
-        </View>
+        </SafeAreaView>
+        </SafeAreaProvider>
         </Modal>
       )}
     </View>

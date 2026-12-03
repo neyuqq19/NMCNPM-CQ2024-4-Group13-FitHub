@@ -10,6 +10,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
+  CalendarCheck,
   CalendarDays,
   ContactRound,
   LayoutGrid,
@@ -211,7 +212,7 @@ function Shell({
             {!collapsed && <span>Lịch làm việc PT</span>}
           </NavLink>
           <NavLink to="/pt-bookings" title="Lịch hẹn PT">
-            <CalendarDays size={22} />
+            <CalendarCheck size={22} />
             {!collapsed && <span>Lịch hẹn PT</span>}
           </NavLink>
         </nav>
