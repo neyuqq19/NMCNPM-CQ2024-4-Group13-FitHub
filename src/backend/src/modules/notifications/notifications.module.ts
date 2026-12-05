@@ -5,6 +5,7 @@ import { APPOINTMENT_SOURCE, DatabaseAppointmentSource } from "./appointment-sou
 import { NotificationsController } from "./notifications.controller";
 import { NotificationsService } from "./notifications.service";
 import { PUSH_ADAPTER, SimulatedPushAdapter } from "./push.adapter";
+import { ReminderScheduler } from "./reminder.scheduler";
 
 // UC05 (membership) and UC08 (PT booking) import this module and call the schedule* methods.
 @Module({
@@ -12,6 +13,7 @@ import { PUSH_ADAPTER, SimulatedPushAdapter } from "./push.adapter";
   controllers: [NotificationsController],
   providers: [
     NotificationsService,
+    ReminderScheduler,
     { provide: PUSH_ADAPTER, useClass: SimulatedPushAdapter },
     { provide: APPOINTMENT_SOURCE, useClass: DatabaseAppointmentSource },
   ],

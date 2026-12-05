@@ -42,6 +42,8 @@ import {
 import { formatEquipmentInstanceStatus, labelForEquipment, labelForMovement, labelForMuscle } from "./exerciseLabels";
 import { ExerciseLibraryPanel } from "./ExerciseLibraryPanel";
 import { C } from "./theme";
+import { clockVN, dayVN, resolvePerformedAt, todayVN } from "./workoutTime";
+import type { PlanStart } from "./workoutFromPlan";
 import type { MobileSession } from "./types";
 
 const SET_TYPES: { type: WorkoutSetType; label: string }[] = [
@@ -66,7 +68,6 @@ type Tab = "log" | "history" | "records";
 
 let seq = 0;
 const uid = () => `k${++seq}`;
-const todayVN = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 const toNum = (s: string) => Number(s.replace(",", "."));
 /** Number with vi-VN thousands separator and up to 2 decimals. */
 export function fmt(n: number) {
@@ -223,6 +224,7 @@ export function WorkoutLogPanel({
   onNotifications,
   onOpenProgress,
   onOpenAssistant,
+  startFromPlan,
 }: {
   baseUrl: string;
   session: MobileSession;
@@ -230,6 +232,8 @@ export function WorkoutLogPanel({
   onNotifications?: () => void;
   onOpenProgress?: () => void;
   onOpenAssistant?: () => void;
+  /** UC18 → UC13: bài của một ngày trong kế hoạch, mở thành buổi Đang tập (đổi `nonce` để nạp lại). */
+  startFromPlan?: PlanStart | null;
 }) {
   const [tab, setTab] = useState<Tab>("log");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -239,6 +243,7 @@ export function WorkoutLogPanel({
   const [sessionStatus, setSessionStatus] = useState<WorkoutSessionStatus>("COMPLETED");
   const [title, setTitle] = useState("");
   const [performedOn, setPerformedOn] = useState(todayVN());
+  const [performedClock, setPerformedClock] = useState("");
   const [duration, setDuration] = useState("");
   const [notes, setNotes] = useState("");
   const [exercises, setExercises] = useState<ExerciseDraft[]>([]);
@@ -305,6 +310,7 @@ export function WorkoutLogPanel({
     setSessionStatus("COMPLETED");
     setTitle("");
     setPerformedOn(todayVN());
+    setPerformedClock("");
     setDuration("");
     setNotes("");
     setExercises([]);
@@ -541,13 +547,22 @@ export function WorkoutLogPanel({
     const minutes = duration.trim() ? Number(duration) : null;
     if (minutes !== null && (!Number.isInteger(minutes) || minutes < 1 || minutes > 600))
       return setFormError("Thời lượng là số phút từ 1 đến 600.");
-    const performedAt = inProgress
-      ? null
-      : editingId && performedOn === editingPerformedOn && editingPerformedAt
-        ? editingPerformedAt
-        : performedOn === todayVN()
-          ? new Date().toISOString()
-          : null;
+    // Buổi COMPLETED luôn gửi performedAt hợp lệ (kể cả ghi bù ngày trước) để heatmap phục hồi UC14 tính đúng.
+    let performedAt: string | null = null;
+    if (!inProgress) {
+      if (
+        editingId &&
+        editingPerformedAt &&
+        performedOn === editingPerformedOn &&
+        (!performedClock.trim() || performedClock.trim() === clockVN(editingPerformedAt))
+      ) {
+        performedAt = editingPerformedAt;
+      } else {
+        const at = resolvePerformedAt(performedOn, performedClock);
+        if (!at.ok) return setFormError(at.error);
+        performedAt = at.performedAt;
+      }
+    }
     setSaving(true);
     try {
       const result = await saveWorkout(
@@ -584,6 +599,7 @@ export function WorkoutLogPanel({
     setSessionStatus(nextStatus);
     setTitle(w.title);
     setPerformedOn(w.performedOn);
+    setPerformedClock(w.performedAt ? clockVN(w.performedAt) : "");
     setDuration(w.durationMinutes ? String(w.durationMinutes) : "");
     setNotes(w.notes ?? "");
     setExercises(
@@ -606,6 +622,25 @@ export function WorkoutLogPanel({
     setTab("log");
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
+  useEffect(() => {
+    if (!startFromPlan) return;
+    resetForm();
+    setSessionStatus("IN_PROGRESS");
+    setTitle(startFromPlan.title);
+    setExercises(
+      startFromPlan.exercises.map((ex) => ({
+        key: uid(),
+        exerciseId: ex.exerciseId,
+        name: ex.name,
+        isCompleted: false,
+        sets: Array.from({ length: ex.sets }, () => ({ ...newSet(), reps: ex.reps })),
+      })),
+    );
+    setSaved(null);
+    setTab("log");
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [startFromPlan?.nonce]);
+
   async function remove(id: string) {
     if (confirmDelete !== id) return setConfirmDelete(id);
     setConfirmDelete(null);
@@ -700,6 +735,28 @@ export function WorkoutLogPanel({
               accessibilityLabel="Tiêu đề buổi tập"
             />
             <View style={s.row}>
+              {([
+                [0, "Hôm nay"],
+                [1, "Hôm qua"],
+                [2, "2 ngày trước"],
+              ] as [number, string][]).map(([daysAgo, label]) => {
+                const value = dayVN(daysAgo);
+                const selected = performedOn === value;
+                return (
+                  <Pressable
+                    key={label}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={`Ngày tập: ${label}`}
+                    style={[s.chip, selected && { backgroundColor: C.lime, borderColor: C.lime }]}
+                    onPress={() => setPerformedOn(value)}
+                  >
+                    <Text style={[s.chipText, selected && { color: C.ink }]}>{label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View style={s.row}>
               <TextInput
                 style={[s.input, { flex: 1 }]}
                 value={performedOn}
@@ -709,6 +766,17 @@ export function WorkoutLogPanel({
                 accessibilityLabel="Ngày tập"
                 maxLength={10}
               />
+              {sessionStatus === "COMPLETED" && (
+                <TextInput
+                  style={[s.input, { flex: 1 }]}
+                  value={performedClock}
+                  onChangeText={setPerformedClock}
+                  placeholder={performedOn === todayVN() ? "Giờ (mặc định: bây giờ)" : `Giờ, ví dụ ${clockVN()}`}
+                  placeholderTextColor={C.mutedOnDark}
+                  accessibilityLabel="Giờ tập (HH:mm)"
+                  maxLength={5}
+                />
+              )}
               <TextInput
                 style={[s.input, { flex: 1 }]}
                 value={duration}

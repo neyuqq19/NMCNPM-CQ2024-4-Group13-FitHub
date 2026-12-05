@@ -501,3 +501,16 @@ export const replaceWorkoutExercise = (
     { method: "POST", body: JSON.stringify(body) },
     session.accessToken,
   );
+
+// UC05 — lịch sử bảo lưu của một gói (mới nhất trước).
+export const getMembershipFreezes = (
+  baseUrl: string,
+  session: MobileSession,
+  membershipId: string,
+) =>
+  mobileRequest<import("@fithub/contracts").FreezePeriodDto[]>(
+    baseUrl,
+    `/api/memberships/${membershipId}/freezes`,
+    {},
+    session.accessToken,
+  );

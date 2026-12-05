@@ -10,6 +10,7 @@ import { AppModule } from "../src/app.module";
 import { AllExceptionsFilter } from "../src/common/filters/http-exception.filter";
 import { hashPassword } from "../src/modules/auth/password";
 import { NotificationsService } from "../src/modules/notifications/notifications.service";
+import { ReminderScheduler, reminderSchedulerConfig } from "../src/modules/notifications/reminder.scheduler";
 
 for (const value of [process.env.DATABASE_URL, process.env.DIRECT_URL]) {
   const u = new URL(value || "postgresql://invalid/invalid");
@@ -443,4 +444,60 @@ test("pauseRemindersOnFreeze shifts pending reminders to the new end date", asyn
     "2026-12-12T01:00:00.000Z",
   ]);
   assert.ok(rows.every((r) => r.status === "PENDING"));
+});
+
+test("Scheduler config: off by default, interval has a sane floor", () => {
+  assert.deepEqual(reminderSchedulerConfig({}), { enabled: false, intervalMs: 60_000 });
+  assert.deepEqual(reminderSchedulerConfig({ REMINDER_DISPATCH_ENABLED: "true", REMINDER_DISPATCH_INTERVAL_MS: "1000" }), {
+    enabled: true,
+    intervalMs: 10_000,
+  });
+  assert.deepEqual(reminderSchedulerConfig({ REMINDER_DISPATCH_ENABLED: "TRUE", REMINDER_DISPATCH_INTERVAL_MS: "abc" }), {
+    enabled: true,
+    intervalMs: 60_000,
+  });
+});
+
+test("Scheduler (SCRUM-122): activated membership gets 7d/3d reminders on its own, a freeze moves them, the due one goes out once", async () => {
+  const scheduler = app.get(ReminderScheduler);
+  const existing = new Set((await db.reminder.findMany({ select: { id: true } })).map((r) => r.id));
+  const member = await makeUser("MEMBER");
+  // Activated by a flow that never called scheduleMembershipExpiryReminders.
+  const m = await makeMembership(member.id, { start: "2026-10-01", end: "2026-11-20", status: "ACTIVE" });
+  const t0 = new Date("2026-11-01T00:00:00Z");
+  try {
+    const first = await scheduler.tick(t0);
+    assert.ok(first && first.sync.scheduled >= 2);
+    const mine = () => db.reminder.findMany({ where: { sourceId: m.id }, orderBy: { scheduledAt: "asc" } });
+    assert.deepEqual((await mine()).map((r) => [r.reminderType, r.scheduledAt.toISOString(), r.status]), [
+      ["PACKAGE_EXPIRY_7D", "2026-11-13T01:00:00.000Z", "PENDING"],
+      ["PACKAGE_EXPIRY_3D", "2026-11-17T01:00:00.000Z", "PENDING"],
+    ]);
+    // Idempotent: a second pass creates nothing new for this membership.
+    await scheduler.tick(t0);
+    assert.equal((await mine()).length, 2);
+
+    // Freeze extends the end date by 7 days: UC05 calls pauseRemindersOnFreeze, nothing goes out while FROZEN.
+    const newEnd = new Date("2026-11-27T00:00:00Z");
+    await db.membership.update({ where: { id: m.id }, data: { status: "FROZEN", endsBefore: newEnd } });
+    assert.equal((await service.pauseRemindersOnFreeze(m.id, newEnd, t0)).rescheduled, 2);
+    const due7 = new Date("2026-11-20T02:00:00Z");
+    await scheduler.tick(due7);
+    assert.equal((await inbox(member.id)).length, 0);
+
+    // Back to ACTIVE: the next pass sends the 7d reminder exactly once.
+    await db.membership.update({ where: { id: m.id }, data: { status: "ACTIVE" } });
+    await scheduler.tick(due7);
+    await scheduler.tick(due7);
+    const rows = await inbox(member.id);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]!.type, "PACKAGE_EXPIRY");
+    assert.match(rows[0]!.title, /7 ngày/);
+    assert.deepEqual((await mine()).map((r) => r.status), ["SENT", "PENDING"]);
+  } finally {
+    // The sync also armed reminders for other memberships in fithub_test: do not leave them for later runs.
+    const extra = (await db.reminder.findMany({ select: { id: true } })).map((r) => r.id).filter((id) => !existing.has(id));
+    await db.notification.deleteMany({ where: { reminderId: { in: extra }, recipientId: { notIn: created.users } } });
+    await db.reminder.deleteMany({ where: { id: { in: extra }, recipientId: { notIn: created.users } } });
+  }
 });
