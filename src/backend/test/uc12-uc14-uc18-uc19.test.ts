@@ -10,7 +10,7 @@ import request from "supertest";
 import { AppModule } from "../src/app.module";
 import { hashPassword } from "../src/modules/auth/password";
 import { AllExceptionsFilter } from "../src/common/filters/http-exception.filter";
-import { seedUc12Catalog } from "../prisma/seed-uc12";
+import { seedUc12Catalog, UC12_SEED_EXERCISES } from "../prisma/seed-uc12";
 
 const url = new URL(process.env.DATABASE_URL || "postgresql://invalid/invalid");
 if (!["localhost", "127.0.0.1"].includes(url.hostname) || url.pathname !== "/fithub_test") {
@@ -78,14 +78,18 @@ test("UC12 integration: pagination, combined q+muscle filter, role isolation, em
   const trainer = await createAccount("TRAINER");
   const admin = await createAccount("ADMIN");
 
-  // Pagination across 11 ACTIVE exercises
-  const p1 = await api.get("/api/exercises?page=1&pageSize=5").set(auth(member.token)).expect(200);
-  const p2 = await api.get("/api/exercises?page=2&pageSize=5").set(auth(member.token)).expect(200);
-  const p3 = await api.get("/api/exercises?page=3&pageSize=5").set(auth(member.token)).expect(200);
-  assert.equal(p1.body.total, 11);
-  const allIds = [...p1.body.items, ...p2.body.items, ...p3.body.items].map((x: any) => x.id);
-  assert.equal(allIds.length, 11);
-  assert.equal(new Set(allIds).size, 11);
+  // Pagination across all ACTIVE exercises in UC12 seed
+  const expectedActiveCount = await db.exercise.count({ where: { status: "ACTIVE" } });
+  const pageSize = 5;
+  const totalPages = Math.ceil(expectedActiveCount / pageSize);
+  const allIds: string[] = [];
+  for (let p = 1; p <= totalPages; p++) {
+    const res = await api.get(`/api/exercises?page=${p}&pageSize=${pageSize}`).set(auth(member.token)).expect(200);
+    assert.equal(res.body.total, expectedActiveCount);
+    allIds.push(...res.body.items.map((x: any) => x.id));
+  }
+  assert.equal(allIds.length, expectedActiveCount);
+  assert.equal(new Set(allIds).size, expectedActiveCount);
 
   // Combined q + muscle filter uses AND (not overwritten OR)
   const filtered = await api
@@ -577,4 +581,220 @@ test("Checklist UC18 & UC19: expired draft/suggestion, conversation ownership, N
     where: { exerciseId: sess.body.exercises[0].id },
   });
   assert.equal(completedSets.length, 1);
+});
+
+test("UC19 integration: chat persists AiMessage, enforces requestId idempotency, and GET /conversations/my reloads history", async () => {
+  const m1 = await createAccount("MEMBER");
+  const m2 = await createAccount("MEMBER");
+  const req1 = randomUUID();
+
+  const first = await api
+    .post("/api/ai/exercise-assistant/chat")
+    .set(auth(m1.token))
+    .send({ requestId: req1, message: "Hướng dẫn tập ngực với tạ đơn" })
+    .expect(201);
+  assert.ok(first.body.conversationId);
+
+  // Retry with same requestId & same message -> idempotent, no duplicate messages
+  const retry = await api
+    .post("/api/ai/exercise-assistant/chat")
+    .set(auth(m1.token))
+    .send({ requestId: req1, message: "Hướng dẫn tập ngực với tạ đơn" })
+    .expect(201);
+  assert.equal(retry.body.conversationId, first.body.conversationId);
+  assert.equal(retry.body.answer, first.body.answer);
+
+  // Reusing requestId with different message -> 409 IDEMPOTENCY_KEY_REUSED
+  const conflict = await api
+    .post("/api/ai/exercise-assistant/chat")
+    .set(auth(m1.token))
+    .send({ requestId: req1, message: "Câu hỏi khác" })
+    .expect(409);
+  assert.equal(conflict.body.code, "IDEMPOTENCY_KEY_REUSED");
+
+  // Reload history via GET /conversations/my
+  const history = await api
+    .get("/api/ai/exercise-assistant/conversations/my")
+    .set(auth(m1.token))
+    .expect(200);
+  assert.equal(history.body.conversation.conversationId, first.body.conversationId);
+  assert.equal(history.body.conversation.messages.length, 2);
+  assert.equal(history.body.conversation.messages[0].role, "USER");
+  assert.equal(history.body.conversation.messages[1].role, "ASSISTANT");
+
+  // Other member has empty conversation
+  const otherHistory = await api
+    .get("/api/ai/exercise-assistant/conversations/my")
+    .set(auth(m2.token))
+    .expect(200);
+  assert.equal(otherHistory.body.conversation, null);
+});
+
+test("UC14 integration: PUT /api/progress/my/body-metrics updates dateOfBirth & gender and handles OTHER cleanly", async () => {
+  const m = await createAccount("MEMBER");
+  const resOther = await api
+    .put("/api/progress/my/body-metrics")
+    .set(auth(m.token))
+    .send({
+      requestId: randomUUID(),
+      heightCm: 170,
+      weightKg: 68,
+      activityLevel: "MODERATE",
+      dateOfBirth: "2000-03-19",
+      gender: "OTHER",
+    })
+    .expect(200);
+
+  assert.equal(resOther.body.dateOfBirth, "2000-03-19");
+  assert.equal(resOther.body.gender, "OTHER");
+  assert.equal(resOther.body.bmr, null);
+  assert.equal(resOther.body.tdee, null);
+  assert.deepEqual(resOther.body.missingInputs, []);
+  assert.ok(resOther.body.bmrUnavailableReason?.includes("Mifflin-St Jeor"));
+
+  const resMale = await api
+    .put("/api/progress/my/body-metrics")
+    .set(auth(m.token))
+    .send({
+      requestId: randomUUID(),
+      heightCm: 170,
+      weightKg: 68,
+      activityLevel: "MODERATE",
+      gender: "MALE",
+    })
+    .expect(200);
+
+  assert.equal(resMale.body.dateOfBirth, "2000-03-19");
+  assert.equal(resMale.body.gender, "MALE");
+  assert.ok(typeof resMale.body.bmr === "number" && resMale.body.bmr > 0);
+  assert.equal(resMale.body.bmrUnavailableReason, null);
+});
+
+test("UC18 integration: expired TrainingPlanDrafts are cleaned up to EXPIRED", async () => {
+  const m = await createAccount("MEMBER");
+  const draft = await api
+    .post("/api/ai/training-plans/preview")
+    .set(auth(m.token))
+    .send({
+      requestId: randomUUID(),
+      goal: "MUSCLE_GAIN",
+      daysPerWeek: 3,
+      availableDays: ["MON", "WED", "FRI"],
+      sessionMinutes: 45,
+      equipmentCodes: ["DUMBBELL", "BODYWEIGHT"],
+      healthDisclosure: { status: "ANSWERED_NONE" },
+    })
+    .expect(201);
+
+  await db.trainingPlanDraft.update({
+    where: { id: draft.body.draftId },
+    data: { expiresAt: new Date(Date.now() - 60_000) },
+  });
+
+  // Trigger lazy cleanup on preview/getMyCurrent
+  await api.get("/api/ai/training-plans/my/current").set(auth(m.token)).expect(200);
+  // Wait briefly for fire-and-forget cleanup
+  await new Promise((r) => setTimeout(r, 100));
+
+  const updated = await db.trainingPlanDraft.findUniqueOrThrow({
+    where: { id: draft.body.draftId },
+  });
+  assert.equal(updated.status, "EXPIRED");
+});
+
+test("UC12 integration: ADMIN CRUD (create, update, archive) and role guard", async () => {
+  const admin = await createAccount("ADMIN");
+  const member = await createAccount("MEMBER");
+  const code = `EX-CRUD-${randomUUID().slice(0, 6).toUpperCase()}`;
+
+  await api
+    .post("/api/exercises")
+    .set(auth(member.token))
+    .send({
+      code,
+      name: `Forbidden ${code}`,
+      primaryMuscle: "CHEST",
+      movementPattern: "PUSH",
+      equipmentCode: "DUMBBELL",
+    })
+    .expect(403);
+
+  const created = await api
+    .post("/api/exercises")
+    .set(auth(admin.token))
+    .send({
+      code,
+      name: `Admin Exercise ${code}`,
+      primaryMuscle: "CHEST",
+      movementPattern: "PUSH",
+      equipmentCode: "DUMBBELL",
+      equipmentCategory: "FREE_WEIGHT",
+    })
+    .expect(201);
+  assert.equal(created.body.code, code);
+  assert.equal(created.body.status, "ACTIVE");
+
+  const updated = await api
+    .patch(`/api/exercises/${created.body.id}`)
+    .set(auth(admin.token))
+    .send({ name: `Updated Exercise ${code}` })
+    .expect(200);
+  assert.equal(updated.body.name, `Updated Exercise ${code}`);
+
+  const archived = await api
+    .post(`/api/exercises/${created.body.id}/archive`)
+    .set(auth(admin.token))
+    .expect(200);
+  assert.equal(archived.body.status, "ARCHIVED");
+});
+
+test("UC19 integration: concurrent chat with the same requestId persists exactly one USER/ASSISTANT pair", async () => {
+  const m = await createAccount("MEMBER");
+  const requestId = randomUUID();
+  const send = () =>
+    api
+      .post("/api/ai/exercise-assistant/chat")
+      .set(auth(m.token))
+      .send({ requestId, message: "Hướng dẫn tập ngực với tạ đơn" });
+
+  // The in-flight guard (429) or the idempotent replay (201) may answer the second
+  // request, depending on timing. Either way only one pair may be stored.
+  const [a, b] = await Promise.all([send(), send()]);
+  const statuses = [a.status, b.status];
+  assert.ok(statuses.every((s) => s === 201 || s === 429), `unexpected statuses ${statuses}`);
+  assert.ok(statuses.includes(201), "one request must succeed");
+
+  const rows = await db.aiMessage.findMany({
+    where: { requestId, conversation: { memberId: m.memberId! } },
+  });
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows.map((r) => r.role).sort(), ["ASSISTANT", "USER"]);
+
+  // After both settle, a retry is a plain replay of the stored answer.
+  const ok = a.status === 201 ? a : b;
+  const replay = await send().expect(201);
+  assert.equal(replay.body.conversationId, ok.body.conversationId);
+  assert.equal(replay.body.answer, ok.body.answer);
+  assert.equal(await db.aiMessage.count({ where: { requestId } }), 2);
+});
+
+test("UC19 integration: a requestId cannot be replayed by another member", async () => {
+  const owner = await createAccount("MEMBER");
+  const other = await createAccount("MEMBER");
+  const requestId = randomUUID();
+  await api
+    .post("/api/ai/exercise-assistant/chat")
+    .set(auth(owner.token))
+    .send({ requestId, message: "Hướng dẫn tập lưng với cáp" })
+    .expect(201);
+  const res = await api
+    .post("/api/ai/exercise-assistant/chat")
+    .set(auth(other.token))
+    .send({ requestId, message: "Hướng dẫn tập lưng với cáp" });
+  assert.equal(res.status, 201);
+  // The other member gets their own conversation, never the owner's stored answer.
+  const mine = await db.aiMessage.count({ where: { requestId, conversation: { memberId: other.memberId! } } });
+  assert.equal(mine, 2);
+  const ownerRows = await db.aiMessage.count({ where: { requestId, conversation: { memberId: owner.memberId! } } });
+  assert.equal(ownerRows, 2);
 });

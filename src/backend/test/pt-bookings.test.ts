@@ -496,3 +496,187 @@ test("trainer cards expose only the three nearest future open slots and hide slo
   });
   assert.deepEqual((await list()).nextAvailableSlots, []);
 });
+
+test("UC08: pagination, ADMIN booking-preview, and auto-no-show with graceMinutes & dryRun", async () => {
+  service.now = realNow;
+  const pt = await makeTrainer();
+  const m = await makeMember(3);
+  const s1 = await makeSlot(pt.profileId, "08:00");
+  const s2 = await makeSlot(pt.profileId, "10:00");
+  const s3 = await makeSlot(pt.profileId, "12:00");
+
+  // ADMIN booking-preview for a specific member
+  const adminPreview = await api
+    .get(`/api/appointments/booking-preview?slotId=${s1.id}&memberId=${m.profileId}`)
+    .set(auth(admin.token))
+    .expect(200);
+  assert.equal(adminPreview.body.membership.id, m.membershipId);
+
+  const a1 = await bookedAppointment(m, s1.id);
+  const a2 = await bookedAppointment(m, s2.id);
+  await bookedAppointment(m, s3.id);
+
+  // Pagination on listMine and list
+  const mineP1 = await api
+    .get("/api/appointments/my?page=1&pageSize=2")
+    .set(auth(m.token))
+    .expect(200);
+  assert.equal(mineP1.body.items.length, 2);
+  assert.equal(mineP1.body.total, 3);
+  assert.equal(mineP1.body.page, 1);
+  assert.equal(mineP1.body.pageSize, 2);
+
+  const adminP2 = await api
+    .get(`/api/appointments?memberId=${m.profileId}&page=2&pageSize=2`)
+    .set(auth(admin.token))
+    .expect(200);
+  assert.equal(adminP2.body.items.length, 1);
+  assert.equal(adminP2.body.total, 3);
+
+  // auto-no-show respects graceMinutes (default 30) and dryRun
+  try {
+    // 10 minutes after s1.endTime -> still within 30m grace period -> 0 updated
+    service.now = () => new Date(s1.endTime.getTime() + 10 * 60_000);
+    const withinGrace = await api
+      .post("/api/appointments/auto-no-show")
+      .set(auth(admin.token))
+      .send({})
+      .expect(200);
+    assert.ok(!withinGrace.body.appointmentIds.includes(a1));
+
+    // dryRun with graceMinutes=0 -> lists a1 without mutating DB
+    const dry = await api
+      .post("/api/appointments/auto-no-show")
+      .set(auth(admin.token))
+      .send({ graceMinutes: 0, dryRun: true })
+      .expect(200);
+    assert.ok(dry.body.appointmentIds.includes(a1));
+    assert.equal(dry.body.dryRun, true);
+    assert.equal(
+      (await db.appointment.findUniqueOrThrow({ where: { id: a1 } })).status,
+      "CONFIRMED",
+    );
+
+    // Real run 40 minutes after s2.endTime -> marks overdue slots NO_SHOW
+    service.now = () => new Date(s2.endTime.getTime() + 40 * 60_000);
+    const swept = await api
+      .post("/api/appointments/auto-no-show")
+      .set(auth(admin.token))
+      .send({ graceMinutes: 30 })
+      .expect(200);
+    assert.ok(swept.body.appointmentIds.includes(a1));
+    assert.ok(swept.body.appointmentIds.includes(a2));
+    assert.equal(
+      (await db.appointment.findUniqueOrThrow({ where: { id: a1 } })).status,
+      "NO_SHOW",
+    );
+  } finally {
+    service.now = realNow;
+  }
+});
+
+test("UC08: auto-no-show skips a member who checked in on the session day, keeps the PT session, and is idempotent", async () => {
+  service.now = realNow;
+  const pt = await makeTrainer();
+  const attended = await makeMember(2);
+  const absent = await makeMember(2);
+  const s1 = await makeSlot(pt.profileId, "08:00");
+  const s2 = await makeSlot(pt.profileId, "10:00");
+  const aAttended = await bookedAppointment(attended, s1.id);
+  const aAbsent = await bookedAppointment(absent, s2.id);
+
+  // The attended member scanned in at the gym on the day of the session.
+  const scanner = await db.checkInScanner.create({
+    data: {
+      sessionId: (await db.session.findFirstOrThrow({ where: { userId: admin.id } })).id,
+      adminId: admin.id,
+      deviceId: randomUUID(),
+      label: "UC08 auto-no-show",
+    },
+  });
+  const scan = await db.checkInTransaction.create({
+    data: {
+      id: randomUUID(),
+      scannerId: scanner.id,
+      payloadHash: createHash("sha256").update(randomUUID()).digest("hex"),
+      result: {},
+    },
+  });
+  const sessionDay = s1.workDate.toISOString().slice(0, 10);
+  await db.checkInRecord.create({
+    data: {
+      transactionId: scan.id,
+      memberId: attended.profileId,
+      membershipId: attended.membershipId,
+      checkedInAt: new Date(`${sessionDay}T07:30:00+07:00`),
+    },
+  });
+
+  // Test slots live in 2030. Park older leftovers from earlier runs so the sweep
+  // window (oldest first, 500 rows) reaches the appointments of this test.
+  await db.appointment.updateMany({
+    where: {
+      status: "CONFIRMED",
+      id: { notIn: [aAttended, aAbsent] },
+      slot: { workDate: { gte: new Date("2030-01-01") }, endTime: { lte: s2.endTime } },
+    },
+    data: { status: "CANCELLED_BY_PT", cancelReason: "UC08 test isolation" },
+  });
+
+  const sweep = (body: object) =>
+    api.post("/api/appointments/auto-no-show").set(auth(admin.token)).send(body);
+  try {
+    service.now = () => new Date(s2.endTime.getTime() + 60 * 60_000);
+
+    // dryRun reports what it would do and changes nothing.
+    const dry = await sweep({ graceMinutes: 30, dryRun: true }).expect(200);
+    assert.equal(dry.body.dryRun, true);
+    assert.ok(dry.body.skippedWithCheckIn.includes(aAttended));
+    assert.ok(dry.body.appointmentIds.includes(aAbsent));
+    assert.ok(!dry.body.appointmentIds.includes(aAttended));
+    assert.equal((await db.appointment.findUniqueOrThrow({ where: { id: aAbsent } })).status, "CONFIRMED");
+
+    // Real run: only the member without a check-in is marked NO_SHOW.
+    const run = await sweep({ graceMinutes: 30 }).expect(200);
+    assert.equal(run.body.dryRun, false);
+    assert.ok(run.body.skippedWithCheckIn.includes(aAttended));
+    assert.ok(run.body.appointmentIds.includes(aAbsent));
+    const kept = await db.appointment.findUniqueOrThrow({ where: { id: aAttended } });
+    assert.equal(kept.status, "CONFIRMED");
+    assert.equal(kept.ptSessionState, "HELD");
+    const marked = await db.appointment.findUniqueOrThrow({ where: { id: aAbsent } });
+    assert.equal(marked.status, "NO_SHOW");
+    assert.equal(marked.ptSessionState, "CONSUMED");
+    assert.equal(marked.verifiedById, admin.id);
+    // The session was already held at booking time: counters do not change again.
+    assert.equal(await remaining(attended.membershipId), 1);
+    assert.equal(await remaining(absent.membershipId), 1);
+    assert.equal(await db.auditLog.count({ where: { entityId: aAbsent, action: "AUTO_VERIFY_NO_SHOW" } }), 1);
+
+    // Idempotent: a second run does not touch the same appointment again.
+    const again = await sweep({ graceMinutes: 30 }).expect(200);
+    assert.ok(!again.body.appointmentIds.includes(aAbsent));
+    assert.equal(await db.auditLog.count({ where: { entityId: aAbsent, action: "AUTO_VERIFY_NO_SHOW" } }), 1);
+
+    // The skipped appointment stays CONFIRMED but an Admin can still decide it manually.
+    const manual = await api
+      .post(`/api/appointments/${aAttended}/verify-no-show`)
+      .set(auth(admin.token))
+      .expect(200);
+    assert.equal(manual.body.appointment.status, "NO_SHOW");
+  } finally {
+    service.now = realNow;
+  }
+});
+
+test("UC08: auto-no-show validates graceMinutes and is Admin-only", async () => {
+  service.now = realNow;
+  const m = await makeMember(1);
+  for (const bad of [-1, 1.5, 1441, "abc"]) {
+    const res = await api.post("/api/appointments/auto-no-show").set(auth(admin.token)).send({ graceMinutes: bad });
+    assert.equal(res.status, 400, `graceMinutes=${String(bad)}`);
+    assert.equal(res.body.code, "INVALID_GRACE_MINUTES");
+  }
+  assert.equal((await api.post("/api/appointments/auto-no-show").set(auth(m.token)).send({})).status, 403);
+  assert.equal((await api.post("/api/appointments/auto-no-show").send({})).status, 401);
+});

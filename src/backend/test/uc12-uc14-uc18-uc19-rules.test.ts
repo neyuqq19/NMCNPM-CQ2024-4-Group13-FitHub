@@ -189,7 +189,8 @@ test("UC14: computeBodyMetrics calculates BMI, BMR, TDEE and reports missingInpu
   assert.equal(otherGenderAndNoActivity.bmi, 23.5);
   assert.equal(otherGenderAndNoActivity.bmr, null);
   assert.equal(otherGenderAndNoActivity.tdee, null);
-  assert.deepEqual(otherGenderAndNoActivity.missingInputs, ["activityLevel", "gender"]);
+  assert.deepEqual(otherGenderAndNoActivity.missingInputs, ["activityLevel"]);
+  assert.ok(otherGenderAndNoActivity.bmrUnavailableReason?.includes("Mifflin-St Jeor"));
 
   const missingMeasures = computeBodyMetrics(
     {
