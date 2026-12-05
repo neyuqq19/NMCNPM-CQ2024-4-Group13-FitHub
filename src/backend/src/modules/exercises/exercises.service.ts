@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -32,6 +33,7 @@ import {
   MUSCLE_GROUP_CODES,
   MUSCLE_GROUP_LABELS,
   parseExerciseListQuery,
+  parseExerciseWriteBody,
 } from "./exercises.validation";
 
 const UUID_RE =
@@ -417,5 +419,178 @@ export class ExercisesService {
         };
       }),
     }));
+  }
+
+  private async requireAdmin(header?: string) {
+    const user = await this.auth.validateSession(header);
+    if (user.role !== "ADMIN") {
+      throw new ForbiddenException({
+        code: "ROLE_FORBIDDEN",
+        message: "Chỉ Admin mới có quyền quản trị danh mục bài tập.",
+      });
+    }
+    return user;
+  }
+
+  async create(header: string | undefined, body: unknown): Promise<ExerciseDetailDto> {
+    await this.requireAdmin(header);
+    const input = parseExerciseWriteBody(body, true);
+    const normalizedName = input.name!.toLowerCase();
+    try {
+      const created = await this.db.exercise.create({
+        data: {
+          code: input.code!,
+          name: input.name!,
+          normalizedName,
+          status: input.status ?? "ACTIVE",
+          primaryMuscle: input.primaryMuscle!,
+          secondaryMuscles: input.secondaryMuscles ?? [],
+          movementPattern: input.movementPattern!,
+          equipmentCode: input.equipmentCode!,
+          equipmentCategory: input.equipmentCategory ?? null,
+          instructions: input.instructions ?? [],
+          safetyNotes: input.safetyNotes ?? [],
+          commonMistakes: input.commonMistakes ?? [],
+          contraindications: input.contraindications ?? [],
+        },
+        include: { media: { orderBy: { sortOrder: "asc" } } },
+      });
+      return this.getDetailInternal(created);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictException({
+          code: "EXERCISE_DUPLICATE",
+          message: "Mã hoặc tên bài tập đã tồn tại trong thư viện.",
+        });
+      }
+      throw error;
+    }
+  }
+
+  async update(
+    header: string | undefined,
+    id: string,
+    body: unknown,
+  ): Promise<ExerciseDetailDto> {
+    await this.requireAdmin(header);
+    this.assertUuid(id);
+    const existing = await this.db.exercise.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException({
+        code: "EXERCISE_NOT_FOUND",
+        message: "Không tìm thấy bài tập.",
+      });
+    }
+    const input = parseExerciseWriteBody(body, false);
+    try {
+      const updated = await this.db.exercise.update({
+        where: { id },
+        data: {
+          ...(input.code !== undefined ? { code: input.code } : {}),
+          ...(input.name !== undefined
+            ? { name: input.name, normalizedName: input.name.toLowerCase() }
+            : {}),
+          ...(input.status !== undefined ? { status: input.status } : {}),
+          ...(input.primaryMuscle !== undefined
+            ? { primaryMuscle: input.primaryMuscle }
+            : {}),
+          ...(input.secondaryMuscles !== undefined
+            ? { secondaryMuscles: input.secondaryMuscles }
+            : {}),
+          ...(input.movementPattern !== undefined
+            ? { movementPattern: input.movementPattern }
+            : {}),
+          ...(input.equipmentCode !== undefined
+            ? { equipmentCode: input.equipmentCode }
+            : {}),
+          ...(input.equipmentCategory !== undefined
+            ? { equipmentCategory: input.equipmentCategory }
+            : {}),
+          ...(input.instructions !== undefined
+            ? { instructions: input.instructions }
+            : {}),
+          ...(input.safetyNotes !== undefined
+            ? { safetyNotes: input.safetyNotes }
+            : {}),
+          ...(input.commonMistakes !== undefined
+            ? { commonMistakes: input.commonMistakes }
+            : {}),
+          ...(input.contraindications !== undefined
+            ? { contraindications: input.contraindications }
+            : {}),
+        },
+        include: { media: { orderBy: { sortOrder: "asc" } } },
+      });
+      return this.getDetailInternal(updated);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new ConflictException({
+          code: "EXERCISE_DUPLICATE",
+          message: "Mã hoặc tên bài tập đã tồn tại trong thư viện.",
+        });
+      }
+      throw error;
+    }
+  }
+
+  async archive(header: string | undefined, id: string): Promise<ExerciseDetailDto> {
+    await this.requireAdmin(header);
+    this.assertUuid(id);
+    const existing = await this.db.exercise.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException({
+        code: "EXERCISE_NOT_FOUND",
+        message: "Không tìm thấy bài tập.",
+      });
+    }
+    const updated = await this.db.exercise.update({
+      where: { id },
+      data: { status: "ARCHIVED" },
+      include: { media: { orderBy: { sortOrder: "asc" } } },
+    });
+    return this.getDetailInternal(updated);
+  }
+
+  private async getDetailInternal(
+    row: Prisma.ExerciseGetPayload<{ include: { media: true } }>,
+  ): Promise<ExerciseDetailDto> {
+    const equipmentStatus = await this.resolveEquipmentStatus(
+      row.equipmentCode as ExerciseEquipmentCode,
+      row.equipmentCategory,
+    );
+    const media: ExerciseMediaDto[] = [];
+    for (const m of row.media) {
+      const url = safeMediaUrl(m.url);
+      if (!url) continue;
+      media.push({
+        id: m.id,
+        type: m.type as ExerciseMediaDto["type"],
+        url,
+        thumbnailUrl: safeMediaUrl(m.thumbnailUrl),
+      });
+    }
+    return {
+      id: row.id,
+      code: row.code,
+      name: row.name,
+      status: row.status as ExerciseStatus,
+      primaryMuscle: row.primaryMuscle as MuscleGroupCode,
+      secondaryMuscles: row.secondaryMuscles as MuscleGroupCode[],
+      movementPattern: row.movementPattern as MovementPatternCode,
+      equipmentCode: row.equipmentCode as ExerciseEquipmentCode,
+      equipmentState: equipmentStatus.equipmentState,
+      thumbnailUrl: media[0]?.thumbnailUrl ?? media[0]?.url ?? null,
+      instructions: row.instructions,
+      safetyNotes: row.safetyNotes,
+      commonMistakes: row.commonMistakes,
+      media,
+      equipmentStatus,
+    };
   }
 }

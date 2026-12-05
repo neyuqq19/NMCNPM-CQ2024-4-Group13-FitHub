@@ -149,3 +149,156 @@ export function parseExerciseListQuery(
 
   return { q, muscle, equipment, movement, page, pageSize };
 }
+
+const EQUIPMENT_CATEGORIES = ["CARDIO", "STRENGTH", "FREE_WEIGHT", "FUNCTIONAL"] as const;
+type EquipmentCategoryCode = (typeof EQUIPMENT_CATEGORIES)[number];
+
+export interface ParsedUpsertExerciseInput {
+  code?: string;
+  name?: string;
+  status?: "ACTIVE" | "ARCHIVED";
+  primaryMuscle?: MuscleGroupCode;
+  secondaryMuscles?: MuscleGroupCode[];
+  movementPattern?: MovementPatternCode;
+  equipmentCode?: ExerciseEquipmentCode;
+  equipmentCategory?: EquipmentCategoryCode | null;
+  instructions?: string[];
+  safetyNotes?: string[];
+  commonMistakes?: string[];
+  contraindications?: string[];
+}
+
+function parseStringArray(
+  raw: unknown,
+  field: string,
+  errors: Record<string, string>,
+): string[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw) || raw.some((x) => typeof x !== "string" || !x.trim())) {
+    errors[field] = `${field} phải là danh sách chuỗi hợp lệ.`;
+    return undefined;
+  }
+  return raw.map((x) => collapseText(x)).slice(0, 20);
+}
+
+export function parseExerciseWriteBody(
+  body: unknown,
+  isCreate: boolean,
+): ParsedUpsertExerciseInput {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new BadRequestException({
+      code: "VALIDATION_ERROR",
+      message: "Dữ liệu bài tập không hợp lệ.",
+    });
+  }
+  const p = body as Record<string, unknown>;
+  const errors: Record<string, string> = {};
+  const out: ParsedUpsertExerciseInput = {};
+
+  if (isCreate || p.code !== undefined) {
+    const code = typeof p.code === "string" ? collapseText(p.code).toUpperCase() : "";
+    if (!/^[A-Z0-9_-]{3,40}$/.test(code)) {
+      errors.code = "Mã bài tập gồm 3-40 ký tự chữ, số, dấu gạch ngang hoặc gạch dưới.";
+    } else {
+      out.code = code;
+    }
+  }
+
+  if (isCreate || p.name !== undefined) {
+    const name = typeof p.name === "string" ? collapseText(p.name) : "";
+    if (name.length < 2 || name.length > 120) {
+      errors.name = "Tên bài tập từ 2 đến 120 ký tự.";
+    } else {
+      out.name = name;
+    }
+  }
+
+  if (p.status !== undefined) {
+    if (p.status !== "ACTIVE" && p.status !== "ARCHIVED") {
+      errors.status = "Trạng thái bài tập chỉ nhận ACTIVE hoặc ARCHIVED.";
+    } else {
+      out.status = p.status;
+    }
+  }
+
+  if (isCreate || p.primaryMuscle !== undefined) {
+    if (
+      typeof p.primaryMuscle !== "string" ||
+      !MUSCLE_GROUP_CODES.includes(p.primaryMuscle as MuscleGroupCode)
+    ) {
+      errors.primaryMuscle = "Nhóm cơ chính không hợp lệ.";
+    } else {
+      out.primaryMuscle = p.primaryMuscle as MuscleGroupCode;
+    }
+  }
+
+  if (p.secondaryMuscles !== undefined) {
+    if (
+      !Array.isArray(p.secondaryMuscles) ||
+      p.secondaryMuscles.some(
+        (m) =>
+          typeof m !== "string" ||
+          !MUSCLE_GROUP_CODES.includes(m as MuscleGroupCode),
+      )
+    ) {
+      errors.secondaryMuscles = "Danh sách nhóm cơ phụ không hợp lệ.";
+    } else {
+      out.secondaryMuscles = [
+        ...new Set(p.secondaryMuscles as MuscleGroupCode[]),
+      ];
+    }
+  }
+
+  if (isCreate || p.movementPattern !== undefined) {
+    if (
+      typeof p.movementPattern !== "string" ||
+      !MOVEMENT_PATTERN_CODES.includes(p.movementPattern as MovementPatternCode)
+    ) {
+      errors.movementPattern = "Kiểu vận động không hợp lệ.";
+    } else {
+      out.movementPattern = p.movementPattern as MovementPatternCode;
+    }
+  }
+
+  if (isCreate || p.equipmentCode !== undefined) {
+    if (
+      typeof p.equipmentCode !== "string" ||
+      !EXERCISE_EQUIPMENT_CODES.includes(p.equipmentCode as ExerciseEquipmentCode)
+    ) {
+      errors.equipmentCode = "Mã dụng cụ không hợp lệ.";
+    } else {
+      out.equipmentCode = p.equipmentCode as ExerciseEquipmentCode;
+    }
+  }
+
+  if (p.equipmentCategory !== undefined) {
+    if (p.equipmentCategory === null || p.equipmentCategory === "") {
+      out.equipmentCategory = null;
+    } else if (
+      typeof p.equipmentCategory !== "string" ||
+      !EQUIPMENT_CATEGORIES.includes(p.equipmentCategory as EquipmentCategoryCode)
+    ) {
+      errors.equipmentCategory = "Nhóm thiết bị không hợp lệ.";
+    } else {
+      out.equipmentCategory = p.equipmentCategory as EquipmentCategoryCode;
+    }
+  }
+
+  const instructions = parseStringArray(p.instructions, "instructions", errors);
+  if (instructions !== undefined) out.instructions = instructions;
+  const safetyNotes = parseStringArray(p.safetyNotes, "safetyNotes", errors);
+  if (safetyNotes !== undefined) out.safetyNotes = safetyNotes;
+  const commonMistakes = parseStringArray(p.commonMistakes, "commonMistakes", errors);
+  if (commonMistakes !== undefined) out.commonMistakes = commonMistakes;
+  const contraindications = parseStringArray(p.contraindications, "contraindications", errors);
+  if (contraindications !== undefined) out.contraindications = contraindications;
+
+  if (Object.keys(errors).length) {
+    throw new BadRequestException({
+      code: "VALIDATION_ERROR",
+      message: "Thông tin bài tập không hợp lệ.",
+      fieldErrors: errors,
+    });
+  }
+  return out;
+}
