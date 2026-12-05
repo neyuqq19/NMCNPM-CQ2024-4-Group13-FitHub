@@ -328,3 +328,90 @@ describe("PAY-04 — hóa đơn", () => {
     assert.equal((await call(`/api/payments/${o.payment.id}/vnpay-url`, { token: "x", body: {} })).status, 401);
   });
 });
+
+describe("UC15/UC16 — returnTarget=MOBILE, đóng đơn quá hạn & nhắc hạn gói", () => {
+  it("returnTarget=MOBILE tạo URL với scheme/bridge phù hợp & IPN thành công sinh Reminder PACKAGE_EXPIRY", async () => {
+    const o = await order();
+    const res = await call(`/api/payments/${o.payment.id}/vnpay-url?returnTarget=MOBILE`, {
+      body: {},
+    });
+    assert.equal(res.status, 200);
+    assert.ok(res.body.returnUrl);
+    assert.ok(res.body.paymentUrl.includes("vnp_ReturnUrl="));
+
+    const ipnRes = await ipn(res.body.txnRef, o.payment.amount, true);
+    assert.equal(ipnRes.status, 200);
+
+    const p = await get(o.payment.id);
+    assert.equal(p.status, "CONFIRMED");
+    assert.equal(p.benefitStatus, "GRANTED");
+
+    const reminders = await db.reminder.findMany({
+      where: { sourceType: "MEMBERSHIP", sourceId: p.membership.id },
+    });
+    assert.ok(reminders.length >= 1);
+  });
+
+  it("đơn VNPay PENDING quá hạn vnpExpiresAt tự đóng thành FAILED khi hội viên mở danh sách", async () => {
+    const o = await order();
+    await startOnline(o.payment.id);
+
+    // Force payment overdue
+    await db.payment.update({
+      where: { id: o.payment.id },
+      data: { vnpExpiresAt: new Date(Date.now() - 60_000) },
+    });
+
+    // Create a session token for the member
+    const token = `uc15-tok-${randomUUID()}`;
+    const { createHash } = await import("node:crypto");
+    await db.session.create({
+      data: {
+        userId: o.user.id,
+        tokenHash: createHash("sha256").update(token).digest("hex"),
+        requestId: randomUUID(),
+        deviceId: randomUUID(),
+        platform: "MOBILE",
+        expiresAt: new Date(Date.now() + 3600_000),
+      },
+    });
+
+    const mine = await call("/api/my/payments", { token });
+    assert.equal(mine.status, 200);
+    const row = mine.body.find((x: { id: string }) => x.id === o.payment.id);
+    assert.equal(row.status, "FAILED");
+    assert.equal(row.membershipStatus, "CANCELLED");
+  });
+});
+
+describe("UC15 — returnTarget chọn đúng vnp_ReturnUrl và URL vẫn ký đúng", () => {
+  const params = (paymentUrl: string) => Object.fromEntries(new URL(paymentUrl).searchParams);
+
+  it("WEB (mặc định), MOBILE qua query và MOBILE qua body", async () => {
+    const [web, viaQuery, viaBody] = [await order(), await order(), await order()];
+    const w = await call(`/api/payments/${web.payment.id}/vnpay-url`, { body: {} });
+    const q = await call(`/api/payments/${viaQuery.payment.id}/vnpay-url?returnTarget=MOBILE`, { body: {} });
+    const b = await call(`/api/payments/${viaBody.payment.id}/vnpay-url`, { body: { returnTarget: "MOBILE" } });
+    for (const r of [w, q, b]) {
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      // The URL sent to VNPay carries exactly the return URL the API reports.
+      assert.equal(params(r.body.paymentUrl).vnp_ReturnUrl, r.body.returnUrl);
+      assert.ok(verifyVnpSignature(params(r.body.paymentUrl), SECRET), "payment URL must be signed");
+    }
+    assert.equal(q.body.returnUrl, b.body.returnUrl);
+    // Only assert the concrete values when the API runs with the default return URLs.
+    if (!process.env.VNPAY_RETURN_URL && !process.env.VNPAY_MOBILE_RETURN_URL) {
+      assert.notEqual(q.body.returnUrl, w.body.returnUrl);
+      assert.equal(q.body.returnUrl, "fithub://payment-result");
+    }
+  });
+
+  it("returnTarget lạ bị từ chối 400 và không tạo giao dịch VNPay", async () => {
+    const o = await order();
+    const res = await call(`/api/payments/${o.payment.id}/vnpay-url?returnTarget=HACK`, { body: {} });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.code, "VALIDATION_ERROR");
+    const row = await db.payment.findUniqueOrThrow({ where: { id: o.payment.id } });
+    assert.equal(row.vnpTxnRef ?? null, null);
+  });
+});

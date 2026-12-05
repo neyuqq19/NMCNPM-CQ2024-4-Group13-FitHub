@@ -29,16 +29,24 @@ export class PtBookingsController {
 
   // Khai báo "my" trước ":id" để không bị nuốt thành tham số.
   @Get("my")
-  async mine(@Headers("authorization") h: string) {
-    return this.bookings.listMine(await this.auth.validateSession(h));
+  async mine(
+    @Headers("authorization") h: string,
+    @Query() query: Record<string, unknown> = {},
+  ) {
+    return this.bookings.listMine(await this.auth.validateSession(h), query);
   }
 
   @Get("booking-preview")
   async preview(
     @Headers("authorization") h: string,
     @Query("slotId") slotId: unknown,
+    @Query("memberId") memberId?: unknown,
   ) {
-    return this.bookings.preview(await this.auth.validateSession(h), slotId);
+    return this.bookings.preview(
+      await this.auth.validateSession(h),
+      slotId,
+      memberId,
+    );
   }
 
   @Get()
@@ -47,6 +55,18 @@ export class PtBookingsController {
     @Query() query: Record<string, unknown>,
   ) {
     return this.bookings.list(await this.auth.validateSession(h), query);
+  }
+
+  @Post("auto-no-show")
+  @HttpCode(200)
+  async autoNoShow(
+    @Headers("authorization") h: string,
+    @Body() body?: Record<string, unknown>,
+  ) {
+    return this.bookings.autoVerifyOverdueNoShows(
+      await this.auth.validateSession(h),
+      body,
+    );
   }
 
   @Post(":id/cancel-by-member")

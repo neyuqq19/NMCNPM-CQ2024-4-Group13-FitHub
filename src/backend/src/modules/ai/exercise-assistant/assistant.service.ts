@@ -10,9 +10,11 @@ import {
 import {
   calculateEpley1RM,
   type AiChatResponse,
+  type AiMessageRole,
   type ExerciseEquipmentCode,
   type MovementPatternCode,
   type MuscleGroupCode,
+  type MyAiConversationsResponse,
   type ReplaceWorkoutExerciseResponse,
   type SwapSuggestionOptionDto,
   type SwapSuggestionsResponse,
@@ -43,6 +45,72 @@ const CONVERSATION_TTL_MS = 24 * 3600 * 1000;
 const SUGGESTION_TTL_MS = 30 * 60 * 1000;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const STOPWORDS = new Set([
+  "toi", "minh", "ban", "la", "gi", "the", "nao", "cho", "hoi", "cach",
+  "tap", "bai", "ve", "co", "khong", "duoc", "muon", "nen", "hay", "can",
+  "lam", "sao", "voi", "nhu", "khi", "nao", "nay", "kia", "mot", "cac",
+  "the", "and", "for", "with", "how", "what", "when", "why",
+]);
+
+const MUSCLE_KEYWORDS: Record<string, string[]> = {
+  CHEST: ["nguc", "chest", "bench", "push up", "pushup", "hit dat"],
+  BACK: ["lung", "back", "xo", "pull up", "pullup", "lat", "deadlift", "row", "keo"],
+  SHOULDERS: ["vai", "shoulder", "overhead", "deltoid"],
+  BICEPS: ["tay truoc", "bap tay", "biceps", "curl"],
+  TRICEPS: ["tay sau", "triceps", "dip", "pushdown"],
+  QUADS: ["dui truoc", "chan", "quads", "squat", "leg"],
+  HAMSTRINGS: ["dui sau", "hamstring", "rdl", "romanian"],
+  GLUTES: ["mong", "glute", "hip thrust"],
+  CALVES: ["bap chan", "calves", "calf"],
+  CORE: ["bung", "loi", "core", "abs", "plank", "crunch"],
+  FULL_BODY: ["toan than", "full body", "cardio", "di bo", "chay bo"],
+};
+
+const EQUIPMENT_KEYWORDS: Record<string, string[]> = {
+  BODYWEIGHT: ["bodyweight", "tay khong", "khong dung cu", "trong luong co the"],
+  BARBELL: ["barbell", "don ta", "thanh don"],
+  DUMBBELL: ["dumbbell", "ta don", "ta tay"],
+  KETTLEBELL: ["kettlebell", "ta am"],
+  CABLE: ["cable", "cap", "may cap"],
+  MACHINE: ["machine", "may tap", "may"],
+  BENCH: ["bench", "ghe"],
+  CARDIO_MACHINE: ["treadmill", "may chay", "cardio", "xe dap"],
+};
+
+function normalizeSearchText(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function extractQuerySignals(message: string) {
+  const normalized = normalizeSearchText(message);
+  const tokens = normalized
+    .split(/\s+/)
+    .filter((t) => t.length >= 2 && !STOPWORDS.has(t));
+
+  const matchedMuscles = new Set<string>();
+  for (const [muscle, kws] of Object.entries(MUSCLE_KEYWORDS)) {
+    if (kws.some((kw) => normalized.includes(kw))) {
+      matchedMuscles.add(muscle);
+    }
+  }
+
+  const matchedEquipments = new Set<string>();
+  for (const [eq, kws] of Object.entries(EQUIPMENT_KEYWORDS)) {
+    if (kws.some((kw) => normalized.includes(kw))) {
+      matchedEquipments.add(eq);
+    }
+  }
+
+  return { normalized, tokens, matchedMuscles, matchedEquipments };
+}
+
 
 @Injectable()
 export class AssistantService {
@@ -83,6 +151,36 @@ export class AssistantService {
     const input = parseAiChatRequest(body);
     const currentNow = this.now();
 
+    // Idempotency check by (memberId, requestId) before safety gate & AI call
+    const existingMessages = await this.db.aiMessage.findMany({
+      where: {
+        requestId: input.requestId,
+        conversation: { memberId },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+    if (existingMessages.length > 0) {
+      const userMsg = existingMessages.find((m) => m.role === "USER");
+      const assistantMsg = existingMessages.find((m) => m.role === "ASSISTANT");
+      if (userMsg && userMsg.content !== input.message) {
+        throw new ConflictException({
+          code: "IDEMPOTENCY_KEY_REUSED",
+          message: "requestId đã được sử dụng cho một câu hỏi khác.",
+        });
+      }
+      if (assistantMsg) {
+        return {
+          conversationId: assistantMsg.conversationId,
+          answer: assistantMsg.content,
+          safetyNotice:
+            assistantMsg.safetyNotice ??
+            "Thông tin chỉ mang tính hướng dẫn kỹ thuật từ thư viện FitHub, không thay thế tư vấn y tế.",
+          referencedExerciseIds: assistantMsg.referencedExerciseIds,
+          generatedAt: assistantMsg.createdAt.toISOString(),
+        };
+      }
+    }
+
     if (isAcuteSafetyQuery(input.message)) {
       throw new UnprocessableEntityException({
         code: "SAFETY_REVIEW_REQUIRED",
@@ -116,19 +214,47 @@ export class AssistantService {
       }
     }
 
-    const catalogRows = await this.db.exercise.findMany({
+    const allActiveExercises = await this.db.exercise.findMany({
       where: { status: "ACTIVE" },
       select: {
         id: true,
+        code: true,
         name: true,
         primaryMuscle: true,
+        secondaryMuscles: true,
+        movementPattern: true,
         equipmentCode: true,
         instructions: true,
         safetyNotes: true,
       },
-      take: 30,
       orderBy: { name: "asc" },
     });
+
+    const signals = extractQuerySignals(input.message);
+    const scored = allActiveExercises.map((ex) => {
+      let score = 0;
+      const normName = normalizeSearchText(ex.name);
+      const normCode = normalizeSearchText(ex.code);
+      if (signals.normalized.includes(normName) || normName.includes(signals.normalized)) {
+        score += 12;
+      }
+      for (const tok of signals.tokens) {
+        if (normName.includes(tok) || normCode.includes(tok)) score += 10;
+        const bodyText = normalizeSearchText(
+          [...ex.instructions, ...ex.safetyNotes].join(" "),
+        );
+        if (bodyText.includes(tok)) score += 1;
+      }
+      if (signals.matchedMuscles.has(ex.primaryMuscle)) score += 6;
+      if (ex.secondaryMuscles.some((m) => signals.matchedMuscles.has(m))) score += 3;
+      if (signals.matchedEquipments.has(ex.equipmentCode)) score += 5;
+      return { ex, score };
+    });
+
+    scored.sort(
+      (a, b) => b.score - a.score || a.ex.name.localeCompare(b.ex.name),
+    );
+    const catalogRows = scored.slice(0, 30).map((s) => s.ex);
 
     const allowedIds = new Set(catalogRows.map((c) => c.id));
     const release = this.rateLimiter.acquire(memberId, "uc19.chat");
@@ -156,32 +282,127 @@ export class AssistantService {
       rawOutput.referencedExerciseIds,
       rawOutput.safetyNotice,
     );
+    const finalSafetyNotice =
+      sanitized.safetyNotice ??
+      "Thông tin chỉ mang tính hướng dẫn kỹ thuật từ thư viện FitHub, không thay thế tư vấn y tế.";
 
-    if (!conversationId) {
-      const createdConv = await this.db.aiConversation.create({
-        data: {
-          memberId,
-          lastRequestId: input.requestId,
-          expiresAt: new Date(currentNow.getTime() + CONVERSATION_TTL_MS),
+    const result = await this.db.$transaction(async (tx): Promise<AiChatResponse> => {
+      await tx.$queryRaw`SELECT "id" FROM "MemberProfile" WHERE "id" = ${memberId}::uuid FOR UPDATE`;
+
+      const existingInTx = await tx.aiMessage.findMany({
+        where: {
+          requestId: input.requestId,
+          conversation: { memberId },
         },
-        select: { id: true },
+        orderBy: { createdAt: "asc" },
       });
-      conversationId = createdConv.id;
-    } else {
-      await this.db.aiConversation.update({
-        where: { id: conversationId },
-        data: { lastRequestId: input.requestId },
-      });
-    }
+      if (existingInTx.length > 0) {
+        const userMsg = existingInTx.find((m) => m.role === "USER");
+        const assistantMsg = existingInTx.find((m) => m.role === "ASSISTANT");
+        if (userMsg && userMsg.content !== input.message) {
+          throw new ConflictException({
+            code: "IDEMPOTENCY_KEY_REUSED",
+            message: "requestId đã được sử dụng cho một câu hỏi khác.",
+          });
+        }
+        if (assistantMsg) {
+          return {
+            conversationId: assistantMsg.conversationId,
+            answer: assistantMsg.content,
+            safetyNotice: assistantMsg.safetyNotice ?? finalSafetyNotice,
+            referencedExerciseIds: assistantMsg.referencedExerciseIds,
+            generatedAt: assistantMsg.createdAt.toISOString(),
+          };
+        }
+      }
 
+      let convId = conversationId;
+      if (!convId) {
+        const createdConv = await tx.aiConversation.create({
+          data: {
+            memberId,
+            lastRequestId: input.requestId,
+            expiresAt: new Date(currentNow.getTime() + CONVERSATION_TTL_MS),
+          },
+          select: { id: true },
+        });
+        convId = createdConv.id;
+      } else {
+        await tx.aiConversation.update({
+          where: { id: convId },
+          data: { lastRequestId: input.requestId },
+        });
+      }
+
+      await tx.aiMessage.createMany({
+        data: [
+          {
+            conversationId: convId,
+            role: "USER",
+            content: input.message,
+            safetyNotice: null,
+            referencedExerciseIds: [],
+            requestId: input.requestId,
+            createdAt: currentNow,
+          },
+          {
+            conversationId: convId,
+            role: "ASSISTANT",
+            content: sanitized.answer,
+            safetyNotice: finalSafetyNotice,
+            referencedExerciseIds: sanitized.referencedExerciseIds,
+            requestId: input.requestId,
+            createdAt: new Date(currentNow.getTime() + 1),
+          },
+        ],
+      });
+
+      return {
+        conversationId: convId,
+        answer: sanitized.answer,
+        safetyNotice: finalSafetyNotice,
+        referencedExerciseIds: sanitized.referencedExerciseIds,
+        generatedAt: currentNow.toISOString(),
+      };
+    });
+
+    return result;
+  }
+
+  async getMyConversation(
+    header: string | undefined,
+  ): Promise<MyAiConversationsResponse> {
+    const memberId = await this.requireMemberProfile(header);
+    const currentNow = this.now();
+    const conv = await this.db.aiConversation.findFirst({
+      where: {
+        memberId,
+        expiresAt: { gt: currentNow },
+      },
+      orderBy: { createdAt: "desc" },
+      include: {
+        messages: {
+          orderBy: { createdAt: "asc" },
+        },
+      },
+    });
+    if (!conv) {
+      return { conversation: null };
+    }
     return {
-      conversationId,
-      answer: sanitized.answer,
-      safetyNotice:
-        sanitized.safetyNotice ??
-        "Thông tin chỉ mang tính hướng dẫn kỹ thuật từ thư viện FitHub, không thay thế tư vấn y tế.",
-      referencedExerciseIds: sanitized.referencedExerciseIds,
-      generatedAt: currentNow.toISOString(),
+      conversation: {
+        conversationId: conv.id,
+        createdAt: conv.createdAt.toISOString(),
+        expiresAt: conv.expiresAt.toISOString(),
+        messages: conv.messages.map((m) => ({
+          id: m.id,
+          role: m.role as AiMessageRole,
+          content: m.content,
+          safetyNotice: m.safetyNotice,
+          referencedExerciseIds: m.referencedExerciseIds,
+          createdAt: m.createdAt.toISOString(),
+        })),
+      },
     };
   }
 

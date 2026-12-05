@@ -1010,6 +1010,11 @@ model TrainingPlan {
   @@index([memberId, isCurrent])
 }
 
+enum AiMessageRole {
+  USER
+  ASSISTANT
+}
+
 model AiConversation {
   id            String        @id @default(uuid()) @db.Uuid
   memberId      String        @db.Uuid
@@ -1017,8 +1022,23 @@ model AiConversation {
   lastRequestId String?       @db.Uuid
   createdAt     DateTime      @default(now()) @db.Timestamptz(3)
   expiresAt     DateTime      @db.Timestamptz(3)
+  messages      AiMessage[]
 
   @@index([memberId, expiresAt])
+}
+
+model AiMessage {
+  id                    String         @id @default(uuid()) @db.Uuid
+  conversationId        String         @db.Uuid
+  conversation          AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role                  AiMessageRole
+  content               String
+  safetyNotice          String?
+  referencedExerciseIds String[]       @default([])
+  requestId             String?        @db.Uuid
+  createdAt             DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([conversationId, createdAt])
 }
 
 model ExerciseSwapSuggestion {

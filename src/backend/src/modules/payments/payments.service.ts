@@ -15,9 +15,11 @@ import type {
   MyPaymentDto,
   PaymentDetailDto,
   ReconcilePaymentRequest,
+  VNPayReturnTarget,
 } from "@fithub/contracts";
 import { PrismaService } from "../../database/prisma.service";
 import { gymClock } from "../check-ins/eligibility";
+import { NotificationsService } from "../notifications/notifications.service";
 import { InvoiceAdapter } from "./invoice.adapter";
 import { VNPayAdapter } from "./vnpay.adapter";
 import { makeTxnRef, parseTxnRef, type VnpCallback } from "./vnpay.crypto";
@@ -83,6 +85,8 @@ export class PaymentsService {
     @Inject(PrismaService) private readonly db: PrismaService,
     @Inject(VNPayAdapter) private readonly vnpay: VNPayAdapter,
     @Inject(InvoiceAdapter) private readonly invoices: InvoiceAdapter,
+    @Inject(NotificationsService)
+    private readonly notifications: NotificationsService,
   ) {}
 
   private requireAdmin(user: CurrentUser) {
@@ -112,11 +116,88 @@ export class PaymentsService {
     return toPaymentDto(await this.load(id));
   }
 
+  /** Tự động đóng các đơn VNPay PENDING đã quá hạn vnpExpiresAt để không kẹt overlap. */
+  async expireOverdueVNPayForUser(
+    memberUserId: string,
+    excludePaymentId?: string,
+    now = new Date(),
+  ): Promise<number> {
+    const overdue = await this.db.payment.findMany({
+      where: {
+        status: "PENDING",
+        method: "VNPAY",
+        vnpExpiresAt: { lte: now },
+        ...(excludePaymentId ? { id: { not: excludePaymentId } } : {}),
+        membership: { member: { userId: memberUserId } },
+      },
+      select: { id: true },
+      take: 20,
+    });
+    let expiredCount = 0;
+    for (const item of overdue) {
+      try {
+        const closed = await this.db.$transaction(
+          async (tx) => {
+            const p = await lockPaymentChain(tx, item.id);
+            if (
+              !p ||
+              p.status !== "PENDING" ||
+              p.method !== "VNPAY" ||
+              !p.vnpExpiresAt ||
+              p.vnpExpiresAt > now
+            ) {
+              return false;
+            }
+            await tx.payment.update({
+              where: { id: p.id },
+              data: { status: "FAILED", vnpExpiresAt: null },
+            });
+            if (p.membership.status === "PENDING_PAYMENT") {
+              await tx.membership.update({
+                where: { id: p.membershipId },
+                data: { status: "CANCELLED", version: { increment: 1 } },
+              });
+            }
+            await tx.auditLog.create({
+              data: {
+                actorId: memberUserId,
+                action: "PAYMENT_VNPAY_EXPIRED",
+                entityType: "Payment",
+                entityId: p.id,
+                changedFields: ["status", "vnpExpiresAt"],
+                reason: "Quá hạn thanh toán VNPay",
+              },
+            });
+            return true;
+          },
+          { timeout: 15000 },
+        );
+        if (closed) expiredCount++;
+      } catch (error) {
+        this.log.warn(
+          `Không thể đóng đơn VNPay quá hạn (${item.id}): ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+    return expiredCount;
+  }
+
+  private async scheduleExpiryReminderSafe(membershipId: string) {
+    try {
+      await this.notifications.scheduleMembershipExpiryReminders(membershipId);
+    } catch (error) {
+      this.log.warn(
+        `Không thể lập lịch nhắc hạn gói tập (${membershipId}): ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
   // ───────────────────────── PAY-03: tạo URL VNPay ─────────────────────────
   async createVNPayUrl(
     user: CurrentUser,
     id: string,
     ip?: string,
+    returnTarget?: VNPayReturnTarget,
   ): Promise<CreateVNPayUrlResponse> {
     if (user.role !== "ADMIN" && user.role !== "MEMBER")
       throw new ForbiddenException({
@@ -124,8 +205,20 @@ export class PaymentsService {
         message: "Tài khoản này không được tạo thanh toán gói tập.",
       });
     void this.vnpay.config; // thiếu cấu hình thì báo lỗi sớm, trước khi ghi DB
+    const target = await this.db.payment.findUnique({
+      where: { id },
+      select: { membership: { select: { member: { select: { userId: true } } } } },
+    });
     const now = new Date();
+    if (target) {
+      await this.expireOverdueVNPayForUser(
+        target.membership.member.userId,
+        id,
+        now,
+      );
+    }
     const minutes = this.vnpay.expireMinutes;
+    const returnUrl = this.vnpay.resolveReturnUrl(returnTarget);
     const out = await this.db.$transaction(
       async (tx) => {
         const p = await lockPaymentChain(tx, id);
@@ -196,7 +289,9 @@ export class PaymentsService {
         ipAddr: clientIp(ip),
         createdAt: out.createdAt,
         expiresAt: out.expiresAt,
+        returnUrl,
       }),
+      returnUrl,
       txnRef: out.txnRef,
       amount,
       expiresAt: out.expiresAt.toISOString(),
@@ -207,7 +302,7 @@ export class PaymentsService {
 
   // ─────────────────── PAY-03: IPN / webhook VNPay (công khai) ───────────────────
   private async findByTxnRef(ref: string) {
-    const select = { id: true, code: true, amount: true, vnpAttempts: true };
+    const select = { id: true, code: true, amount: true, vnpAttempts: true, membershipId: true };
     const exact = await this.db.payment.findUnique({
       where: { vnpTxnRef: ref },
       select,
@@ -284,6 +379,9 @@ export class PaymentsService {
           Message: "Order already confirmed",
           code: "ALREADY_PROCESSED",
         };
+      if (outcome === "GRANTED") {
+        await this.scheduleExpiryReminderSafe(found.membershipId);
+      }
       // Phản hồi VNPay không chờ xuất hóa đơn (BR03/E2): lỗi hóa đơn không ảnh hưởng khoản thu.
       void this.invoices.issueForPayment(found.id);
       return { httpStatus: 200, RspCode: "00", Message: "Confirm Success" };
@@ -580,6 +678,10 @@ export class PaymentsService {
       },
       { timeout: 15000 },
     );
+    if (body.action === "GRANT") {
+      const updated = await this.load(id);
+      await this.scheduleExpiryReminderSafe(updated.membershipId);
+    }
     await this.invoices.issueForPayment(id); // idempotent, không ném lỗi
     return this.dto(id);
   }
@@ -591,6 +693,7 @@ export class PaymentsService {
         code: "ROLE_FORBIDDEN",
         message: "Chỉ hội viên xem đơn của mình.",
       });
+    await this.expireOverdueVNPayForUser(user.id);
     return toMyPaymentDto(await this.loadAuthorized(user, id));
   }
 
@@ -652,6 +755,7 @@ export class PaymentsService {
         code: "ROLE_FORBIDDEN",
         message: "Chỉ hội viên xem được khoản thanh toán của mình.",
       });
+    await this.expireOverdueVNPayForUser(user.id);
     const rows = await this.db.payment.findMany({
       where: { membership: { member: { userId: user.id } } },
       include: includePayment,

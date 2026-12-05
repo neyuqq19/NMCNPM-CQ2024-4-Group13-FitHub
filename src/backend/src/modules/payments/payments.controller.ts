@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -8,6 +9,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Req,
   ValidationPipe,
 } from "@nestjs/common";
@@ -43,10 +45,24 @@ export class PaymentsController {
   async vnpayUrl(
     @Param("id", new ParseUUIDPipe()) id: string,
     @Req() req: { ip?: string },
+    @Query("returnTarget") queryReturnTarget?: string,
+    @Body() body?: { returnTarget?: string },
     @Headers("authorization") h?: string,
   ) {
+    const rawTarget = queryReturnTarget ?? body?.returnTarget;
+    let returnTarget: "WEB" | "MOBILE" | undefined;
+    if (rawTarget !== undefined && rawTarget !== "") {
+      if (rawTarget !== "WEB" && rawTarget !== "MOBILE") {
+        throw new BadRequestException({
+          code: "VALIDATION_ERROR",
+          message: "returnTarget chỉ nhận WEB hoặc MOBILE.",
+          fieldErrors: { returnTarget: "Giá trị không hợp lệ." },
+        });
+      }
+      returnTarget = rawTarget;
+    }
     const user = await this.auth.validateSession(h);
-    return this.payments.createVNPayUrl(user, id, req.ip);
+    return this.payments.createVNPayUrl(user, id, req.ip, returnTarget);
   }
 
   /** Chỉ SIMULATED + ngoài production: giả lập IPN đã ký đi qua đúng đường xử lý thật. */
