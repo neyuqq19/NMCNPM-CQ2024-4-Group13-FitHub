@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "apk:eas": "eas build -p android --profile preview",
     "apk:local": "expo prebuild --platform android && cd android && gradlew assembleRelease",
-    "test:unit": "node --import tsx --test test-unit/api-host.test.ts test-unit/workout-time.test.ts"
+    "test:unit": "node --import tsx --test test-unit/api-host.test.ts test-unit/workout-time.test.ts test-unit/notification-state.test.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",

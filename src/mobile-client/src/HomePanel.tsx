@@ -51,8 +51,9 @@ export function HomePanel({
     null,
   );
   const [summary, setSummary] = useState<MyCheckInSummaryDto | null>(null);
-  // UC16: unread count shown as a badge on the bell. A failure just hides the badge.
+  // UC16: số chưa đọc trên chuông. API lỗi → giữ số cũ (không xoá về 0) và đánh dấu "!".
   const [unread, setUnread] = useState(0);
+  const [unreadFailed, setUnreadFailed] = useState(false);
   const [errors, setErrors] = useState({ membership: "", progress: "" });
   const [loading, setLoading] = useState(true);
   const generation = useRef(0);
@@ -74,10 +75,13 @@ export function HomePanel({
         }),
       getMyNotifications(baseUrl, session, { pageSize: 1 })
         .then((v) => {
-          if (generation.current === id) setUnread(v.unreadCount);
+          if (generation.current === id) {
+            setUnread(v.unreadCount);
+            setUnreadFailed(false);
+          }
         })
         .catch(() => {
-          if (generation.current === id) setUnread(0);
+          if (generation.current === id) setUnreadFailed(true);
         }),
       getMyCheckInSummary(baseUrl, session)
         .then((v) => {
@@ -152,7 +156,8 @@ export function HomePanel({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              unread > 0 ? `Thông báo, ${unread} chưa đọc` : "Thông báo"
+              (unread > 0 ? `Thông báo, ${unread} chưa đọc` : "Thông báo") +
+              (unreadFailed ? ", chưa cập nhật được số chưa đọc, kéo xuống để thử lại" : "")
             }
             style={s.bell}
             onPress={() => onNavigate("11_NOTIFICATIONS")}
@@ -161,6 +166,10 @@ export function HomePanel({
             {unread > 0 ? (
               <View style={s.bellBadge} testID="notification-badge">
                 <Text style={s.bellBadgeText}>{unread > 9 ? "9+" : unread}</Text>
+              </View>
+            ) : unreadFailed ? (
+              <View style={[s.bellBadge, s.bellBadgeStale]} testID="notification-badge-error">
+                <Text style={s.bellBadgeText}>!</Text>
               </View>
             ) : null}
           </Pressable>
@@ -380,6 +389,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  bellBadgeStale: { backgroundColor: "#6B6A73" },
   bellBadgeText: { color: "white", fontSize: 11, fontWeight: "800" },
   greeting: { color: "#AAA9B2", fontSize: 13 },
   name: { color: "white", fontSize: 23, fontWeight: "800", marginTop: 4 },
