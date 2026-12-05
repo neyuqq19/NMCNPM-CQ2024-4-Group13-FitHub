@@ -308,8 +308,8 @@ export class ProgressService {
     body: unknown,
   ): Promise<BodyMetricsDto> {
     const { user, profile } = await this.requireMemberProfile(header);
-    const input = parseBodyMetricsInput(body);
     const currentNow = this.now();
+    const input = parseBodyMetricsInput(body, currentNow);
 
     return this.db.$transaction((tx) =>
       mutation(
@@ -321,6 +321,8 @@ export class ProgressService {
           heightCm: input.heightCm,
           weightKg: input.weightKg,
           activityLevel: input.activityLevel,
+          dateOfBirth: input.dateOfBirth ?? null,
+          gender: input.gender ?? null,
         },
         async () => {
           await tx.$queryRaw`SELECT "id" FROM "MemberProfile" WHERE "id" = ${profile.id}::uuid FOR UPDATE`;
@@ -330,6 +332,10 @@ export class ProgressService {
               heightCm: input.heightCm,
               weightKg: input.weightKg,
               activityLevel: input.activityLevel,
+              ...(input.dateOfBirth !== undefined
+                ? { dateOfBirth: new Date(`${input.dateOfBirth}T00:00:00Z`) }
+                : {}),
+              ...(input.gender !== undefined ? { gender: input.gender } : {}),
               bodyMetricsMeasuredAt: currentNow,
               version: { increment: 1 },
             },
