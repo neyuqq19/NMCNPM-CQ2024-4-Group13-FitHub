@@ -44,6 +44,7 @@ import { AuthPanel } from "./src/AuthPanel";
 import { NotificationInboxPanel } from "./src/NotificationInboxPanel";
 import { WorkoutLogPanel } from "./src/WorkoutLogPanel";
 import { FreezePanel } from "./src/FreezePanel";
+import { planDayToWorkout, type PlanStart } from "./src/workoutFromPlan";
 import { ExerciseLibraryPanel } from "./src/ExerciseLibraryPanel";
 import { ProgressRecoveryPanel } from "./src/ProgressRecoveryPanel";
 import { AssistantPanel } from "./src/AssistantPanel";
@@ -337,6 +338,8 @@ export default function App() {
   const [workoutsThisMonth, setWorkoutsThisMonth] = useState<number | null>(
     null,
   );
+  // UC18 → UC13: ngày tập được chọn từ kế hoạch, nạp vào nhật ký thành buổi Đang tập.
+  const [planStart, setPlanStart] = useState<PlanStart | null>(null);
   // SCRUM-122: lỗi tải dữ liệu màn gói tập được hiện kèm nút "Thử lại" (không nuốt lỗi).
   const [workoutsError, setWorkoutsError] = useState("");
   const [workoutsReload, setWorkoutsReload] = useState(0);
@@ -1103,7 +1106,7 @@ export default function App() {
           })()}
 
         {session && (screen === "TRAINING_PLAN" || screen === "INCIDENT_REPORT") && (
-          <MemberTaskPanel baseUrl={apiBaseUrl} token={session.accessToken} key={screen} plan={screen === "TRAINING_PLAN"} onBack={() => setScreen("01_HOME")} />
+          <MemberTaskPanel baseUrl={apiBaseUrl} token={session.accessToken} key={screen} plan={screen === "TRAINING_PLAN"} onBack={() => setScreen("01_HOME")} onStartDay={(day) => { setPlanStart(planDayToWorkout(day)); setScreen("10_WORKOUT_LOG"); }} />
         )}
 
         {screen === "12_PURCHASE" && session && (
@@ -1165,6 +1168,7 @@ export default function App() {
                 setAssistantReturnScreen("10_WORKOUT_LOG");
                 setScreen("15_AI_ASSISTANT");
               }}
+              startFromPlan={planStart}
             />
           </View>
         )}

@@ -43,6 +43,7 @@ import { formatEquipmentInstanceStatus, labelForEquipment, labelForMovement, lab
 import { ExerciseLibraryPanel } from "./ExerciseLibraryPanel";
 import { C } from "./theme";
 import { clockVN, dayVN, resolvePerformedAt, todayVN } from "./workoutTime";
+import type { PlanStart } from "./workoutFromPlan";
 import type { MobileSession } from "./types";
 
 const SET_TYPES: { type: WorkoutSetType; label: string }[] = [
@@ -223,6 +224,7 @@ export function WorkoutLogPanel({
   onNotifications,
   onOpenProgress,
   onOpenAssistant,
+  startFromPlan,
 }: {
   baseUrl: string;
   session: MobileSession;
@@ -230,6 +232,8 @@ export function WorkoutLogPanel({
   onNotifications?: () => void;
   onOpenProgress?: () => void;
   onOpenAssistant?: () => void;
+  /** UC18 → UC13: bài của một ngày trong kế hoạch, mở thành buổi Đang tập (đổi `nonce` để nạp lại). */
+  startFromPlan?: PlanStart | null;
 }) {
   const [tab, setTab] = useState<Tab>("log");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -618,6 +622,25 @@ export function WorkoutLogPanel({
     setTab("log");
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
+  useEffect(() => {
+    if (!startFromPlan) return;
+    resetForm();
+    setSessionStatus("IN_PROGRESS");
+    setTitle(startFromPlan.title);
+    setExercises(
+      startFromPlan.exercises.map((ex) => ({
+        key: uid(),
+        exerciseId: ex.exerciseId,
+        name: ex.name,
+        isCompleted: false,
+        sets: Array.from({ length: ex.sets }, () => ({ ...newSet(), reps: ex.reps })),
+      })),
+    );
+    setSaved(null);
+    setTab("log");
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [startFromPlan?.nonce]);
+
   async function remove(id: string) {
     if (confirmDelete !== id) return setConfirmDelete(id);
     setConfirmDelete(null);
