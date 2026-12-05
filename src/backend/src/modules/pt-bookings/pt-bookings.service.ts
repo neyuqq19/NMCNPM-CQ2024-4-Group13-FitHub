@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
@@ -94,6 +95,20 @@ export function toAppointmentDto(a: AppointmentRow): AppointmentDto {
   };
 }
 
+function parsePagination(q: Record<string, unknown> = {}) {
+  const page =
+    q.page === undefined || q.page === "" ? 1 : Number(q.page);
+  const pageSize =
+    q.pageSize === undefined || q.pageSize === "" ? 20 : Number(q.pageSize);
+  if (!Number.isInteger(page) || page < 1) {
+    throw bad("INVALID_PAGE", "Trang phải là số nguyên từ 1.");
+  }
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
+    throw bad("INVALID_PAGE_SIZE", "Số dòng mỗi trang từ 1 đến 100.");
+  }
+  return { page, pageSize, skip: (page - 1) * pageSize };
+}
+
 function isDateOnly(value: unknown): value is string {
   return (
     typeof value === "string" &&
@@ -104,6 +119,7 @@ function isDateOnly(value: unknown): value is string {
 
 @Injectable()
 export class PtBookingsService {
+  private readonly logger = new Logger(PtBookingsService.name);
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(NotificationsService)
@@ -115,11 +131,12 @@ export class PtBookingsService {
   async preview(
     user: CurrentUser,
     slotId: unknown,
+    requestedMemberId?: unknown,
   ): Promise<AppointmentPreviewDto> {
-    if (user.role !== "MEMBER") throw forbidden();
+    if (user.role === "TRAINER") throw forbidden();
     if (typeof slotId !== "string" || !/^[0-9a-f-]{36}$/i.test(slotId))
       throw bad("INVALID_SLOT", "Vui lòng chọn ca tập hợp lệ.");
-    const memberId = await this.resolveMemberId(user, undefined);
+    const memberId = await this.resolveMemberId(user, requestedMemberId);
     const slot = await this.prisma.workingSlot.findFirst({
       where: {
         id: slotId,
@@ -298,32 +315,43 @@ export class PtBookingsService {
         trainerUserId: created.trainerUserId,
         now,
       });
-    } catch {
-      /* reminders can be rebuilt later; booking stays valid */
+    } catch (error) {
+      this.logger.warn(
+        `Không thể lập lịch nhắc cho appointment ${created.appointment.id}: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
     return this.respond(created.appointment, null);
   }
 
   // ------------------------------------------------------------ APT-02
-  async listMine(user: CurrentUser): Promise<AppointmentPageDto> {
+  async listMine(
+    user: CurrentUser,
+    q: Record<string, unknown> = {},
+  ): Promise<AppointmentPageDto> {
     if (user.role !== "MEMBER") throw forbidden();
+    const { page, pageSize, skip } = parsePagination(q);
     const profile = await this.prisma.memberProfile.findUnique({
       where: { userId: user.id },
       select: { id: true },
     });
-    if (!profile) return { items: [], total: 0, ptAvailable: 0 };
-    const [rows, ptAvailable] = await Promise.all([
+    if (!profile) return { items: [], total: 0, page, pageSize, ptAvailable: 0 };
+    const where: Prisma.AppointmentWhereInput = { memberId: profile.id };
+    const [rows, total, ptAvailable] = await Promise.all([
       this.prisma.appointment.findMany({
-        where: { memberId: profile.id },
+        where,
         include,
         orderBy: { slot: { startTime: "desc" } },
-        take: 100,
+        skip,
+        take: pageSize,
       }),
+      this.prisma.appointment.count({ where }),
       this.ptAvailable(this.prisma, profile.id),
     ]);
     return {
       items: rows.map(toAppointmentDto),
-      total: rows.length,
+      total,
+      page,
+      pageSize,
       ptAvailable,
     };
   }
@@ -333,13 +361,14 @@ export class PtBookingsService {
     q: Record<string, unknown>,
   ): Promise<AppointmentPageDto> {
     if (user.role === "MEMBER") throw forbidden();
+    const { page, pageSize, skip } = parsePagination(q);
     const where: Prisma.AppointmentWhereInput = {};
     if (user.role === "TRAINER") {
       const me = await this.prisma.trainerProfile.findUnique({
         where: { userId: user.id },
         select: { id: true },
       });
-      if (!me) return { items: [], total: 0 };
+      if (!me) return { items: [], total: 0, page, pageSize };
       where.trainerId = me.id;
     } else if (typeof q.trainerId === "string" && q.trainerId) {
       where.trainerId = q.trainerId;
@@ -354,20 +383,31 @@ export class PtBookingsService {
     for (const key of ["from", "to"] as const)
       if (q[key] !== undefined && q[key] !== "" && !isDateOnly(q[key]))
         throw bad("INVALID_RANGE", "Ngày lọc không hợp lệ (YYYY-MM-DD).");
-    if (isDateOnly(q.from) || isDateOnly(q.to))
-      where.slot = {
-        workDate: {
-          ...(isDateOnly(q.from) ? { gte: new Date(q.from) } : {}),
-          ...(isDateOnly(q.to) ? { lte: new Date(q.to) } : {}),
-        },
+    const slotFilter: Prisma.WorkingSlotWhereInput = {};
+    if (isDateOnly(q.from) || isDateOnly(q.to)) {
+      slotFilter.workDate = {
+        ...(isDateOnly(q.from) ? { gte: new Date(q.from) } : {}),
+        ...(isDateOnly(q.to) ? { lte: new Date(q.to) } : {}),
       };
-    const rows = await this.prisma.appointment.findMany({
-      where,
-      include,
-      orderBy: { slot: { startTime: "asc" } },
-      take: 200,
-    });
-    return { items: rows.map(toAppointmentDto), total: rows.length };
+    }
+    if (q.overdueOnly === "true") {
+      where.status = "CONFIRMED";
+      slotFilter.endTime = { lte: this.now() };
+    }
+    if (Object.keys(slotFilter).length > 0) {
+      where.slot = slotFilter;
+    }
+    const [rows, total] = await Promise.all([
+      this.prisma.appointment.findMany({
+        where,
+        include,
+        orderBy: { slot: { startTime: "asc" } },
+        skip,
+        take: pageSize,
+      }),
+      this.prisma.appointment.count({ where }),
+    ]);
+    return { items: rows.map(toAppointmentDto), total, page, pageSize };
   }
 
   // ------------------------------------------------------------ APT-03
@@ -498,6 +538,112 @@ export class PtBookingsService {
     return this.respond(row, "CONSUME");
   }
 
+  /**
+   * Chốt hàng loạt các lịch CONFIRMED đã quá giờ kết thúc ca + thời gian ân hạn (mặc định 30 phút).
+   * Bỏ qua các lịch mà hội viên đã có CheckInRecord trong ngày tập để tránh trừ buổi oan.
+   */
+  async autoVerifyOverdueNoShows(
+    user: CurrentUser,
+    body?: Record<string, unknown>,
+  ): Promise<{
+    updatedCount: number;
+    appointmentIds: string[];
+    skippedWithCheckIn: string[];
+    dryRun: boolean;
+  }> {
+    if (user.role !== "ADMIN") throw forbidden();
+    const rawGrace = body?.graceMinutes;
+    const graceMinutes =
+      rawGrace === undefined ? 30 : Number(rawGrace);
+    if (!Number.isInteger(graceMinutes) || graceMinutes < 0 || graceMinutes > 1440) {
+      throw bad("INVALID_GRACE_MINUTES", "graceMinutes phải là số nguyên từ 0 đến 1440.");
+    }
+    const dryRun = body?.dryRun === true;
+    const now = this.now();
+    const cutoff = new Date(now.getTime() - graceMinutes * 60_000);
+
+    const candidates = await this.prisma.appointment.findMany({
+      where: {
+        status: "CONFIRMED",
+        slot: { endTime: { lte: cutoff } },
+      },
+      select: {
+        id: true,
+        memberId: true,
+        slot: { select: { workDate: true, endTime: true } },
+      },
+      orderBy: { slot: { endTime: "asc" } },
+      take: 500,
+    });
+
+    const updatedIds: string[] = [];
+    const skippedWithCheckIn: string[] = [];
+
+    for (const c of candidates) {
+      const dayStart = new Date(
+        `${c.slot.workDate.toISOString().slice(0, 10)}T00:00:00+07:00`,
+      );
+      const dayEnd = new Date(dayStart.getTime() + 24 * 3600_000);
+      const checkedIn = await this.prisma.checkInRecord.findFirst({
+        where: {
+          memberId: c.memberId,
+          checkedInAt: { gte: dayStart, lt: dayEnd },
+        },
+        select: { id: true },
+      });
+      if (checkedIn) {
+        skippedWithCheckIn.push(c.id);
+        continue;
+      }
+      if (dryRun) {
+        updatedIds.push(c.id);
+        continue;
+      }
+      try {
+        const done = await this.prisma.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT id FROM "Appointment" WHERE id = ${c.id}::uuid FOR UPDATE`;
+          const appt = await tx.appointment.findUnique({
+            where: { id: c.id },
+            include,
+          });
+          if (!appt || appt.status !== "CONFIRMED") return false;
+          if (!canVerifyNoShow(appt.slot.endTime, now) || appt.slot.endTime > cutoff) {
+            return false;
+          }
+          await tx.$queryRaw`SELECT id FROM "WorkingSlot" WHERE id = ${appt.slotId}::uuid FOR UPDATE`;
+          await tx.appointment.update({
+            where: { id: c.id },
+            data: {
+              status: "NO_SHOW",
+              ptSessionState: "CONSUMED",
+              verifiedById: user.id,
+            },
+          });
+          await this.audit(tx, user.id, c.id, "AUTO_VERIFY_NO_SHOW", [
+            "status",
+            "ptSessionState",
+            "verifiedById",
+          ]);
+          return true;
+        });
+        if (done) {
+          updatedIds.push(c.id);
+          await this.dropReminders(c.id);
+        }
+      } catch (error) {
+        this.logger.warn(
+          `Không thể tự chốt NO_SHOW cho appointment ${c.id}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+    return {
+      updatedCount: updatedIds.length,
+      appointmentIds: updatedIds,
+      skippedWithCheckIn,
+      dryRun,
+    };
+  }
+
   // ------------------------------------------------------------ helpers
   private async resolveMemberId(user: CurrentUser, requested: unknown) {
     if (user.role === "ADMIN") {
@@ -602,8 +748,10 @@ export class PtBookingsService {
         "APPOINTMENT",
         appointmentId,
       );
-    } catch {
-      /* a stale reminder is re-checked against Appointment.status before sending (BR03) */
+    } catch (error) {
+      this.logger.warn(
+        `Không thể hủy lịch nhắc cho appointment ${appointmentId}: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
 }
