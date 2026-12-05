@@ -21,7 +21,6 @@ import {
   DEFAULT_API_BASE_URL,
   MobileApiError,
   getMyWorkouts,
-  freezeMyMembership,
   getMyCheckInSummary,
   getMyMembershipDetail,
   logoutMobile,
@@ -44,6 +43,7 @@ import { CheckInPanel } from "./src/CheckInPanel";
 import { AuthPanel } from "./src/AuthPanel";
 import { NotificationInboxPanel } from "./src/NotificationInboxPanel";
 import { WorkoutLogPanel } from "./src/WorkoutLogPanel";
+import { FreezePanel } from "./src/FreezePanel";
 import { ExerciseLibraryPanel } from "./src/ExerciseLibraryPanel";
 import { ProgressRecoveryPanel } from "./src/ProgressRecoveryPanel";
 import { AssistantPanel } from "./src/AssistantPanel";
@@ -337,26 +337,39 @@ export default function App() {
   const [workoutsThisMonth, setWorkoutsThisMonth] = useState<number | null>(
     null,
   );
+  // SCRUM-122: lỗi tải dữ liệu màn gói tập được hiện kèm nút "Thử lại" (không nuốt lỗi).
+  const [workoutsError, setWorkoutsError] = useState("");
+  const [workoutsReload, setWorkoutsReload] = useState(0);
   useEffect(() => {
     if (screen !== "02_MY_PACKAGE" || !session) return;
     let live = true;
+    setWorkoutsError("");
     getMyWorkouts(apiBaseUrl, session, { pageSize: 1 })
       .then((r) => live && setWorkoutsThisMonth(r.stats.sessionsThisMonth))
-      .catch(() => live && setWorkoutsThisMonth(null));
+      .catch((e) => {
+        if (!live) return;
+        setWorkoutsThisMonth(null);
+        setWorkoutsError(
+          e instanceof Error && e.message
+            ? `Số buổi tập: ${e.message}`
+            : "Không tải được số buổi tập trong tháng.",
+        );
+      });
     return () => {
       live = false;
     };
-  }, [screen, session?.accessToken, apiBaseUrl]);
+  }, [screen, session?.accessToken, apiBaseUrl, workoutsReload]);
 
   const [pkgDetail, setPkgDetail] = useState<MyMembershipDetailDto | null>(
     null,
   );
   const [checkInSummary, setCheckInSummary] =
     useState<MyCheckInSummaryDto | null>(null);
-  const [pkgBusy, setPkgBusy] = useState(false);
   const [pkgNotice, setPkgNotice] = useState<string | null>(null);
+  const [pkgLoadError, setPkgLoadError] = useState("");
 
   async function loadMyPackageData(activeSession: MobileSession) {
+    setPkgLoadError("");
     try {
       const [detail, summary] = await Promise.all([
         getMyMembershipDetail(apiBaseUrl, activeSession),
@@ -364,9 +377,19 @@ export default function App() {
       ]);
       setPkgDetail(detail);
       if (summary) setCheckInSummary(summary);
-    } catch {
-      // fallback to session.membership if detail endpoint fails
+    } catch (e) {
+      // Vẫn hiển thị theo session.membership, nhưng báo cho hội viên biết chi tiết chưa tải được.
+      setPkgLoadError(
+        e instanceof Error && e.message
+          ? `Chi tiết gói tập: ${e.message}`
+          : "Không tải được chi tiết gói tập.",
+      );
     }
+  }
+  function retryPackageData() {
+    if (!session) return;
+    void loadMyPackageData(session);
+    setWorkoutsReload((n) => n + 1);
   }
 
   useEffect(() => {
@@ -654,6 +677,37 @@ export default function App() {
                     </View>
                   ) : null}
 
+                  {pkgLoadError || workoutsError ? (
+                    <View
+                      accessibilityLiveRegion="polite"
+                      style={{
+                        backgroundColor: C.cardDark,
+                        borderColor: C.coral,
+                        borderWidth: 1,
+                        padding: 12,
+                        borderRadius: 16,
+                        marginBottom: 14,
+                        gap: 4,
+                      }}
+                    >
+                      {[pkgLoadError, workoutsError]
+                        .filter(Boolean)
+                        .map((msg) => (
+                          <Text key={msg} style={{ color: C.coral, fontWeight: "600" }}>
+                            {msg}
+                          </Text>
+                        ))}
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={retryPackageData}
+                      >
+                        <Text style={{ color: C.lime, fontWeight: "700", marginTop: 4 }}>
+                          Thử lại
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
+
                   <View style={styles.monthRow}>
                     <Text style={styles.monthTitle}>{monthLabel}</Text>
                   </View>
@@ -794,33 +848,19 @@ export default function App() {
                     </View>
                   )}
 
-                  {canFreezeNow && detailPkg && session && (
-                    <Pressable
-                      style={[
-                        styles.limePillButton,
-                        { backgroundColor: C.lime, marginTop: 14 },
-                      ]}
-                      disabled={pkgBusy}
-                      onPress={async () => {
-                        if (!detailPkg.id || pkgBusy) return;
-                        setPkgBusy(true);
+                  {detailPkg?.id && session && (
+                    <FreezePanel
+                      key={detailPkg.id}
+                      baseUrl={apiBaseUrl}
+                      session={session}
+                      membershipId={detailPkg.id}
+                      endsBefore={detailPkg.endsBefore}
+                      frozenDaysUsed={frozenUsed}
+                      canFreeze={canFreezeNow}
+                      onFrozen={async (message) => {
                         setPkgNotice(null);
                         setErrorMsg(null);
                         try {
-                          const todayStr = new Intl.DateTimeFormat("en-CA", {
-                            timeZone: "Asia/Ho_Chi_Minh",
-                          }).format(new Date());
-                          await freezeMyMembership(
-                            apiBaseUrl,
-                            session,
-                            detailPkg.id,
-                            {
-                              days: 7,
-                              startsOn: todayStr,
-                              reason:
-                                "Hội viên yêu cầu bảo lưu 7 ngày trên ứng dụng di động",
-                            },
-                          );
                           const updatedMembership = await refreshMyMembership(
                             apiBaseUrl,
                             session,
@@ -830,27 +870,13 @@ export default function App() {
                               ? { ...curr, membership: updatedMembership }
                               : curr,
                           );
-                          await loadMyPackageData(session);
-                          setPkgNotice(
-                            "Đã kích hoạt bảo lưu gói tập 7 ngày thành công.",
-                          );
-                        } catch (e) {
-                          setErrorMsg(
-                            e instanceof Error
-                              ? e.message
-                              : "Không thể thực hiện bảo lưu gói tập.",
-                          );
-                        } finally {
-                          setPkgBusy(false);
+                        } catch {
+                          // loadMyPackageData bên dưới sẽ báo lỗi nếu máy chủ không phản hồi.
                         }
+                        await loadMyPackageData(session);
+                        setPkgNotice(message);
                       }}
-                    >
-                      <Text style={styles.limePillButtonText}>
-                        {pkgBusy
-                          ? "Đang xử lý bảo lưu…"
-                          : "Bảo lưu gói tập (7 ngày)"}
-                      </Text>
-                    </Pressable>
+                    />
                   )}
                 </ScrollView>
 
