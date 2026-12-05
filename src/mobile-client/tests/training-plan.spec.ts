@@ -103,6 +103,8 @@ test("UC18 validates the survey, keeps a preview inactive, recovers from a stale
   };
   expect(await current()).toBeNull();
 
+  await expect(button(page, "Tập theo ngày này")).toHaveCount(0);
+
   // A second device creates a new draft while the member is reading the old one.
   const superseding = await page.request.post(api + "/preview", {
     headers,
@@ -147,6 +149,33 @@ test("UC18 validates the survey, keeps a preview inactive, recovers from a stale
       .first(),
   ).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("uc18-current.png") });
+  await button(page, "Tập theo ngày này").first().click();
+  await expect(page.getByLabel("Tiêu đề buổi tập", { exact: true })).toHaveValue(/Thứ 2/);
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await button(page, "Lưu buổi tập").click();
+  await expect(page.getByText("Cần ít nhất 1 hiệp đã tích hoàn thành (✓) để lưu buổi tập.")).toBeVisible();
+  await page.getByLabel("Tiêu đề buổi tập", { exact: true }).fill("Bản nháp giữ lại");
+  await button(page, "Về trang chủ").click();
+  await page.getByRole("button", { name: /Kế hoạch tập bằng AI/ }).click();
+  await button(page, "Tập theo ngày này").first().click();
+  await button(page, "Giữ bản nháp hiện tại").click();
+  await expect(page.getByLabel("Tiêu đề buổi tập", { exact: true })).toHaveValue("Bản nháp giữ lại");
+  await button(page, "Về trang chủ").click();
+  await page.getByRole("button", { name: /Kế hoạch tập bằng AI/ }).click();
+  await button(page, "Tập theo ngày này").first().click();
+  await button(page, "Thay bản nháp bằng ngày đã chọn").click();
+  await expect(page.getByLabel("Tiêu đề buổi tập", { exact: true })).toHaveValue(/Thứ 2/);
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  const exercise = latest.days[0].exercises[0];
+  await page.getByLabel(`${exercise.exerciseName} hiệp 1 mức tạ kg`, { exact: true }).fill("10");
+  await page.getByLabel(`${exercise.exerciseName} hiệp 1 số lần`, { exact: true }).fill("8");
+  await page.getByRole("checkbox", { name: `Hoàn thành hiệp 1 ${exercise.exerciseName}`, exact: true }).click();
+  const saving = page.waitForResponse(r => r.url().endsWith("/api/workouts") && r.request().method() === "POST");
+  await button(page, "Lưu buổi tập").click();
+  const savedWorkout = await saving;
+  expect(savedWorkout.status()).toBe(201);
+  expect(savedWorkout.request().postDataJSON().exercises[0].exerciseId).toBe(exercise.exerciseId);
+  expect((await savedWorkout.json()).exercises[0].exerciseId).toBe(exercise.exerciseId);
 });
 
 test("UC18 safety gate explains a post-surgery referral and leaves the current plan empty", async ({

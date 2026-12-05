@@ -455,3 +455,128 @@ test("UC07 atomic registration, buffer, private weekly view, future availability
     1,
   );
 });
+
+test("UC06 admin creates a private incomplete trainer profile atomically; duplicate and role escalation rejected", async () => {
+  const payload = {
+    displayName: "New PT",
+    email: `${run}-new@example.com`,
+    password,
+  };
+  for (const token of [trainer, member])
+    await api.post(base).set("Authorization", token).send(payload).expect(403);
+  await api
+    .post(base)
+    .set("Authorization", admin)
+    .send({ ...payload, role: "ADMIN" })
+    .expect(400);
+  await api
+    .post(base)
+    .set("Authorization", admin)
+    .send({ ...payload, password: "weak" })
+    .expect(400);
+  const created = (
+    await api.post(base).set("Authorization", admin).send(payload).expect(201)
+  ).body;
+  users.push(created.userId);
+  assert.equal(created.accountStatus, "ACTIVE");
+  assert.equal(created.version, 0);
+  await api
+    .get(`${base}/${created.id}`)
+    .set("Authorization", admin)
+    .expect(200);
+  await api
+    .post("/api/auth/login")
+    .send({
+      identifier: payload.email,
+      password,
+      platform: "WEB",
+      deviceId: randomUUID(),
+      requestId: randomUUID(),
+    })
+    .expect(200);
+  assert.equal(created.passwordHash, undefined);
+  const user = await db.user.findUniqueOrThrow({
+    where: { id: created.userId },
+  });
+  assert.equal(user.role, "TRAINER");
+  assert.notEqual(user.passwordHash, password);
+  await api.post(base).set("Authorization", admin).send(payload).expect(409);
+  assert(
+    (await api.get(base).set("Authorization", admin)).body.items.some(
+      (t: { id: string }) => t.id === created.id,
+    ),
+  );
+  assert(
+    !(await api.get(base).set("Authorization", member)).body.items.some(
+      (t: { id: string }) => t.id === created.id,
+    ),
+  );
+  assert.equal(
+    await db.auditLog.count({
+      where: { entityId: created.id, action: "CREATE_TRAINER_ACCOUNT" },
+    }),
+    1,
+  );
+});
+
+test("UC07 admin schedule mutations retain ownership, booking and notice constraints with audit actor", async () => {
+  const service = app.get(WorkingSlotsService);
+  const oldNow = service.now;
+  service.now = () => new Date("2040-01-01T00:00:00Z");
+  try {
+    const path = `${base}/${otherId}`;
+    const range = { date: "2040-01-05", startTime: "08:00", endTime: "12:00" };
+    for (const token of [trainer, member])
+      await api
+        .post(path + "/availability")
+        .set("Authorization", token)
+        .send(range)
+        .expect(403);
+    const result = await api
+      .post(path + "/availability")
+      .set("Authorization", admin)
+      .send(range)
+      .expect(201);
+    const [slot, booked] = result.body.slots;
+    await api
+      .patch(`${path}/slots/${slot.id}/availability`)
+      .set("Authorization", admin)
+      .send({ status: "UNAVAILABLE", reason: "PT nghỉ" })
+      .expect(200);
+    const audit = await db.auditLog.findFirstOrThrow({
+      where: { entityId: slot.id, action: "SET_SLOT_AVAILABILITY" },
+    });
+    const actor = await db.user.findUniqueOrThrow({
+      where: { id: audit.actorId! },
+    });
+    assert.equal(actor.role, "ADMIN");
+    await db.workingSlot.update({
+      where: { id: booked.id },
+      data: { status: "BOOKED" },
+    });
+    await api
+      .delete(`${path}/slots/${booked.id}`)
+      .set("Authorization", admin)
+      .expect(409);
+    await api
+      .patch(`${path}/slots/${booked.id}/availability`)
+      .set("Authorization", admin)
+      .send({ status: "UNAVAILABLE", reason: "PT nghỉ" })
+      .expect(409);
+    await api
+      .delete(`${base}/${id}/slots/${slot.id}`)
+      .set("Authorization", admin)
+      .expect(403);
+    await api
+      .delete(`${path}/slots/${slot.id}`)
+      .set("Authorization", admin)
+      .expect(204);
+    service.now = () => new Date("2040-01-05T00:30:00Z");
+    await api
+      .delete(`${path}/slots/${result.body.slots[2].id}`)
+      .set("Authorization", admin)
+      .expect(400);
+  } finally {
+    service.now = oldNow;
+  }
+});

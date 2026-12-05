@@ -107,11 +107,27 @@ test("UC07: register, modify, protect and inspect slots on desktop and mobile", 
     await expect(adminGrid).toContainText("Bận họp chuyên môn");
     await expect(adminGrid).toContainText("HV002");
     await adminGrid.getByRole("button", { name: /10:30–11:30/ }).click();
-    await expect(admin.getByRole("dialog").getByRole("button")).toHaveCount(1);
+    await expect(
+      admin.getByRole("button", { name: "Báo bận", exact: true }),
+    ).toBeVisible();
+    await expect(
+      admin.getByRole("button", { name: "Xóa ca", exact: true }),
+    ).toBeVisible();
+    await admin.getByRole("button", { name: "Báo bận", exact: true }).click();
+    await admin.getByLabel("Lý do báo bận").fill("Admin điều chỉnh lịch");
+    await admin.getByRole("button", { name: "Xác nhận", exact: true }).click();
+    await expect(adminGrid).toContainText("Admin điều chỉnh lịch");
+    await adminGrid.getByRole("button", { name: /10:30–11:30/ }).click();
+    await admin.getByRole("button", { name: "Mở lại ca", exact: true }).click();
+    await admin.getByRole("button", { name: "Xác nhận", exact: true }).click();
+    await adminGrid.getByRole("button", { name: /09:15–10:15/ }).click();
+    await expect(
+      admin.getByRole("button", { name: "Xóa ca", exact: true }),
+    ).toHaveCount(0);
     await admin.getByRole("button", { name: "Đóng" }).click();
     await expect(
       admin.getByRole("button", { name: "+ Đăng ký giờ rảnh" }),
-    ).toHaveCount(0);
+    ).toBeVisible();
     await admin.goto("/#/trainers/" + created.slots[0].trainerId);
     await admin.getByLabel("Tra cứu ca trống theo ngày").fill(formatDay(day));
     await expect(admin.getByText("10:30–11:30", { exact: true })).toBeVisible();

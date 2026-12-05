@@ -838,6 +838,8 @@ export interface CancelAppointmentRequest {
 export interface AppointmentPageDto {
   items: AppointmentDto[];
   total: number;
+  page?: number;
+  pageSize?: number;
   // Chi co trong GET /api/appointments/my: so buoi PT khai dung con lai.
   ptAvailable?: number;
 }

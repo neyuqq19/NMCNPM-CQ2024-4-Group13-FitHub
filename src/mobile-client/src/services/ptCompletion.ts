@@ -4,16 +4,10 @@ import type {
   ConfirmCompletionRequest,
 } from "@fithub/contracts";
 import { mobileRequest } from "../api";
+import { completionEligibility } from "../completionEligibility";
 
 export function canComplete(appointment: AppointmentDto, now = Date.now()) {
-  const start = Date.parse(appointment.startTime);
-  const end = Date.parse(appointment.endTime);
-  return (
-    appointment.status === "CONFIRMED" &&
-    appointment.ptSessionState === "HELD" &&
-    end - start >= 3600_000 &&
-    end <= now
-  );
+  return completionEligibility(appointment, now).eligible;
 }
 
 export function confirmCompletion(

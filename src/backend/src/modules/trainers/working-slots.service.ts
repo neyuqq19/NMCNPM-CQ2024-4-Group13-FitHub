@@ -122,6 +122,8 @@ export class WorkingSlotsService {
       startTime: new Date(date + "T" + slot.startTime + ":00+07:00"),
       endTime: new Date(date + "T" + slot.endTime + ":00+07:00"),
     }));
+    if (rows[0].startTime <= this.now())
+      invalid("Chọn giờ bắt đầu trong tương lai.");
     return this.db.$transaction(async (tx) => {
       // Serialize competing ranges, including when no WorkingSlot exists yet.
       await tx.$queryRaw`SELECT id FROM "TrainerProfile" WHERE id = ${trainerId}::uuid FOR UPDATE`;

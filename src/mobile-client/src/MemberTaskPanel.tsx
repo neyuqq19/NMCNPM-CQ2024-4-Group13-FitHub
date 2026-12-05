@@ -4,17 +4,20 @@ import { MobileBackHeader } from "./MobileBackHeader";
 import { IncidentPanel } from "./IncidentPanel";
 import { TrainingPlanPanel } from "./TrainingPlanPanel";
 import { C } from "./theme";
+import type { TrainingPlanDayDto } from "@fithub/contracts";
 
 export function MemberTaskPanel({
   plan,
   onBack,
   baseUrl,
   token,
+  onStartDay,
 }: {
   plan: boolean;
   onBack: () => void;
   baseUrl: string;
   token: string;
+  onStartDay?: (day: TrainingPlanDayDto) => void;
 }) {
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollToTop = useCallback(
@@ -37,6 +40,7 @@ export function MemberTaskPanel({
           baseUrl={baseUrl}
           token={token}
           onStepChange={scrollToTop}
+          onStartDay={onStartDay}
         />
       ) : (
         <IncidentPanel baseUrl={baseUrl} token={token} />

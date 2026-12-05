@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import type {
   EquipmentDetailDto,
@@ -15,6 +15,8 @@ import {
   fetchIncidentImage,
 } from "../services/api.service";
 import "./IncidentInbox.css";
+import { loadIncidentEquipment } from "../services/incident-equipment";
+import { IncidentNotifications } from "./IncidentNotifications";
 
 const inbox = "/equipments/incidents";
 const statusLabels: Record<IncidentStatus, string> = {
@@ -167,6 +169,11 @@ function IncidentDetail({ id, back }: { id: string; back: string }) {
             </dl>
             <h3>Mô tả sự cố</h3>
             <p className="incident-description">{data.item.description}</p>
+            {data.item.status === "OPEN" && (
+              <Link className="button outline" to={`/equipments/${encodeURIComponent(data.item.equipmentId)}`}>
+                Xử lý bảo trì thiết bị
+              </Link>
+            )}
             <h3>Ảnh đính kèm ({data.item.images.length})</h3>
             {data.item.images.length ? (
               <div className="incident-images">
@@ -200,6 +207,7 @@ function IncidentDetail({ id, back }: { id: string; back: string }) {
 }
 
 function IncidentList() {
+  const equipmentCache = useRef(new Map<string, Promise<EquipmentDetailDto>>());
   const [params, setParams] = useSearchParams();
   const status = params.get("status") ?? "OPEN";
   const equipmentId = params.get("equipmentId") || "";
@@ -216,11 +224,10 @@ function IncidentList() {
       const result = await fetchFromApi<IncidentPageDto>(
         `/api/incidents?${query}`,
       );
-      const ids = [...new Set(result.items.map((item) => item.equipmentId))];
-      const equipment = new Map(
-        (await Promise.all(ids.map((id) => apiService.getEquipment(id)))).map(
-          (eq) => [eq.id, eq],
-        ),
+      const equipment = await loadIncidentEquipment(
+        result.items.map((item) => item.equipmentId),
+        equipmentCache.current,
+        apiService.getEquipment,
       );
       return { ...result, equipment };
     },
@@ -243,6 +250,7 @@ function IncidentList() {
             className="button outline"
             disabled={loading}
             onClick={() => {
+              equipmentCache.current.clear();
               reload();
               directory.reload();
             }}
@@ -251,6 +259,10 @@ function IncidentList() {
           </button>
         }
       />
+      <details className="panel">
+        <summary>Theo dõi thông báo sự cố</summary>
+        <IncidentNotifications />
+      </details>
       <section className="panel incident-inbox">
         <div className="search-bar">
           <label className="field">
@@ -311,6 +323,9 @@ function IncidentList() {
         )}
         {loading && <p role="status">Đang tải danh sách phiếu…</p>}
         {error && <LoadError error={error} retry={reload} />}
+        {data && data.items.some((item) => !data.equipment.has(item.equipmentId)) && (
+          <LoadError error="Một số thông tin thiết bị chưa tải được. Các phiếu vẫn có thể mở bằng mã phiếu." retry={reload} />
+        )}
         {data && (
           <>
             {data.items.length ? (
@@ -340,7 +355,7 @@ function IncidentList() {
                   </thead>
                   <tbody>
                     {data.items.map((item) => {
-                      const eq = data.equipment.get(item.equipmentId)!;
+                      const eq = data.equipment.get(item.equipmentId);
                       const detail = new URLSearchParams(params);
                       detail.set("id", item.id);
                       return (
@@ -354,13 +369,13 @@ function IncidentList() {
                             </Link>
                           </td>
                           <td>
-                            {eq.code}
+                            {eq?.code ?? item.equipmentId}
                             <br />
-                            {eq.name}
+                            {eq?.name ?? "Chưa tải được thiết bị"}
                           </td>
-                          <td>{eq.zone}</td>
+                          <td>{eq?.zone ?? "—"}</td>
                           <td>{incidentType(item)}</td>
-                          <td>{reporter(item, eq)}</td>
+                          <td>{eq ? reporter(item, eq) : "Chưa tải được"}</td>
                           <td>{dateTime(item.reportedAt)}</td>
                           <td>
                             <Status status={item.status} />

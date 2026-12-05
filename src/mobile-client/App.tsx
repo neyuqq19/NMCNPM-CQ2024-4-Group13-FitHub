@@ -44,6 +44,7 @@ import { CheckInPanel } from "./src/CheckInPanel";
 import { AuthPanel } from "./src/AuthPanel";
 import { NotificationInboxPanel } from "./src/NotificationInboxPanel";
 import { WorkoutLogPanel } from "./src/WorkoutLogPanel";
+import { planDayToWorkout, type PlanStart } from "./src/workoutFromPlan";
 import { SPORTS_IMAGES } from "./src/sportsImages";
 import { C } from "./src/theme";
 import type { MobileSession, ScreenId } from "./src/types";
@@ -326,6 +327,15 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [session, setSession] = useState<MobileSession | null>(null);
+  const [planStart, setPlanStart] = useState<PlanStart | null>(null);
+  const [workoutOpened, setWorkoutOpened] = useState(false);
+  useEffect(() => {
+    setPlanStart(null);
+    setWorkoutOpened(false);
+  }, [session?.accessToken, apiBaseUrl]);
+  useEffect(() => {
+    if (screen === "10_WORKOUT_LOG") setWorkoutOpened(true);
+  }, [screen]);
   const [initializing, setInitializing] = useState(true);
   const [restoreError, setRestoreError] = useState("");
   // UC13: số buổi tập thật trong tháng cho màn 02_MY_PACKAGE.
@@ -1064,7 +1074,10 @@ export default function App() {
           })()}
 
         {session && (screen === "TRAINING_PLAN" || screen === "INCIDENT_REPORT") && (
-          <MemberTaskPanel baseUrl={apiBaseUrl} token={session.accessToken} key={screen} plan={screen === "TRAINING_PLAN"} onBack={() => setScreen("01_HOME")} />
+          <MemberTaskPanel baseUrl={apiBaseUrl} token={session.accessToken} key={screen} plan={screen === "TRAINING_PLAN"} onBack={() => setScreen("01_HOME")} onStartDay={(day) => {
+            setPlanStart(planDayToWorkout(day));
+            setScreen("10_WORKOUT_LOG");
+          }} />
         )}
 
         {screen === "12_PURCHASE" && session && (
@@ -1085,9 +1098,12 @@ export default function App() {
         {/* =====================================================================
           10 · NHẬT KÝ TẬP LUYỆN (UC13)
          ===================================================================== */}
-        {screen === "10_WORKOUT_LOG" && session && (
-          <View style={styles.darkScreenRoot}>
+        {(workoutOpened || screen === "10_WORKOUT_LOG") && session && (
+          <View style={[styles.darkScreenRoot, screen !== "10_WORKOUT_LOG" && { display: "none" }]}>
             <WorkoutLogPanel
+              key={session.accessToken + apiBaseUrl}
+              startFromPlan={planStart}
+              onPlanConsumed={() => setPlanStart(null)}
               onNotifications={() => setScreen("11_NOTIFICATIONS")}
               baseUrl={apiBaseUrl}
               session={session}

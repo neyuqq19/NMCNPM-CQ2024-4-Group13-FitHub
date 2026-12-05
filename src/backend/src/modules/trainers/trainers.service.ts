@@ -1,3 +1,4 @@
+import { hashPassword } from "../auth/password";
 import {
   ConflictException,
   ForbiddenException,
@@ -16,6 +17,7 @@ import type {
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../database/prisma.service";
 import {
+  createTrainerInput,
   completeBio,
   completeSpecialties,
   queryText,
@@ -96,18 +98,79 @@ function missing(): never {
 export class TrainersService {
   constructor(@Inject(PrismaService) private readonly db: PrismaService) {}
 
-  async list(q: unknown, specialty: unknown): Promise<TrainerListResponse> {
+  async create(user: CurrentUser, body: unknown) {
+    if (user.role !== "ADMIN")
+      throw new ForbiddenException("Chỉ Admin được tạo tài khoản PT.");
+    const { password, ...account } = createTrainerInput(body);
+    const passwordHash = await hashPassword(password);
+    try {
+      return await this.db.$transaction(async (tx) => {
+        const created = await tx.user.create({
+          data: {
+            ...account,
+            passwordHash,
+            role: "TRAINER",
+            status: "ACTIVE",
+            verifiedAt: new Date(),
+          },
+        });
+        // The User insert trigger creates exactly one linked TrainerProfile.
+        const profile = await tx.trainerProfile.findUniqueOrThrow({
+          where: { userId: created.id },
+          include: detailInclude,
+        });
+        await tx.auditLog.create({
+          data: {
+            actorId: user.id,
+            action: "CREATE_TRAINER_ACCOUNT",
+            entityType: "TrainerProfile",
+            entityId: profile.id,
+            changedFields: ["displayName", "email", "phone", "role"],
+          },
+        });
+        return detail(profile);
+      });
+    } catch (e) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === "P2002"
+      )
+        throw new ConflictException({
+          code: "ACCOUNT_EXISTS",
+          message: "Email hoặc số điện thoại đã được sử dụng.",
+        });
+      throw e;
+    }
+  }
+
+  async scheduleEditorId(user: CurrentUser, target: string) {
+    if (user.role !== "ADMIN") return this.ownerId(user, target);
+    if (target === "me") notOwner();
+    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(target))
+      missing();
+    const profile = await this.db.trainerProfile.findFirst({
+      where: { id: target, user: { role: "TRAINER" } },
+      select: { id: true },
+    });
+    if (!profile) missing();
+    return profile.id;
+  }
+
+  async list(
+    q: unknown,
+    specialty: unknown,
+    admin = false,
+  ): Promise<TrainerListResponse> {
     const name = queryText(q, "q");
     const filter = queryText(specialty, "specialty").toLocaleLowerCase("vi");
     const rows = await this.db.trainerProfile.findMany({
       where: {
         user: {
           role: "TRAINER",
-          status: "ACTIVE",
+          ...(admin ? {} : { status: "ACTIVE" as const }),
           displayName: { contains: name, mode: "insensitive" },
         },
-        bio: { not: "" },
-        specialties: { isEmpty: false },
+        ...(admin ? {} : { bio: { not: "" }, specialties: { isEmpty: false } }),
       },
       include: {
         ...summaryInclude,
@@ -128,10 +191,11 @@ export class TrainersService {
       items: rows
         .filter(
           (p) =>
-            complete(p) &&
-            p.specialties.some((s) =>
-              s.toLocaleLowerCase("vi").includes(filter),
-            ),
+            (admin || complete(p)) &&
+            (!filter ||
+              p.specialties.some((s) =>
+                s.toLocaleLowerCase("vi").includes(filter),
+              )),
         )
         .map((p) => ({
           ...summary(p),

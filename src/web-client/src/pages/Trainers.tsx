@@ -1,3 +1,5 @@
+import { useAuth } from "../hooks/useAuth";
+import { ScheduleDialog } from "./TrainerSchedule";
 import { AvailableSlots } from "./TrainerSchedule";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -33,6 +35,8 @@ function Specialties({ values }: { values: string[] }) {
 }
 
 export function TrainerList() {
+  const { isAdmin } = useAuth();
+  const [creating, setCreating] = useState(false);
   const [query, setQuery] = useState("");
   const { data, error, loading, reload } = useResource(query, () =>
     fetchFromApi<TrainerListResponse>(base + (query ? "?" + query : "")),
@@ -51,7 +55,29 @@ export function TrainerList() {
 
   return (
     <>
-      <PageHeading section={section} title={section} />
+      <PageHeading
+        section={section}
+        title={section}
+        action={
+          isAdmin ? (
+            <button
+              className="button primary"
+              onClick={() => setCreating(true)}
+            >
+              Tạo tài khoản PT
+            </button>
+          ) : undefined
+        }
+      />
+      {creating && (
+        <CreateTrainer
+          close={() => setCreating(false)}
+          saved={() => {
+            setCreating(false);
+            reload();
+          }}
+        />
+      )}
       <section className="panel trainer-profile">
         <form className="search-bar" onSubmit={filter}>
           <label className="field">
@@ -166,12 +192,7 @@ export function TrainerDetail({ owner = false }: { owner?: boolean }) {
         </Notice>
       )}
       {data && (
-        <TrainerProfileForm
-          key={data.id}
-          initial={data}
-          owner={owner}
-          reload={reload}
-        />
+        <TrainerProfileForm key={data.id} initial={data} owner={owner} />
       )}
       {data && <AvailableSlots trainerId={data.id} />}
     </>
@@ -224,17 +245,19 @@ function TrainerAvatar({ url, name }: { url: string; name: string }) {
 function TrainerProfileForm({
   initial,
   owner,
-  reload,
 }: {
   initial: TrainerProfileDto;
   owner: boolean;
-  reload: () => void;
 }) {
   const [profile, setProfile] = useState(initial);
   const [specialties, setSpecialties] = useState(initial.specialties);
   const [avatar, setAvatar] = useState(initial.avatarUrl || "");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const editing = profile.certifications.find((cert) => cert.id === editingId);
+  const [editing, setEditing] = useState<
+    TrainerProfileDto["certifications"][number] | undefined
+  >();
+  const [credential, setCredential] = useState("");
+  const [latest, setLatest] = useState<TrainerProfileDto | null>(null);
   const [issuedAt, setIssuedAt] = useState("");
   const certNameInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -244,7 +267,7 @@ function TrainerProfileForm({
   const [conflict, setConflict] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const disabled = busy || conflict;
+  const disabled = busy;
 
   async function mutate(
     path: string,
@@ -255,7 +278,7 @@ function TrainerProfileForm({
       | { version: number },
     success: string,
   ) {
-    if (disabled) return false;
+    if (disabled || conflict) return false;
     setBusy(true);
     setNotice("");
     setError("");
@@ -307,6 +330,12 @@ function TrainerProfileForm({
 
   async function saveCertification(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (editingId && !profile.certifications.some((c) => c.id === editingId)) {
+      setError(
+        "Chứng chỉ đã bị xóa trên máy chủ. Bản nháp vẫn được giữ; sao chép nội dung trước khi hủy sửa.",
+      );
+      return;
+    }
     const form = event.currentTarget;
     const fields = new FormData(form);
     const saved = await mutate(
@@ -326,6 +355,8 @@ function TrainerProfileForm({
     if (saved) {
       form.reset();
       setEditingId(null);
+      setEditing(undefined);
+      setCredential("");
       setIssuedAt("");
     }
   }
@@ -439,7 +470,9 @@ function TrainerProfileForm({
                   />
                 </label>
               </div>
-              <button className="button primary">Lưu hồ sơ</button>
+              <button className="button primary" disabled={conflict}>
+                Lưu hồ sơ
+              </button>
             </fieldset>
           </form>
         ) : (
@@ -458,11 +491,73 @@ function TrainerProfileForm({
         <Notice error>
           {error}{" "}
           {conflict && (
-            <button className="button outline" onClick={reload}>
-              Tải lại hồ sơ
+            <button
+              className="button outline"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  setLatest(
+                    await fetchFromApi<TrainerProfileDto>(`${base}/me`),
+                  );
+                } catch (e) {
+                  setError(
+                    e instanceof Error ? e.message : "Không tải được hồ sơ.",
+                  );
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Đối chiếu hồ sơ mới nhất (giữ bản nháp)
             </button>
           )}
         </Notice>
+      )}
+      {latest && (
+        <section
+          className="panel trainer-profile"
+          aria-label="Đối chiếu phiên bản"
+        >
+          <h2>Hồ sơ mới nhất trên máy chủ · phiên bản {latest.version}</h2>
+          <p>
+            Bản nháp của bạn vẫn ở các ô nhập. Kiểm tra dữ liệu dưới đây trước
+            khi tiếp tục lưu.
+          </p>
+          <dl>
+            <dt>Giới thiệu</dt>
+            <dd>{latest.bio}</dd>
+            <dt>Chuyên môn</dt>
+            <dd>{latest.specialties.join(", ")}</dd>
+            <dt>Kinh nghiệm</dt>
+            <dd>{latest.experienceYears}</dd>
+            <dt>Trạng thái</dt>
+            <dd>{latest.workStatus}</dd>
+            <dt>Ảnh đại diện</dt>
+            <dd>{latest.avatarUrl || "—"}</dd>
+          </dl>
+          <ul>
+            {latest.certifications.map((c) => (
+              <li key={c.id}>
+                {c.name} · {c.issuer} · {c.issuedAt} · {c.credentialUrl || "—"}
+              </li>
+            ))}
+          </ul>
+          <button
+            className="button primary"
+            onClick={() => {
+              setProfile(latest);
+              setConflict(false);
+              setLatest(null);
+              setError("");
+              setNotice(
+                "Đã giữ bản nháp và cập nhật phiên bản. Kiểm tra rồi bấm lưu lại thao tác mong muốn.",
+              );
+            }}
+          >
+            Giữ bản nháp, dùng phiên bản mới để thử lưu lại
+          </button>
+        </section>
       )}
       <section className="panel trainer-profile">
         <h2>Chứng chỉ hành nghề</h2>
@@ -493,6 +588,10 @@ function TrainerProfileForm({
                           rel="noreferrer"
                         >
                           Xem minh chứng
+                          <CredentialPreview
+                            key={c.credentialUrl}
+                            url={c.credentialUrl}
+                          />
                         </a>
                       ) : (
                         c.credentialUrl || "—"
@@ -512,6 +611,8 @@ function TrainerProfileForm({
                                 return;
                               }
                               setEditingId(c.id);
+                              setEditing(c);
+                              setCredential(c.credentialUrl || "");
                               setIssuedAt(c.issuedAt.slice(0, 10));
                             }}
                           >
@@ -585,12 +686,14 @@ function TrainerProfileForm({
                   Mã hoặc đường dẫn minh chứng
                   <input
                     name="credentialUrl"
-                    defaultValue={editing?.credentialUrl ?? ""}
+                    value={credential}
+                    onChange={(e) => setCredential(e.target.value)}
                   />
                 </label>
               </div>
+              <CredentialPreview key={credential} url={credential} />
               <div className="cert-actions">
-                <button className="button primary">
+                <button className="button primary" disabled={conflict}>
                   {editing ? "Lưu chứng chỉ" : "Thêm chứng chỉ"}
                 </button>
                 {editing && (
@@ -599,6 +702,8 @@ function TrainerProfileForm({
                     className="button outline"
                     onClick={() => {
                       setEditingId(null);
+                      setEditing(undefined);
+                      setCredential("");
                       setIssuedAt("");
                     }}
                   >
@@ -611,5 +716,91 @@ function TrainerProfileForm({
         )}
       </section>
     </>
+  );
+}
+
+function CredentialPreview({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!/^https?:\/\//i.test(url)) return null;
+  return failed ? (
+    <p role="status">
+      Không thể xem trước ảnh minh chứng. Dùng đường dẫn để xem tài liệu.
+    </p>
+  ) : (
+    <img
+      className="trainer-credential-preview"
+      src={url}
+      alt="Ảnh minh chứng chứng chỉ"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+function CreateTrainer({
+  close,
+  saved,
+}: {
+  close: () => void;
+  saved: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const fields = new FormData(event.currentTarget);
+    setBusy(true);
+    setError("");
+    try {
+      await fetchFromApi(base, {
+        method: "POST",
+        body: JSON.stringify(Object.fromEntries(fields)),
+      });
+      saved();
+    } catch (e) {
+      setError(
+        e instanceof ApiError
+          ? [e.message, ...Object.values(e.body.fieldErrors || {})].join(" ")
+          : "Không thể tạo tài khoản PT.",
+      );
+      setBusy(false);
+    }
+  }
+  return (
+    <ScheduleDialog title="Tạo tài khoản PT" busy={busy} close={close}>
+      <form onSubmit={submit}>
+        <fieldset className="trainer-fields" disabled={busy}>
+          <label className="field">
+            Họ tên
+            <input name="displayName" required maxLength={200} />
+          </label>
+          <label className="field">
+            Email
+            <input name="email" type="email" required maxLength={254} />
+          </label>
+          <label className="field">
+            Số điện thoại
+            <input name="phone" type="tel" pattern="0[0-9]{9}" />
+          </label>
+          <label className="field">
+            Mật khẩu ban đầu
+            <input
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              maxLength={128}
+              required
+            />
+          </label>
+          <p>
+            Mật khẩu cần có chữ và số. PT đăng nhập để hoàn thiện hồ sơ chuyên
+            môn.
+          </p>
+          {error && <Notice error>{error}</Notice>}
+          <button className="button primary">Tạo tài khoản</button>
+        </fieldset>
+      </form>
+    </ScheduleDialog>
   );
 }

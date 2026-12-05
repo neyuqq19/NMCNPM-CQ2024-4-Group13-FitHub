@@ -77,3 +77,11 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.trainer-credential-preview {
+  display: block;
+  max-width: 240px;
+  max-height: 180px;
+  object-fit: contain;
+  margin-top: 8px;
+}
