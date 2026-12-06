@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("UC11 caches equipment across pages, retains tickets on detail failure, dispatches notices", async ({
+test("UC11 uses inline equipment without detail requests and dispatches notices", async ({
   page,
 }) => {
   await page.addInitScript(() =>
@@ -12,6 +12,8 @@ test("UC11 caches equipment across pages, retains tickets on detail failure, dis
   const incident = {
     id: "ticket",
     equipmentId: "eq",
+    equipmentCode: "EQ01",
+    equipmentName: "Máy chạy",
     status: "OPEN",
     incidentType: "NOISE",
     reportedAt: "2030-01-01T00:00:00Z",
@@ -66,22 +68,16 @@ test("UC11 caches equipment across pages, retains tickets on detail failure, dis
     return r.fulfill({ json: { processed: 2, pushMode: "SIMULATED" } });
   });
   await page.goto("/#/equipments/incidents");
-  await expect(page.getByText("PT Test", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Máy chạy", { exact: false }).first(),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Sau", exact: true }).click();
   await expect(page.getByText("Trang 2 · 11 phiếu")).toBeVisible();
-  expect(details).toBe(1);
   await page.getByRole("button", { name: "Tải lại", exact: true }).click();
-  await expect(
-    page.getByText("Một số thông tin thiết bị chưa tải được.", {
-      exact: false,
-    }),
-  ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "ticket", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Thử lại", exact: true }).click();
-  await expect(page.getByText("PT Test", { exact: true })).toBeVisible();
-  expect(details).toBe(3);
+  expect(details).toBe(0);
   await page.getByText("Theo dõi thông báo sự cố", { exact: true }).click();
   await expect(
     page.getByText("Thông báo đẩy đang ở chế độ mô phỏng", { exact: false }),

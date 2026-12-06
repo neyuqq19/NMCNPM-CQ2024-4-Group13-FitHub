@@ -10,7 +10,7 @@ type NoticePage = {
   total: number;
   page: number;
   pageSize: number;
-  pushMode: "SIMULATED";
+  pushMode: "SIMULATED" | "FCM";
 };
 const statuses: Record<string, string> = {
   PENDING: "Chờ gửi",
@@ -39,7 +39,7 @@ export function IncidentNotifications() {
     try {
       const result = await fetchFromApi<{
         processed: number;
-        pushMode: "SIMULATED";
+        pushMode: "SIMULATED" | "FCM";
       }>("/api/incidents/notifications/dispatch", { method: "POST" });
       setMessage(
         `Đã xử lý ${result.processed} thông báo. Xem trạng thái từng thông báo bên dưới.`,
@@ -66,6 +66,12 @@ export function IncidentNotifications() {
       {resource.data?.pushMode === "SIMULATED" && (
         <Notice>
           Thông báo đẩy đang ở chế độ mô phỏng; chưa gửi đến thiết bị thật.
+        </Notice>
+      )}
+      {resource.data?.pushMode === "FCM" && (
+        <Notice>
+          Thông báo dùng Firebase. Đã gửi nghĩa là nhà cung cấp đã chấp nhận,
+          chưa xác nhận thiết bị đã hiển thị.
         </Notice>
       )}
       <div className="actions">
@@ -107,7 +113,8 @@ export function IncidentNotifications() {
                     Phiếu {item.incidentId}
                   </Link>
                   <p>
-                    {item.kind === "INCIDENT_REPORTED"
+                    {item.kind === "INCIDENT_REPORTED" ||
+                    item.kind === "INCIDENT_CREATED"
                       ? "Báo sự cố"
                       : item.kind === "INCIDENT_SUPPLEMENTED"
                         ? "Bổ sung phiếu"

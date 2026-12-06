@@ -1,13 +1,13 @@
 # Liệu — xử lý bug và edge cases
 
-Phạm vi theo `lieu.md`, nhánh PR `fix/lieu-bugs-edge-cases`. Đã tích hợp `main` tại `bdd6f6f` và xử lý xung đột ở điều hướng Mobile, nhật ký tập và bộ lọc lịch hẹn.
+Phạm vi theo `lieu.md`, nhánh PR `fix/lieu-bugs-edge-cases`. Đã tích hợp `main` tại `bdd6f6f` và backend Hợp PR #34 tại `7127548` (merge local `8337bec`). PR #34 cần merge trước #33 để diff chỉ còn phần Liệu.
 
 ## Kết quả theo đầu việc
 
 | Mục | Đã thực hiện | Phụ thuộc / giới hạn |
 | --- | --- | --- |
-| UC11 | Cache chi tiết thiết bị theo ID trong phiên inbox; gộp yêu cầu đồng thời, dùng lại qua phân trang/bộ lọc, xóa cache khi tải lại. Lỗi một thiết bị không làm mất danh sách phiếu. Thêm liên kết xử lý bảo trì, xem/phân trang thông báo và dispatch thủ công. | API list hiện chưa có thông tin thiết bị nên lần đầu vẫn cần đọc từng ID chưa cache. Từ chối `REJECTED` chờ API Hợp; chủ nhiệm vụ xác nhận chưa bàn giao. |
-| UC09 | Web và Mobile hiển thị thời điểm/lý do đủ điều kiện QR, cập nhật theo thời gian, chặn ca ngắn hơn 60 phút và buổi không còn được giữ. | Màn hoa hồng chờ `GET /api/commissions/my` và `GET /api/commissions` của Hợp. |
+| UC11 | Dùng `equipmentCode/equipmentName` trực tiếp từ API list, bỏ toàn bộ fetch detail theo từng hàng và cache tạm. Chi tiết phiếu có nút bảo trì, từ chối kèm lý do; giữ requestId/body khi thử lại sau lỗi mạng, xử lý 409 bằng tải lại trạng thái. Inbox thông báo phân biệt SIMULATED/FCM. | Khu vực lấy từ danh mục thiết bị dùng chung; người báo chỉ tải khi mở chi tiết. Push thật chưa QA trên thiết bị. |
+| UC09 | Web/Mobile giải thích điều kiện QR. Web thêm mục hoa hồng trong lịch hẹn: PT dùng `/api/commissions/my`, Admin dùng `/api/commissions`, lọc tháng/PT, phân trang, tổng toàn kỳ bằng BigInt để không làm tròn sai tiền. | Hoa hồng ghi nhận không đồng nghĩa đã thanh toán. Bộ lọc UI dùng tháng; API vẫn hỗ trợ khoảng ngày. |
 | UC06 | Giữ bản nháp hồ sơ và chứng chỉ khi `VERSION_CONFLICT`; tải phiên bản mới vào vùng đối chiếu, người dùng chọn giữ bản nháp rồi thử lưu lại. Preview avatar/chứng chỉ có fallback. Admin tạo tài khoản PT có kiểm tra dữ liệu, quyền, trùng email/điện thoại và audit. | Không tự động ghi đè khi xung đột; chứng chỉ bị xóa trên máy chủ cần sao chép bản nháp để tạo lại. |
 | UC07 | Cảnh báo `ON_LEAVE`; Admin tạo, đóng/mở lại, xóa ca của PT được chọn. Chặn đăng ký ca đã bắt đầu tại backend. | Giữ nguyên quy tắc không đổi ca `BOOKED` và báo trước 24 giờ; không bổ sung quyền bỏ qua thời hạn cho tình huống nghỉ đột xuất. |
 | UC08 | Modal Admin chọn hội viên → PT → ngày/ca trống → `POST /api/appointments`; giữ dữ liệu khi lỗi, tải lại ca bị tranh chấp, ngăn gửi trùng; hỗ trợ bàn phím/Escape và thử lại các danh sách. | Phân trang gửi `page/pageSize` và chỉ hiện khi response có metadata từ backend PR #31. Backend local cũ chưa phân trang; không mô phỏng tổng số sai. |
@@ -22,12 +22,12 @@ Bản sửa dấu đóng `@media print` trong CSS đã có trên `main`; PR này
 
 ## Bàn giao liên nhóm
 
-- Hợp: cần hợp đồng hoa hồng (fields, tổng hợp, bộ lọc, phân trang) và từ chối phiếu (method/path/body, mã lỗi, quy tắc trạng thái thiết bị). Chưa gọi endpoint phỏng đoán.
+- Hợp: đã tích hợp và kiểm thử API trong [PR #34](https://github.com/neyuqq19/NMCNPM-CQ2024-4-Group13-FitHub/pull/34), commit `7127548`. Từ chối dùng `POST /api/incidents/:id/reject` với `{ requestId, reason }`; thông tin thiết bị dùng fields mới từ list/detail.
 - Quang: giao diện dùng trường `page?`, `pageSize?` tương thích [PR #31](https://github.com/neyuqq19/NMCNPM-CQ2024-4-Group13-FitHub/pull/31). Cần chạy lại tích hợp sau khi merge backend này.
 - Trí: dùng tên `onStartDay`, `PlanStart`, `planDayToWorkout`, `startFromPlan` theo [PR #32](https://github.com/neyuqq19/NMCNPM-CQ2024-4-Group13-FitHub/pull/32). Đã giữ luồng nhật ký `IN_PROGRESS`, đổi bài, tiến độ và trợ lý có trên `main`; vẫn cần đối chiếu các thay đổi còn lại của PR #32 khi tích hợp. Không merge toàn bộ PR trong lần sửa này.
-- Thông báo sự cố hiện có `pushMode: SIMULATED`; UI ghi rõ chưa gửi đến thiết bị thật. Dispatch có thể xử lý nhiều thông báo nhưng từng thông báo vẫn có thể `FAILED`.
+- Thông báo sự cố dùng `pushMode` từ backend (SIMULATED hoặc FCM). UI giải thích SENT chỉ là provider chấp nhận; dispatch vẫn có thể để lại FAILED. Không bật worker/push thật trong test.
 
-## Kiểm chứng
+## Kiểm chứng trước khi tích hợp Hợp (lịch sử)
 
 Kiểm thử dùng PostgreSQL `fithub_test` trên localhost; không chạy migration/seed vào dữ liệu production. AI trong browser tests dùng `FAKE`.
 
@@ -48,5 +48,24 @@ npm run test:e2e -- trainers.spec.ts trainer-schedule.spec.ts trainer-admin-ui.s
 $env:AI_PROVIDER_MODE='FAKE'
 npm run test:mobile -- training-plan.spec.ts pt-completion.spec.ts workout-log.spec.ts workout-swap.spec.ts
 npm run test:unit -w @fithub/mobile
-node --import tsx --test web-client/test-unit/incident-equipment.test.ts
+```
+
+## Kiểm chứng tích hợp Hợp ngày 06/12/2026
+
+- Typecheck và build toàn workspace đạt; chỉ còn cảnh báo bundle/import QR hiện hữu.
+- Toàn bộ backend sau tích hợp Hợp: 184/184 đạt với `npm test`.
+- Đã xem ảnh giao diện desktop/mobile; kiểm tra lại sau khi animation đổi viewport kết thúc, nội dung không bị sidebar che.
+- Web: 15/15 đạt, gồm kiểm thử mất phản hồi giữ requestId, xung đột 409, lý do trắng, PT không gửi trainerId, bộ lọc/phân trang/empty/error, tổng tiền lớn, inbox không gọi detail thiết bị.
+- Kịch bản UI + API + PostgreSQL thật: Admin từ chối phiếu, equipment trở lại OPERATIONAL, đúng một audit; tải lại vẫn thấy lý do; Admin và PT thấy khoản hoa hồng đã lưu. Hai vai trò dùng endpoint riêng.
+- Đã bỏ helper cache và 2 unit test cache vì không còn đường gọi N+1; regression thay thế nằm trong `incident-actions.spec.ts`.
+- Ảnh kiểm thử lưu tại `web-client/test-results/hop-integration-real-Hop-b-6c979--read-persisted-commissions/` (artifact local, không commit).
+- Chưa chạy push FCM trên thiết bị thật. PR #31/#32 vẫn là các tích hợp độc lập chưa merge.
+
+Lệnh kiểm thử mới (từ `src`, với PostgreSQL fithub_test local):
+
+```powershell
+npm run typecheck
+npm run build
+npm test
+npm run test:e2e -- hop-integration.spec.ts incident-actions.spec.ts incident-inbox.spec.ts pt-booking-admin.spec.ts pt-bookings-ui.spec.ts pa5-trainer-qr.spec.ts
 ```

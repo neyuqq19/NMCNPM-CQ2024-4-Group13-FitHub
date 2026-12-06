@@ -14,6 +14,7 @@ import { fetchFromApi } from "../services/api.service";
 import { BrowserQRCodeSvgWriter } from "@zxing/browser";
 import "./PtBookings.css";
 import { AdminPtBooking } from "./AdminPtBooking";
+import { PtCommissions } from "./PtCommissions";
 
 const PT_COMPENSATION_HOURS = 6;
 const statusLabel: Record<AppointmentStatus, string> = {
@@ -156,6 +157,7 @@ function TrainerCompletionQr({
 }
 
 export function PtBookingsPage({ role }: { role: Role }) {
+  const [commissions, setCommissions] = useState(false);
   const [booking, setBooking] = useState(false);
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
@@ -241,6 +243,9 @@ export function PtBookingsPage({ role }: { role: Role }) {
         }
         action={
           <div className="pt-modal-actions">
+            <button className="button outline" aria-expanded={commissions} aria-controls="pt-commissions" onClick={() => setCommissions(!commissions)}>
+              {commissions ? "Ẩn hoa hồng PT" : "Xem hoa hồng PT"}
+            </button>
             {role === "ADMIN" && (
               <button
                 className="button primary"
@@ -260,6 +265,7 @@ export function PtBookingsPage({ role }: { role: Role }) {
         }
       />
       {message && <Notice>{message}</Notice>}
+      {commissions && <PtCommissions role={role} />}
       {failure && !cancelling && <Notice error>{failure}</Notice>}
       <div className="search-bar pt-filters">
         <StatusDropdown
