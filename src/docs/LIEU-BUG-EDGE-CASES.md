@@ -1,6 +1,6 @@
 # Liệu — xử lý bug và edge cases
 
-Phạm vi theo `lieu.md`, nhánh PR `fix/lieu-bugs-edge-cases`. Phần triển khai và kiểm thử bên dưới dựa trên nền `cc3bed0`.
+Phạm vi theo `lieu.md`, nhánh PR `fix/lieu-bugs-edge-cases`. Đã tích hợp `main` tại `bdd6f6f` và xử lý xung đột ở điều hướng Mobile, nhật ký tập và bộ lọc lịch hẹn.
 
 ## Kết quả theo đầu việc
 
@@ -13,7 +13,7 @@ Phạm vi theo `lieu.md`, nhánh PR `fix/lieu-bugs-edge-cases`. Phần triển k
 | UC08 | Modal Admin chọn hội viên → PT → ngày/ca trống → `POST /api/appointments`; giữ dữ liệu khi lỗi, tải lại ca bị tranh chấp, ngăn gửi trùng; hỗ trợ bàn phím/Escape và thử lại các danh sách. | Phân trang gửi `page/pageSize` và chỉ hiện khi response có metadata từ backend PR #31. Backend local cũ chưa phân trang; không mô phỏng tổng số sai. |
 | UC18 → UC13 | Nút “Tập theo ngày này” chỉ ở kế hoạch đã áp dụng; điền bài/hiệp/gợi ý reps, không tự đánh dấu hoàn thành hay tự lưu. Giữ bản nháp khi chuyển màn; hỏi thay/giữ khi nhập ngày khác. | Bản nháp giữ trong phiên ứng dụng, không tồn tại qua khởi động lại. Khi tích hợp PR #32 cần đối chiếu phần UC13 mới của Trí. |
 
-Sửa thêm dấu đóng `@media print` bị thiếu trong `styles.css` để CSS hồ sơ/lịch PT áp dụng trên màn hình.
+Bản sửa dấu đóng `@media print` trong CSS đã có trên `main`; PR này không lặp lại thay đổi đó.
 
 ## API mới trong phạm vi Liệu
 
@@ -24,7 +24,7 @@ Sửa thêm dấu đóng `@media print` bị thiếu trong `styles.css` để CS
 
 - Hợp: cần hợp đồng hoa hồng (fields, tổng hợp, bộ lọc, phân trang) và từ chối phiếu (method/path/body, mã lỗi, quy tắc trạng thái thiết bị). Chưa gọi endpoint phỏng đoán.
 - Quang: giao diện dùng trường `page?`, `pageSize?` tương thích [PR #31](https://github.com/neyuqq19/NMCNPM-CQ2024-4-Group13-FitHub/pull/31). Cần chạy lại tích hợp sau khi merge backend này.
-- Trí: dùng tên `onStartDay`, `PlanStart`, `planDayToWorkout`, `startFromPlan` theo [PR #32](https://github.com/neyuqq19/NMCNPM-CQ2024-4-Group13-FitHub/pull/32). Cần hợp nhất với nhật ký `IN_PROGRESS` mới; không merge toàn bộ PR trong lần sửa này.
+- Trí: dùng tên `onStartDay`, `PlanStart`, `planDayToWorkout`, `startFromPlan` theo [PR #32](https://github.com/neyuqq19/NMCNPM-CQ2024-4-Group13-FitHub/pull/32). Đã giữ luồng nhật ký `IN_PROGRESS`, đổi bài, tiến độ và trợ lý có trên `main`; vẫn cần đối chiếu các thay đổi còn lại của PR #32 khi tích hợp. Không merge toàn bộ PR trong lần sửa này.
 - Thông báo sự cố hiện có `pushMode: SIMULATED`; UI ghi rõ chưa gửi đến thiết bị thật. Dispatch có thể xử lý nhiều thông báo nhưng từng thông báo vẫn có thể `FAILED`.
 
 ## Kiểm chứng
@@ -32,10 +32,10 @@ Sửa thêm dấu đóng `@media print` bị thiếu trong `styles.css` để CS
 Kiểm thử dùng PostgreSQL `fithub_test` trên localhost; không chạy migration/seed vào dữ liệu production. AI trong browser tests dùng `FAKE`.
 
 - Unit: Mobile 8/8, cache sự cố 2/2.
-- Backend: 28/28 đạt (`trainers`, `working-slots`, `pt-bookings`, `pa5-backend`).
+- Backend: toàn bộ 175/175 đạt qua `npm test` sau khi tích hợp `main`.
 - Typecheck toàn workspace và build đạt. Build còn cảnh báo bundle lớn/import QR tĩnh và động; không còn lỗi cú pháp CSS.
-- Mobile browser: 4/4 đạt (`training-plan`, `pt-completion`, `workout-log`), gồm lưu `exerciseId` từ kế hoạch xuống database. Fixture QR dùng ca ban ngày đã kết thúc để chạy được cả ban đêm.
-- Web: 14/14 đạt cho hồ sơ/lịch PT, đặt lịch, QR và inbox/thông báo sự cố.
+- Mobile browser sau khi ghép `main`: 8/8 đạt (`training-plan`, `pt-completion`, `workout-log`, `workout-swap`), gồm lưu `exerciseId` từ kế hoạch xuống database. Fixture QR dùng ca ban ngày đã kết thúc để chạy được cả ban đêm.
+- Web sau khi ghép `main`: 13 ca đạt trong lượt đầu; ca `incident-actions` timeout tại `page.goto` khi tải trang, chạy lại riêng đạt (1/1). Tổng 14 ca có kết quả đạt; ghi nhận lần timeout đầu, không thay mã để bỏ qua lỗi.
 - Chưa QA camera, ảnh và push trên thiết bị thật; chưa tích hợp các PR chưa merge nêu trên.
 
 Lệnh chạy lại từ `src` với database thử nghiệm đã khởi động:
@@ -43,10 +43,10 @@ Lệnh chạy lại từ `src` với database thử nghiệm đã khởi động
 ```powershell
 npm run typecheck
 npm run build
-npm run db:test -- test/trainers.test.ts test/working-slots.test.ts test/pt-bookings.test.ts test/pa5-backend.test.ts
+npm test
 npm run test:e2e -- trainers.spec.ts trainer-schedule.spec.ts trainer-admin-ui.spec.ts pt-booking-admin.spec.ts pt-bookings-ui.spec.ts pa5-trainer-qr.spec.ts incident-inbox.spec.ts incident-actions.spec.ts
 $env:AI_PROVIDER_MODE='FAKE'
-npm run test:mobile -- training-plan.spec.ts pt-completion.spec.ts workout-log.spec.ts
+npm run test:mobile -- training-plan.spec.ts pt-completion.spec.ts workout-log.spec.ts workout-swap.spec.ts
 npm run test:unit -w @fithub/mobile
 node --import tsx --test web-client/test-unit/incident-equipment.test.ts
 ```

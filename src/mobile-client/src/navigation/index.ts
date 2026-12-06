@@ -17,4 +17,6 @@ export const APP_ROUTES: RouteConfig[] = [
   { id: '08_VERIFYING', title: 'Đang xác thực' },
   { id: '09_PROFILE', title: 'Hồ sơ hội viên' },
   { id: '10_TRAINERS', title: 'Huấn luyện viên' },
+  { id: '13_EXERCISE_LIBRARY', title: 'Thư viện bài tập' },
+  { id: '14_PROGRESS_RECOVERY', title: 'Tiến độ & Phục hồi' },
 ];

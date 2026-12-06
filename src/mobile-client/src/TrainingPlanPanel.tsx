@@ -351,7 +351,12 @@ export function TrainingPlanPanel({
     } catch (e) {
       const code = e instanceof MobileApiError ? e.body.code : undefined;
       if (code === "VALIDATION_ERROR" && e instanceof MobileApiError) {
-        setErrors(e.body.fieldErrors ?? {});
+        const raw = e.body.fieldErrors ?? {};
+        setErrors(
+          Object.fromEntries(
+            Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v.join(", ") : v]),
+          ),
+        );
         setStep("survey");
       }
       if (

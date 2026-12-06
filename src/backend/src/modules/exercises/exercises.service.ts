@@ -6,8 +6,11 @@ import {
 } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import type {
+  EquipmentStatus,
   ExerciseDetailDto,
+  ExerciseEquipmentAvailabilityState,
   ExerciseEquipmentCode,
+  ExerciseEquipmentInstanceDto,
   ExerciseEquipmentStatusDto,
   ExerciseFilterOptionsDto,
   ExerciseHistorySessionDto,
@@ -117,6 +120,16 @@ export class ExercisesService {
     };
   }
 
+  private resolveEquipmentAvailability(
+    equipmentCode: ExerciseEquipmentCode,
+    equipmentCategory: string | null,
+    operationalCount: number,
+  ): ExerciseEquipmentAvailabilityState {
+    if (equipmentCode === "BODYWEIGHT") return "AVAILABLE";
+    if (!equipmentCategory) return "UNKNOWN";
+    return operationalCount > 0 ? "AVAILABLE" : "UNAVAILABLE";
+  }
+
   async list(
     header: string | undefined,
     query: Record<string, string | undefined> = {},
@@ -166,11 +179,40 @@ export class ExercisesService {
       }),
     ]);
 
+    const categoriesToCheck = [
+      ...new Set(
+        rows
+          .filter((row) => row.equipmentCode !== "BODYWEIGHT" && row.equipmentCategory)
+          .map((row) => row.equipmentCategory as NonNullable<typeof row.equipmentCategory>),
+      ),
+    ];
+    const operationalByCategory = new Map<string, number>();
+    if (categoriesToCheck.length > 0) {
+      const grouped = await this.db.equipment.groupBy({
+        by: ["category"],
+        where: {
+          category: { in: categoriesToCheck },
+          status: "OPERATIONAL",
+        },
+        _count: { _all: true },
+      });
+      for (const entry of grouped) {
+        operationalByCategory.set(entry.category, entry._count._all);
+      }
+    }
+
     const items: ExerciseSummaryDto[] = rows.map((row) => {
       const firstMedia = row.media[0];
       const thumb = firstMedia
         ? safeMediaUrl(firstMedia.thumbnailUrl || firstMedia.url)
         : null;
+      const equipmentState = this.resolveEquipmentAvailability(
+        row.equipmentCode as ExerciseEquipmentCode,
+        row.equipmentCategory,
+        row.equipmentCategory
+          ? (operationalByCategory.get(row.equipmentCategory) ?? 0)
+          : 0,
+      );
       return {
         id: row.id,
         code: row.code,
@@ -180,6 +222,7 @@ export class ExercisesService {
         secondaryMuscles: row.secondaryMuscles as MuscleGroupCode[],
         movementPattern: row.movementPattern as MovementPatternCode,
         equipmentCode: row.equipmentCode as ExerciseEquipmentCode,
+        equipmentState,
         thumbnailUrl: thumb,
       };
     });
@@ -204,6 +247,7 @@ export class ExercisesService {
         operationalCount: null,
         asOf,
         note: "Bài tập dùng trọng lượng cơ thể, không phụ thuộc thiết bị.",
+        instances: [],
       };
     }
 
@@ -214,25 +258,48 @@ export class ExercisesService {
         operationalCount: null,
         asOf,
         note: "Chưa có ánh xạ cụ thể tới danh mục thiết bị phòng tập.",
+        instances: [],
       };
     }
 
-    const operationalCount = await this.db.equipment.count({
+    const equipmentRows = await this.db.equipment.findMany({
       where: {
         category: equipmentCategory as Prisma.EnumEquipmentCategoryFilter,
-        status: "OPERATIONAL",
+        status: { in: ["OPERATIONAL", "OUT_OF_ORDER"] },
       },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        zone: true,
+        status: true,
+      },
+      orderBy: [{ zone: "asc" }, { code: "asc" }],
     });
+
+    const instances: ExerciseEquipmentInstanceDto[] = equipmentRows.map((eq) => ({
+      id: eq.id,
+      code: eq.code,
+      name: eq.name,
+      zone: eq.zone,
+      status: eq.status as EquipmentStatus,
+    }));
+    const operationalCount = instances.filter((eq) => eq.status === "OPERATIONAL").length;
 
     return {
       equipmentCode,
-      equipmentState: operationalCount > 0 ? "AVAILABLE" : "UNAVAILABLE",
+      equipmentState: this.resolveEquipmentAvailability(
+        equipmentCode,
+        equipmentCategory,
+        operationalCount,
+      ),
       operationalCount,
       asOf,
       note:
         operationalCount > 0
           ? `Có ${operationalCount} thiết bị thuộc nhóm này đang ở trạng thái hoạt động (không phản ánh trạng thái rảnh theo thời gian thực).`
           : "Hiện không có thiết bị hoạt động thuộc nhóm này.",
+      instances,
     };
   }
 
@@ -280,6 +347,7 @@ export class ExercisesService {
       secondaryMuscles: row.secondaryMuscles as MuscleGroupCode[],
       movementPattern: row.movementPattern as MovementPatternCode,
       equipmentCode: row.equipmentCode as ExerciseEquipmentCode,
+      equipmentState: equipmentStatus.equipmentState,
       thumbnailUrl: media[0]?.thumbnailUrl ?? media[0]?.url ?? null,
       instructions: row.instructions,
       safetyNotes: row.safetyNotes,

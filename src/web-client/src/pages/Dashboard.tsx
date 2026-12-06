@@ -72,6 +72,11 @@ export function Dashboard({ user }: { user: CurrentUser }) {
         description="Tổng quan hoạt động phòng gym. Quản lý hội viên, check-in và doanh thu nhanh chóng."
         action={
           <div className="dashboard-controls">
+            {user.role === "ADMIN" && (user.capabilities === undefined || user.capabilities.includes("REPORTS_VIEW")) && (
+              <Link className="button outline" to="/reports/operations" aria-label="Mở báo cáo vận hành">
+                <ChartNoAxesColumn size={17} /> Báo cáo vận hành
+              </Link>
+            )}
             <label>
               Ngày thống kê
               <input

@@ -91,9 +91,9 @@ test("mobile: email registration, wrong OTP, activation, real login, persisted s
   ).toHaveValue(email);
   await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-  await expect(page.getByText("HI VIÊN MOBILE", { exact: true })).toBeVisible();
+  await expect(page.getByText("Hội viên mobile", { exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByText("HI VIÊN MOBILE", { exact: true })).toBeVisible();
+  await expect(page.getByText("Hội viên mobile", { exact: true })).toBeVisible();
   await page.screenshot({
     path: "test-results/mobile-authenticated.png",
     fullPage: true,
@@ -111,7 +111,7 @@ test("mobile: email registration, wrong OTP, activation, real login, persisted s
     );
   });
   await page.reload();
-  await expect(page.getByText("HI VIÊN MOBILE", { exact: true })).toBeVisible();
+  await expect(page.getByText("Hội viên mobile", { exact: true })).toBeVisible();
   expect(
     await page.evaluate(
       () =>
@@ -119,7 +119,7 @@ test("mobile: email registration, wrong OTP, activation, real login, persisted s
     ),
   ).toBe(api);
   await page
-    .getByRole("button", { name: "Hồ sơ cá nhân", exact: true })
+    .getByRole("button", { name: "Xem hồ sơ cá nhân", exact: true })
     .click();
   await expect(page.getByText("Chưa cung cấp", { exact: true })).toBeVisible();
   await expect(
@@ -213,7 +213,7 @@ test("mobile: another device revokes the restored session", async ({
     .fill("hoangnam@example.com");
   await page.getByLabel("Mật khẩu", { exact: true }).fill("FitHubDemo!2026");
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-  await expect(page.getByText("HI HOÀNG NAM", { exact: true })).toBeVisible();
+  await expect(page.getByText("Trần Hoàng Nam", { exact: true })).toBeVisible();
   const other = await page.request.post(`${api}/api/auth/login`, {
     data: {
       identifier: "hoangnam@example.com",

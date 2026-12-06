@@ -156,7 +156,8 @@ test("UC08 pagination follows server metadata and filters reset page", async ({
   await open(page);
   await page.getByRole("button", { name: "Trang sau" }).click();
   await expect(page.getByText("Trang 2 / 2 · 21 lịch hẹn")).toBeVisible();
-  await page.getByLabel("Trạng thái lịch hẹn").selectOption("COMPLETED");
+  await page.getByRole("combobox", { name: "Trạng thái lịch hẹn" }).click();
+  await page.getByRole("option", { name: "Đã hoàn thành", exact: true }).click();
   await expect.poll(() => queries.at(-1)?.get("page")).toBe("1");
   expect(queries.at(-1)?.get("status")).toBe("COMPLETED");
 });
