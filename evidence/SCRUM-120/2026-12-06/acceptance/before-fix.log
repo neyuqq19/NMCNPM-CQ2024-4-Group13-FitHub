@@ -1,0 +1,48 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "127.0.0.1:55432"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+✔ Acceptance HTTP: every PA5 read/write route enforces session and report capability (2031.9491ms)
+✔ Acceptance HTTP: real trainer/member completion, durable replay and revoked login (599.8967ms)
+✔ Acceptance HTTP: incident lifecycle, binary owner-only upload and sanitized input (462.7574ms)
+✔ Acceptance HTTP: month/year boundaries, Decimal money and zero versus unavailable (160.7753ms)
+✔ Acceptance worker: each event gets a fresh 60s lease after a slow previous delivery (401.3682ms)
+✔ SCRUM-120 acceptance HTTP: server capabilities, commissions isolation and strict queries (210.6038ms)
+✔ SCRUM-120 acceptance HTTP: reject versus resolve has one winner and complete audit (462.7804ms)
+✖ SCRUM-120 acceptance worker: failed device must not starve other Admin devices (11.326ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16146.0802
+
+✖ failing tests:
+
+test at test\pa5-acceptance.test.ts:2:16362
+✖ SCRUM-120 acceptance worker: failed device must not starve other Admin devices (11.326ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'bad-device',
+  -   'good-device'
+    ]
+  
+      at TestContext.<anonymous> (D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\pa5-acceptance.test.ts:504:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'bad-device' ],
+    expected: [ 'bad-device', 'good-device' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

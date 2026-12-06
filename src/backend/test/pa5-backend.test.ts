@@ -15,6 +15,7 @@ import { PrismaService } from "../src/database/prisma.service";
 import { PtBookingsService } from "../src/modules/pt-bookings/pt-bookings.service";
 import { IncidentNoticesService } from "../src/modules/pa5/incident-notices.service";
 import { SimulatedPushAdapter } from "../src/modules/notifications/push.adapter";
+import { FcmPushAdapter } from "../src/modules/notifications/fcm-push.adapter";
 
 for (const value of [process.env.DATABASE_URL, process.env.DIRECT_URL]) {
   const url = new URL(value || "postgresql://invalid/invalid");
@@ -225,6 +226,75 @@ before(async () => {
 after(async () => {
   await app?.close();
   await db.$disconnect();
+});
+
+test("SCRUM-120: commissions isolate trainers, paginate totals, and use Vietnam date boundaries", async () => {
+  const ids: string[] = [];
+  for (const [createdAt, amountVnd] of [["2049-02-28T17:00:00Z", 100], ["2049-03-31T16:59:59Z", 200], ["2049-03-31T17:00:00Z", 400]] as const) {
+    const a = await appointment();
+    const r = await db.commissionAccrual.create({ data: { appointmentId: a.id, trainerId: trainer.profileId!, amountVnd, createdAt: new Date(createdAt) } });
+    ids.push(r.id);
+  }
+  try {
+    const url = "/api/commissions/my?month=2049-03&pageSize=1";
+    const res = await api.get(url).set(headers(trainer));
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.total, 2); assert.equal(res.body.totalVnd, "300");
+    assert.equal(res.body.items.length, 1); assert.equal(res.body.items[0].amountVnd, 200);
+    assert.equal((await api.get(url).set(headers(otherTrainer))).body.total, 0);
+    assert.equal((await api.get(url).set(headers(member))).status, 403);
+    assert.equal((await api.get("/api/commissions?month=2049-03").set(headers(trainer))).status, 403);
+    const all = await api.get(`/api/commissions?month=2049-03&trainerId=${trainer.profileId}`).set(headers(admin));
+    assert.equal(all.body.totalVnd, "300");
+    for (const q of ["month=2049-13", "from=2049-02-30&to=2049-03-01", "month=2049-03&from=2049-03-01", "pageSize=0", `trainerId=${otherTrainer.profileId}`])
+      assert.equal((await api.get(`/api/commissions/my?${q}`).set(headers(trainer))).status, 400, q);
+  } finally { await db.commissionAccrual.deleteMany({ where: { id: { in: ids } } }); }
+});
+
+test("SCRUM-120: reject is Admin-only, replay-safe, and writes equipment history/audit once", async () => {
+  const eq = await equipment();
+  const created = await api.post(`/api/equipments/${eq.id}/incidents`).set(headers(admin)).send({ description: "False alarm", severity: "LOW" });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const id = created.body.incidents.find((r: { status: string }) => r.status === "OPEN").id;
+  assert.equal(await db.incidentNotice.count({ where: { incidentId: id } }), 1);
+  const detail = await api.get(`/api/incidents/${id}`).set(headers(admin));
+  assert.equal(detail.body.equipmentCode, eq.code); assert.equal(detail.body.equipmentName, eq.name);
+  const endpoint = `/api/incidents/${id}/reject`, body = { requestId: randomUUID(), reason: "Duplicate report" };
+  assert.equal((await api.post(endpoint).set(headers(member)).send(body)).status, 403);
+  assert.equal((await api.post(endpoint).set(headers(admin)).send({ ...body, reason: " " })).status, 400);
+  const responses = await Promise.all([api.post(endpoint).set(headers(admin)).send(body), api.post(endpoint).set(headers(admin)).send(body)]);
+  assert.equal(responses[0].status, 200, JSON.stringify(responses[0].body));
+  assert.deepEqual(responses[0].body, responses[1].body);
+  assert.equal(responses[0].body.status, "REJECTED");
+  assert.equal((await db.equipment.findUniqueOrThrow({ where: { id: eq.id } })).status, "OPERATIONAL");
+  assert.equal(await db.auditLog.count({ where: { entityId: id, action: "INCIDENT_REJECT" } }), 1);
+  assert.equal(await db.equipmentHistory.count({ where: { equipmentId: eq.id, action: "INCIDENT_REJECTED" } }), 1);
+  assert.equal((await api.post(endpoint).set(headers(admin)).send({ ...body, requestId: randomUUID() })).status, 409);
+  assert.equal((await api.post(endpoint).set(headers(admin)).send({ ...body, reason: "Different" })).status, 409);
+});
+
+test("SCRUM-120: rejection keeps RETIRED equipment and pagination is opt-in", async () => {
+  const eq = await equipment("RETIRED");
+  const inc = await db.equipmentIncident.create({ data: { equipmentId: eq.id, description: "Old report", severity: "LOW", reportedById: admin.id } });
+  const r = await api.post(`/api/incidents/${inc.id}/reject`).set(headers(admin)).send({ requestId: randomUUID(), reason: "Archived" });
+  assert.equal(r.status, 200);
+  assert.equal((await db.equipment.findUniqueOrThrow({ where: { id: eq.id } })).status, "RETIRED");
+  const legacy = await api.get("/api/equipments").set(headers(admin));
+  const paged = await api.get("/api/equipments?page=1&pageSize=1").set(headers(admin));
+  assert.equal(legacy.body.page, undefined); assert.equal(paged.body.total, legacy.body.items.length);
+  assert.equal(paged.body.items.length, 1); assert.deepEqual(paged.body.items[0], legacy.body.items[0]);
+  assert.deepEqual(paged.body.overview, legacy.body.overview);
+  assert.equal((await api.get("/api/equipments?page=0").set(headers(admin))).status, 400);
+});
+
+test("SCRUM-120: reports require server capability and FCM errors do not expose tokens", async () => {
+  await assert.rejects(reports.operations({ id: admin.id, role: "ADMIN", displayName: "Admin", email: "test@example.com", phone: null, capabilities: [] }, { from: "2049-01-01", to: "2049-01-01" }), /REPORTS_VIEW/);
+  const sent: string[] = [];
+  const fcm = new FcmPushAdapter("unused", async message => { sent.push(message.token); });
+  const message = { token: "private-device-token", title: "Incident", body: "Review required" };
+  await fcm.sendPush(message); assert.deepEqual(sent, [message.token]); assert.equal(fcm.mode, "FCM");
+  const failing = new FcmPushAdapter("unused", async () => { throw new Error(message.token); });
+  await assert.rejects(failing.sendPush(message), { message: "PUSH_UNAVAILABLE" });
 });
 
 test("UC09: ownership, ended-time guard, signed QR, atomic completion and stable idempotency", async () => {

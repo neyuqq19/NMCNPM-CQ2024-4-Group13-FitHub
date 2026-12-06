@@ -47,10 +47,12 @@ export class EquipmentsController {
     @Query("category") category?: string,
     @Query("zone") zone?: string,
     @Query("status") status?: string,
+    @Query("page") page?: string,
+    @Query("pageSize") pageSize?: string,
     @Headers("authorization") authorization?: string,
   ) {
     await this.requireAdmin(authorization);
-    return this.equipmentsService.list({ q, category, zone, status });
+    return this.equipmentsService.list({ q, category, zone, status, page, pageSize });
   }
 
   @Get(":id")

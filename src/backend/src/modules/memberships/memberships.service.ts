@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
@@ -19,6 +20,8 @@ import {
   effectiveMembershipStatus,
   gymClock,
 } from '../check-ins/eligibility';
+
+import { NotificationsService } from "../notifications/notifications.service";
 
 const DAY_MS = 86_400_000;
 
@@ -58,6 +61,7 @@ function toFreezeDto(f: {
 export class MembershipsService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
   ) {}
 
   now(): Date {
@@ -152,7 +156,7 @@ export class MembershipsService {
       });
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "Membership" WHERE "id"=${id}::uuid FOR UPDATE`;
 
       const initial = await tx.membership.findUnique({
@@ -326,6 +330,15 @@ export class MembershipsService {
           : null,
       };
     });
+    for (const membership of [result.membership, result.shiftedScheduledMembership]) {
+      if (!membership) continue;
+      try {
+        await this.notifications.pauseRemindersOnFreeze(membership.id, new Date(membership.endsBefore));
+      } catch {
+        new Logger(MembershipsService.name).warn("Membership reminders could not be shifted after freeze commit.");
+      }
+    }
+    return result;
   }
 
   async unfreezeMembership(
@@ -343,7 +356,7 @@ export class MembershipsService {
     const today = gymClock(now).day;
     const todayDate = new Date(`${today}T00:00:00Z`);
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "Membership" WHERE "id"=${id}::uuid FOR UPDATE`;
 
       const membership = await tx.membership.findUnique({
@@ -478,6 +491,15 @@ export class MembershipsService {
           : null,
       };
     });
+    for (const membership of [result.membership, result.shiftedScheduledMembership]) {
+      if (!membership) continue;
+      try {
+        await this.notifications.pauseRemindersOnFreeze(membership.id, new Date(membership.endsBefore));
+      } catch {
+        new Logger(MembershipsService.name).warn("Membership reminders could not be shifted after unfreeze commit.");
+      }
+    }
+    return result;
   }
 
   async getFreezePeriods(

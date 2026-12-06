@@ -1,3 +1,4 @@
+import { NotificationsModule } from "../notifications/notifications.module";
 import {
   Body,
   Controller,
@@ -135,7 +136,7 @@ class SalesController {
   }
 }
 @Module({
-  imports: [DatabaseModule, AuthModule, PaymentsModule],
+  imports: [NotificationsModule, DatabaseModule, AuthModule, PaymentsModule],
   controllers: [SalesController],
   providers: [SalesService],
 })
