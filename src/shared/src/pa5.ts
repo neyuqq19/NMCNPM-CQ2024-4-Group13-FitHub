@@ -50,6 +50,8 @@ export interface SupplementIncidentRequest {
 export interface ReportedIncidentDto {
   id: string;
   equipmentId: string;
+  equipmentCode: string;
+  equipmentName: string;
   incidentType: EquipmentIncidentType | null;
   description: string;
   severity: IncidentSeverity;
@@ -109,4 +111,13 @@ export interface IncidentNoticeDto {
   attempts: number;
   lastError: string | null;
   createdAt: string;
+}
+
+export interface RejectIncidentRequest { requestId: string; reason: string }
+export interface CommissionPageDto {
+  items: { id: string; appointmentId: string; trainerId: string; trainerCode: string;
+    trainerName: string; amountVnd: number; status: string; createdAt: string;
+    completedAt: string | null; startsAt: string; endsAt: string }[];
+  page: number; pageSize: number; total: number; totalVnd: string;
+  period: { from: string; to: string; timeZone: "Asia/Ho_Chi_Minh" };
 }

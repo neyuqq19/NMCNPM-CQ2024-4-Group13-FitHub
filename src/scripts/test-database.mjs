@@ -16,7 +16,11 @@ if (
     "Database tests only run against local fithub_test. No other database will be modified.",
   );
 }
-const env = { ...process.env, DATABASE_URL: url, DIRECT_URL: url };
+const env = {
+  ...process.env, DATABASE_URL: url, DIRECT_URL: url,
+  // Automated fixtures must never dispatch to real devices or read service-account files.
+  FIREBASE_SERVICE_ACCOUNT_PATH: "", INCIDENT_OUTBOX_ENABLED: "false",
+};
 const selected = process.argv.slice(2);
 const testFiles = [
   "test/database.test.ts",

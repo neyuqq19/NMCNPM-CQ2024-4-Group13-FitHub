@@ -623,6 +623,9 @@ export interface EquipmentOverviewDto {
 }
 
 export interface EquipmentPageDto {
+  page?: number;
+  pageSize?: number;
+  total?: number;
   items: EquipmentDto[];
   overview: EquipmentOverviewDto;
   zones: string[];

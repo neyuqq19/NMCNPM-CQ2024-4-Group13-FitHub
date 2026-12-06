@@ -106,6 +106,30 @@ after(async () => {
   await app?.close();
   await db.$disconnect();
 });
+
+test("SCRUM-120: OFF_PEAK snapshot survives catalog edits and blocks check-in after 16h", async () => {
+  const f = await fixture();
+  const p = await db.package.create({ data: { code: `OFF-${randomUUID()}`, name: "Off peak", durationMonths: 1,
+    price: 100000, accessWindow: "OFF_PEAK", grantsGymAccess: true } });
+  const reg = await register(f.id, { ...body(), packageId: p.id });
+  assert.equal(reg.status, 201, JSON.stringify(reg.body));
+  const membershipId = reg.body.membership.id;
+  assert.equal((await db.membership.findUniqueOrThrow({ where: { id: membershipId } })).accessWindowSnapshot, "OFF_PEAK");
+  await db.package.update({ where: { id: p.id }, data: { accessWindow: "REGULAR" } });
+  assert.equal((await confirm(reg.body)).status, 200);
+  assert.equal((await db.membership.findUniqueOrThrow({ where: { id: membershipId } })).accessWindowSnapshot, "OFF_PEAK");
+  assert.equal(await db.reminder.count({ where: { sourceId: membershipId, sourceType: "MEMBERSHIP", status: "PENDING" } }), 2);
+  const checkIns = app.get(CheckInsService);
+  const oldNow = checkIns.now;
+  try {
+    checkIns.now = () => new Date(`${day}T10:00:00Z`); // 17h Vietnam
+    const outside = await api.post("/api/check-ins/qr").set(auth(f.token));
+    assert.equal(outside.status, 409);
+    assert.equal(outside.body.code, "OUTSIDE_HOURS");
+    checkIns.now = () => new Date(`${day}T03:00:00Z`);
+    assert.equal((await api.post("/api/check-ins/qr").set(auth(f.token))).status, 200);
+  } finally { checkIns.now = oldNow; }
+});
 test("DB sales 01: roles, auth, UUID validation and missing invoice", async () => {
   assert.equal((await api.get("/api/dashboard")).status, 401);
   const m = await fixture();
@@ -477,7 +501,13 @@ test("Member purchase: own simulated VNPay retry then confirmed status and invoi
   assert.notEqual(retried.txnRef,vnp.txnRef);
   const paid=(await api.post(`/api/payments/${order.id}/vnpay-simulate`).set(auth(m.token)).send({result:'SUCCESS'}).expect(200)).body;
   assert.equal(paid.payment.status,'CONFIRMED');
-  const own=(await api.get(`/api/my/payments/${order.id}`).set(auth(m.token)).expect(200)).body;
+  // IPN deliberately starts invoice issuance asynchronously; wait for its persisted result.
+  let own=(await api.get(`/api/my/payments/${order.id}`).set(auth(m.token)).expect(200)).body;
+  const deadline = Date.now() + 3000;
+  while (!own.invoice && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+    own=(await api.get(`/api/my/payments/${order.id}`).set(auth(m.token)).expect(200)).body;
+  }
   assert.equal(own.membershipStatus,'ACTIVE'); assert.equal(own.benefitStatus,'GRANTED'); assert.equal(own.invoice.status,'ISSUED');
   await api.post(`/api/my/payments/${order.id}/cancel`).set(auth(m.token)).expect(409);
 });

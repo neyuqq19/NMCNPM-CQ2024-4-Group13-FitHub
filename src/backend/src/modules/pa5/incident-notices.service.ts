@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 import type { CurrentUser, IncidentNoticeDto } from "@fithub/contracts";
 import { PrismaService } from "../../database/prisma.service";
-import { SimulatedPushAdapter } from "../notifications/push.adapter";
+import { PUSH_ADAPTER, type PushAdapter } from "../notifications/push.adapter";
 import { pageQuery, requireRole } from "./pa5.common";
 
 @Injectable()
@@ -17,7 +17,7 @@ export class IncidentNoticesService implements OnModuleInit, OnModuleDestroy {
   private readonly log = new Logger(IncidentNoticesService.name);
   constructor(
     @Inject(PrismaService) private readonly db: PrismaService,
-    @Inject(SimulatedPushAdapter) private readonly push: SimulatedPushAdapter,
+    @Inject(PUSH_ADAPTER) private readonly push: PushAdapter,
   ) {}
   onModuleInit() {
     if (process.env.INCIDENT_OUTBOX_ENABLED !== "true") return;
@@ -56,14 +56,14 @@ export class IncidentNoticesService implements OnModuleInit, OnModuleDestroy {
       lastError: n.lastError,
       createdAt: n.createdAt.toISOString(),
     }));
-    return { items, total, page, pageSize, pushMode: "SIMULATED" as const };
+    return { items, total, page, pageSize, pushMode: this.push.mode ?? "SIMULATED" };
   }
   async dispatchByAdmin(user: CurrentUser) {
     requireRole(user, ["ADMIN"]);
     return this.dispatch();
   }
   async dispatch() {
-    if (this.running) return { processed: 0, pushMode: "SIMULATED" as const };
+    if (this.running) return { processed: 0, pushMode: this.push.mode ?? "SIMULATED" };
     this.running = true;
     let processed = 0;
     try {
@@ -114,13 +114,22 @@ export class IncidentNoticesService implements OnModuleInit, OnModuleDestroy {
             select: { pushToken: true },
           });
           if (!devices.length) throw new Error("NO_ADMIN_DEVICE");
-          for (const device of devices)
-            await this.push.sendPush({
-              token: device.pushToken,
-              title: "Sự cố thiết bị",
-              body: "Có cập nhật phiếu sự cố cần kiểm tra.",
-              data: { eventId: row.id, incidentId: row.incidentId },
-            });
+          let failed = false;
+          for (const device of devices) {
+            try {
+              await this.push.sendPush({
+                token: device.pushToken,
+                title: "Sự cố thiết bị",
+                body: "Có cập nhật phiếu sự cố cần kiểm tra.",
+                data: { eventId: row.id, incidentId: row.incidentId },
+              });
+            } catch {
+              // One stale/invalid device must not starve the remaining Admin devices.
+              failed = true;
+            }
+          }
+          // Retry partial failures under the existing lease/attempt policy.
+          if (failed) throw new Error("PUSH_UNAVAILABLE");
           await this.db.incidentNotice.updateMany({
             where: { id: row.id, status: "PROCESSING", attempts: attempt },
             data: { status: "SENT", leaseUntil: null, lastError: null },
@@ -138,7 +147,7 @@ export class IncidentNoticesService implements OnModuleInit, OnModuleDestroy {
         }
         processed++;
       }
-      return { processed, pushMode: "SIMULATED" as const };
+      return { processed, pushMode: this.push.mode ?? "SIMULATED" };
     } finally {
       this.running = false;
     }
