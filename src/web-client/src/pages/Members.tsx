@@ -351,7 +351,7 @@ export function MemberList() {
           <>
             {result.items.length ? (
               <div className="table-scroll">
-                <table className="member-table">
+                <table className="member-table responsive-cards">
                   <thead>
                     <tr>
                       <th>Mã</th>
@@ -365,22 +365,27 @@ export function MemberList() {
                   <tbody>
                     {result.items.map((m) => (
                       <tr key={m.id}>
-                        <td>{m.memberCode}</td>
-                        <td>
+                        <td data-label="Mã">{m.memberCode}</td>
+                        <td data-label="Họ tên">
                           <Link className="table-link" to={`/members/${m.id}`}>
                             {m.displayName}
                           </Link>
                         </td>
-                        <td>{m.phone || "Chưa cung cấp"}</td>
-                        <td>
+                        <td data-label="Liên hệ">
+                          {m.phone || "Chưa cung cấp"}
+                        </td>
+                        <td data-label="Tài khoản">
                           <AccountBadge status={m.accountStatus} />
                         </td>
-                        <td>
+                        <td data-label="Gói tập">
                           {m.latestMembership
                             ? `${m.latestMembership.packageName} · ${membershipStatuses[m.latestMembership.status] || m.latestMembership.status}`
                             : "Chưa có gói"}
                         </td>
-                        <td className="member-action-cell">
+                        <td
+                          data-label="Thao tác"
+                          className="member-action-cell cell-actions"
+                        >
                           <div className="member-row-actions">
                             <Link
                               className="member-action"
@@ -942,7 +947,7 @@ export function MemberDetail() {
           {m.purchaseHistory.length ? (
             <div className="table-scroll">
               <table
-                className="purchase-history-table"
+                className="purchase-history-table responsive-cards"
                 aria-label="Lịch sử mua gói tập"
               >
                 <thead>
@@ -982,23 +987,23 @@ export function MemberDetail() {
                             : "neutral";
                     return (
                       <tr key={purchase.id}>
-                        <td>
+                        <td data-label="Gói tập / Mã đăng ký">
                           <span className="cell-primary">
                             {purchase.packageName}
                           </span>
                           <div>{purchase.code}</div>
                         </td>
-                        <td>
+                        <td data-label="Ngày đăng ký">
                           <span className="cell-primary">
                             {date(purchase.registeredAt)}
                           </span>
                         </td>
-                        <td>
+                        <td data-label="Số tiền">
                           <span className="cell-primary">
                             {money(purchase.payment?.amount ?? purchase.price)}
                           </span>
                         </td>
-                        <td>
+                        <td data-label="Thanh toán">
                           <span className="cell-primary">
                             <Badge tone={paymentTone}>{paymentLabel}</Badge>
                           </span>
@@ -1016,7 +1021,7 @@ export function MemberDetail() {
                             </div>
                           )}
                         </td>
-                        <td>
+                        <td data-label="Thời hạn / Trạng thái gói">
                           <span className="cell-primary">
                             {date(purchase.startsOn)} –{" "}
                             {date(

@@ -108,3 +108,66 @@ test("UC08: an open cancellation dialog stops allowing cancellation when the ses
     page.getByRole("button", { name: "PT hủy lịch", exact: true }),
   ).toHaveCount(0);
 });
+
+test("PtBookings: table centering, equal font size for cancel reason, compensation note kept, and 390px mobile UI", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/#/login");
+  await page.getByLabel("Email hoặc số điện thoại").fill("admin@fithub.vn");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("FitHubDemo!2026");
+  await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Lịch hẹn PT" })).toBeVisible();
+  const cancelledItem: AppointmentDto = {
+    id: "00000000-0000-4000-8000-000000000010",
+    code: "LH-UI-CANCELLED",
+    status: "CANCELLED_BY_PT",
+    ptSessionState: "REFUNDED",
+    slotId: "00000000-0000-4000-8000-000000000011",
+    workDate: "2030-05-15",
+    startTime: "2030-05-15T08:00:00Z",
+    endTime: "2030-05-15T09:00:00Z",
+    trainer: { id: "pt", displayName: "PT Test", trainerCode: "PTTEST" },
+    member: { id: "member", displayName: "Member Test", memberCode: "HVTEST" },
+    compensationGranted: true,
+    cancelReason: "Bận việc đột xuất",
+    cancelledAt: fixedNow.toISOString(),
+    createdAt: fixedNow.toISOString(),
+  };
+  await page.route("**/api/appointments?*", (route) =>
+    route.fulfill({ json: { items: [cancelledItem], total: 1 } }),
+  );
+  await page.getByRole("link", { name: "Lịch hẹn PT" }).click();
+  const row = page.getByRole("row").filter({ hasText: "LH-UI-CANCELLED" });
+  await expect(row.getByText("Đã đền bù thêm 1 buổi")).toBeVisible();
+  const metrics = await row.evaluate((tr) => {
+    const th = document.querySelector("table thead th")!;
+    const cells = tr.querySelectorAll("td");
+    const sessionTd = cells[6];
+    const reasonEl = tr.querySelector(".pt-cancel-reason")!;
+    return {
+      thAlign: getComputedStyle(th).textAlign,
+      sessionAlign: getComputedStyle(sessionTd).textAlign,
+      sessionFontSize: getComputedStyle(sessionTd).fontSize,
+      reasonFontSize: getComputedStyle(reasonEl).fontSize,
+    };
+  });
+  expect(metrics.thAlign).toBe("center");
+  expect(metrics.sessionAlign).toBe("center");
+  expect(metrics.reasonFontSize).toBe(metrics.sessionFontSize);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".mobile-bottom-nav")).toBeVisible();
+  const mobileMetrics = await page.evaluate(() => {
+    const tr = document.querySelector("table.responsive-cards tbody tr")!;
+    return {
+      docWidth: document.documentElement.scrollWidth,
+      viewportWidth: document.documentElement.clientWidth,
+      cardDisplay: getComputedStyle(tr).display,
+      navItems: document.querySelectorAll(".mobile-bottom-nav a, .mobile-bottom-nav button").length,
+    };
+  });
+  expect(mobileMetrics.docWidth).toBeLessThanOrEqual(mobileMetrics.viewportWidth + 1);
+  expect(mobileMetrics.cardDisplay).toBe("block");
+  expect(mobileMetrics.navItems).toBe(5);
+});

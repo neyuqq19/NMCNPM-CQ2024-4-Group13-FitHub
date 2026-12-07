@@ -351,7 +351,7 @@ function IncidentList() {
                 aria-label="Danh sách phiếu sự cố"
                 tabIndex={0}
               >
-                <table>
+                <table className="responsive-cards">
                   <thead>
                     <tr>
                       {[
@@ -377,7 +377,7 @@ function IncidentList() {
                       detail.set("id", item.id);
                       return (
                         <tr key={item.id}>
-                          <td>
+                          <td data-label="Mã phiếu">
                             <Link
                               className="table-link incident-id"
                               to={`${inbox}?${detail}`}
@@ -385,15 +385,17 @@ function IncidentList() {
                               {item.id}
                             </Link>
                           </td>
-                          <td>
+                          <td data-label="Thiết bị">
                             {item.equipmentCode}
                             <br />
                             {item.equipmentName}
                           </td>
-                          <td>{eq?.zone ?? "—"}</td>
-                          <td>{incidentType(item)}</td>
-                          <td>{dateTime(item.reportedAt)}</td>
-                          <td>
+                          <td data-label="Khu vực">{eq?.zone ?? "—"}</td>
+                          <td data-label="Loại sự cố">{incidentType(item)}</td>
+                          <td data-label="Thời điểm báo">
+                            {dateTime(item.reportedAt)}
+                          </td>
+                          <td data-label="Trạng thái">
                             <Status status={item.status} />
                           </td>
                         </tr>

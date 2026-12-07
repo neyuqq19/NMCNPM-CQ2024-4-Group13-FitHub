@@ -85,3 +85,16 @@
   object-fit: contain;
   margin-top: 8px;
 }
+
+@media (max-width: 680px) {
+  .trainer-profile .trainer-specialty {
+    grid-template-columns: 1fr;
+  }
+  .trainer-profile .cert-form {
+    padding: 12px;
+  }
+  .trainer-avatar {
+    width: 64px;
+    height: 64px;
+  }
+}

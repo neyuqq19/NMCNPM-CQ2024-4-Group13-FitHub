@@ -15,6 +15,28 @@
   min-width: 0;
   height: 40px;
 }
+.pt-bookings-table {
+  width: 100%;
+  white-space: normal;
+}
+.pt-bookings-table th,
+.pt-bookings-table td {
+  text-align: center;
+  vertical-align: middle;
+  padding: 14px 14px;
+}
+.pt-bookings-table th {
+  white-space: nowrap;
+}
+.pt-bookings-table td:nth-child(1),
+.pt-bookings-table td:nth-child(4),
+.pt-bookings-table td:nth-child(5),
+.pt-bookings-table td:nth-child(7) {
+  white-space: nowrap;
+}
+.pt-bookings-table td:nth-child(8) {
+  min-width: 180px;
+}
 .pt-compensation {
   display: block;
   margin-top: 6px;
@@ -22,11 +44,24 @@
 .pt-actions {
   display: flex;
   flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.pt-qr-trigger-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 6px;
-  align-items: flex-start;
+}
+.pt-cancel-reason {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
 }
 .pt-note {
   color: var(--muted, #6b7280);
+  margin: 0;
 }
 .pt-modal-backdrop {
   position: fixed;
@@ -34,13 +69,105 @@
   z-index: 50;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(15, 23, 42, 0.5);
   padding: 16px;
 }
 .pt-modal {
   width: min(520px, 100%);
   display: grid;
+  gap: 14px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  text-align: left;
+}
+.pt-qr-modal {
+  width: min(440px, 100%);
+}
+.pt-qr-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 12px;
+}
+.pt-qr-modal-head h2 {
+  margin: 0 0 4px;
+  font-size: 19px;
+}
+.pt-qr-meta {
+  font-size: 13px;
+}
+.pt-qr-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+.pt-qr-svg-frame {
+  background: #ffffff;
+  padding: 12px;
+  border: 1px solid #dbe4ee;
+  border-radius: 14px;
+  width: fit-content;
+  max-width: 100%;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+.pt-qr-svg-frame svg {
+  display: block;
+  width: min(220px, 60vw);
+  height: auto;
+}
+.pt-qr-countdown {
+  margin: 0;
+  font-size: 14px;
+  color: #0f766e;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 999px;
+  padding: 4px 14px;
+}
+.pt-manual-code-card {
+  width: 100%;
+  background: #f0fdfa;
+  border: 1.5px dashed #0d9488;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+.pt-manual-code-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0f766e;
+}
+.pt-manual-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pt-manual-code-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #0f172a;
+  padding: 4px 10px;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+}
+.pt-copy-code-btn {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+.pt-qr-expired {
+  margin: 0;
+  font-weight: 600;
+  color: #b45309;
 }
 .pt-modal textarea {
   width: 100%;
@@ -49,6 +176,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .pt-book-fields {
@@ -57,10 +185,6 @@
   min-width: 0;
   display: grid;
   gap: 12px;
-}
-.pt-modal {
-  max-height: calc(100dvh - 32px);
-  overflow-y: auto;
 }
 
 .pt-book-dialog {
@@ -76,4 +200,40 @@
 .pt-book-form {
   display: grid;
   gap: 12px;
+}
+
+@media (max-width: 680px) {
+  .pt-filters {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .pt-filters > *,
+  .pt-filters .status-dropdown,
+  .pt-filters label {
+    width: 100%;
+  }
+  .pt-filters label {
+    display: grid;
+    gap: 4px;
+    white-space: normal;
+  }
+  .pt-filters input[type="date"] {
+    width: 100%;
+  }
+  .pt-modal-backdrop {
+    padding: 10px;
+  }
+  .pt-modal {
+    padding: 18px 16px;
+    max-height: calc(100dvh - 20px);
+  }
+  .pt-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .pt-modal-actions .button {
+    width: 100%;
+  }
 }

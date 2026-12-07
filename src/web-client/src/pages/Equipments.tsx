@@ -941,7 +941,7 @@ export function EquipmentsPage() {
           />
         ) : (
           <div className="table-scroll">
-            <table className="table equipment-table">
+            <table className="table equipment-table responsive-cards">
               <thead>
                 <tr>
                   <th>Mã thiết bị</th>
@@ -956,10 +956,13 @@ export function EquipmentsPage() {
               <tbody>
                 {items.map((eq) => (
                   <tr key={eq.id}>
-                    <td>
+                    <td data-label="Mã thiết bị">
                       <code>{eq.code}</code>
                     </td>
-                    <td style={{ whiteSpace: "normal", minWidth: "220px" }}>
+                    <td
+                      data-label="Tên thiết bị"
+                      style={{ whiteSpace: "normal", minWidth: "220px" }}
+                    >
                       <strong>{eq.name}</strong>
                       {eq.openIncident && (
                         <div
@@ -977,17 +980,16 @@ export function EquipmentsPage() {
                         </div>
                       )}
                     </td>
-                    <td>{categoryShortLabel[eq.category]}</td>
-                    <td style={{ whiteSpace: "normal" }}>{eq.zone}</td>
-                    <td>{formatDate(eq.warrantyUntil)}</td>
-                    <td>
+                    <td data-label="Nhóm máy">{categoryShortLabel[eq.category]}</td>
+                    <td data-label="Khu vực (Zone)" style={{ whiteSpace: "normal" }}>
+                      {eq.zone}
+                    </td>
+                    <td data-label="Bảo hành đến">{formatDate(eq.warrantyUntil)}</td>
+                    <td data-label="Trạng thái vận hành">
                       <EquipmentStatusBadge status={eq.status} />
                     </td>
-                    <td>
-                      <div
-                        className="member-row-actions"
-                        style={{ justifyContent: "flex-start", gap: 8 }}
-                      >
+                    <td data-label="Thao tác" className="cell-actions">
+                      <div className="member-row-actions" style={{ gap: 8 }}>
                         <Link
                           className="member-action"
                           to={`/equipments/${eq.id}`}
@@ -1793,7 +1795,7 @@ export function EquipmentDetailPage() {
           />
         ) : (
           <div className="table-scroll">
-            <table className="table">
+            <table className="table responsive-cards">
               <thead>
                 <tr>
                   <th>Thời điểm báo hỏng</th>
@@ -1807,8 +1809,10 @@ export function EquipmentDetailPage() {
               <tbody>
                 {equipment.incidents.map((inc) => (
                   <tr key={inc.id}>
-                    <td>{formatDateTime(inc.reportedAt)}</td>
-                    <td>
+                    <td data-label="Thời điểm báo hỏng">
+                      {formatDateTime(inc.reportedAt)}
+                    </td>
+                    <td data-label="Mức độ">
                       <Badge
                         tone={
                           inc.severity === "HIGH"
@@ -1821,16 +1825,20 @@ export function EquipmentDetailPage() {
                         {inc.severity}
                       </Badge>
                     </td>
-                    <td>{inc.description}</td>
-                    <td>
+                    <td data-label="Mô tả sự cố">{inc.description}</td>
+                    <td data-label="Trạng thái phiếu">
                       <Badge
                         tone={inc.status === "OPEN" ? "warning" : "success"}
                       >
                         {inc.status === "OPEN" ? "Đang mở" : "Đã nghiệm thu"}
                       </Badge>
                     </td>
-                    <td>{inc.resolutionNote || "—"}</td>
-                    <td>{formatDateTime(inc.resolvedAt)}</td>
+                    <td data-label="Biên bản nghiệm thu">
+                      {inc.resolutionNote || "—"}
+                    </td>
+                    <td data-label="Thời điểm đóng">
+                      {formatDateTime(inc.resolvedAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -1847,7 +1855,7 @@ export function EquipmentDetailPage() {
           <p>Chưa có bản ghi lịch sử.</p>
         ) : (
           <div className="table-scroll">
-            <table className="table">
+            <table className="table responsive-cards">
               <thead>
                 <tr>
                   <th>Thời gian</th>
@@ -1859,15 +1867,15 @@ export function EquipmentDetailPage() {
               <tbody>
                 {equipment.history.map((h) => (
                   <tr key={h.id}>
-                    <td>{formatDateTime(h.createdAt)}</td>
-                    <td>
+                    <td data-label="Thời gian">{formatDateTime(h.createdAt)}</td>
+                    <td data-label="Sự kiện">
                       <code>{h.action}</code>
                     </td>
-                    <td>
+                    <td data-label="Chuyển trạng thái">
                       {h.fromStatus ? `${h.fromStatus} → ` : ""}
                       <strong>{h.toStatus || "—"}</strong>
                     </td>
-                    <td>{h.note || "—"}</td>
+                    <td data-label="Ghi chú chi tiết">{h.note || "—"}</td>
                   </tr>
                 ))}
               </tbody>
