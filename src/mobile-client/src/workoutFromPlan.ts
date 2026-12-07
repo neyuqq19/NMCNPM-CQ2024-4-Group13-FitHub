@@ -1,3 +1,4 @@
+// UC13 ← UC18: chuyển một ngày trong kế hoạch tập đang áp dụng thành buổi tập.
 import type { TrainingPlanDayDto } from "@fithub/contracts";
 import { weekdays } from "./trainingPlanLabels";
 
@@ -45,9 +46,10 @@ export function planDayToWorkout(
       prescription: `${ex.sets} hiệp × ${ex.reps} · Nghỉ ${ex.restSeconds} giây${ex.notes ? ` · ${ex.notes}` : ""}`,
     });
   }
+  const weekday = weekdays[day.dayOfWeek] ?? String(day.dayOfWeek);
   return {
     nonce,
-    title: `${weekdays[day.dayOfWeek]} · ${day.focus}`.slice(0, 120),
+    title: `${weekday} · ${day.focus}`.slice(0, 120),
     exercises,
   };
 }

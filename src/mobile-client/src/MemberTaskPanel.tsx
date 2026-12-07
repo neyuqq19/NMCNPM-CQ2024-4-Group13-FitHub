@@ -2,9 +2,9 @@ import React, { useCallback, useRef } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { MobileBackHeader } from "./MobileBackHeader";
 import { IncidentPanel } from "./IncidentPanel";
+import type { TrainingPlanDayDto } from "@fithub/contracts";
 import { TrainingPlanPanel } from "./TrainingPlanPanel";
 import { C } from "./theme";
-import type { TrainingPlanDayDto } from "@fithub/contracts";
 
 export function MemberTaskPanel({
   plan,

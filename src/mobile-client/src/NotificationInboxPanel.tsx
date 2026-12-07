@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -15,6 +15,7 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from "./api";
+import { errorText, markReadLocally, revertRead, type InboxState } from "./notificationState";
 import { C } from "./theme";
 import type { MobileSession, ScreenId } from "./types";
 
@@ -51,8 +52,10 @@ export function NotificationInboxPanel({
   onBack: () => void;
   onNavigate: (screen: ScreenId) => void;
 }) {
-  const [items, setItems] = useState<NotificationDto[]>([]);
-  const [unread, setUnread] = useState(0);
+  const [inbox, setInbox] = useState<InboxState<NotificationDto>>({ items: [], unread: 0 });
+  const { items, unread } = inbox;
+  // Thông báo vừa đánh dấu đọc thất bại: chạm lần nữa vẫn mở được màn đích (không kẹt hội viên).
+  const failedOpen = useRef<string | null>(null);
   const [filter, setFilter] = useState<FilterKey>("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -65,10 +68,9 @@ export function NotificationInboxPanel({
         type: filter === "ALL" ? undefined : filter,
         pageSize: 50,
       });
-      setItems(r.items);
-      setUnread(r.unreadCount);
+      setInbox({ items: r.items, unread: r.unreadCount });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không tải được thông báo.");
+      setError(errorText(e, "Không tải được thông báo."));
     } finally {
       setLoading(false);
     }
@@ -78,26 +80,37 @@ export function NotificationInboxPanel({
   }, [load]);
 
   async function open(n: NotificationDto) {
-    // Move on even if marking it read fails; the member should never be stuck here.
-    if (!n.isRead) {
-      try {
-        const r = await markNotificationRead(baseUrl, session, n.id);
-        setItems((list) => list.map((x) => (x.id === n.id ? r.notification : x)));
-        setUnread(r.unreadCount);
-      } catch {
-        /* keep going */
-      }
+    const target = TARGET[n.targetScreen] ?? "01_HOME";
+    if (n.isRead || failedOpen.current === n.id) {
+      failedOpen.current = null;
+      onNavigate(target);
+      return;
     }
-    onNavigate(TARGET[n.targetScreen] ?? "01_HOME");
+    // Đánh dấu đã đọc ngay trên máy; nếu API lỗi thì hoàn tác, báo lỗi và ở lại hộp thư.
+    setError("");
+    setInbox((v) => markReadLocally(v, n.id) ?? v);
+    try {
+      const r = await markNotificationRead(baseUrl, session, n.id);
+      setInbox((v) => ({
+        items: v.items.map((x) => (x.id === n.id ? r.notification : x)),
+        unread: r.unreadCount,
+      }));
+      onNavigate(target);
+    } catch (e) {
+      setInbox((v) => revertRead(v, n.id));
+      failedOpen.current = n.id;
+      setError(
+        `${errorText(e, "Không đánh dấu đã đọc được.")} Chạm lại thông báo để mở mà không đánh dấu.`,
+      );
+    }
   }
 
   async function readAll() {
     try {
       const r = await markAllNotificationsRead(baseUrl, session);
-      setItems((list) => list.map((x) => ({ ...x, isRead: true })));
-      setUnread(r.unreadCount);
+      setInbox((v) => ({ items: v.items.map((x) => ({ ...x, isRead: true })), unread: r.unreadCount }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Không thể đánh dấu đã đọc.");
+      setError(errorText(e, "Không thể đánh dấu đã đọc."));
     }
   }
 

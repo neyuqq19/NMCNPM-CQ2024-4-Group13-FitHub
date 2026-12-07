@@ -213,6 +213,25 @@ export class NotificationsService {
     return { rescheduled: await this.applyExpiry(m.member.userId, membershipId, newEndsBefore, now) };
   }
 
+  /**
+   * Safety net for BR02: every ACTIVE / SCHEDULED / FROZEN membership gets its 7d/3d reminders,
+   * even when the code that activated it (sale, VNPay, reconcile, renewal) did not call
+   * scheduleMembershipExpiryReminders. Only missing reminders are created; existing ones
+   * (pending, sent, skipped) are left to the dispatcher, which already follows end-date changes.
+   */
+  async syncMembershipExpiryReminders(now = new Date()) {
+    const memberships = await this.prisma.membership.findMany({
+      where: { status: { in: ["ACTIVE", "SCHEDULED", "FROZEN"] }, endsBefore: { gt: now } },
+      select: { id: true, endsBefore: true, member: { select: { userId: true } } },
+    });
+    let scheduled = 0;
+    for (const m of memberships)
+      for (const r of expiryReminderTimes(m.endsBefore, now))
+        if (await this.upsertReminder(m.member.userId, "MEMBERSHIP", m.id, r.type, r.scheduledAt, true))
+          scheduled++;
+    return { memberships: memberships.length, scheduled };
+  }
+
   /** Cancel what has not been sent yet, e.g. when an appointment is cancelled. */
   async cancelRemindersBySource(sourceType: "APPOINTMENT" | "MEMBERSHIP", sourceId: string) {
     const { count } = await this.prisma.reminder.updateMany({
@@ -229,13 +248,17 @@ export class NotificationsService {
     return n;
   }
 
-  /** Creates the reminder, or moves a not-yet-sent one. A sent reminder is never re-armed. */
+  /**
+   * Creates the reminder, or moves a not-yet-sent one. A sent reminder is never re-armed.
+   * With `createOnly`, an existing reminder (whatever its status) is left untouched.
+   */
   private async upsertReminder(
     recipientId: string,
     sourceType: "APPOINTMENT" | "MEMBERSHIP",
     sourceId: string,
     reminderType: Reminder["reminderType"],
     scheduledAt: Date,
+    createOnly = false,
   ) {
     const key = { sourceType, sourceId, reminderType, recipientId };
     const existing = await this.prisma.reminder.findUnique({
@@ -245,7 +268,7 @@ export class NotificationsService {
       await this.prisma.reminder.create({ data: { ...key, scheduledAt } });
       return true;
     }
-    if (existing.status === "SENT") return false;
+    if (createOnly || existing.status === "SENT") return false;
     await this.prisma.reminder.update({
       where: { id: existing.id },
       data: { scheduledAt, status: "PENDING" },
