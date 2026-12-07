@@ -306,11 +306,16 @@ export interface ConfirmPaymentRequest {
   /** Tham chiếu chuyển khoản tại quầy (tối đa 100 ký tự). */
   reference?: string;
 }
+export type VNPayReturnTarget = "WEB" | "MOBILE";
+export interface CreateVNPayUrlRequest {
+  returnTarget?: VNPayReturnTarget;
+}
 export interface CreateVNPayUrlResponse {
   simulationAllowed?: boolean;
   paymentId: string;
   paymentCode: string;
   paymentUrl: string;
+  returnUrl?: string;
   txnRef: string;
   amount: number;
   expiresAt: string;
@@ -623,6 +628,9 @@ export interface EquipmentOverviewDto {
 }
 
 export interface EquipmentPageDto {
+  page?: number;
+  pageSize?: number;
+  total?: number;
   items: EquipmentDto[];
   overview: EquipmentOverviewDto;
   zones: string[];
@@ -839,6 +847,8 @@ export interface CancelAppointmentRequest {
 export interface AppointmentPageDto {
   items: AppointmentDto[];
   total: number;
+  page?: number;
+  pageSize?: number;
   // Chi co trong GET /api/appointments/my: so buoi PT khai dung con lai.
   ptAvailable?: number;
 }
@@ -1006,15 +1016,20 @@ export type ActivityLevel =
   | "ACTIVE"
   | "VERY_ACTIVE";
 
+export type MemberGender = "MALE" | "FEMALE" | "OTHER";
+
 export interface BodyMetricsDto {
   heightCm: number | null;
   weightKg: number | null;
   activityLevel: ActivityLevel | null;
   measuredAt: string | null;
+  dateOfBirth?: string | null;
+  gender?: MemberGender | null;
   bmi: number | null;
   bmiCategory: string | null;
   bmr: number | null;
   tdee: number | null;
+  bmrUnavailableReason?: string | null;
   missingInputs: string[];
 }
 
@@ -1023,6 +1038,8 @@ export interface UpdateBodyMetricsRequest {
   heightCm: number;
   weightKg: number;
   activityLevel: ActivityLevel;
+  dateOfBirth?: string;
+  gender?: MemberGender;
 }
 
 export interface ProgressSummaryResponseDto {
@@ -1136,6 +1153,28 @@ export interface AiChatResponse {
   safetyNotice: string | null;
   referencedExerciseIds: string[];
   generatedAt: string;
+}
+
+export type AiMessageRole = "USER" | "ASSISTANT";
+
+export interface AiMessageDto {
+  id: string;
+  role: AiMessageRole;
+  content: string;
+  safetyNotice: string | null;
+  referencedExerciseIds: string[];
+  createdAt: string;
+}
+
+export interface AiConversationDto {
+  conversationId: string;
+  expiresAt: string;
+  createdAt: string;
+  messages: AiMessageDto[];
+}
+
+export interface MyAiConversationsResponse {
+  conversation: AiConversationDto | null;
 }
 
 export type SwapReason =

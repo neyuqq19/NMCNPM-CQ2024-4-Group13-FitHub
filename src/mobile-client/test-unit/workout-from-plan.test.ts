@@ -27,8 +27,20 @@ test("ngày trong kế hoạch → buổi tập: tiêu đề, bài không trùng
     nonce: 1,
     title: "Thứ 2 · Ngực + tay sau",
     exercises: [
-      { exerciseId: "e1", name: "Bench Press", sets: 4, reps: "8" },
-      { exerciseId: "e2", name: "Plank", sets: 3, reps: "" },
+      {
+        exerciseId: "e1",
+        name: "Bench Press",
+        sets: 4,
+        reps: "8",
+        prescription: "4 hiệp × 8-12 · Nghỉ 90 giây",
+      },
+      {
+        exerciseId: "e2",
+        name: "Plank",
+        sets: 3,
+        reps: "",
+        prescription: "3 hiệp × 30s · Nghỉ 45 giây",
+      },
     ],
   });
 });

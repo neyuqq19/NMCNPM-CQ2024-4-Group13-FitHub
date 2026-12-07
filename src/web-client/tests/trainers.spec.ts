@@ -180,8 +180,32 @@ test("UC06: trainer edits and validates their profile, admin browses the persist
       .getByRole("button", { name: /Xóa/ })
       .click();
     await expect(page.getByText("Đã xóa chứng chỉ.")).toBeVisible();
+    await stale.getByLabel("Giới thiệu bản thân").fill("Bản nháp cần giữ");
+    await stale.getByLabel("Số năm kinh nghiệm").fill("7");
+    await stale
+      .getByLabel("Tên chứng chỉ", { exact: true })
+      .fill("Chứng chỉ đang nhập");
+    await stale.getByLabel("Tổ chức cấp").fill("Tổ chức bản nháp");
     await stale.getByRole("button", { name: "Lưu hồ sơ" }).click();
-    await stale.getByRole("button", { name: "Tải lại hồ sơ" }).click();
+    await expect(stale.getByLabel("Giới thiệu bản thân")).toBeEnabled();
+    await stale
+      .getByRole("button", { name: "Đối chiếu hồ sơ mới nhất (giữ bản nháp)" })
+      .click();
+    await stale
+      .getByRole("button", {
+        name: "Giữ bản nháp, dùng phiên bản mới để thử lưu lại",
+      })
+      .click();
+    await expect(stale.getByLabel("Giới thiệu bản thân")).toHaveValue(
+      "Bản nháp cần giữ",
+    );
+    await expect(stale.getByLabel("Số năm kinh nghiệm")).toHaveValue("7");
+    await expect(
+      stale.getByLabel("Tên chứng chỉ", { exact: true }),
+    ).toHaveValue("Chứng chỉ đang nhập");
+    await expect(stale.getByLabel("Tổ chức cấp")).toHaveValue(
+      "Tổ chức bản nháp",
+    );
     await expect(
       stale.getByRole("button", { name: "Lưu hồ sơ" }),
     ).toBeEnabled();

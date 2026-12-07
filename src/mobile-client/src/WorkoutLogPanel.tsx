@@ -63,6 +63,7 @@ type ExerciseDraft = {
   name: string;
   isCompleted: boolean;
   sets: SetDraft[];
+  prescription?: string;
 };
 type Tab = "log" | "history" | "records";
 
@@ -222,18 +223,20 @@ export function WorkoutLogPanel({
   session,
   onBack,
   onNotifications,
+  startFromPlan,
+  onPlanConsumed,
   onOpenProgress,
   onOpenAssistant,
-  startFromPlan,
 }: {
   baseUrl: string;
   session: MobileSession;
   onBack: () => void;
   onNotifications?: () => void;
+  /** UC18 → UC13: bài của một ngày trong kế hoạch (đổi `nonce` để nạp lại). */
+  startFromPlan?: PlanStart | null;
+  onPlanConsumed?: () => void;
   onOpenProgress?: () => void;
   onOpenAssistant?: () => void;
-  /** UC18 → UC13: bài của một ngày trong kế hoạch, mở thành buổi Đang tập (đổi `nonce` để nạp lại). */
-  startFromPlan?: PlanStart | null;
 }) {
   const [tab, setTab] = useState<Tab>("log");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -279,6 +282,28 @@ export function WorkoutLogPanel({
   const [expanded, setExpanded] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [pendingPlan, setPendingPlan] = useState<PlanStart | null>(null);
+  const saveLock = useRef(false);
+  function importPlan(plan: PlanStart) {
+    resetForm();
+    setTitle(plan.title);
+    setExercises(plan.exercises.map((ex) => ({
+      key: uid(), name: ex.name, exerciseId: ex.exerciseId, prescription: ex.prescription, isCompleted: false,
+      sets: Array.from({ length: ex.sets }, () => ({ ...newSet(), reps: ex.reps })),
+    })));
+    setCustomName("");
+    setSaved(null);
+    setTab("log");
+    setPendingPlan(null);
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }
+  useEffect(() => {
+    if (!startFromPlan) return;
+    if (title || exercises.length || notes || duration || customName || editingId || performedOn !== todayVN() || saveLock.current) {
+      setPendingPlan(startFromPlan);
+    } else importPlan(startFromPlan);
+    onPlanConsumed?.();
+  }, [startFromPlan?.nonce]);
 
   async function loadLists(page = 1) {
     setLoadingList(true);
@@ -349,7 +374,7 @@ export function WorkoutLogPanel({
         return;
       }
       setExercises((list) => list.map((item) => item.key === pickerReplacementKey
-        ? { ...item, exerciseId: ex.id, workoutExerciseId: null, name: ex.name, isCompleted: sessionStatus === "COMPLETED" }
+        ? { ...item, exerciseId: ex.id, workoutExerciseId: null, name: ex.name, prescription: undefined, isCompleted: sessionStatus === "COMPLETED" }
         : item));
       setPickerReplacementKey(null);
       setFormError("");
@@ -525,6 +550,7 @@ export function WorkoutLogPanel({
   }
 
   async function submit() {
+    if (saveLock.current || pendingPlan) return;
     setFormError("");
     const inProgress = sessionStatus === "IN_PROGRESS";
     const payloadExercises = exercises
@@ -563,6 +589,7 @@ export function WorkoutLogPanel({
         performedAt = at.performedAt;
       }
     }
+    saveLock.current = true;
     setSaving(true);
     try {
       const result = await saveWorkout(
@@ -586,6 +613,7 @@ export function WorkoutLogPanel({
     } catch (e) {
       setFormError(errorText(e));
     } finally {
+      saveLock.current = false;
       setSaving(false);
     }
   }
@@ -622,24 +650,6 @@ export function WorkoutLogPanel({
     setTab("log");
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
-  useEffect(() => {
-    if (!startFromPlan) return;
-    resetForm();
-    setSessionStatus("IN_PROGRESS");
-    setTitle(startFromPlan.title);
-    setExercises(
-      startFromPlan.exercises.map((ex) => ({
-        key: uid(),
-        exerciseId: ex.exerciseId,
-        name: ex.name,
-        isCompleted: false,
-        sets: Array.from({ length: ex.sets }, () => ({ ...newSet(), reps: ex.reps })),
-      })),
-    );
-    setSaved(null);
-    setTab("log");
-    scroll.current?.scrollTo({ y: 0, animated: false });
-  }, [startFromPlan?.nonce]);
 
   async function remove(id: string) {
     if (confirmDelete !== id) return setConfirmDelete(id);
@@ -669,6 +679,17 @@ export function WorkoutLogPanel({
         <View style={s.header}>
           <Text style={s.h1}>Nhật ký tập luyện</Text>
         </View>
+        {pendingPlan && (
+          <View style={s.exercise} accessibilityLiveRegion="polite">
+            <Text style={s.error}>Bạn đang có bản nháp buổi tập. Thay bằng {pendingPlan.title}?</Text>
+            <Pressable accessibilityRole="button" disabled={saving} onPress={() => importPlan(pendingPlan)}>
+              <Text style={s.link}>Thay bản nháp bằng ngày đã chọn</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => setPendingPlan(null)}>
+              <Text style={s.link}>Giữ bản nháp hiện tại</Text>
+            </Pressable>
+          </View>
+        )}
         {onOpenProgress && (
           <Pressable
             accessibilityRole="button"
@@ -891,6 +912,7 @@ export function WorkoutLogPanel({
                     <Feather name="x" size={20} color={C.mutedOnDark} />
                   </Pressable>
                 </View>
+                {ex.prescription && <Text style={s.hint}>Kế hoạch: {ex.prescription}. Nhập kết quả thực tế; số giây không phải số lần.</Text>}
                 {sessionStatus === "IN_PROGRESS" && (
                   <Pressable
                     accessibilityRole="checkbox"
@@ -1014,7 +1036,7 @@ export function WorkoutLogPanel({
             <Pressable
               accessibilityRole="button"
               style={[s.primary, saving && { opacity: 0.6 }]}
-              disabled={saving}
+              disabled={saving || !!pendingPlan}
               onPress={() => void submit()}
             >
               {saving ? (

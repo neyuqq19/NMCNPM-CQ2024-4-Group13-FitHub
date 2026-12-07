@@ -11,6 +11,8 @@ import { AllExceptionsFilter } from "../src/common/filters/http-exception.filter
 import { hashPassword } from "../src/modules/auth/password";
 import { CheckInsService } from "../src/modules/check-ins/check-ins.service";
 import { MembershipsService } from "../src/modules/memberships/memberships.service";
+import { NotificationsService } from "../src/modules/notifications/notifications.service";
+import { expiryReminderAt } from "../src/modules/notifications/notifications.rules";
 
 for (const value of [process.env.DATABASE_URL, process.env.DIRECT_URL]) {
   const u = new URL(value || "postgresql://invalid/invalid");
@@ -389,6 +391,27 @@ test("UC05-03: concurrent freeze requests allow only one active freeze and shift
     winner.shiftedScheduledMembership.endsBefore,
     plusDays(scheduledM.endsBefore, 10),
   );
+  for (const membership of [winner.membership, winner.shiftedScheduledMembership]) {
+    const reminders = await db.reminder.findMany({ where: { sourceId: membership.id, status: "PENDING" } });
+    assert.equal(reminders.length, 2);
+    for (const reminder of reminders)
+      assert.equal(+reminder.scheduledAt, +expiryReminderAt(reminder.reminderType, new Date(membership.endsBefore)));
+  }
+});
+
+test("SCRUM-120: reminder failure cannot roll back committed freeze", async () => {
+  setClock(baseDay);
+  const member = await createMemberFixture();
+  const active = await registerAndConfirm(member.id, pack6M.id, pack6M.price, baseDay);
+  const notifications = app.get(NotificationsService);
+  const original = notifications.pauseRemindersOnFreeze;
+  notifications.pauseRemindersOnFreeze = async () => { throw new Error("Provider unavailable"); };
+  try {
+    const result = await api.post(`/api/memberships/${active.id}/freeze`).set(auth()).send({ days: 7, startsOn: baseDay, reason: "Test reminder failure" });
+    assert.equal(result.status, 200, JSON.stringify(result.body));
+    assert.equal((await db.membership.findUniqueOrThrow({ where: { id: active.id } })).status, "FROZEN");
+    assert.equal(await db.freezePeriod.count({ where: { membershipId: active.id, status: "ACTIVE" } }), 1);
+  } finally { notifications.pauseRemindersOnFreeze = original; }
 });
 
 test("UC05-04: future freeze does not block today's check-in, activates on startsOn, and auto-ends on endsBefore", async () => {
@@ -498,6 +521,12 @@ test("UC05-05: early unfreeze recalculates actual days used, refunds unused days
   assert.equal(unfreeze.status, 200);
   assert.equal(unfreeze.body.membership.status, "ACTIVE");
   assert.equal(unfreeze.body.membership.frozenDaysUsed, 12);
+  for (const membership of [unfreeze.body.membership, unfreeze.body.shiftedScheduledMembership]) {
+    const reminders = await db.reminder.findMany({ where: { sourceId: membership.id, status: "PENDING" } });
+    assert.equal(reminders.length, 2);
+    for (const reminder of reminders)
+      assert.equal(+reminder.scheduledAt, +expiryReminderAt(reminder.reminderType, new Date(membership.endsBefore)));
+  }
   assert.equal(
     unfreeze.body.membership.endsBefore,
     plusDays(activeM.endsBefore, 12),

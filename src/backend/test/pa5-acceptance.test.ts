@@ -11,6 +11,7 @@ import { hashPassword } from "../src/modules/auth/password";
 import { PrismaService } from "../src/database/prisma.service";
 import { IncidentNoticesService } from "../src/modules/pa5/incident-notices.service";
 import { SimulatedPushAdapter } from "../src/modules/notifications/push.adapter";
+import { FcmPushAdapter } from "../src/modules/notifications/fcm-push.adapter";
 
 for (const value of [process.env.DATABASE_URL, process.env.DIRECT_URL]) {
   const u = new URL(value || "postgresql://invalid/invalid");
@@ -433,4 +434,76 @@ test("Acceptance worker: each event gets a fresh 60s lease after a slow previous
   } finally {
     t.mock.timers.reset();
   }
+});
+
+test("SCRUM-120 acceptance HTTP: server capabilities, commissions isolation and strict queries", async () => {
+  assert.deepEqual((await call("/api/auth/me", admin)).body.capabilities, ["REPORTS_VIEW"]);
+  assert.deepEqual((await call("/api/auth/me", trainer)).body.capabilities, []);
+  for (const path of ["/api/commissions", "/api/commissions/my"])
+    assert.equal((await call(path)).status, 401);
+  assert.equal((await call("/api/commissions", trainer)).status, 403);
+  assert.equal((await call("/api/commissions/my", admin)).status, 403);
+  const mine = await call("/api/commissions/my", trainer);
+  assert.equal(mine.status, 200);
+  assert.ok(mine.body.total > 0);
+  assert.ok(mine.body.items.every((item: { trainerId: string }) => item.trainerId === trainer.profileId));
+  const filtered = await call(`/api/commissions?trainerId=${trainer.profileId}`, admin);
+  assert.equal(filtered.body.totalVnd, mine.body.totalVnd);
+  assert.equal(filtered.body.total, mine.body.total);
+  for (const q of ["month=2101-01", "from=2026-12-06", "from=2026-12-07&to=2026-12-06", "from=2025-01-01&to=2026-12-01", "pageSize=51"])
+    assert.equal((await call(`/api/commissions/my?${q}`, trainer)).status, 400, q);
+});
+
+test("SCRUM-120 acceptance HTTP: reject versus resolve has one winner and complete audit", async () => {
+  const eq = await equipment();
+  const created = await call(`/api/equipments/${eq.id}/incidents`, admin, { description: "Acceptance race", severity: "MEDIUM" });
+  assert.equal(created.status, 201);
+  const id = created.body.incidents.find((item: { status: string }) => item.status === "OPEN").id;
+  const payload = { requestId: randomUUID(), reason: "Report was inaccurate" };
+  assert.equal((await call(`/api/incidents/${id}/reject`, undefined, payload)).status, 401);
+  assert.equal((await call(`/api/incidents/${id}/reject`, trainer, payload)).status, 403);
+  const [rejected, resolved] = await Promise.all([
+    call(`/api/incidents/${id}/reject`, admin, payload),
+    call(`/api/equipments/${eq.id}/resolve-maintenance`, admin, { resolutionNote: "Checked equipment", nextStatus: "OPERATIONAL" }),
+  ]);
+  assert.deepEqual([rejected.status, resolved.status].sort(), [200, 409]);
+  const incident = await db.equipmentIncident.findUniqueOrThrow({ where: { id } });
+  assert.equal(incident.status, rejected.status === 200 ? "REJECTED" : "RESOLVED");
+  assert.equal((await db.equipment.findUniqueOrThrow({ where: { id: eq.id } })).status, "OPERATIONAL");
+  const rows = await db.equipmentHistory.findMany({ where: { equipmentId: eq.id, action: { in: ["INCIDENT_REJECTED", "MAINTENANCE_RESOLVED"] } } });
+  assert.equal(rows.length, 1);
+  const listed = await call(`/api/incidents?equipmentId=${eq.id}`, admin);
+  assert.equal(listed.body.items[0].equipmentCode, eq.code);
+  assert.equal(listed.body.items[0].equipmentName, eq.name);
+});
+
+test("SCRUM-120 acceptance worker: failed device must not starve other Admin devices", async () => {
+  const attempts: string[] = [];
+  const event = { id: randomUUID(), incidentId: randomUUID(), attempts: 0 };
+  let state = "PENDING";
+  const updates: unknown[] = [];
+  // Scope this regression to one event and deterministic device ordering. No real provider is called.
+  const fixture = {
+    incidentNotice: {
+      findMany: async () => [event],
+      updateMany: async (args: { data: { status: string } }) => {
+        updates.push(args.data);
+        if (args.data.status === "FAILED" && state === "PENDING") return { count: 0 };
+        state = args.data.status;
+        return { count: 1 };
+      },
+    },
+    pushDevice: { findMany: async () => [{ pushToken: "bad-device" }, { pushToken: "good-device" }] },
+  } as unknown as PrismaService;
+  const adapter = new FcmPushAdapter("unused", async message => {
+    attempts.push(message.token);
+    if (message.token === "bad-device") throw new Error("private provider response");
+  });
+  const worker = new IncidentNoticesService(fixture, adapter);
+  const result = await worker.dispatch();
+  assert.deepEqual(attempts, ["bad-device", "good-device"]);
+  assert.equal(state, "FAILED"); // partial failure remains retryable, never incorrectly marked SENT
+  assert.equal(result.pushMode, "FCM");
+  assert.equal(result.processed, 1);
+  assert.ok(!JSON.stringify(updates).includes("private provider response"));
 });

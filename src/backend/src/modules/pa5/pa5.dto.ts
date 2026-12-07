@@ -13,6 +13,10 @@ export class ConfirmCompletionDto {
   @IsUUID() requestId!: string;
   @IsString() @MinLength(1) @MaxLength(1024) qrPayload!: string;
 }
+export class RejectIncidentDto {
+  @IsUUID() requestId!: string;
+  @IsString() @MinLength(1) @MaxLength(1000) reason!: string;
+}
 export enum IncidentKind {
   DAMAGE = "DAMAGE",
   ELECTRICAL = "ELECTRICAL",

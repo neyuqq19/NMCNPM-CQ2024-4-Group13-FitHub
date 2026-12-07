@@ -30,15 +30,17 @@ test("member reviews PT session, replays a lost confirmation, and receives one r
       where: { id: membership.id },
       data: { ptSessionsSnapshot: 2, ptSessionsRemaining: 1 },
     });
-    const endTime = new Date(Date.now() - 60_000);
-    const startTime = new Date(+endTime - 3600_000);
+    // Use a completed daytime slot even when this test runs overnight in Vietnam.
+    const workDate = new Date(Date.now() + 7 * 3600_000 - 86400_000).toISOString().slice(0, 10);
+    const startTime = new Date(`${workDate}T10:00:00+07:00`);
+    const endTime = new Date(`${workDate}T11:00:00+07:00`);
     const slot = await db.workingSlot.create({
       data: {
         trainerId: profile.id,
         memberId: member.memberId,
         startTime,
         endTime,
-        workDate: new Date(startTime.toISOString().slice(0, 10)),
+        workDate: new Date(workDate),
         status: "BOOKED",
       },
     });

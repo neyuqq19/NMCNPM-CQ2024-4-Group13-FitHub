@@ -23,7 +23,7 @@ import {
   text,
   uuid,
 } from "./pa5.common";
-import { CreateReporterIncidentDto, SupplementIncidentDto } from "./pa5.dto";
+import { CreateReporterIncidentDto, RejectIncidentDto, SupplementIncidentDto } from "./pa5.dto";
 
 const MAX_IMAGE = 5 * 1024 * 1024;
 const imageSelect = {
@@ -33,6 +33,7 @@ const imageSelect = {
   expiresAt: true,
 } as const;
 const details = {
+  equipment: { select: { code: true, name: true } },
   images: { select: imageSelect, orderBy: { id: "asc" as const } },
   supplements: {
     orderBy: [{ createdAt: "asc" as const }, { id: "asc" as const }],
@@ -61,6 +62,8 @@ function toDto(row: IncidentRow): ReportedIncidentDto {
   return {
     id: row.id,
     equipmentId: row.equipmentId,
+    equipmentCode: row.equipment.code,
+    equipmentName: row.equipment.name,
     incidentType: row.incidentType,
     description: row.description,
     severity: row.severity,
@@ -421,6 +424,30 @@ export class IncidentsService {
         },
       ),
     );
+  }
+  async reject(user: CurrentUser, rawId: string, body: RejectIncidentDto): Promise<ReportedIncidentDto> {
+    requireRole(user, ["ADMIN"]);
+    const id = uuid(rawId), requestId = uuid(body.requestId), reason = text(body.reason, 1000);
+    return this.db.$transaction(tx => mutation(tx, user, "INCIDENT_REJECT", requestId, { id, reason }, async () => {
+      const ref = await tx.equipmentIncident.findUnique({ where: { id }, select: { equipmentId: true } });
+      if (!ref) throw missing("INCIDENT_NOT_FOUND");
+      // Same lock order as report/resolve: Equipment first, then Incident.
+      await tx.$queryRaw`SELECT id FROM "Equipment" WHERE id = ${ref.equipmentId}::uuid FOR UPDATE`;
+      const equipment = await tx.equipment.findUniqueOrThrow({ where: { id: ref.equipmentId } });
+      const incident = await tx.equipmentIncident.findUniqueOrThrow({ where: { id } });
+      if (incident.status !== "OPEN") throw conflict("INCIDENT_CLOSED", "Incident has already been processed.");
+      await tx.equipmentIncident.update({ where: { id }, data: {
+        status: "REJECTED", resolutionNote: reason, resolvedById: user.id, resolvedAt: this.now(),
+      } });
+      const remaining = await tx.equipmentIncident.count({ where: { equipmentId: equipment.id, status: "OPEN" } });
+      const nextStatus = equipment.status === "OUT_OF_ORDER" && remaining === 0 ? "OPERATIONAL" : equipment.status;
+      if (nextStatus !== equipment.status) await tx.equipment.update({ where: { id: equipment.id }, data: { status: nextStatus } });
+      await tx.equipmentHistory.create({ data: { equipmentId: equipment.id, actorId: user.id,
+        action: "INCIDENT_REJECTED", fromStatus: equipment.status, toStatus: nextStatus, note: reason } });
+      await tx.auditLog.create({ data: { actorId: user.id, action: "INCIDENT_REJECT", entityType: "EquipmentIncident",
+        entityId: id, changedFields: ["status", "resolutionNote", "resolvedById", "resolvedAt"], reason } });
+      return toDto(await tx.equipmentIncident.findUniqueOrThrow({ where: { id }, include: details }));
+    }));
   }
   async detail(user: CurrentUser, rawId: string): Promise<ReportedIncidentDto> {
     const id = uuid(rawId);

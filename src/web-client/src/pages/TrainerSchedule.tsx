@@ -128,7 +128,7 @@ export function AvailableSlots({ trainerId }: { trainerId: string }) {
   );
 }
 
-function ScheduleDialog({
+export function ScheduleDialog({
   title,
   busy,
   close,
@@ -173,11 +173,13 @@ function ScheduleDialog({
 }
 
 function RegisterAvailability({
+  trainerId,
   initialDay,
   now,
   close,
   onSave,
 }: {
+  trainerId: string;
   initialDay: string;
   now: number;
   close: () => void;
@@ -214,7 +216,7 @@ function RegisterAvailability({
     setError("");
     try {
       const result = await fetchFromApi<RegisterAvailabilityResponse>(
-        "/api/trainers/me/availability",
+        `/api/trainers/${encodeURIComponent(trainerId)}/availability`,
         {
           method: "POST",
           body: JSON.stringify({ date: day, startTime: start, endTime: end }),
@@ -292,12 +294,14 @@ const actions = { busy: "Báo bận", reopen: "Mở lại ca", delete: "Xóa ca"
 type Action = keyof typeof actions;
 
 function SlotDetail({
+  trainerId,
   slot,
   now,
   owner,
   close,
   saved,
 }: {
+  trainerId: string;
   slot: WorkingSlotDto;
   now: number;
   owner: boolean;
@@ -321,7 +325,7 @@ function SlotDetail({
     }
     setBusy(true);
     setError("");
-    const path = `/api/trainers/me/slots/${encodeURIComponent(slot.id)}`;
+    const path = `/api/trainers/${encodeURIComponent(trainerId)}/slots/${encodeURIComponent(slot.id)}`;
     try {
       if (action === "delete") await fetchFromApi(path, { method: "DELETE" });
       else
@@ -444,6 +448,11 @@ function WeekSchedule({
       });
     }
   }, [selected]);
+  const profile = useResource(trainerId, () =>
+    fetchFromApi<{ workStatus: string }>(
+      `/api/trainers/${encodeURIComponent(trainerId)}`,
+    ),
+  );
   const resource = useResource(trainerId + start, () =>
     fetchFromApi<WorkingSlotDto[]>(
       `/api/trainers/${encodeURIComponent(trainerId)}/slots?from=${start}&to=${end}`,
@@ -468,6 +477,18 @@ function WeekSchedule({
   }
   return (
     <section className="panel schedule-panel" aria-label="Lịch tuần">
+      {profile.data?.workStatus === "ON_LEAVE" && (
+        <Notice>
+          PT đang nghỉ phép. Các ca OPEN hiện có tạm khóa đặt mới; lịch hẹn đã
+          đặt vẫn giữ nguyên.
+        </Notice>
+      )}
+      {profile.error && (
+        <Notice error>
+          {profile.error}{" "}
+          <button onClick={profile.reload}>Tải lại trạng thái PT</button>
+        </Notice>
+      )}
       <div className="schedule-head">
         <h2>
           Lịch tuần{" "}
@@ -602,6 +623,7 @@ function WeekSchedule({
       )}
       {register && (
         <RegisterAvailability
+          trainerId={trainerId}
           initialDay={selected}
           now={now}
           close={() => setRegister(false)}
@@ -615,6 +637,7 @@ function WeekSchedule({
       )}
       {detail && (
         <SlotDetail
+          trainerId={trainerId}
           slot={detail}
           now={now}
           owner={owner}
@@ -672,7 +695,7 @@ function AdminSchedule() {
           </select>
         </label>
       </section>
-      <WeekSchedule key={selected} trainerId={selected} owner={false} />
+      <WeekSchedule key={selected} trainerId={selected} owner={true} />
     </>
   );
 }

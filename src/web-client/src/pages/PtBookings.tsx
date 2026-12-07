@@ -13,6 +13,8 @@ import { useResource } from "../hooks/useResource";
 import { fetchFromApi } from "../services/api.service";
 import { BrowserQRCodeSvgWriter } from "@zxing/browser";
 import "./PtBookings.css";
+import { AdminPtBooking } from "./AdminPtBooking";
+import { PtCommissions } from "./PtCommissions";
 
 const PT_COMPENSATION_HOURS = 6;
 const statusLabel: Record<AppointmentStatus, string> = {
@@ -57,7 +59,20 @@ function errorMessage(e: unknown) {
   return e instanceof Error ? e.message : "Không thực hiện được thao tác.";
 }
 
-function TrainerCompletionQr({ appointment }: { appointment: AppointmentDto }) {
+function TrainerCompletionQr({
+  appointment,
+  wallNow,
+}: {
+  appointment: AppointmentDto;
+  wallNow: number;
+}) {
+  const longEnough =
+    Date.parse(appointment.endTime) - Date.parse(appointment.startTime) >=
+    3600000;
+  const eligible =
+    longEnough &&
+    appointment.ptSessionState === "HELD" &&
+    Date.parse(appointment.endTime) <= wallNow;
   const [challenge, setChallenge] = useState<{
     payload: string;
     deadline: number;
@@ -76,7 +91,7 @@ function TrainerCompletionQr({ appointment }: { appointment: AppointmentDto }) {
     [payload],
   );
   async function issue() {
-    if (inFlight.current) return;
+    if (inFlight.current || !eligible) return;
     inFlight.current = true;
     setBusy(true);
     setError("");
@@ -101,6 +116,15 @@ function TrainerCompletionQr({ appointment }: { appointment: AppointmentDto }) {
   }
   return (
     <div>
+      <p className="pt-note">
+        {!longEnough
+          ? "Không thể phát QR: ca tập phải đủ ít nhất 60 phút."
+          : appointment.ptSessionState !== "HELD"
+            ? "Không thể phát QR: buổi PT không còn được giữ."
+            : !eligible
+              ? `Có thể phát QR từ ${dateTime.format(new Date(appointment.endTime))} ngày ${day(appointment.workDate)}, khi ca tập kết thúc (ít nhất 60 phút).`
+              : "Đủ điều kiện phát QR: ca tập đã kết thúc và đủ ít nhất 60 phút."}
+      </p>
       {payload && challenge ? (
         <>
           <div
@@ -118,7 +142,11 @@ function TrainerCompletionQr({ appointment }: { appointment: AppointmentDto }) {
       ) : (
         <>
           {challenge && <p role="status">Mã QR đã hết hạn.</p>}
-          <button className="button outline" disabled={busy} onClick={issue}>
+          <button
+            className="button outline"
+            disabled={busy || !eligible}
+            onClick={issue}
+          >
             {busy ? "Đang tạo mã…" : "Tạo QR xác nhận"}
           </button>
         </>
@@ -129,10 +157,13 @@ function TrainerCompletionQr({ appointment }: { appointment: AppointmentDto }) {
 }
 
 export function PtBookingsPage({ role }: { role: Role }) {
+  const [commissions, setCommissions] = useState(false);
+  const [booking, setBooking] = useState(false);
+  const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const query = new URLSearchParams();
+  const query = new URLSearchParams({ page: String(page), pageSize: "20" });
   if (status) query.set("status", status);
   if (from) query.set("from", from);
   if (to) query.set("to", to);
@@ -211,22 +242,36 @@ export function PtBookingsPage({ role }: { role: Role }) {
             : "Quản lý lịch hẹn 1-1, xử lý hủy lịch và xác minh hội viên vắng mặt."
         }
         action={
-          <button
-            className="button outline"
-            disabled={loading}
-            onClick={reload}
-          >
-            Làm mới
-          </button>
+          <div className="pt-modal-actions">
+            <button className="button outline" aria-expanded={commissions} aria-controls="pt-commissions" onClick={() => setCommissions(!commissions)}>
+              {commissions ? "Ẩn hoa hồng PT" : "Xem hoa hồng PT"}
+            </button>
+            {role === "ADMIN" && (
+              <button
+                className="button primary"
+                onClick={() => setBooking(true)}
+              >
+                Đặt lịch hộ hội viên
+              </button>
+            )}
+            <button
+              className="button outline"
+              disabled={loading}
+              onClick={reload}
+            >
+              Làm mới
+            </button>
+          </div>
         }
       />
       {message && <Notice>{message}</Notice>}
+      {commissions && <PtCommissions role={role} />}
       {failure && !cancelling && <Notice error>{failure}</Notice>}
       <div className="search-bar pt-filters">
         <StatusDropdown
           ariaLabel="Trạng thái lịch hẹn"
           value={status}
-          onChange={setStatus}
+          onChange={(value) => { setStatus(value); setPage(1); }}
           options={[
             { value: "", label: "Tất cả trạng thái" },
             { value: "CONFIRMED", label: statusLabel.CONFIRMED, tone: "success" },
@@ -241,7 +286,10 @@ export function PtBookingsPage({ role }: { role: Role }) {
           <input
             type="date"
             value={from}
-            onChange={(e) => setFrom(e.target.value)}
+            onChange={(e) => {
+              setFrom(e.target.value);
+              setPage(1);
+            }}
           />
         </label>
         <label>
@@ -249,7 +297,10 @@ export function PtBookingsPage({ role }: { role: Role }) {
           <input
             type="date"
             value={to}
-            onChange={(e) => setTo(e.target.value)}
+            onChange={(e) => {
+              setTo(e.target.value);
+              setPage(1);
+            }}
           />
         </label>
       </div>
@@ -311,14 +362,12 @@ export function PtBookingsPage({ role }: { role: Role }) {
                               PT hủy lịch
                             </button>
                           )}
-                          {confirmed &&
-                            ended &&
-                            role === "TRAINER" &&
-                            a.ptSessionState === "HELD" &&
-                            Date.parse(a.endTime) - Date.parse(a.startTime) >=
-                              3600000 && (
-                              <TrainerCompletionQr appointment={a} />
-                            )}
+                          {confirmed && role === "TRAINER" && (
+                            <TrainerCompletionQr
+                              appointment={a}
+                              wallNow={now}
+                            />
+                          )}
                           {confirmed && ended && role === "ADMIN" && (
                             <button
                               className="button outline"
@@ -347,7 +396,46 @@ export function PtBookingsPage({ role }: { role: Role }) {
             description="Không có lịch hẹn nào khớp bộ lọc hiện tại."
           />
         )}
+        {!loading &&
+          !error &&
+          data?.page !== undefined &&
+          data.pageSize !== undefined && (
+            <nav className="pt-modal-actions" aria-label="Phân trang lịch hẹn">
+              <button
+                className="button outline"
+                disabled={data.page <= 1}
+                onClick={() => setPage(data.page! - 1)}
+              >
+                Trang trước
+              </button>
+              <span>
+                Trang {data.page} /{" "}
+                {Math.max(1, Math.ceil(data.total / data.pageSize))} ·{" "}
+                {data.total} lịch hẹn
+              </span>
+              <button
+                className="button outline"
+                disabled={data.page * data.pageSize >= data.total}
+                onClick={() => setPage(data.page! + 1)}
+              >
+                Trang sau
+              </button>
+            </nav>
+          )}
       </section>
+      {booking && role === "ADMIN" && (
+        <AdminPtBooking
+          onClose={() => setBooking(false)}
+          onBooked={(result) => {
+            setBooking(false);
+            setMessage(
+              `${result.appointment.code}: Đã đặt lịch hộ hội viên và giữ 1 buổi PT.`,
+            );
+            setPage(1);
+            reload();
+          }}
+        />
+      )}
       {cancelling && (
         <div className="pt-modal-backdrop">
           <div

@@ -51,6 +51,16 @@ export class VNPayAdapter {
       returnUrl: process.env.VNPAY_RETURN_URL || "http://localhost:5173/",
     };
   }
+  resolveReturnUrl(returnTarget?: "WEB" | "MOBILE"): string {
+    if (returnTarget === "MOBILE") {
+      return (
+        process.env.VNPAY_MOBILE_RETURN_URL ||
+        process.env.VNPAY_RETURN_URL ||
+        "fithub://payment-result"
+      );
+    }
+    return this.config.returnUrl;
+  }
   buildRedirectUrl(input: VnpPaymentInput): string {
     return buildVnpPaymentUrl(this.config, input);
   }

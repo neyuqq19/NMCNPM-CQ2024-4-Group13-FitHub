@@ -119,6 +119,7 @@ export interface VnpPaymentInput {
   ipAddr: string;
   createdAt: Date;
   expiresAt: Date;
+  returnUrl?: string;
 }
 
 /** buildRedirectUrl: URL chuyển hướng sang cổng VNPay, đã ký HMAC-SHA512. */
@@ -136,7 +137,7 @@ export function buildVnpPaymentUrl(
     vnp_OrderInfo: input.orderInfo,
     vnp_OrderType: "other",
     vnp_Locale: "vn",
-    vnp_ReturnUrl: config.returnUrl,
+    vnp_ReturnUrl: input.returnUrl || config.returnUrl,
     vnp_IpAddr: input.ipAddr,
     vnp_CreateDate: formatVnpDate(input.createdAt),
     vnp_ExpireDate: formatVnpDate(input.expiresAt),

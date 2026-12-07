@@ -30,6 +30,7 @@ import { MobileApiError, mobileRequest } from "./api";
 import { randomUUID } from "expo-crypto";
 import QrScanner from "./QrScanner";
 import { canComplete, confirmCompletion } from "./services/ptCompletion";
+import { completionEligibility } from "./completionEligibility";
 import { C } from "./theme";
 
 type Connection = { baseUrl: string; token: string };
@@ -562,6 +563,7 @@ function CompletionCode({
             <Text style={s.meta}>
               {formatDay(appointment.workDate)} · {slotTime(appointment)}
             </Text>
+            <Text style={s.meta}>{completionEligibility(appointment).message}</Text>
             {review ? (
               <>
                 <Text style={s.text}>
@@ -648,6 +650,11 @@ function MyAppointments({
     `/api/appointments/my?v=${version}`,
   );
   const [completion, setCompletion] = useState<AppointmentDto>();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const [receipt, setReceipt] = useState<AppointmentDto>();
   const [expanded, setExpanded] = useState(false);
   const [tab, setTab] = useState("Sắp tới");
@@ -750,7 +757,8 @@ function MyAppointments({
                       ? "Chờ xác nhận kết quả"
                       : statuses[a.status]}
                   </Text>
-                  {canComplete(a) && (
+                  {a.status === "CONFIRMED" && <Text style={s.meta}>{completionEligibility(a, now).message}</Text>}
+                  {canComplete(a, now) && (
                     <Action
                       label="Quét mã xác nhận"
                       accessibilityLabel={`Quét mã xác nhận lịch ${a.code}`}

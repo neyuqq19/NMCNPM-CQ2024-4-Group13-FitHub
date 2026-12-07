@@ -152,6 +152,9 @@ function PlanDays({
             {weekdays[day.dayOfWeek]} · {day.focus}
           </Text>
           <Text style={s.muted}>{day.estimatedMinutes} phút dự kiến</Text>
+          {onStartDay && day.exercises.length > 0 && (
+            <Action label="Tập theo ngày này" onPress={() => onStartDay(day)} />
+          )}
           {day.exercises.map((ex) => (
             <View key={ex.exerciseId} style={s.exercise}>
               <Text style={s.heading}>{ex.exerciseName}</Text>
@@ -169,12 +172,6 @@ function PlanDays({
               {!!ex.notes && <Text style={s.body}>{ex.notes}</Text>}
             </View>
           ))}
-          {onStartDay && day.exercises.length > 0 && (
-            <Action
-              label="Bắt đầu buổi này"
-              onPress={() => onStartDay(day)}
-            />
-          )}
         </View>
       ))}
     </>
@@ -204,7 +201,7 @@ export function TrainingPlanPanel({
   onStartDay,
 }: PlanConnection & {
   onStepChange: () => void;
-  /** UC13: mở nhật ký tập với các bài của ngày này (buổi Đang tập). */
+  /** UC13: mở nhật ký tập với các bài của ngày này. */
   onStartDay?: (day: TrainingPlanDayDto) => void;
 }) {
   const conn = { baseUrl, token };

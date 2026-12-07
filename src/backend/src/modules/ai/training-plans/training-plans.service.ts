@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
   UnprocessableEntityException,
 } from "@nestjs/common";
@@ -35,11 +36,15 @@ import {
 } from "./training-plans.validation";
 
 const DRAFT_TTL_MS = 24 * 3600 * 1000;
+const CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class TrainingPlansService {
+  private readonly logger = new Logger(TrainingPlansService.name);
+  private lastCleanupAtMs = 0;
+
   constructor(
     @Inject(PrismaService) private readonly db: PrismaService,
     @Inject(AuthService) private readonly auth: AuthService,
@@ -134,11 +139,25 @@ export class TrainingPlansService {
     };
   }
 
+  private async maybeCleanupExpiredDrafts(currentNow: Date) {
+    const nowMs = currentNow.getTime();
+    if (nowMs - this.lastCleanupAtMs < CLEANUP_INTERVAL_MS) return;
+    this.lastCleanupAtMs = nowMs;
+    try {
+      await this.cleanupExpiredDrafts(currentNow);
+    } catch (error) {
+      this.logger.warn(
+        `Dọn TrainingPlanDraft hết hạn lỗi: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
   async preview(
     header: string | undefined,
     body: unknown,
   ): Promise<TrainingPlanDraftDto> {
     const memberId = await this.requireMemberProfile(header);
+    void this.maybeCleanupExpiredDrafts(this.now());
     const input = parsePreviewRequest(body);
 
     // Idempotency check before calling AI provider
@@ -395,10 +414,14 @@ export class TrainingPlansService {
     return { expiredCount: res.count };
   }
 
-  async getMyCurrent(
-    header: string | undefined,
-  ): Promise<CurrentTrainingPlanResponse> {
+  async getMyCurrent(header: string | undefined): Promise<CurrentTrainingPlanResponse> {
     const memberId = await this.requireMemberProfile(header);
+    const currentNow = this.now();
+    await this.db.trainingPlanDraft.updateMany({
+      where: { memberId, status: "READY", expiresAt: { lte: currentNow } },
+      data: { status: "EXPIRED" },
+    });
+    void this.maybeCleanupExpiredDrafts(this.now());
     const current = await this.db.trainingPlan.findFirst({
       where: { memberId, isCurrent: true },
       orderBy: { appliedAt: "desc" },

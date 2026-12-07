@@ -1,3 +1,4 @@
+import { pageQuery } from "../pa5/pa5.common";
 import {
   BadRequestException,
   ConflictException,
@@ -186,7 +187,10 @@ export class EquipmentsService {
     category?: string;
     zone?: string;
     status?: string;
+    page?: string;
+    pageSize?: string;
   }): Promise<EquipmentPageDto> {
+    const pagination = query.page !== undefined || query.pageSize !== undefined ? pageQuery(query) : null;
     const where: Record<string, unknown> = {};
     const q = query.q?.trim();
     if (q) {
@@ -212,7 +216,7 @@ export class EquipmentsService {
       where.status = query.status;
     }
 
-    const [rows, allRows] = await Promise.all([
+    const [rows, allRows, total] = await this.prisma.$transaction([
       this.prisma.equipment.findMany({
         where,
         include: {
@@ -225,11 +229,13 @@ export class EquipmentsService {
           },
         },
         orderBy: [{ code: "asc" }],
+        ...(pagination ? { skip: (pagination.page - 1) * pagination.pageSize, take: pagination.pageSize } : {}),
       }),
       this.prisma.equipment.findMany({
         select: { status: true, zone: true },
       }),
-    ]);
+      this.prisma.equipment.count({ where }),
+    ], { isolationLevel: "RepeatableRead" });
 
     const overview = {
       total: allRows.length,
@@ -242,6 +248,7 @@ export class EquipmentsService {
 
     return {
       items: rows.map((r) => this.toDto(r)),
+      ...(pagination ? { ...pagination, total } : {}),
       overview,
       zones,
     };
@@ -588,7 +595,7 @@ export class EquipmentsService {
         });
       }
 
-      await tx.equipmentIncident.create({
+      const incident = await tx.equipmentIncident.create({
         data: {
           equipmentId: id,
           reportedById: actorId,
@@ -597,6 +604,8 @@ export class EquipmentsService {
           status: "OPEN",
         },
       });
+
+      await tx.incidentNotice.create({ data: { incidentId: incident.id, kind: "INCIDENT_CREATED" } });
 
       await tx.equipment.update({
         where: { id },

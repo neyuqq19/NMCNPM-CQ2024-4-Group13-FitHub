@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
@@ -23,6 +24,7 @@ import {
   grantPaidOrder,
 } from "../payments/grant-paid-order";
 import { includePayment, toPaymentDto } from "../payments/payment.mapper";
+import { NotificationsService } from "../notifications/notifications.service";
 const dto = toPaymentDto;
 function conflict(code: string, message: string): never {
   throw new ConflictException({ code, message });
@@ -45,6 +47,7 @@ export class SalesService {
   constructor(
     @Inject(PrismaService) private db: PrismaService,
     @Inject(InvoiceAdapter) private invoices: InvoiceAdapter,
+    @Inject(NotificationsService) private notifications: NotificationsService,
   ) {}
   private requireAdmin(user: CurrentUser) {
     if (user.role !== "ADMIN")
@@ -287,6 +290,7 @@ export class SalesService {
               durationMonthsSnapshot: pack.durationMonths,
               priceSnapshot: pack.price,
               grantsGymAccessSnapshot: pack.grantsGymAccess,
+              accessWindowSnapshot: pack.accessWindow,
               ptSessionsSnapshot: pack.ptSessionsIncluded,
               ptSessionsRemaining: pack.ptSessionsIncluded,
               status: "PENDING_PAYMENT",
@@ -545,6 +549,12 @@ export class SalesService {
     // BR03/E2: hóa đơn nằm sau transaction thu tiền và không ném lỗi; hóa đơn lỗi
     // chỉ đánh dấu FAILED. Gọi cả khi trả lại kết quả cũ để hóa đơn sót vẫn được phát hành.
     if (body && result.status === "CONFIRMED") {
+      try {
+        const payment = await this.db.payment.findUniqueOrThrow({ where: { id } });
+        await this.notifications.scheduleMembershipExpiryReminders(payment.membershipId);
+      } catch {
+        new Logger(SalesService.name).warn("Membership reminder scheduling failed after payment commit; retry confirmation to repair.");
+      }
       await this.invoices.issueForPayment(id);
       return dto(
         await this.db.payment.findUniqueOrThrow({

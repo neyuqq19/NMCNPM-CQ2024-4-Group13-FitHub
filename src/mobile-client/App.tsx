@@ -332,14 +332,21 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [session, setSession] = useState<MobileSession | null>(null);
+  const [planStart, setPlanStart] = useState<PlanStart | null>(null);
+  const [workoutOpened, setWorkoutOpened] = useState(false);
+  useEffect(() => {
+    setPlanStart(null);
+    setWorkoutOpened(false);
+  }, [session?.accessToken, apiBaseUrl]);
+  useEffect(() => {
+    if (screen === "10_WORKOUT_LOG") setWorkoutOpened(true);
+  }, [screen]);
   const [initializing, setInitializing] = useState(true);
   const [restoreError, setRestoreError] = useState("");
   // UC13: số buổi tập thật trong tháng cho màn 02_MY_PACKAGE.
   const [workoutsThisMonth, setWorkoutsThisMonth] = useState<number | null>(
     null,
   );
-  // UC18 → UC13: ngày tập được chọn từ kế hoạch, nạp vào nhật ký thành buổi Đang tập.
-  const [planStart, setPlanStart] = useState<PlanStart | null>(null);
   // SCRUM-122: lỗi tải dữ liệu màn gói tập được hiện kèm nút "Thử lại" (không nuốt lỗi).
   const [workoutsError, setWorkoutsError] = useState("");
   const [workoutsReload, setWorkoutsReload] = useState(0);
@@ -1106,7 +1113,10 @@ export default function App() {
           })()}
 
         {session && (screen === "TRAINING_PLAN" || screen === "INCIDENT_REPORT") && (
-          <MemberTaskPanel baseUrl={apiBaseUrl} token={session.accessToken} key={screen} plan={screen === "TRAINING_PLAN"} onBack={() => setScreen("01_HOME")} onStartDay={(day) => { setPlanStart(planDayToWorkout(day)); setScreen("10_WORKOUT_LOG"); }} />
+          <MemberTaskPanel baseUrl={apiBaseUrl} token={session.accessToken} key={screen} plan={screen === "TRAINING_PLAN"} onBack={() => setScreen("01_HOME")} onStartDay={(day) => {
+            setPlanStart(planDayToWorkout(day));
+            setScreen("10_WORKOUT_LOG");
+          }} />
         )}
 
         {screen === "12_PURCHASE" && session && (
@@ -1145,17 +1155,12 @@ export default function App() {
         {/* =====================================================================
           10 · NHẬT KÝ TẬP LUYỆN (UC13)
          ===================================================================== */}
-        {(screen === "10_WORKOUT_LOG" ||
-          (screen === "14_PROGRESS_RECOVERY" && progressReturnScreen === "10_WORKOUT_LOG") ||
-          (screen === "15_AI_ASSISTANT" && assistantReturnScreen === "10_WORKOUT_LOG")) &&
-          session && (
-          <View
-            style={[
-              styles.darkScreenRoot,
-              screen !== "10_WORKOUT_LOG" && { display: "none" },
-            ]}
-          >
+        {(workoutOpened || screen === "10_WORKOUT_LOG") && session && (
+          <View style={[styles.darkScreenRoot, screen !== "10_WORKOUT_LOG" && { display: "none" }]}>
             <WorkoutLogPanel
+              key={session.accessToken + apiBaseUrl}
+              startFromPlan={planStart}
+              onPlanConsumed={() => setPlanStart(null)}
               onNotifications={() => setScreen("11_NOTIFICATIONS")}
               baseUrl={apiBaseUrl}
               session={session}
@@ -1168,7 +1173,6 @@ export default function App() {
                 setAssistantReturnScreen("10_WORKOUT_LOG");
                 setScreen("15_AI_ASSISTANT");
               }}
-              startFromPlan={planStart}
             />
           </View>
         )}

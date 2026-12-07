@@ -36,8 +36,24 @@ export class TrainersController {
     @Query("q") q: unknown,
     @Query("specialty") specialty: unknown,
   ) {
-    await this.auth.validateSession(header);
-    return this.trainers.list(q, specialty);
+    const user = await this.auth.validateSession(header);
+    return this.trainers.list(q, specialty, user.role === "ADMIN");
+  }
+
+  @Post()
+  async create(
+    @Headers("authorization") header: string,
+    @Body() body: unknown,
+  ) {
+    return this.trainers.create(await this.auth.validateSession(header), body);
+  }
+
+  private async scheduleEditor(header: string, target: string) {
+    const user = await this.auth.validateSession(header);
+    return {
+      actorId: user.id,
+      id: await this.trainers.scheduleEditorId(user, target),
+    };
   }
 
   @Get("me")
@@ -68,12 +84,13 @@ export class TrainersController {
     return this.trainers.update(actorId, id, profileInput(body));
   }
 
-  @Post("me/availability")
+  @Post(":target/availability")
   async registerAvailability(
     @Headers("authorization") header: string,
+    @Param("target") target: string,
     @Body() body: unknown,
   ) {
-    const { actorId, id } = await this.owner(header, "me");
+    const { actorId, id } = await this.scheduleEditor(header, target);
     return this.slots.register(actorId, id, body);
   }
 
@@ -109,23 +126,25 @@ export class TrainersController {
     return this.slots.available(id, date);
   }
 
-  @Patch("me/slots/:slotId/availability")
+  @Patch(":target/slots/:slotId/availability")
   async setAvailability(
     @Headers("authorization") header: string,
+    @Param("target") target: string,
     @Param("slotId", new ParseUUIDPipe()) slotId: string,
     @Body() body: unknown,
   ) {
-    const { actorId, id } = await this.owner(header, "me");
+    const { actorId, id } = await this.scheduleEditor(header, target);
     return this.slots.change(actorId, id, slotId, statusInput(body));
   }
 
-  @Delete("me/slots/:slotId")
+  @Delete(":target/slots/:slotId")
   @HttpCode(204)
   async deleteSlot(
     @Headers("authorization") header: string,
+    @Param("target") target: string,
     @Param("slotId", new ParseUUIDPipe()) slotId: string,
   ) {
-    const { actorId, id } = await this.owner(header, "me");
+    const { actorId, id } = await this.scheduleEditor(header, target);
     await this.slots.change(actorId, id, slotId, null);
   }
 

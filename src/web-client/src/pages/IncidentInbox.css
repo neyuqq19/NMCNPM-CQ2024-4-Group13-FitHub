@@ -1,6 +1,14 @@
 .incident-inbox .field {
   min-width: 0;
 }
+.incident-reject {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.incident-reject textarea {
+  width: 100%;
+  resize: vertical;
+}
 .incident-inbox select {
   max-width: 100%;
 }
