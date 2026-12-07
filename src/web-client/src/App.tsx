@@ -76,7 +76,8 @@ function Shell({
   }
 
   const location = useLocation();
-  const canViewReport = user.role === "ADMIN" && (user.capabilities === undefined || user.capabilities.includes("REPORTS_VIEW"));
+  const canViewReport =
+    user.role === "ADMIN" && !!user.capabilities?.includes("REPORTS_VIEW");
   useEffect(() => {
     setMenu(false);
     window.scrollTo(0, 0);
@@ -129,7 +130,7 @@ function Shell({
             <small>
               {user.role === "TRAINER"
                 ? "Huấn luyện viên"
-                : "Quản trị hệ thống · Ca Sáng"}
+                : "Quản trị hệ thống"}
             </small>
           </div>
         </div>
@@ -392,7 +393,7 @@ export function App() {
             }
           />
           <Route path="reports/operations" element={<OperationsReport user={user!} />} />
-          <Route path="trainers" element={<TrainerList />} />
+          <Route path="trainers" element={<TrainerList isAdmin={user?.role === "ADMIN"} />} />
           <Route path="trainers/:id" element={<TrainerDetail />} />
           <Route path="*" element={<NotFound />} />
         </Route>

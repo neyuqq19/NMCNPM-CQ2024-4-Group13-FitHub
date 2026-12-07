@@ -297,13 +297,16 @@ model CheckInQr {
   member       MemberProfile        @relation(fields: [memberId], references: [id], onDelete: Restrict)
   sessionId    String               @db.Uuid
   session      Session              @relation(fields: [sessionId], references: [id], onDelete: Restrict)
-  step         Int
-  createdAt    DateTime             @default(now()) @db.Timestamptz(3)
-  expiresAt    DateTime             @db.Timestamptz(3)
-  transactions CheckInTransaction[]
+  step            Int
+  manualCode      String?
+  manualExpiresAt DateTime?            @db.Timestamptz(3)
+  createdAt       DateTime             @default(now()) @db.Timestamptz(3)
+  expiresAt       DateTime             @db.Timestamptz(3)
+  transactions    CheckInTransaction[]
 
   @@unique([sessionId, step])
   @@index([memberId, createdAt])
+  @@index([manualCode, manualExpiresAt])
 }
 
 model CheckInTransaction {

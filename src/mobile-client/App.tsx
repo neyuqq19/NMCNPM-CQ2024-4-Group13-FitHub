@@ -13,6 +13,7 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -20,6 +21,7 @@ import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import {
   DEFAULT_API_BASE_URL,
   MobileApiError,
+  getMyProfile,
   getMyWorkouts,
   getMyCheckInSummary,
   getMyMembershipDetail,
@@ -27,10 +29,12 @@ import {
   restoreMobileSession,
   refreshMyMembership,
   setSessionExpiredHandler,
+  updateMyProfile,
 } from "./src/api";
 import type {
   MyCheckInSummaryDto,
   MyMembershipDetailDto,
+  MyProfileDto,
 } from "@fithub/contracts";
 import { clearSession, loadSession, saveSession } from "./src/session";
 import { MemberTaskPanel } from "./src/MemberTaskPanel";
@@ -42,6 +46,10 @@ import Svg, { Circle } from "react-native-svg";
 import { CheckInPanel } from "./src/CheckInPanel";
 import { AuthPanel } from "./src/AuthPanel";
 import { NotificationInboxPanel } from "./src/NotificationInboxPanel";
+import {
+  registerNativePushToken,
+  subscribeNotificationTap,
+} from "./src/pushNotifications";
 import { WorkoutLogPanel } from "./src/WorkoutLogPanel";
 import { FreezePanel } from "./src/FreezePanel";
 import { planDayToWorkout, type PlanStart } from "./src/workoutFromPlan";
@@ -320,6 +328,25 @@ function FullBleedWorkoutLayout({
   );
 }
 
+const PROFILE_STATUS_BADGES: Record<
+  string,
+  { label: string; bg: string; fg: string }
+> = {
+  ACTIVE: { label: "ĐANG HIỆU LỰC", bg: C.lime, fg: C.ink },
+  EXPIRED: { label: "HẾT HẠN", bg: C.coral, fg: C.white },
+  FROZEN: { label: "ĐANG BẢO LƯU", bg: "#5B6AD0", fg: C.white },
+  SCHEDULED: { label: "CHỜ KÍCH HOẠT", bg: "#6C5CE7", fg: C.white },
+  PENDING_PAYMENT: { label: "CHỜ THANH TOÁN", bg: "#D97706", fg: C.white },
+  CANCELLED: { label: "ĐÃ HỦY", bg: "#4B4B57", fg: C.white },
+  NONE: { label: "CHƯA ĐĂNG KÝ", bg: "#32323E", fg: C.white },
+};
+
+const GENDER_LABELS: Record<"MALE" | "FEMALE" | "OTHER", string> = {
+  MALE: "Nam",
+  FEMALE: "Nữ",
+  OTHER: "Khác",
+};
+
 // --- ỨNG DỤNG CHÍNH ---
 
 export default function App() {
@@ -370,12 +397,125 @@ export default function App() {
     };
   }, [screen, session?.accessToken, apiBaseUrl, workoutsReload]);
 
+  const [pendingNotificationScreen, setPendingNotificationScreen] =
+    useState<ScreenId | null>(null);
+
+  useEffect(() => {
+    if (!session) return;
+    void registerNativePushToken(apiBaseUrl, session);
+  }, [session?.accessToken, apiBaseUrl]);
+
+  useEffect(() => {
+    return subscribeNotificationTap((target) => {
+      setPendingNotificationScreen(target);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (initializing || !pendingNotificationScreen) return;
+    if (session) {
+      setScreen(pendingNotificationScreen);
+    }
+    setPendingNotificationScreen(null);
+  }, [session?.accessToken, initializing, pendingNotificationScreen]);
+
   const [pkgDetail, setPkgDetail] = useState<MyMembershipDetailDto | null>(
     null,
   );
   const [checkInSummary, setCheckInSummary] =
     useState<MyCheckInSummaryDto | null>(null);
   const [pkgNotice, setPkgNotice] = useState<string | null>(null);
+  const [myProfile, setMyProfile] = useState<MyProfileDto | null>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileEditing, setProfileEditing] = useState(false);
+  const [profileNameDraft, setProfileNameDraft] = useState("");
+  const [profileDobDraft, setProfileDobDraft] = useState("");
+  const [profileGenderDraft, setProfileGenderDraft] = useState<
+    "MALE" | "FEMALE" | "OTHER" | null
+  >(null);
+  const [profileAddressDraft, setProfileAddressDraft] = useState("");
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileError, setProfileError] = useState("");
+  const [profileNotice, setProfileNotice] = useState("");
+
+  useEffect(() => {
+    if (screen !== "09_PROFILE" || !session) return;
+    let live = true;
+    setProfileLoading(true);
+    setProfileError("");
+    getMyProfile(apiBaseUrl, session)
+      .then((profile) => {
+        if (!live) return;
+        setMyProfile(profile);
+        setProfileNameDraft(profile.displayName);
+        setProfileDobDraft(profile.dateOfBirth || "");
+        setProfileGenderDraft(profile.gender);
+        setProfileAddressDraft(profile.address || "");
+      })
+      .catch((e) => {
+        if (live) {
+          setProfileError(
+            e instanceof Error ? e.message : "Không tải được hồ sơ cá nhân.",
+          );
+        }
+      })
+      .finally(() => {
+        if (live) setProfileLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [screen, session?.accessToken, apiBaseUrl]);
+
+  async function saveMyProfile() {
+    if (!session || !myProfile || profileBusy) return;
+    const cleanName = profileNameDraft.trim();
+    const cleanDob = profileDobDraft.trim();
+    if (!cleanName) {
+      setProfileError("Vui lòng nhập họ tên.");
+      return;
+    }
+    if (
+      cleanDob &&
+      (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDob) ||
+        !Number.isFinite(Date.parse(cleanDob)) ||
+        new Date(cleanDob).toISOString().slice(0, 10) !== cleanDob)
+    ) {
+      setProfileError("Ngày sinh phải theo định dạng YYYY-MM-DD hợp lệ.");
+      return;
+    }
+    setProfileBusy(true);
+    setProfileError("");
+    setProfileNotice("");
+    try {
+      const updated = await updateMyProfile(apiBaseUrl, session, {
+        displayName: cleanName,
+        dateOfBirth: cleanDob || null,
+        gender: profileGenderDraft,
+        address: profileAddressDraft.trim() || null,
+        version: myProfile.version,
+      });
+      setMyProfile(updated);
+      setProfileNameDraft(updated.displayName);
+      setProfileDobDraft(updated.dateOfBirth || "");
+      setProfileGenderDraft(updated.gender);
+      setProfileAddressDraft(updated.address || "");
+      setProfileEditing(false);
+      setProfileNotice("Đã cập nhật thông tin cá nhân.");
+      const updatedSession: MobileSession = {
+        ...session,
+        user: { ...session.user, displayName: updated.displayName },
+      };
+      setSession(updatedSession);
+      await saveSession(apiBaseUrl, updatedSession);
+    } catch (e) {
+      setProfileError(
+        e instanceof Error ? e.message : "Không thể cập nhật hồ sơ cá nhân.",
+      );
+    } finally {
+      setProfileBusy(false);
+    }
+  }
   const [pkgLoadError, setPkgLoadError] = useState("");
 
   async function loadMyPackageData(activeSession: MobileSession) {
@@ -772,7 +912,7 @@ export default function App() {
                       <Text style={styles.miniCardFoot}>
                         {ptSnap > 0
                           ? `Còn ${ptRem}/${ptSnap} buổi PT`
-                          : "Buổi trong tháng"}
+                          : "Theo nhật ký tập tháng này"}
                       </Text>
                     </Pressable>
 
@@ -1185,6 +1325,7 @@ export default function App() {
               onBack={() => setScreen(progressReturnScreen)}
               backLabel={progressReturnScreen === "10_WORKOUT_LOG" ? "Về nhật ký tập luyện" : "Về trang chủ"}
               onNotifications={() => setScreen("11_NOTIFICATIONS")}
+              onOpenProfile={() => setScreen("09_PROFILE")}
             />
           </View>
         )}
@@ -1269,37 +1410,29 @@ export default function App() {
                   <Text style={styles.profileSectionTitle}>
                     Gói tập hiện tại
                   </Text>
-                  <View
-                    style={[
-                      styles.profileStatusBadge,
-                      {
-                        backgroundColor:
-                          session?.membership.state === "ACTIVE"
-                            ? C.lime
-                            : session?.membership.state === "EXPIRED"
-                              ? C.coral
-                              : "#32323E",
-                      },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.profileStatusBadgeText,
-                        {
-                          color:
-                            session?.membership.state === "ACTIVE"
-                              ? C.ink
-                              : C.white,
-                        },
-                      ]}
-                    >
-                      {session?.membership.state === "ACTIVE"
-                        ? "ĐANG HIỆU LỰC"
-                        : session?.membership.state === "EXPIRED"
-                          ? "HẾT HẠN"
-                          : "CHƯA ĐĂNG KÝ"}
-                    </Text>
-                  </View>
+                  {(() => {
+                    const badge =
+                      PROFILE_STATUS_BADGES[
+                        session?.membership.state || "NONE"
+                      ] ?? PROFILE_STATUS_BADGES.NONE;
+                    return (
+                      <View
+                        style={[
+                          styles.profileStatusBadge,
+                          { backgroundColor: badge.bg },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.profileStatusBadgeText,
+                            { color: badge.fg },
+                          ]}
+                        >
+                          {badge.label}
+                        </Text>
+                      </View>
+                    );
+                  })()}
                 </View>
 
                 <View style={styles.profileDivider} />
@@ -1376,6 +1509,166 @@ export default function App() {
                   >
                     <Text style={styles.limePillButtonText}>Gia hạn ngay</Text>
                   </Pressable>
+                )}
+              </View>
+
+              {/* Thông tin cá nhân (UC04 / UC14) */}
+              <View style={styles.profileSectionCard}>
+                <View style={styles.profileSectionHeaderRow}>
+                  <Text style={styles.profileSectionTitle}>
+                    Thông tin cá nhân
+                  </Text>
+                  {myProfile && (
+                    <Pressable
+                      accessibilityRole="button"
+                      disabled={profileBusy}
+                      onPress={() => {
+                        setProfileEditing((open) => !open);
+                        setProfileError("");
+                        setProfileNotice("");
+                        if (myProfile) {
+                          setProfileNameDraft(myProfile.displayName);
+                          setProfileDobDraft(myProfile.dateOfBirth || "");
+                          setProfileGenderDraft(myProfile.gender);
+                          setProfileAddressDraft(myProfile.address || "");
+                        }
+                      }}
+                    >
+                      <Text style={styles.profileEditLink}>
+                        {profileEditing ? "Đóng" : "Chỉnh sửa"}
+                      </Text>
+                    </Pressable>
+                  )}
+                </View>
+                <View style={styles.profileDivider} />
+
+                {profileLoading ? (
+                  <ActivityIndicator color={C.lime} />
+                ) : profileEditing ? (
+                  <View style={{ gap: 10 }}>
+                    <View>
+                      <Text style={styles.profileFieldLabel}>Họ tên *</Text>
+                      <TextInput
+                        accessibilityLabel="Họ tên cá nhân"
+                        style={styles.profileInput}
+                        value={profileNameDraft}
+                        onChangeText={setProfileNameDraft}
+                        editable={!profileBusy}
+                        maxLength={200}
+                        placeholder="Nhập họ và tên"
+                        placeholderTextColor="#6E7080"
+                      />
+                    </View>
+                    <View>
+                      <Text style={styles.profileFieldLabel}>
+                        Ngày sinh (YYYY-MM-DD)
+                      </Text>
+                      <TextInput
+                        accessibilityLabel="Ngày sinh cá nhân"
+                        style={styles.profileInput}
+                        value={profileDobDraft}
+                        onChangeText={setProfileDobDraft}
+                        editable={!profileBusy}
+                        maxLength={10}
+                        placeholder="VD: 1998-05-20"
+                        placeholderTextColor="#6E7080"
+                      />
+                    </View>
+                    <View>
+                      <Text style={styles.profileFieldLabel}>Giới tính</Text>
+                      <View style={styles.profileGenderRow}>
+                        {(["MALE", "FEMALE", "OTHER"] as const).map((g) => {
+                          const selected = profileGenderDraft === g;
+                          return (
+                            <Pressable
+                              key={g}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected }}
+                              disabled={profileBusy}
+                              onPress={() => setProfileGenderDraft(g)}
+                              style={[
+                                styles.profileGenderPill,
+                                selected && styles.profileGenderPillActive,
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.profileGenderText,
+                                  selected && styles.profileGenderTextActive,
+                                ]}
+                              >
+                                {GENDER_LABELS[g]}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    </View>
+                    <View>
+                      <Text style={styles.profileFieldLabel}>Địa chỉ</Text>
+                      <TextInput
+                        accessibilityLabel="Địa chỉ cá nhân"
+                        style={styles.profileInput}
+                        value={profileAddressDraft}
+                        onChangeText={setProfileAddressDraft}
+                        editable={!profileBusy}
+                        maxLength={500}
+                        placeholder="Nhập địa chỉ"
+                        placeholderTextColor="#6E7080"
+                      />
+                    </View>
+                    {profileError ? (
+                      <Text style={styles.profileErrorText}>{profileError}</Text>
+                    ) : null}
+                    <Pressable
+                      accessibilityRole="button"
+                      disabled={profileBusy}
+                      style={[
+                        styles.profileSaveBtn,
+                        profileBusy && { opacity: 0.6 },
+                      ]}
+                      onPress={() => void saveMyProfile()}
+                    >
+                      {profileBusy ? (
+                        <ActivityIndicator color={C.ink} />
+                      ) : (
+                        <Text style={styles.profileSaveBtnText}>
+                          Lưu thông tin cá nhân
+                        </Text>
+                      )}
+                    </Pressable>
+                  </View>
+                ) : (
+                  <>
+                    {profileNotice ? (
+                      <Text style={styles.profileSuccessText}>
+                        {profileNotice}
+                      </Text>
+                    ) : null}
+                    {profileError ? (
+                      <Text style={styles.profileErrorText}>{profileError}</Text>
+                    ) : null}
+                    <View style={styles.profileInfoRow}>
+                      <Text style={styles.profileInfoLabel}>Ngày sinh</Text>
+                      <Text style={styles.profileInfoValue}>
+                        {myProfile?.dateOfBirth || "Chưa cập nhật"}
+                      </Text>
+                    </View>
+                    <View style={styles.profileInfoRow}>
+                      <Text style={styles.profileInfoLabel}>Giới tính</Text>
+                      <Text style={styles.profileInfoValue}>
+                        {myProfile?.gender
+                          ? GENDER_LABELS[myProfile.gender]
+                          : "Chưa cập nhật"}
+                      </Text>
+                    </View>
+                    <View style={styles.profileInfoRow}>
+                      <Text style={styles.profileInfoLabel}>Địa chỉ</Text>
+                      <Text style={styles.profileInfoValue}>
+                        {myProfile?.address || "Chưa cập nhật"}
+                      </Text>
+                    </View>
+                  </>
                 )}
               </View>
 
@@ -2320,5 +2613,76 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
     color: "#FF6B6B",
+  },
+  profileEditLink: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: C.lime,
+  },
+  profileFieldLabel: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#8C8E9B",
+    marginBottom: 4,
+  },
+  profileInput: {
+    backgroundColor: "#14151A",
+    borderWidth: 1,
+    borderColor: "#2C2E3A",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: C.white,
+    fontSize: 14,
+  },
+  profileGenderRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  profileGenderPill: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#2C2E3A",
+    backgroundColor: "#14151A",
+    alignItems: "center",
+  },
+  profileGenderPillActive: {
+    backgroundColor: C.lime,
+    borderColor: C.lime,
+  },
+  profileGenderText: {
+    color: C.white,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  profileGenderTextActive: {
+    color: C.ink,
+    fontWeight: "700",
+  },
+  profileSaveBtn: {
+    marginTop: 4,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: C.lime,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  profileSaveBtnText: {
+    color: C.ink,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  profileErrorText: {
+    color: "#FF8A8A",
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  profileSuccessText: {
+    color: C.lime,
+    fontSize: 12,
+    lineHeight: 18,
+    marginBottom: 6,
   },
 });

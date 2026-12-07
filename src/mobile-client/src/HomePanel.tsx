@@ -280,7 +280,7 @@ export function HomePanel({
                   <Text style={s.days}> buổi tập</Text>
                 </Text>
                 <View style={s.between}>
-                  <Text style={s.meta}>Đã tập trong tuần</Text>
+                  <Text style={s.meta}>Đã tập trong tuần (lượt check-in)</Text>
                   <Text style={s.meta}>
                     {summary.week.reduce((n, d) => n + d.count, 0)} buổi
                   </Text>

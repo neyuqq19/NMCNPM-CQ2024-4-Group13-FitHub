@@ -1,8 +1,10 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   Headers,
+  HttpCode,
   Inject,
   Param,
   ParseUUIDPipe,
@@ -16,7 +18,7 @@ import type {
 } from "@fithub/contracts";
 import { AuthService } from "../auth/auth.service";
 import { MembersService } from "./members.service";
-import { profileInput } from "./members.validation";
+import { myProfileInput, profileInput } from "./members.validation";
 
 @Controller("api")
 export class MembersController {
@@ -36,6 +38,28 @@ export class MembersController {
   ) {
     const user = await this.admin(header);
     return this.membersService.listMembers(user.role, query);
+  }
+  private async member(header?: string) {
+    const user = await this.authService.validateSession(header);
+    if (user.role !== "MEMBER")
+      throw new ForbiddenException({
+        code: "FORBIDDEN_ROLE",
+        message: "Chỉ hội viên mới có thể xem và cập nhật hồ sơ cá nhân.",
+      });
+    return user;
+  }
+  @Get("members/me")
+  async getMyProfile(@Headers("authorization") header?: string) {
+    const user = await this.member(header);
+    return this.membersService.getMyProfile(user.id);
+  }
+  @Patch("members/me")
+  async updateMyProfile(
+    @Body() body: unknown,
+    @Headers("authorization") header?: string,
+  ) {
+    const user = await this.member(header);
+    return this.membersService.updateMyProfile(user.id, myProfileInput(body));
   }
   @Get("members/overview")
   async overview(@Headers("authorization") header?: string) {
@@ -87,6 +111,15 @@ export class MembersController {
       body?.version,
       body?.reason,
     );
+  }
+  @Post("members/:id/reset-password")
+  @HttpCode(200)
+  async resetPassword(
+    @Param("id", new ParseUUIDPipe()) id: string,
+    @Headers("authorization") header?: string,
+  ) {
+    const user = await this.admin(header);
+    return this.membersService.resetMemberPassword(user.id, id);
   }
   @Get("memberships/my")
   async getMyMembership(@Headers("authorization") header?: string) {

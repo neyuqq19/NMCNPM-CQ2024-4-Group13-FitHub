@@ -1,16 +1,16 @@
 import "reflect-metadata";
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe } from "@nestjs/common";
 import request from "supertest";
 import { PrismaClient } from "@prisma/client";
 import { AppModule } from "../src/app.module";
 import { AllExceptionsFilter } from "../src/common/filters/http-exception.filter";
-import { OtpMailer } from "../src/modules/auth/otp-mailer";
 import { RegistrationService } from "../src/modules/auth/registration.service";
 import { verifyPassword } from "../src/modules/auth/password";
+
 const target = new URL(
   process.env.DATABASE_URL || "postgresql://invalid/invalid",
 );
@@ -19,40 +19,44 @@ if (
   target.pathname !== "/fithub_test"
 )
   throw Error("Requires isolated fithub_test");
-process.env.OTP_HASH_SECRET = randomUUID() + randomUUID();
+
 const db = new PrismaClient();
 let app: Awaited<ReturnType<typeof NestFactory.create>>,
   api: ReturnType<typeof request>,
   service: RegistrationService;
-const prefix = "otp-" + randomUUID();
+
+const prefix = "reg-" + randomUUID();
 const password = "MobileTest!2026";
+const phones: string[] = [];
+const phoneSeed = randomInt(100000, 999999);
 let serial = 0;
-const email = () => `${prefix}-${++serial}@example.com`;
-const sent = new Map<string, string>();
-let failDelivery = false;
-const body = (value: string) => ({
-  email: value,
+
+const nextPhone = () => {
+  const value = `03${phoneSeed}${String(++serial).padStart(2, "0")}`;
+  phones.push(value);
+  return value;
+};
+const nextEmail = () => `${prefix}-${++serial}@example.com`;
+const body = (phone: string, extra: Record<string, unknown> = {}) => ({
+  displayName: "Hội viên mới",
+  phone,
   password,
   confirmPassword: password,
+  ...extra,
 });
 const login = (
-  value: string,
+  identifier: string,
   deviceId = randomUUID(),
   requestId = randomUUID(),
 ) =>
   api.post("/api/auth/login").send({
-    identifier: value,
+    identifier,
     password,
     platform: "MOBILE",
     deviceId,
     requestId,
   });
-async function age(id: string) {
-  await db.emailVerification.update({
-    where: { id },
-    data: { lastSentAt: new Date(Date.now() - 61000) },
-  });
-}
+
 before(async () => {
   app = await NestFactory.create(AppModule, { logger: false });
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
@@ -60,16 +64,13 @@ before(async () => {
   await app.init();
   api = request(app.getHttpServer());
   service = app.get(RegistrationService);
-  const mailer = app.get(OtpMailer);
-  mailer.assertConfigured = () => {};
-  mailer.send = async (recipient, code) => {
-    sent.set(recipient, code);
-    if (failDelivery) throw Error("Provider unavailable");
-  };
 });
+
 after(async () => {
   const users = await db.user.findMany({
-    where: { email: { startsWith: prefix } },
+    where: {
+      OR: [{ phone: { in: phones } }, { email: { startsWith: prefix } }],
+    },
     select: { id: true },
   });
   await db.memberProfile.deleteMany({
@@ -79,12 +80,39 @@ after(async () => {
   await app.close();
   await db.$disconnect();
 });
-test("UC01-01: validates fields, returns masked challenge, stores only hashed OTP", async () => {
+
+test("UC01-01: validates name, 10-digit VN phone, optional email, strong password and confirmPassword", async () => {
+  assert.equal(
+    (await api.post("/api/auth/register").send(body(nextPhone(), { displayName: "   " }))).status,
+    400,
+  );
+  for (const badPhone of ["0123456789", "091234567", "09123456789", "abc"]) {
+    assert.equal(
+      (await api.post("/api/auth/register").send(body(badPhone))).status,
+      400,
+    );
+  }
+  for (const weakPwd of [
+    "Short!1",
+    "lowercase!1",
+    "UPPERCASE!1",
+    "NoSpecial123",
+    "NoNumber!abc",
+  ]) {
+    assert.equal(
+      (
+        await api
+          .post("/api/auth/register")
+          .send(body(nextPhone(), { password: weakPwd, confirmPassword: weakPwd }))
+      ).status,
+      400,
+    );
+  }
   assert.equal(
     (
       await api
         .post("/api/auth/register")
-        .send({ ...body("invalid"), password: "123" })
+        .send(body(nextPhone(), { confirmPassword: "Mismatch!2026" }))
     ).status,
     400,
   );
@@ -92,51 +120,58 @@ test("UC01-01: validates fields, returns masked challenge, stores only hashed OT
     (
       await api
         .post("/api/auth/register")
-        .send({ ...body(email()), confirmPassword: "mismatch" })
+        .send(body(nextPhone(), { email: "not-an-email" }))
     ).status,
     400,
   );
-  const e = email();
-  const res = await api.post("/api/auth/register").send(body(e));
+
+  const phone = nextPhone();
+  const res = await api.post("/api/auth/register").send(
+    body(`+84 ${phone.slice(1, 4)}.${phone.slice(4, 7)}.${phone.slice(7)}`, {
+      displayName: "  Nguyễn Văn A  ",
+      email: "   ",
+    }),
+  );
   assert.equal(res.status, 201);
-  assert.equal(res.body.deliveryStatus, "SENT");
-  assert.equal("code" in res.body, false);
-  assert.ok(res.body.emailMasked.includes("***"));
-  const stored = await db.emailVerification.findUniqueOrThrow({
-    where: { id: res.body.verificationId },
-    include: { user: true },
+  assert.equal(res.body.registered, true);
+  assert.equal(res.body.phone, phone);
+  assert.equal(res.body.email, null);
+  assert.equal(res.body.displayName, "Nguyễn Văn A");
+
+  const stored = await db.user.findUniqueOrThrow({
+    where: { phone },
+    include: { memberProfile: true },
   });
-  assert.notEqual(stored.codeHash, sent.get(e));
-  assert.equal(stored.user.status, "PENDING_VERIFY");
-  assert.equal(await verifyPassword(password, stored.user.passwordHash!), true);
-  assert.equal((await login(e)).status, 403);
+  assert.equal(stored.status, "ACTIVE");
+  assert.ok(stored.verifiedAt);
+  assert.equal(stored.displayName, "Nguyễn Văn A");
+  assert.equal(stored.email, null);
+  assert.equal(await verifyPassword(password, stored.passwordHash!), true);
+  assert.ok(stored.memberProfile?.memberCode.startsWith("HV"));
+
+  const loggedIn = await login(phone);
+  assert.equal(loggedIn.status, 200);
+  assert.equal(loggedIn.body.membership.state, "NONE");
 });
-test("UC01-02: verifies exactly once, creates one profile, allows login without package", async () => {
-  const e = email(),
-    v = await service.register(body(e));
-  const input = {
-    verificationId: v.verificationId,
-    code: sent.get(e)!,
-    password,
-    confirmPassword: password,
-  };
-  const results = await Promise.all([
-    service.verify(input),
-    service.verify(input),
-  ]);
-  assert.ok(results.every((r) => r.verified));
-  const user = await db.user.findUniqueOrThrow({ where: { email: e } });
-  assert.equal(user.status, "ACTIVE");
-  assert.ok(user.verifiedAt);
-  assert.equal(await db.memberProfile.count({ where: { userId: user.id } }), 1);
-  const res = await login(e);
-  assert.equal(res.status, 200);
-  assert.equal(res.body.membership.state, "NONE");
+
+test("UC01-02: optional email is normalized and allows login by phone or email", async () => {
+  const phone = nextPhone();
+  const rawEmail = `UPPER-${prefix}-${serial}@EXAMPLE.COM`;
+  const res = await api
+    .post("/api/auth/register")
+    .send(body(phone, { email: rawEmail }));
+  assert.equal(res.status, 201);
+  assert.equal(res.body.email, rawEmail.toLowerCase());
+
+  const byPhone = await login(phone);
+  assert.equal(byPhone.status, 200);
+  const byEmail = await login(rawEmail.toLowerCase());
+  assert.equal(byEmail.status, 200);
   assert.equal(
     (
       await api
         .get("/api/auth/me")
-        .set("Authorization", `Bearer ${res.body.accessToken}`)
+        .set("Authorization", `Bearer ${byEmail.body.accessToken}`)
     ).status,
     200,
   );
@@ -144,165 +179,43 @@ test("UC01-02: verifies exactly once, creates one profile, allows login without 
     (
       await api
         .get("/api/auth/membership")
-        .set("Authorization", `Bearer ${res.body.accessToken}`)
+        .set("Authorization", `Bearer ${byEmail.body.accessToken}`)
     ).body.state,
     "NONE",
   );
-  await assert.rejects(
-    service.verify({
-      ...input,
-      code: input.code === "000000" ? "000001" : "000000",
-    }),
-  );
-  await assert.rejects(service.register(body(e)));
 });
-test("UC01-03: concurrent/repeated registration preserves account/password and respects resend cooldown", async () => {
-  const e = email();
-  const [a, b] = await Promise.all([
-    service.register(body(e)),
-    service.register({
-      ...body(e),
-      password: "Different!2026",
-      confirmPassword: "Different!2026",
-    }),
+
+test("UC01-03: duplicate phone and duplicate email are rejected atomically under concurrent requests", async () => {
+  const phone = nextPhone();
+  const attempts = await Promise.all([
+    api.post("/api/auth/register").send(body(phone)),
+    api.post("/api/auth/register").send(body(phone)),
   ]);
-  assert.equal(a.verificationId, b.verificationId);
-  assert.equal(await db.user.count({ where: { email: e } }), 1);
-  const user = await db.user.findUniqueOrThrow({ where: { email: e } });
-  // Either concurrent request may commit first; later requests must preserve that hash.
-  assert.ok(
-    (await verifyPassword(password, user.passwordHash!)) ||
-      (await verifyPassword("Different!2026", user.passwordHash!)),
+  assert.deepEqual(
+    attempts.map((r) => r.status).sort(),
+    [201, 409],
   );
-  await service.register({
-    ...body(e),
-    password: "ThirdPassword9",
-    confirmPassword: "ThirdPassword9",
-  });
-  assert.equal(
-    (await db.user.findUniqueOrThrow({ where: { email: e } })).passwordHash,
-    user.passwordHash,
-  );
-  await assert.rejects(
-    service.resend(a.verificationId),
-    (err: any) => err.getStatus() === 429,
-  );
+  assert.equal(await db.user.count({ where: { phone } }), 1);
+
+  const email = nextEmail();
+  const firstWithEmail = await api
+    .post("/api/auth/register")
+    .send(body(nextPhone(), { email }));
+  assert.equal(firstWithEmail.status, 201);
+  const duplicateEmail = await api
+    .post("/api/auth/register")
+    .send(body(nextPhone(), { email }));
+  assert.equal(duplicateEmail.status, 409);
+  assert.equal(duplicateEmail.body.code, "EMAIL_ALREADY_REGISTERED");
 });
-test("UC01-04: wrong OTP attempts persist, resend does not reset attempts, fifth attempt locks 15min", async () => {
-  const e = email(),
-    v = await service.register(body(e));
-  let correct = sent.get(e)!;
-  const wrong = correct === "000000" ? "000001" : "000000";
-  for (let n = 0; n < 2; n++)
-    await assert.rejects(
-      service.verify({ verificationId: v.verificationId, code: wrong }),
-    );
-  await age(v.verificationId);
-  await service.resend(v.verificationId);
-  correct = sent.get(e)!;
-  assert.equal(
-    (
-      await db.emailVerification.findUniqueOrThrow({
-        where: { id: v.verificationId },
-      })
-    ).failedAttempts,
-    2,
-  );
-  const different = correct === "000000" ? "000001" : "000000";
-  for (let n = 0; n < 3; n++)
-    await assert.rejects(
-      service.verify({ verificationId: v.verificationId, code: different }),
-    );
-  let stored = await db.emailVerification.findUniqueOrThrow({
-    where: { id: v.verificationId },
-  });
-  assert.equal(stored.failedAttempts, 5);
-  assert.ok(stored.lockedUntil!.getTime() > Date.now() + 14 * 60000);
-  await assert.rejects(
-    service.verify({ verificationId: v.verificationId, code: correct }),
-  );
-  await assert.rejects(service.resend(v.verificationId));
-  await db.emailVerification.update({
-    where: { id: v.verificationId },
-    data: {
-      lockedUntil: new Date(Date.now() - 1),
-      lastSentAt: new Date(Date.now() - 61000),
-    },
-  });
-  await service.resend(v.verificationId);
-  stored = await db.emailVerification.findUniqueOrThrow({
-    where: { id: v.verificationId },
-  });
-  assert.equal(stored.failedAttempts, 0);
-});
-test("UC01-05: expiry, replaced OTP and delivery failures never activate the account", async () => {
-  const e = email(),
-    v = await service.register(body(e));
-  const old = sent.get(e)!;
-  await db.emailVerification.update({
-    where: { id: v.verificationId },
-    data: { expiresAt: new Date(Date.now() - 1) },
-  });
-  await assert.rejects(
-    service.verify({ verificationId: v.verificationId, code: old }),
-  );
-  await age(v.verificationId);
-  await service.resend(v.verificationId);
-  if (sent.get(e) !== old)
-    await assert.rejects(
-      service.verify({ verificationId: v.verificationId, code: old }),
-    );
-  failDelivery = true;
-  const other = email();
-  await assert.rejects(service.register(body(other)));
-  failDelivery = false;
-  const user = await db.user.findUniqueOrThrow({
-    where: { email: other },
-    include: { emailVerification: true },
-  });
-  assert.equal(user.status, "PENDING_VERIFY");
-  assert.equal(user.emailVerification?.deliveryStatus, "FAILED");
-});
-test("UC01-06: counter-created member keeps existing profile and sets password only after OTP", async () => {
-  const e = email();
-  const user = await db.user.create({
-    data: {
-      email: e,
-      displayName: "Counter member",
-      memberProfile: { create: { memberCode: "COUNTER-" + randomUUID() } },
-    },
-    include: { memberProfile: true },
-  });
-  const v = await service.register(body(e));
-  assert.equal(
-    (await db.user.findUniqueOrThrow({ where: { id: user.id } })).passwordHash,
-    null,
-  );
-  await service.verify({
-    verificationId: v.verificationId,
-    code: sent.get(e)!,
-    password,
-    confirmPassword: password,
-  });
-  const saved = await db.user.findUniqueOrThrow({
-    where: { id: user.id },
-    include: { memberProfile: true },
-  });
-  assert.equal(saved.displayName, "Counter member");
-  assert.equal(saved.memberProfile!.id, user.memberProfile!.id);
-  assert.equal(await verifyPassword(password, saved.passwordHash!), true);
-});
+
 test("UC02: retry returns a usable session and concurrent devices leave one active session", async () => {
-  const e = email(),
-    v = await service.register(body(e));
-  await service.verify({
-    verificationId: v.verificationId,
-    code: sent.get(e)!,
-  });
+  const phone = nextPhone();
+  await service.register(body(phone));
   const device = randomUUID(),
     req = randomUUID();
-  const first = await login(e, device, req),
-    retry = await login(e, device, req);
+  const first = await login(phone, device, req),
+    retry = await login(phone, device, req);
   assert.equal(first.status, 200);
   assert.equal(retry.body.accessToken, first.body.accessToken);
   assert.equal(
@@ -313,9 +226,9 @@ test("UC02: retry returns a usable session and concurrent devices leave one acti
     ).status,
     200,
   );
-  const attempts = await Promise.all([login(e), login(e)]);
+  const attempts = await Promise.all([login(phone), login(phone)]);
   assert.ok(attempts.every((r) => r.status === 200));
-  const user = await db.user.findUniqueOrThrow({ where: { email: e } });
+  const user = await db.user.findUniqueOrThrow({ where: { phone } });
   assert.equal(
     await db.session.count({ where: { userId: user.id, revokedAt: null } }),
     1,
@@ -331,17 +244,13 @@ test("UC02: retry returns a usable session and concurrent devices leave one acti
 });
 
 test("UC02: five simultaneous wrong passwords lock account and valid password cannot bypass lock", async () => {
-  const e = email(),
-    v = await service.register(body(e));
-  await service.verify({
-    verificationId: v.verificationId,
-    code: sent.get(e)!,
-  });
+  const phone = nextPhone();
+  await service.register(body(phone));
   const attempts = await Promise.all(
     Array.from({ length: 5 }, () =>
       api.post("/api/auth/login").send({
-        identifier: e,
-        password: "WrongPassword9",
+        identifier: phone,
+        password: "WrongPassword!9",
         platform: "MOBILE",
         deviceId: randomUUID(),
         requestId: randomUUID(),
@@ -349,7 +258,60 @@ test("UC02: five simultaneous wrong passwords lock account and valid password ca
     ),
   );
   assert.ok(attempts.every((r) => r.status === 401 || r.status === 403));
-  const user = await db.user.findUniqueOrThrow({ where: { email: e } });
+  const user = await db.user.findUniqueOrThrow({ where: { phone } });
   assert.ok(user.loginLockedUntil && user.loginLockedUntil > new Date());
-  assert.equal((await login(e)).status, 403);
+  assert.equal((await login(phone)).status, 403);
+});
+
+test("UC02: blocks TRAINER on MOBILE platform and returns REPORTS_VIEW capability only for ADMIN", async () => {
+  const { hashPassword } = await import("../src/modules/auth/password");
+  const pwdHash = await hashPassword(password);
+  const adminEmail = `${prefix}-admin@example.com`;
+  const trainerEmail = `${prefix}-trainer@example.com`;
+  await db.user.createMany({
+    data: [
+      {
+        email: adminEmail,
+        displayName: "Admin Cap",
+        passwordHash: pwdHash,
+        role: "ADMIN",
+        status: "ACTIVE",
+        verifiedAt: new Date(),
+      },
+      {
+        email: trainerEmail,
+        displayName: "Trainer Mobile Block",
+        passwordHash: pwdHash,
+        role: "TRAINER",
+        status: "ACTIVE",
+        verifiedAt: new Date(),
+      },
+    ],
+  });
+
+  const trainerMobile = await login(trainerEmail);
+  assert.equal(trainerMobile.status, 403);
+  assert.equal(trainerMobile.body.code, "PLATFORM_FORBIDDEN");
+
+  const adminWeb = await api.post("/api/auth/login").send({
+    identifier: adminEmail,
+    password,
+    platform: "WEB",
+    deviceId: randomUUID(),
+    requestId: randomUUID(),
+  });
+  assert.equal(adminWeb.status, 200);
+  assert.deepEqual(adminWeb.body.user.capabilities, ["REPORTS_VIEW"]);
+
+  const adminMe = await api
+    .get("/api/auth/me")
+    .set("Authorization", `Bearer ${adminWeb.body.accessToken}`);
+  assert.equal(adminMe.status, 200);
+  assert.deepEqual(adminMe.body.capabilities, ["REPORTS_VIEW"]);
+
+  const phone = nextPhone();
+  await service.register(body(phone));
+  const memberRes = await login(phone);
+  assert.equal(memberRes.status, 200);
+  assert.deepEqual(memberRes.body.user.capabilities, []);
 });

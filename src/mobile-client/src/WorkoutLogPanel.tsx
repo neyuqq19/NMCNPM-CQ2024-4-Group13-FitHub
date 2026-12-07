@@ -17,6 +17,7 @@ import Feather from "@expo/vector-icons/Feather";
 import type {
   ExerciseEquipmentInstanceDto,
   ExerciseSummaryDto,
+  HealthLimitationCode,
   PersonalRecordDto,
   ReplaceWorkoutExerciseRequest,
   SwapReason,
@@ -41,10 +42,19 @@ import {
 } from "./api";
 import { formatEquipmentInstanceStatus, labelForEquipment, labelForMovement, labelForMuscle } from "./exerciseLabels";
 import { ExerciseLibraryPanel } from "./ExerciseLibraryPanel";
+import { currentPlan } from "./trainingPlanApi";
 import { C } from "./theme";
 import { clockVN, dayVN, resolvePerformedAt, todayVN } from "./workoutTime";
 import type { PlanStart } from "./workoutFromPlan";
 import type { MobileSession } from "./types";
+
+const LIMITATION_OPTIONS: { code: HealthLimitationCode; label: string }[] = [
+  { code: "KNEE_PAIN", label: "Đau gối" },
+  { code: "LOWER_BACK_PAIN", label: "Đau lưng dưới" },
+  { code: "SHOULDER_PAIN", label: "Đau vai" },
+  { code: "WRIST_PAIN", label: "Đau cổ tay" },
+  { code: "HYPERTENSION", label: "Cao huyết áp" },
+];
 
 const SET_TYPES: { type: WorkoutSetType; label: string }[] = [
   { type: "W", label: "Khởi động" },
@@ -258,6 +268,7 @@ export function WorkoutLogPanel({
   const [discomfortReported, setDiscomfortReported] = useState(false);
   const [equipmentInstances, setEquipmentInstances] = useState<ExerciseEquipmentInstanceDto[]>([]);
   const [occupiedEquipmentIds, setOccupiedEquipmentIds] = useState<string[]>([]);
+  const [limitationCodes, setLimitationCodes] = useState<HealthLimitationCode[]>([]);
   const [swapResponse, setSwapResponse] = useState<SwapSuggestionsResponse | null>(null);
   const [selectedSwap, setSelectedSwap] = useState<SwapSuggestionOptionDto | null>(null);
   const [confirmSwapOpen, setConfirmSwapOpen] = useState(false);
@@ -399,6 +410,7 @@ export function WorkoutLogPanel({
     setSwapReason("EQUIPMENT_OCCUPIED");
     setDiscomfortReported(false);
     setOccupiedEquipmentIds([]);
+    setLimitationCodes([]);
     setSwapResponse(null);
     setSelectedSwap(null);
     setSwapError("");
@@ -406,6 +418,15 @@ export function WorkoutLogPanel({
     swapPending.current = null;
     replacePending.current = null;
     void loadEquipment(target);
+    void currentPlan({ baseUrl, token: session.accessToken })
+      .then((res) => {
+        const codes = res.plan?.healthDisclosure?.limitationCodes ?? [];
+        if (codes.length) {
+          setLimitationCodes(codes);
+          swapPending.current = null;
+        }
+      })
+      .catch(() => {});
   }
   async function requestSuggestions() {
     if (!swapTarget || !editingId || !swapTarget.workoutExerciseId || swapBusy) return;
@@ -416,6 +437,7 @@ export function WorkoutLogPanel({
       reason: swapReason,
       occupiedEquipmentIds,
       discomfortReported,
+      ...(limitationCodes.length ? { limitationCodes } : {}),
     };
     swapPending.current = request;
     setSwapBusy(true); setSwapError(""); setSwapNotice("");
@@ -1214,6 +1236,30 @@ export function WorkoutLogPanel({
               })}
             </View> : <Text style={s.hint}>Máy chủ chưa cung cấp danh sách thiết bị cụ thể; sẽ gửi danh sách rỗng.</Text>}
             <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: discomfortReported }} style={s.equipmentOption} onPress={() => { setDiscomfortReported((value) => !value); swapPending.current = null; }}><Feather name={discomfortReported ? "check-square" : "square"} size={17} color={discomfortReported ? "#FF9AA6" : C.lime} /><Text style={s.swapMeta}>Tôi đang đau hoặc khó chịu khi tập bài này</Text></Pressable>
+            <View style={{ gap: 6 }}>
+              <Text style={s.label}>Giới hạn vận động (nếu có, tự nạp từ lộ trình AI)</Text>
+              <View style={s.row}>
+                {LIMITATION_OPTIONS.map((item) => {
+                  const selected = limitationCodes.includes(item.code);
+                  return (
+                    <Pressable
+                      key={item.code}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: selected }}
+                      style={[s.chip, selected && { backgroundColor: C.lime, borderColor: C.lime }]}
+                      onPress={() => {
+                        setLimitationCodes((prev) =>
+                          selected ? prev.filter((c) => c !== item.code) : [...prev, item.code],
+                        );
+                        swapPending.current = null;
+                      }}
+                    >
+                      <Text style={[s.chipText, selected && { color: C.ink }]}>{item.label}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
             {discomfortReported ? <Text style={s.safeHint}>Nếu đau hoặc khó chịu, hãy dừng bài tập và hỏi huấn luyện viên. Không cố tập xuyên cơn đau.</Text> : null}
             {swapNotice ? <Text accessibilityLiveRegion="polite" style={s.safeHint}>{swapNotice}</Text> : null}
             {swapError ? <Text accessibilityRole="alert" style={s.error}>{swapError}</Text> : null}
@@ -1223,10 +1269,26 @@ export function WorkoutLogPanel({
             <Text style={s.hint}>Tối đa 3 lựa chọn do máy chủ đề xuất. Chưa có thay đổi nào được lưu.</Text>
             {swapResponse.options.map((option) => <View key={option.exerciseId} style={s.swapOption}>
               <Text style={s.swapOptionTitle}>{option.exerciseName}</Text>
-              <Text style={s.swapMeta}>Nhóm cơ: {labelForMuscle(option.primaryMuscle)} · Kiểu chuyển động: {labelForMovement(option.movementPattern)}</Text>
-              <Text style={s.swapMeta}>Dụng cụ: {labelForEquipment(option.equipmentCode)}</Text>
-              <Text style={s.swapMeta}>Lý do gợi ý: {option.rationale}</Text>
-              <Text style={s.safeHint}>Trạng thái thiết bị: {option.equipmentAvailabilityNote}</Text>
+              <View style={s.kvRow}>
+                <Text style={s.kvLabel}>Nhóm cơ</Text>
+                <Text style={s.kvValue}>{labelForMuscle(option.primaryMuscle)}</Text>
+              </View>
+              <View style={s.kvRow}>
+                <Text style={s.kvLabel}>Kiểu chuyển động</Text>
+                <Text style={s.kvValue}>{labelForMovement(option.movementPattern)}</Text>
+              </View>
+              <View style={s.kvRow}>
+                <Text style={s.kvLabel}>Dụng cụ</Text>
+                <Text style={s.kvValue}>{labelForEquipment(option.equipmentCode)}</Text>
+              </View>
+              <View style={s.kvRow}>
+                <Text style={s.kvLabel}>Lý do gợi ý</Text>
+                <Text style={s.kvValue}>{option.rationale}</Text>
+              </View>
+              <View style={s.kvRow}>
+                <Text style={s.kvLabel}>Trạng thái thiết bị</Text>
+                <Text style={s.kvValueSafe}>{option.equipmentAvailabilityNote}</Text>
+              </View>
               <Pressable accessibilityRole="button" style={s.swapButton} onPress={() => { setSelectedSwap(option); setConfirmSwapOpen(true); }}><Text style={s.swapButtonText}>Chọn phương án này</Text></Pressable>
             </View>)}
             {swapNotice ? <Text accessibilityLiveRegion="polite" style={s.safeHint}>{swapNotice}</Text> : null}
@@ -1467,4 +1529,27 @@ const s = StyleSheet.create({
     paddingVertical: 13,
   },
   pickerBtnText: { color: C.ink, fontWeight: "800", fontSize: 15 },
+  kvRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    gap: 12,
+  },
+  kvLabel: { color: C.mutedOnDark, fontSize: 13, lineHeight: 19 },
+  kvValue: {
+    flexShrink: 1,
+    textAlign: "right",
+    color: C.softGray,
+    fontSize: 13,
+    fontWeight: "600",
+    lineHeight: 19,
+  },
+  kvValueSafe: {
+    flexShrink: 1,
+    textAlign: "right",
+    color: C.lime,
+    fontSize: 13,
+    fontWeight: "600",
+    lineHeight: 19,
+  },
 });

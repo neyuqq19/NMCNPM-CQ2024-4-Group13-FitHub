@@ -8,7 +8,14 @@ import {
   ServiceUnavailableException,
 } from "@nestjs/common";
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
-import type { EmailVerification } from "@prisma/client";
+import type { EmailVerification, Prisma } from "@prisma/client";
+import {
+  EMAIL_REGEX,
+  normalizeVnPhone,
+  type RegisterResponse,
+  STRONG_PASSWORD_REGEX,
+  VN_PHONE_REGEX,
+} from "@fithub/contracts";
 import { PrismaService } from "../../database/prisma.service";
 import { hashPassword } from "./password";
 import { OtpMailer } from "./otp-mailer";
@@ -61,86 +68,112 @@ export class RegistrationService {
     );
     return code;
   }
-  async register(input: RegisterDto) {
+  private async createMemberProfileIfMissing(
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ) {
+    const profile = await tx.memberProfile.findUnique({ where: { userId } });
+    if (profile) return profile;
+    const [seq] = await tx.$queryRaw<
+      { value: bigint }[]
+    >`SELECT nextval('fithub_member_code_seq') AS value`;
+    return tx.memberProfile.create({
+      data: {
+        userId,
+        memberCode: `HV${String(seq.value).padStart(6, "0")}`,
+      },
+    });
+  }
+
+  async register(input: RegisterDto): Promise<RegisterResponse> {
+    const displayName =
+      typeof input.displayName === "string" ? input.displayName.trim() : "";
+    if (!displayName || displayName.length > 200)
+      throw bad("NAME_REQUIRED", "Vui lòng nhập họ tên.");
+
+    const phone =
+      typeof input.phone === "string" ? normalizeVnPhone(input.phone) : "";
+    if (!VN_PHONE_REGEX.test(phone))
+      throw bad(
+        "INVALID_PHONE",
+        "Số điện thoại phải gồm 10 chữ số hợp lệ (bắt đầu bằng 03, 05, 07, 08, 09).",
+      );
+
+    const rawEmail =
+      typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+    const email = rawEmail ? rawEmail : null;
+    if (email && (email.length > 254 || !EMAIL_REGEX.test(email)))
+      throw bad("INVALID_EMAIL", "Địa chỉ email không hợp lệ.");
+
+    if (
+      typeof input.password !== "string" ||
+      !STRONG_PASSWORD_REGEX.test(input.password)
+    )
+      throw bad(
+        "WEAK_PASSWORD",
+        "Mật khẩu cần ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.",
+      );
     if (input.password !== input.confirmPassword)
-      throw bad("PASSWORD_MISMATCH", "Mật khẩu xác nhận không khớp.");
-    this.mailer.assertConfigured();
-    this.secret();
+      throw bad("PASSWORD_MISMATCH", "Mật khẩu nhập lại không khớp.");
+
     const passwordHash = await hashPassword(input.password);
-    const prepared = await this.db.$transaction(
+    const lockKeys = [
+      `phone:${phone}`,
+      ...(email ? [`email:${email}`] : []),
+    ].sort();
+
+    const created = await this.db.$transaction(
       async (tx) => {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${input.email}, 0))`;
-        let user = await tx.user.findUnique({ where: { email: input.email } });
-        if (
-          user &&
-          (user.role !== "MEMBER" || user.status !== "PENDING_VERIFY")
-        )
-          throw new ConflictException({
-            code: "EMAIL_ALREADY_REGISTERED",
-            message:
-              "Email không thể dùng để đăng ký. Hãy đăng nhập hoặc liên hệ lễ tân.",
-          });
-        if (!user)
-          user = await tx.user.create({
-            data: {
-              email: input.email,
-              displayName: input.displayName?.trim() || "Hội viên mới",
-              passwordHash,
-              role: "MEMBER",
-              status: "PENDING_VERIFY",
-            },
-          });
-        // Do not overwrite an existing account password/name during anonymous registration.
-        await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${user.id}::uuid FOR UPDATE`;
-        const current = await tx.user.findUniqueOrThrow({
-          where: { id: user.id },
+        for (const key of lockKeys) {
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
+        }
+        const existingPhone = await tx.user.findUnique({
+          where: { phone },
         });
-        if (
-          current.role !== "MEMBER" ||
-          current.status !== "PENDING_VERIFY" ||
-          current.email !== input.email
-        )
+        if (existingPhone) {
           throw new ConflictException({
-            code: "EMAIL_ALREADY_REGISTERED",
+            code: "PHONE_ALREADY_REGISTERED",
             message:
-              "Email không thể dùng để đăng ký. Hãy đăng nhập hoặc liên hệ lễ tân.",
+              "Số điện thoại đã được đăng ký. Hãy đăng nhập hoặc liên hệ lễ tân.",
           });
-        const previous = await tx.emailVerification.findUnique({
-          where: { userId: user.id },
-        });
+        }
+        if (email) {
+          const existingEmail = await tx.user.findUnique({
+            where: { email },
+          });
+          if (existingEmail) {
+            throw new ConflictException({
+              code: "EMAIL_ALREADY_REGISTERED",
+              message:
+                "Email đã được sử dụng cho tài khoản khác. Hãy đăng nhập hoặc bỏ trống email.",
+            });
+          }
+        }
         const now = new Date();
-        if (previous?.lockedUntil && previous.lockedUntil > now)
-          throw limited(
-            "OTP_LOCKED",
-            "Đã nhập sai mã 5 lần. Vui lòng chờ 15 phút.",
-            previous.lockedUntil,
-          );
-        if (previous && previous.lastSentAt.getTime() + MINUTE > now.getTime())
-          return { verification: previous, code: null };
-        const generation = (previous?.generation || 0) + 1;
-        const code = this.freshCode(previous);
-        const data = {
-          email: input.email,
-          codeHash: this.digest(input.email, generation, code),
-          generation,
-          expiresAt: new Date(now.getTime() + 5 * MINUTE),
-          lastSentAt: now,
-          consumedAt: null,
-          deliveryStatus: "SENDING",
-          ...(previous?.lockedUntil
-            ? { failedAttempts: 0, lockedUntil: null }
-            : {}),
-        };
-        const verification = await tx.emailVerification.upsert({
-          where: { userId: user.id },
-          create: { ...data, userId: user.id },
-          update: data,
+        const user = await tx.user.create({
+          data: {
+            phone,
+            email,
+            displayName,
+            passwordHash,
+            role: "MEMBER",
+            status: "ACTIVE",
+            verifiedAt: now,
+          },
         });
-        return { verification, code };
+        await this.createMemberProfileIfMissing(tx, user.id);
+        return user;
       },
       { timeout: 15000 },
     );
-    return this.deliver(prepared);
+
+    return {
+      registered: true,
+      phone: created.phone!,
+      email: created.email,
+      displayName: created.displayName,
+      message: "Đăng ký tài khoản thành công. Bạn có thể đăng nhập.",
+    };
   }
   private async deliver(prepared: {
     verification: EmailVerification;
@@ -313,20 +346,7 @@ export class RegistrationService {
           loginLockedUntil: null,
         },
       });
-      const profile = await tx.memberProfile.findUnique({
-        where: { userId: user.id },
-      });
-      if (!profile) {
-        const [seq] = await tx.$queryRaw<
-          { value: bigint }[]
-        >`SELECT nextval('fithub_member_code_seq') AS value`;
-        await tx.memberProfile.create({
-          data: {
-            userId: user.id,
-            memberCode: `HV${String(seq.value).padStart(6, "0")}`,
-          },
-        });
-      }
+      await this.createMemberProfileIfMissing(tx, user.id);
       await tx.emailVerification.update({
         where: { id: v.id },
         data: { consumedAt: now, failedAttempts: 0 },

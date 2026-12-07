@@ -1,4 +1,3 @@
-import { useAuth } from "../hooks/useAuth";
 import { ScheduleDialog } from "./TrainerSchedule";
 import { AvailableSlots } from "./TrainerSchedule";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -40,8 +39,7 @@ function Specialties({ values }: { values: string[] }) {
   );
 }
 
-export function TrainerList() {
-  const { isAdmin } = useAuth();
+export function TrainerList({ isAdmin = false }: { isAdmin?: boolean } = {}) {
   const [creating, setCreating] = useState(false);
   const [query, setQuery] = useState("");
   const { data, error, loading, reload } = useResource(query, () =>

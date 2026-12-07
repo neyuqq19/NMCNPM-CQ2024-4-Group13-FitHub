@@ -573,3 +573,35 @@ test("Mobile summary: own check-ins, weekly counts and access control", async ()
     .expect(200);
   assert.equal(isolated.body.sessionsThisMonth, 0);
 });
+
+test("UC03-11: manual 8-char check-in code stays valid for 60s across 20s QR rotations and expires at 60s", async () => {
+  clock = baseline();
+  const f = await member();
+  const q1 = await issue(f.s.token);
+  assert.equal(q1.status, 200);
+  assert.match(q1.body.manualCode, /^[A-Z0-9]{8}$/);
+  assert.equal(
+    Date.parse(q1.body.manualExpiresAt) - Date.parse(q1.body.serverNow),
+    60_000,
+  );
+
+  // Advance 25s (QR rotated past 20s, manual code still within 60s window).
+  clock = new Date(clock.getTime() + 25_000);
+  const q2 = await issue(f.s.token);
+  assert.equal(q2.status, 200);
+  assert.equal(q2.body.manualCode, q1.body.manualCode);
+
+  // Advance 40s (total 65s > 60s -> manual code expires).
+  clock = new Date(clock.getTime() + 40_000);
+  const expiredScan = await scan(q1.body.manualCode.toLowerCase());
+  assert.equal(expiredScan.body.accepted, false);
+  assert.equal(expiredScan.body.code, "QR_EXPIRED");
+
+  // Issue fresh code and admit via lowercase/spaced manual code inside 60s window.
+  const q3 = await issue(f.s.token);
+  clock = new Date(clock.getTime() + 30_000);
+  const ok = await scan(`${q3.body.manualCode.slice(0, 4).toLowerCase()} ${q3.body.manualCode.slice(4)}`);
+  assert.equal(ok.body.accepted, true);
+  assert.equal(ok.body.code, "CHECKIN_ACCEPTED");
+  assert.equal(await db.checkInRecord.count({ where: { memberId: f.p.id } }), 1);
+});

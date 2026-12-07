@@ -17,9 +17,14 @@ if (
   );
 }
 const env = {
-  ...process.env, DATABASE_URL: url, DIRECT_URL: url,
+  ...process.env,
+  DATABASE_URL: url,
+  DIRECT_URL: url,
   // Automated fixtures must never dispatch to real devices or read service-account files.
-  FIREBASE_SERVICE_ACCOUNT_PATH: "", INCIDENT_OUTBOX_ENABLED: "false",
+  FIREBASE_SERVICE_ACCOUNT_PATH: "",
+  FIREBASE_SERVICE_ACCOUNT_JSON: "",
+  GOOGLE_APPLICATION_CREDENTIALS: "",
+  INCIDENT_OUTBOX_ENABLED: "false",
 };
 const selected = process.argv.slice(2);
 const testFiles = [

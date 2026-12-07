@@ -179,3 +179,35 @@ test("UC03 camera: denied permission gives retry instructions and no scan reques
     page.getByRole("button", { name: "Bật camera", exact: true }),
   ).toBeEnabled();
 });
+
+test("UC03 manual: admits member using 8-char manual check-in code without camera", async ({
+  page,
+}) => {
+  const f = await checkInFixture();
+  const res = await page.request.post(`${api}/api/auth/login`, {
+    data: {
+      identifier: f.email,
+      password: f.password,
+      platform: "MOBILE",
+      deviceId: crypto.randomUUID(),
+      requestId: crypto.randomUUID(),
+    },
+  });
+  expect(res.ok()).toBeTruthy();
+  const { accessToken } = await res.json();
+  const qrRes = await page.request.post(`${api}/api/check-ins/qr`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  expect(qrRes.ok()).toBeTruthy();
+  const { manualCode } = (await qrRes.json()) as { manualCode: string };
+  expect(manualCode).toMatch(/^[A-Z0-9]{8}$/);
+
+  await login(page);
+  await page
+    .getByLabel("Mã check-in thủ công", { exact: true })
+    .fill(manualCode.toLowerCase());
+  await page.getByRole("button", { name: "Kiểm tra mã", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Check-in thành công" }),
+  ).toBeVisible();
+});

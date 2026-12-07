@@ -139,6 +139,9 @@ export function CheckInPanel({
   const seconds = qr
     ? Math.max(0, Math.ceil((Date.parse(qr.expiresAt) - now) / 1000))
     : 0;
+  const manualSeconds = qr?.manualExpiresAt
+    ? Math.max(0, Math.ceil((Date.parse(qr.manualExpiresAt) - now) / 1000))
+    : 0;
   return (
     <View style={s.root}>
       <View style={s.headerWrap}>
@@ -190,6 +193,16 @@ export function CheckInPanel({
                 />
               </View>
               <Text style={s.hint}>Đưa mã QR cho camera tại quầy lễ tân.</Text>
+              {qr.manualCode && manualSeconds > 0 ? (
+                <View style={s.manualBox} testID="manual-checkin-code">
+                  <Text style={s.manualLabel}>
+                    Hoặc đọc mã nhập tay (hiệu lực {manualSeconds} giây)
+                  </Text>
+                  <Text selectable style={s.manualCode}>
+                    {qr.manualCode}
+                  </Text>
+                </View>
+              ) : null}
             </>
           )}
           {qr && seconds === 0 && (
@@ -259,6 +272,29 @@ const s = StyleSheet.create({
     padding: 4,
     borderRadius: 18,
     marginVertical: 10,
+  },
+  manualBox: {
+    alignSelf: "stretch",
+    backgroundColor: "#161619",
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: "#34343b",
+    alignItems: "center",
+    gap: 6,
+  },
+  manualLabel: {
+    color: "#b8b8c7",
+    fontSize: 13,
+    textAlign: "center",
+  },
+  manualCode: {
+    color: C.lime,
+    fontSize: 24,
+    fontWeight: "800",
+    letterSpacing: 4,
+    textAlign: "center",
   },
   error: {
     color: "#ffb3ba",

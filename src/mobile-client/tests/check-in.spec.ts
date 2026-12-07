@@ -19,6 +19,10 @@ test("UC03 mobile: real QR cannot be tapped to succeed; server scan drives succe
   await login(page);
   const issued = await (await q).json();
   await expect(page.getByTestId("checkin-qr")).toBeVisible();
+  await expect(page.getByTestId("manual-checkin-code")).toBeVisible();
+  await expect(
+    page.getByText(issued.manualCode, { exact: true }),
+  ).toBeVisible();
   await page.getByTestId("checkin-qr").click();
   await expect(
     page.getByText("Check-in thành công", { exact: true }),
@@ -91,6 +95,10 @@ test("UC03 mobile: QR rotates automatically; background hides QR and stops polli
   await login(page);
   const initial = await (await first).json();
   await expect(page.getByTestId("checkin-qr")).toBeVisible();
+  await expect(page.getByTestId("manual-checkin-code")).toBeVisible();
+  await expect(
+    page.getByText(initial.manualCode, { exact: true }),
+  ).toBeVisible();
   const next = await page.waitForResponse(
     async (r) =>
       r.url().endsWith("/api/check-ins/qr") &&

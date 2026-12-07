@@ -295,7 +295,10 @@ function Composer({
       </Text>
       {!incident &&
         (review ? (
-          <Text style={s.body}>Loại sự cố · {kind && kinds[kind]}</Text>
+          <View style={[s.kvRow, s.kvRowDivider]}>
+            <Text style={s.kvLabel}>Loại sự cố</Text>
+            <Text style={s.kvValue}>{kind && kinds[kind]}</Text>
+          </View>
         ) : (
           <>
             <Text style={s.label}>Loại sự cố</Text>
@@ -312,9 +315,12 @@ function Composer({
           </>
         ))}
       {review ? (
-        <Text style={s.body}>
-          {description.trim() || "Không có mô tả bổ sung."}
-        </Text>
+        <View style={[s.kvRow, s.kvRowDivider]}>
+          <Text style={s.kvLabel}>Mô tả</Text>
+          <Text style={s.kvValue}>
+            {description.trim() || "Không có mô tả bổ sung."}
+          </Text>
+        </View>
       ) : (
         <>
           <Text style={s.label}>
@@ -331,49 +337,65 @@ function Composer({
         </>
       )}
       <Text style={s.label}>
-        Ảnh đính kèm · {photos.length + (incident?.images.length ?? 0)}/3
+        Ảnh đính kèm ({photos.length + (incident?.images.length ?? 0)}/3)
       </Text>
-      {photos.map((photo, i) => (
-        <View key={photo.id} style={s.attachment}>
-          <Image
-            source={{ uri: photo.asset.uri }}
-            style={s.thumb}
-            accessibilityLabel={"Ảnh đính kèm " + (i + 1)}
-          />
-          <Text style={photo.error ? s.alert : s.body}>
-            {photo.error ||
-              (photo.uploaded
-                ? "Đã tải ảnh " + (i + 1)
-                : "Đang tải " + photo.progress + "%")}
-          </Text>
-          {!review && (
-            <View style={s.row}>
-              {photo.error && (
-                <Button
-                  label="Tải lại ảnh"
-                  onPress={() => {
-                    void upload(photo);
-                  }}
-                />
-              )}
-              <Button
-                label={"Xóa ảnh " + (i + 1)}
-                onPress={() =>
-                  setPhotos((old) => old.filter((p) => p.id !== photo.id))
-                }
+      {review && photos.length === 0 ? (
+        <Text style={s.muted}>Không có ảnh đính kèm.</Text>
+      ) : (
+        <View style={s.photoGrid}>
+          {photos.map((photo, i) => (
+            <View key={photo.id} style={s.photoSlot}>
+              <Image
+                source={{ uri: photo.asset.uri }}
+                style={s.slotImage}
+                accessibilityLabel={"Ảnh đính kèm " + (i + 1)}
               />
+              {!photo.uploaded && !photo.error && (
+                <View style={s.slotOverlay}>
+                  <Text style={s.slotOverlayText}>{photo.progress}%</Text>
+                </View>
+              )}
+              {!!photo.error && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={"Tải lại ảnh " + (i + 1)}
+                  style={s.slotOverlay}
+                  onPress={() => void upload(photo)}
+                >
+                  <Text style={s.slotRetryText}>Tải lại</Text>
+                </Pressable>
+              )}
+              {!review && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={"Xóa ảnh " + (i + 1)}
+                  style={s.slotRemove}
+                  onPress={() =>
+                    setPhotos((old) => old.filter((p) => p.id !== photo.id))
+                  }
+                >
+                  <Text style={s.slotRemoveText}>×</Text>
+                </Pressable>
+              )}
             </View>
-          )}
+          ))}
+          {!review &&
+            Array.from({ length: Math.max(0, remaining - photos.length) }).map(
+              (_, idx) => (
+                <Pressable
+                  key={`add-${idx}`}
+                  accessibilityRole="button"
+                  accessibilityLabel="Thêm ảnh"
+                  disabled={busy}
+                  style={[s.photoSlot, s.photoAddSlot, busy && s.dim]}
+                  onPress={() => void pick()}
+                >
+                  <Text style={s.photoAddPlus}>+</Text>
+                  <Text style={s.photoAddText}>Thêm ảnh</Text>
+                </Pressable>
+              ),
+            )}
         </View>
-      ))}
-      {!review && photos.length < remaining && (
-        <Button
-          label="Chọn ảnh từ thư viện"
-          disabled={busy}
-          onPress={() => {
-            void pick();
-          }}
-        />
       )}
       {!review && remaining > 0 && (
         <Text style={s.muted}>JPEG, PNG hoặc WebP, tối đa 5 MiB mỗi ảnh.</Text>
@@ -382,13 +404,6 @@ function Composer({
         <Text accessibilityRole="alert" style={s.alert}>
           {error}
         </Text>
-      )}
-      {review && (
-        <Button
-          label="Chỉnh sửa"
-          disabled={busy}
-          onPress={() => setReview(false)}
-        />
       )}
       <Button
         primary
@@ -402,6 +417,13 @@ function Composer({
         disabled={busy || photos.some((p) => !p.uploaded)}
         onPress={review ? submit : preview}
       />
+      {review && (
+        <Button
+          label="Chỉnh sửa"
+          disabled={busy}
+          onPress={() => setReview(false)}
+        />
+      )}
     </View>
   );
 }
@@ -745,4 +767,74 @@ const s = StyleSheet.create({
   },
   thumb: { width: 88, height: 88, borderRadius: 8 },
   photo: { width: "100%", height: 208, borderRadius: 8 },
+  kvRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    gap: 12,
+    paddingVertical: 6,
+  },
+  kvRowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: C.strokeDark,
+    paddingBottom: 10,
+  },
+  kvLabel: { fontSize: 15, color: C.mutedOnDark, lineHeight: 22 },
+  kvValue: {
+    flexShrink: 1,
+    textAlign: "right",
+    fontSize: 15,
+    color: C.white,
+    fontWeight: "600",
+    lineHeight: 22,
+  },
+  photoGrid: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  photoSlot: {
+    flex: 1,
+    maxWidth: 108,
+    aspectRatio: 1,
+    borderRadius: 12,
+    overflow: "hidden",
+    backgroundColor: C.strokeDark,
+    position: "relative",
+  },
+  slotImage: { width: "100%", height: "100%" },
+  slotOverlay: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: "rgba(0,0,0,0.55)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  slotOverlayText: { color: C.white, fontWeight: "700", fontSize: 13 },
+  slotRetryText: { color: C.amber, fontWeight: "700", fontSize: 13 },
+  slotRemove: {
+    position: "absolute",
+    top: 4,
+    right: 4,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: "rgba(0,0,0,0.7)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  slotRemoveText: { color: C.white, fontSize: 15, fontWeight: "700", lineHeight: 18 },
+  photoAddSlot: {
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: C.mutedOnDark,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+  },
+  photoAddPlus: { color: C.mutedOnDark, fontSize: 22, lineHeight: 24 },
+  photoAddText: { color: C.mutedOnDark, fontSize: 12, fontWeight: "600" },
 });

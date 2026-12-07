@@ -134,10 +134,61 @@ function SourceStatuses({ report }: { report: OperationsReportDto }) {
   );
 }
 
+function csvCell(value: unknown) {
+  const text = String(value ?? "");
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function exportReportCsv(report: OperationsReportDto) {
+  const metricValue = (m: ReportMetric<string> | ReportMetric<number>) =>
+    m.dataStatus === "CURRENT" && m.value !== null
+      ? m.value
+      : `Chưa đủ dữ liệu${m.reason ? ` (${m.reason})` : ""}`;
+  const rows: unknown[][] = [
+    ["Báo cáo vận hành FitHub"],
+    ["Từ ngày", report.period.from, "Đến ngày", report.period.to],
+    ["Nhóm thời gian", report.period.bucket],
+    ["Cập nhật lúc", report.asOf],
+    [],
+    ["Chỉ số", "Giá trị"],
+    ["Thu tiền (VND)", metricValue(report.metrics.collectedVnd)],
+    ["Hoàn tiền (VND)", metricValue(report.metrics.refundedVnd)],
+    ["Thu ròng (VND)", metricValue(report.metrics.netCollectedVnd)],
+    ["Hội viên mới", metricValue(report.metrics.newMembers)],
+    ["Khách mua gói lần đầu", metricValue(report.metrics.firstTimePurchasers)],
+    ["Check-in", metricValue(report.metrics.checkIns)],
+    ["Tỷ lệ sử dụng PT", metricValue(report.metrics.ptUtilization)],
+    ["Churn", metricValue(report.metrics.churn)],
+    ["Duy trì", metricValue(report.metrics.retention)],
+    [],
+    ["Chuỗi thời gian"],
+    ["Kỳ", "Thu tiền (VND)", "Hội viên mới", "Mua gói lần đầu", "Check-in"],
+    ...report.series.map((p) => [
+      p.bucket,
+      p.collectedVnd,
+      p.newMembers,
+      p.firstTimePurchasers,
+      p.checkIns,
+    ]),
+    [],
+    ["Check-in theo giờ"],
+    ["Giờ", "Số lượt"],
+    ...report.checkInsByHour.map((p) => [p.hour, p.count]),
+  ];
+  const csv = "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `bao-cao-van-hanh_${report.period.from}_${report.period.to}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export function OperationsReport({ user }: { user: CurrentUser }) {
   const permitted =
-    user.role === "ADMIN" &&
-    (user.capabilities === undefined || user.capabilities.includes("REPORTS_VIEW"));
+    user.role === "ADMIN" && !!user.capabilities?.includes("REPORTS_VIEW");
   const [draft, setDraft] = useState<Filters>(defaultFilters);
   const [applied, setApplied] = useState<Filters>(defaultFilters);
   const [rangeError, setRangeError] = useState("");
@@ -273,6 +324,13 @@ export function OperationsReport({ user }: { user: CurrentUser }) {
           </button>
           <button className="button outline" onClick={reset}>
             Đặt lại kỳ
+          </button>
+          <button
+            className="button outline"
+            disabled={!report || loading}
+            onClick={() => report && exportReportCsv(report)}
+          >
+            Xuất CSV
           </button>
         </div>
         {rangeError && (

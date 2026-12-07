@@ -10,6 +10,7 @@ import { AppModule } from "../src/app.module";
 import { AllExceptionsFilter } from "../src/common/filters/http-exception.filter";
 import { hashPassword } from "../src/modules/auth/password";
 import { NotificationsService } from "../src/modules/notifications/notifications.service";
+import { isFcmConfigured, SimulatedPushAdapter } from "../src/modules/notifications/push.adapter";
 import { ReminderScheduler, reminderSchedulerConfig } from "../src/modules/notifications/reminder.scheduler";
 
 for (const value of [process.env.DATABASE_URL, process.env.DIRECT_URL]) {
@@ -444,6 +445,36 @@ test("pauseRemindersOnFreeze shifts pending reminders to the new end date", asyn
     "2026-12-12T01:00:00.000Z",
   ]);
   assert.ok(rows.every((r) => r.status === "PENDING"));
+});
+
+test("FCM adapter stays in simulated fallback without credentials and safely tolerates bad JSON", async () => {
+  const prevJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const prevPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+  const prevGac = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  try {
+    delete process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    delete process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+    delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+    assert.equal(isFcmConfigured(), false);
+
+    const adapter = new SimulatedPushAdapter();
+    await adapter.sendPush({ token: "fcm-token-ok", title: "Hi", body: "Body" });
+    await assert.rejects(
+      () => adapter.sendPush({ token: "invalid-token", title: "Hi", body: "Body" }),
+      /Simulated FCM/,
+    );
+
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON = "{not-valid-json";
+    assert.equal(isFcmConfigured(), true);
+    await adapter.sendPush({ token: "fcm-token-fallback", title: "Hi", body: "Body" });
+  } finally {
+    if (prevJson === undefined) delete process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    else process.env.FIREBASE_SERVICE_ACCOUNT_JSON = prevJson;
+    if (prevPath === undefined) delete process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
+    else process.env.FIREBASE_SERVICE_ACCOUNT_PATH = prevPath;
+    if (prevGac === undefined) delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+    else process.env.GOOGLE_APPLICATION_CREDENTIALS = prevGac;
+  }
 });
 
 test("Scheduler config: off by default, interval has a sane floor", () => {

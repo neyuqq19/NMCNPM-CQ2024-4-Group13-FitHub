@@ -313,3 +313,36 @@ test("UC04: global overview stays unfiltered and compact profile shows spending"
     ),
   ).toBeTruthy();
 });
+
+test("UC04: admin resets password for pending counter member and temporary password allows mobile login", async ({
+  page,
+  request,
+}) => {
+  const uniquePhone = `03${Math.floor(10000000 + Math.random() * 89999999)}`;
+  await login(page);
+  await page.getByRole("link", { name: "Thêm hội viên", exact: true }).click();
+  await page.getByLabel("Họ và tên *").fill("Hội viên Reset Test");
+  await page.getByLabel("Số điện thoại", { exact: true }).fill(uniquePhone);
+  await page.getByRole("button", { name: "Tạo hồ sơ", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Hội viên Reset Test", exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Đặt lại mật khẩu", exact: true }).click();
+  await page.getByRole("button", { name: "Xác nhận đặt lại", exact: true }).click();
+  const tempCode = page.getByTestId("temporary-password");
+  await expect(tempCode).toBeVisible();
+  const temporaryPassword = (await tempCode.innerText()).trim();
+  expect(temporaryPassword.length).toBeGreaterThanOrEqual(8);
+
+  const mobileLogin = await request.post(`${api}/api/auth/login`, {
+    data: {
+      identifier: uniquePhone,
+      password: temporaryPassword,
+      platform: "MOBILE",
+      deviceId: crypto.randomUUID(),
+      requestId: crypto.randomUUID(),
+    },
+  });
+  expect(mobileLogin.status()).toBe(200);
+});

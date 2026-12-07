@@ -23,6 +23,37 @@ export function CheckInPage() {
   const [error, setError] = useState("");
   const [loadFailed, setLoadFailed] = useState(false);
   const [result, setResult] = useState<CheckInResult | null>(null);
+  const [manualCode, setManualCode] = useState("");
+  async function submitManual() {
+    const payload = manualCode.trim();
+    if (!payload || busyRef.current) return;
+    stop();
+    setResult(null);
+    let id = localStorage.getItem("fithub_scanner_device");
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem("fithub_scanner_device", id);
+    }
+    try {
+      const scanner = await fetchFromApi<CheckInScannerDto>(
+        "/api/check-ins/scanners",
+        {
+          method: "POST",
+          body: JSON.stringify({ deviceId: id, label: "Camera quầy lễ tân" }),
+        },
+      );
+      const body = {
+        scannerId: scanner.id,
+        requestId: crypto.randomUUID(),
+        payload,
+      };
+      pending.current = body;
+      await submit(body);
+      if (!pending.current) setManualCode("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Không thể kiểm tra mã.");
+    }
+  }
   const stop = () => {
     generation.current++;
     controls.current?.stop();
@@ -224,6 +255,33 @@ export function CheckInPage() {
           </p>
         )}
         {!!error && <Notice error>{error}</Notice>}
+        <form
+          className="checkin-manual"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submitManual();
+          }}
+        >
+          <label className="field">
+            Nhập mã check-in thủ công (8 ký tự) hoặc dán chuỗi QR
+            <input
+              aria-label="Mã check-in thủ công"
+              value={manualCode}
+              maxLength={512}
+              autoComplete="off"
+              disabled={busy}
+              placeholder="Ví dụ: A7K9M2P4"
+              onChange={(e) => setManualCode(e.target.value)}
+            />
+          </label>
+          <button
+            type="submit"
+            className="button primary"
+            disabled={busy || !manualCode.trim()}
+          >
+            Kiểm tra mã
+          </button>
+        </form>
         {loadFailed && (
           <button
             className="button outline"

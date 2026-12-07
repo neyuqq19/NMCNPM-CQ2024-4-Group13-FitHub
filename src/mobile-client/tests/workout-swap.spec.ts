@@ -182,3 +182,50 @@ test("UC19 live integration: IN_PROGRESS session + AI swap (FAKE mode) persists 
   await page.getByRole("button", { name: /Live Swap Session/ }).click();
   await expect(page.getByText(/Dumbbell Chest Press|Push-up|Seated Chest Press Machine/).first()).toBeVisible();
 });
+
+test("UC19 limitationCodes prefill from current training plan and allow toggling in swap modal", async ({ page }) => {
+  const f = await checkInFixture(true);
+  const suggestionBodies: Record<string, unknown>[] = [];
+  await page.route("**/api/workouts/my?**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(history) }));
+  await page.route("**/api/workouts/my/records", (route) => route.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  await page.route(`**/api/exercises/${exerciseId}`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+    id: exerciseId, code: "EX-1", name: "Bench Press", thumbnailUrl: null, primaryMuscle: "CHEST", equipment: [], movementPattern: "PUSH", equipmentState: "AVAILABLE", secondaryMuscles: [], instructions: [], safetyNotes: [], commonMistakes: [], media: [], equipmentStatus: { status: "AVAILABLE", operationalCount: 0, asOf: session.updatedAt, instances: [] },
+  }) }));
+  await page.route("**/api/ai/training-plans/my/current", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      plan: {
+        id: "plan-1",
+        draftId: "draft-1",
+        version: 1,
+        goal: "MUSCLE_GAIN",
+        daysPerWeek: 3,
+        availableDays: ["MON", "WED", "FRI"],
+        sessionMinutes: 45,
+        healthDisclosure: { status: "HAS_LIMITATIONS", limitationCodes: ["KNEE_PAIN"] },
+        days: [],
+        validationWarnings: [],
+        appliedAt: session.updatedAt,
+      },
+    }),
+  }));
+  await page.route("**/api/ai/exercise-assistant/swap-suggestions", async (route) => {
+    suggestionBodies.push(route.request().postDataJSON() as Record<string, unknown>);
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+      suggestionId: "sug-lim", workoutSessionId: sessionId, workoutExerciseId, expiresAt: "2026-12-03T12:00:00.000Z",
+      options: [{ exerciseId: "opt-1", exerciseName: "Thay thế an toàn", primaryMuscle: "CHEST", movementPattern: "PUSH", equipmentCode: "DUMBBELL", rationale: "An toàn", equipmentAvailabilityNote: "Còn trống" }],
+    }) });
+  });
+  await login(page, f.email, f.password);
+  await page.getByRole("button", { name: "Mở nhật ký tập luyện" }).click();
+  await page.getByRole("tab", { name: "Lịch sử" }).click();
+  await page.getByRole("button", { name: /Upper Day/ }).click();
+  await page.getByRole("button", { name: "Sửa", exact: true }).click();
+  await page.getByRole("button", { name: "Không thể \/ không phù hợp tập bài này" }).click();
+  await expect(page.getByRole("checkbox", { name: "Đau gối", exact: true })).toBeChecked();
+  await page.getByRole("checkbox", { name: "Đau vai", exact: true }).click();
+  await page.getByRole("button", { name: "Xin gợi ý thay thế" }).click();
+  await expect(page.getByText("Thay thế an toàn")).toBeVisible();
+  expect(suggestionBodies[0]?.limitationCodes).toEqual(["KNEE_PAIN", "SHOULDER_PAIN"]);
+});

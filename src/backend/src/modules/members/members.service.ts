@@ -5,12 +5,17 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { randomInt } from "node:crypto";
 import { Prisma, type AccountStatus } from "@prisma/client";
 import type {
   CreateMemberRequest,
+  MyProfileDto,
+  ResetMemberPasswordResponse,
   UpdateMemberRequest,
+  UpdateMyProfileRequest,
 } from "@fithub/contracts";
 import { PrismaService } from "../../database/prisma.service";
+import { hashPassword } from "../auth/password";
 import { effectiveMembershipStatus } from "../check-ins/eligibility";
 import { invalid } from "./members.validation";
 
@@ -89,7 +94,9 @@ function detail(p: Profile) {
       })),
   };
 }
-function profileData(input: CreateMemberRequest | UpdateMemberRequest) {
+function profileData(
+  input: CreateMemberRequest | UpdateMemberRequest | UpdateMyProfileRequest,
+) {
   return {
     ...("dateOfBirth" in input
       ? { dateOfBirth: input.dateOfBirth ? new Date(input.dateOfBirth) : null }
@@ -102,6 +109,47 @@ function profileData(input: CreateMemberRequest | UpdateMemberRequest) {
       ? { injuryHistory: input.injuryHistory || null }
       : {}),
   };
+}
+function myProfileDto(p: {
+  id: string;
+  memberCode: string;
+  dateOfBirth: Date | null;
+  gender: Profile["gender"];
+  address: string | null;
+  version: number;
+  user: { displayName: string; email: string | null; phone: string | null };
+}): MyProfileDto {
+  return {
+    id: p.id,
+    memberCode: p.memberCode,
+    displayName: p.user.displayName,
+    email: p.user.email,
+    phone: p.user.phone,
+    dateOfBirth: p.dateOfBirth?.toISOString().slice(0, 10) || null,
+    gender: p.gender,
+    address: p.address,
+    version: p.version,
+  };
+}
+function generateTemporaryPassword(): string {
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnpqrstuvwxyz";
+  const digits = "23456789";
+  const special = "!@#$%^&*";
+  const all = upper + lower + digits + special;
+  const pick = (pool: string) => pool[randomInt(0, pool.length)]!;
+  const chars = [
+    pick(upper),
+    pick(lower),
+    pick(digits),
+    pick(special),
+    ...Array.from({ length: 6 }, () => pick(all)),
+  ];
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = randomInt(0, i + 1);
+    [chars[i], chars[j]] = [chars[j]!, chars[i]!];
+  }
+  return chars.join("");
 }
 function conflict(code: string, message: string, extra = {}) {
   throw new ConflictException({ code, message, ...extra });
@@ -459,6 +507,125 @@ export class MembersService {
   }
   now() {
     return new Date();
+  }
+  async resetMemberPassword(
+    actorId: string,
+    id: string,
+  ): Promise<ResetMemberPasswordResponse> {
+    const temporaryPassword = generateTemporaryPassword();
+    const passwordHash = await hashPassword(temporaryPassword);
+    const now = this.now();
+    return this.prisma.$transaction(async (tx) => {
+      const p = await tx.memberProfile.findUnique({
+        where: { id },
+        include: { user: true },
+      });
+      if (!p)
+        throw new NotFoundException({
+          code: "MEMBER_NOT_FOUND",
+          message: "Không tìm thấy hồ sơ hội viên.",
+        });
+      await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${p.userId}::uuid FOR UPDATE`;
+      const current = await tx.user.findUniqueOrThrow({
+        where: { id: p.userId },
+      });
+      if (current.role !== "MEMBER")
+        conflict("CONTACT_ROLE_CONFLICT", "Chỉ đặt lại mật khẩu cho hội viên.");
+      if (current.status === "DEACTIVATED")
+        conflict(
+          "ACCOUNT_DEACTIVATED",
+          "Tài khoản đã ngừng sử dụng, không thể đặt lại mật khẩu.",
+        );
+
+      const nextStatus: AccountStatus = "ACTIVE";
+      await tx.user.update({
+        where: { id: current.id },
+        data: {
+          passwordHash,
+          status: nextStatus,
+          verifiedAt: current.verifiedAt ?? now,
+          failedLoginAttempts: 0,
+          loginLockedUntil: null,
+        },
+      });
+      const revoked = await tx.session.updateMany({
+        where: { userId: current.id, revokedAt: null },
+        data: { revokedAt: now },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId,
+          action: "MEMBER_RESET_PASSWORD",
+          entityType: "MemberProfile",
+          entityId: id,
+          changedFields: ["passwordHash", "status"],
+        },
+      });
+      return {
+        temporaryPassword,
+        accountStatus: nextStatus,
+        sessionsRevoked: revoked.count,
+        message:
+          "Đã cấp mật khẩu tạm mới và thu hồi các phiên đăng nhập cũ của hội viên.",
+      };
+    });
+  }
+  async getMyProfile(userId: string): Promise<MyProfileDto> {
+    const profile = await this.prisma.memberProfile.findUnique({
+      where: { userId },
+      include: { user: true },
+    });
+    if (!profile)
+      throw new NotFoundException({
+        code: "MEMBER_NOT_FOUND",
+        message: "Không tìm thấy hồ sơ hội viên.",
+      });
+    return myProfileDto(profile);
+  }
+  async updateMyProfile(
+    userId: string,
+    input: UpdateMyProfileRequest,
+  ): Promise<MyProfileDto> {
+    return this.prisma.$transaction(async (tx) => {
+      const profile = await tx.memberProfile.findUnique({
+        where: { userId },
+        include: { user: true },
+      });
+      if (!profile)
+        throw new NotFoundException({
+          code: "MEMBER_NOT_FOUND",
+          message: "Không tìm thấy hồ sơ hội viên.",
+        });
+      await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${userId}::uuid FOR UPDATE`;
+      const changed = await tx.memberProfile.updateMany({
+        where: { id: profile.id, version: input.version },
+        data: { ...profileData(input), version: { increment: 1 } },
+      });
+      if (changed.count !== 1)
+        conflict(
+          "VERSION_CONFLICT",
+          "Hồ sơ đã thay đổi. Tải lại trước khi lưu.",
+        );
+      await tx.user.update({
+        where: { id: userId },
+        data: { displayName: input.displayName },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorId: userId,
+          action: "MEMBER_SELF_UPDATE",
+          entityType: "MemberProfile",
+          entityId: profile.id,
+          changedFields: ["displayName", ...Object.keys(profileData(input))],
+        },
+      });
+      return myProfileDto(
+        await tx.memberProfile.findUniqueOrThrow({
+          where: { id: profile.id },
+          include: { user: true },
+        }),
+      );
+    });
   }
   async getMyMembership(userId: string) {
     const profile = await this.prisma.memberProfile.findUnique({

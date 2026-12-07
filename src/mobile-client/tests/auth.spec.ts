@@ -20,8 +20,8 @@ test("mobile: login/register stay scrollable in a keyboard-sized viewport", asyn
     .scrollIntoViewIfNeeded();
   await expect(input).toHaveValue("KeyboardTest9");
   await page.getByRole("tab", { name: "Đăng ký", exact: true }).click();
-  const confirmation = page.getByLabel("Xác nhận mật khẩu", { exact: true });
-  await confirmation.fill("KeyboardTest9");
+  const confirmation = page.getByLabel("Nhập lại mật khẩu", { exact: true });
+  await confirmation.fill("KeyboardTest!9");
   await confirmation.scrollIntoViewIfNeeded();
   const confirmationBounds = await confirmation.boundingBox();
   expect(
@@ -35,60 +35,41 @@ test("mobile: login/register stay scrollable in a keyboard-sized viewport", asyn
     fullPage: true,
   });
 });
-async function registration(page: Page, email: string) {
+function uniqueVnPhone() {
+  const randomEight = String(Math.floor(10000000 + Math.random() * 89999999));
+  return `03${randomEight}`;
+}
+async function registration(
+  page: Page,
+  phone: string,
+  optionalEmail?: string,
+) {
   await page.goto("/");
   await page.getByRole("tab", { name: "Đăng ký", exact: true }).click();
-  await page
-    .getByLabel("Họ tên (không bắt buộc)", { exact: true })
-    .fill("Hội viên mobile");
-  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Họ tên", { exact: true }).fill("Hội viên mobile");
+  await page.getByLabel("Số điện thoại", { exact: true }).fill(phone);
+  if (optionalEmail !== undefined) {
+    await page
+      .getByLabel("Email (không bắt buộc)", { exact: true })
+      .fill(optionalEmail);
+  }
   await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
-  await page.getByLabel("Xác nhận mật khẩu", { exact: true }).fill(password);
+  await page.getByLabel("Nhập lại mật khẩu", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
-  await expect(page.getByLabel("Mã OTP", { exact: true })).toBeVisible();
-}
-async function activate(page: Page, email: string) {
-  const response = await page.request.get(
-    `${api}/__test/otp?email=${encodeURIComponent(email)}`,
-  );
-  const { code } = await response.json();
-  expect(code).toMatch(/^\d{6}$/);
-  await page.getByLabel("Mã OTP", { exact: true }).fill(code);
-  await page.getByRole("button", { name: "Xác nhận OTP", exact: true }).click();
   await expect(
     page.getByText(
-      "Xác minh thành công! Hãy đăng nhập bằng mật khẩu đã đăng ký.",
+      "Đăng ký tài khoản thành công! Hãy đăng nhập bằng số điện thoại và mật khẩu vừa tạo.",
     ),
   ).toBeVisible();
 }
-test("mobile: email registration, wrong OTP, activation, real login, persisted session and server logout", async ({
+test("mobile: phone registration without email activates immediately, login, persisted session and server logout", async ({
   page,
 }) => {
-  const email = `mobile-${crypto.randomUUID()}@example.com`;
-  await registration(page, email);
-  await expect(
-    page.getByRole("button", { name: /Gửi lại mã sau/ }),
-  ).toBeDisabled();
-  const { code } = await (
-    await page.request.get(
-      `${api}/__test/otp?email=${encodeURIComponent(email)}`,
-    )
-  ).json();
-  await page
-    .getByLabel("Mã OTP", { exact: true })
-    .fill(code === "000000" ? "000001" : "000000");
-  await page.getByRole("button", { name: "Xác nhận OTP", exact: true }).click();
-  await expect(
-    page.getByText("Mã xác minh không chính xác.", { exact: true }),
-  ).toBeVisible();
-  await page.screenshot({
-    path: "test-results/mobile-otp.png",
-    fullPage: true,
-  });
-  await activate(page, email);
+  const phone = uniqueVnPhone();
+  await registration(page, phone);
   await expect(
     page.getByLabel("Email hoặc số điện thoại", { exact: true }),
-  ).toHaveValue(email);
+  ).toHaveValue(phone);
   await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
   await expect(page.getByText("Hội viên mobile", { exact: true })).toBeVisible();
@@ -121,7 +102,7 @@ test("mobile: email registration, wrong OTP, activation, real login, persisted s
   await page
     .getByRole("button", { name: "Xem hồ sơ cá nhân", exact: true })
     .click();
-  await expect(page.getByText("Chưa cung cấp", { exact: true })).toBeVisible();
+  await expect(page.getByText("Chưa cung cấp", { exact: true }).first()).toBeVisible();
   await expect(
     page.getByLabel("Ảnh đại diện mặc định", { exact: true }),
   ).toBeVisible();
@@ -129,6 +110,22 @@ test("mobile: email registration, wrong OTP, activation, real login, persisted s
     0,
   );
   await expect(page.getByText("Nguồn kết nối", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Chỉnh sửa", exact: true }).click();
+  await page
+    .getByLabel("Ngày sinh cá nhân", { exact: true })
+    .fill("1999-04-15");
+  await page.getByRole("button", { name: "Nam", exact: true }).click();
+  await page
+    .getByLabel("Địa chỉ cá nhân", { exact: true })
+    .fill("Quận 3, TP.HCM");
+  await page
+    .getByRole("button", { name: "Lưu thông tin cá nhân", exact: true })
+    .click();
+  await expect(
+    page.getByText("Đã cập nhật thông tin cá nhân.", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("1999-04-15", { exact: true })).toBeVisible();
+  await expect(page.getByText("Nam", { exact: true })).toBeVisible();
   await page.screenshot({
     path: "test-results/mobile-profile-default-avatar.png",
     fullPage: true,
@@ -168,38 +165,37 @@ test("mobile: validation and API failure never fall back to seed authentication"
   ).toBeVisible();
   await page.unroute("**/api/auth/login");
   await page.getByRole("tab", { name: "Đăng ký", exact: true }).click();
-  await page.getByLabel("Email", { exact: true }).fill("bad");
-  await page.getByLabel("Mật khẩu", { exact: true }).fill("short");
+  await page.getByLabel("Họ tên", { exact: true }).fill("Hội viên kiểm thử");
+  await page.getByLabel("Số điện thoại", { exact: true }).fill("0901234567");
+  await page.getByLabel("Mật khẩu", { exact: true }).fill("weak1234");
+  await page.getByLabel("Nhập lại mật khẩu", { exact: true }).fill("weak1234");
   await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
   await expect(
-    page.getByText("Mật khẩu cần ít nhất 8 ký tự, gồm chữ và số."),
+    page.getByText(
+      "Mật khẩu cần ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.",
+    ),
   ).toBeVisible();
   await page.screenshot({
     path: "test-results/mobile-register.png",
     fullPage: true,
   });
 });
-test("mobile: mail failure stays unverified and existing verified email cannot register twice", async ({
+test("mobile: existing email or phone cannot register twice", async ({
   page,
 }) => {
-  await page.request.post(`${api}/__test/delivery-failure?enabled=true`);
-  try {
-    await registration(page, `failure-${crypto.randomUUID()}@example.com`);
-    await expect(
-      page.getByText("Chưa gửi được email. Bạn có thể thử gửi lại sau."),
-    ).toBeVisible();
-  } finally {
-    await page.request.post(`${api}/__test/delivery-failure?enabled=false`);
-  }
   await page.goto("/");
   await page.getByRole("tab", { name: "Đăng ký", exact: true }).click();
-  await page.getByLabel("Email", { exact: true }).fill("minhanh@example.com");
+  await page.getByLabel("Họ tên", { exact: true }).fill("Hội viên trùng");
+  await page.getByLabel("Số điện thoại", { exact: true }).fill(uniqueVnPhone());
+  await page
+    .getByLabel("Email (không bắt buộc)", { exact: true })
+    .fill("minhanh@example.com");
   await page.getByLabel("Mật khẩu", { exact: true }).fill(password);
-  await page.getByLabel("Xác nhận mật khẩu", { exact: true }).fill(password);
+  await page.getByLabel("Nhập lại mật khẩu", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Đăng ký", exact: true }).click();
   await expect(
     page.getByText(
-      "Email không thể dùng để đăng ký. Hãy đăng nhập hoặc liên hệ lễ tân.",
+      "Email đã được sử dụng cho tài khoản khác. Hãy đăng nhập hoặc bỏ trống email.",
     ),
   ).toBeVisible();
 });
@@ -258,16 +254,16 @@ test("mobile: auth tabs and independent password eyes replace settings and text 
   });
   await registerTab.click();
   await expect(registerTab).toHaveAttribute("aria-selected", "true");
-  await password.fill("SamplePassword9");
-  const confirmation = page.getByLabel("Xác nhận mật khẩu", { exact: true });
-  await confirmation.fill("SamplePassword9");
+  await password.fill("SamplePassword!9");
+  const confirmation = page.getByLabel("Nhập lại mật khẩu", { exact: true });
+  await confirmation.fill("SamplePassword!9");
   await page
     .getByRole("button", { name: "Hiện mật khẩu", exact: true })
     .click();
   await expect(password).toHaveAttribute("type", "text");
   await expect(confirmation).toHaveAttribute("type", "password");
   await page
-    .getByRole("button", { name: "Hiện xác nhận mật khẩu", exact: true })
+    .getByRole("button", { name: "Hiện nhập lại mật khẩu", exact: true })
     .click();
   await expect(confirmation).toHaveAttribute("type", "text");
   await loginTab.click();

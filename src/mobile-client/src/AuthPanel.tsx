@@ -13,12 +13,15 @@ import {
 import { C } from "./theme";
 import Feather from "@expo/vector-icons/Feather";
 import {
-  EmailVerification,
+  EMAIL_REGEX,
+  normalizeVnPhone,
+  STRONG_PASSWORD_REGEX,
+  VN_PHONE_REGEX,
+} from "@fithub/contracts";
+import {
   MobileApiError,
   loginMobile,
   registerMobile,
-  resendEmailOtp,
-  verifyEmailOtp,
 } from "./api";
 import type { MobileSession } from "./types";
 export function AuthPanel({
@@ -28,16 +31,13 @@ export function AuthPanel({
   baseUrl: string;
   onAuthenticated: (value: MobileSession) => Promise<void>;
 }) {
-  const [mode, setMode] = useState<"LOGIN" | "REGISTER" | "VERIFY">("LOGIN");
+  const [mode, setMode] = useState<"LOGIN" | "REGISTER">("LOGIN");
   const [identifier, setIdentifier] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
-  const [code, setCode] = useState("");
-  const [verification, setVerification] = useState<EmailVerification | null>(
-    null,
-  );
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [error, setError] = useState("");
@@ -45,7 +45,6 @@ export function AuthPanel({
   const [visible, setVisible] = useState<Record<string, boolean>>({});
   const [now, setNow] = useState(Date.now());
   const [lockedUntil, setLockedUntil] = useState(0);
-  const codeRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   function revealFocusedInput() {
     if (Platform.OS === "web" || !Keyboard.isVisible()) return;
@@ -65,35 +64,17 @@ export function AuthPanel({
     return () => subscription.remove();
   }, []);
   useEffect(() => {
+    if (!lockedUntil) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, []);
-  useEffect(() => {
-    if (mode === "VERIFY") codeRef.current?.focus();
-  }, [mode]);
-  const remaining = verification
-    ? Math.max(
-        0,
-        Math.ceil((new Date(verification.resendAt).getTime() - now) / 1000),
-      )
-    : 0;
-  useEffect(() => {
-    setNow(Date.now());
-  }, [verification]);
-  const expired = verification
-    ? new Date(verification.expiresAt).getTime() <= now
-    : false;
+  }, [lockedUntil]);
   const lockRemaining = Math.max(0, Math.ceil((lockedUntil - now) / 1000));
   function fail(e: unknown) {
     const message =
       e instanceof Error ? e.message : "Không thể hoàn tất yêu cầu.";
     setError(message);
-    if (e instanceof MobileApiError) {
-      if (e.body.retryAt) setLockedUntil(Date.parse(e.body.retryAt));
-      if (e.body.verification) {
-        setVerification(e.body.verification);
-        setMode("VERIFY");
-      }
+    if (e instanceof MobileApiError && e.body.retryAt) {
+      setLockedUntil(Date.parse(e.body.retryAt));
     }
   }
   async function run(action: () => Promise<void>) {
@@ -118,8 +99,6 @@ export function AuthPanel({
     setNotice("");
     setPassword("");
     setConfirmation("");
-    setCode("");
-    setVerification(null);
     setLockedUntil(0);
   }
   async function submit() {
@@ -134,62 +113,53 @@ export function AuthPanel({
       });
       return;
     }
-    if (
-      password.length < 8 ||
-      !/[A-Za-z]/.test(password) ||
-      !/[0-9]/.test(password)
-    ) {
-      setError("Mật khẩu cần ít nhất 8 ký tự, gồm chữ và số.");
+    const cleanName = name.trim();
+    if (!cleanName) {
+      setError("Vui lòng nhập họ tên.");
+      return;
+    }
+    const cleanPhone = normalizeVnPhone(phone);
+    if (!VN_PHONE_REGEX.test(cleanPhone)) {
+      setError(
+        "Số điện thoại phải gồm 10 chữ số hợp lệ (bắt đầu bằng 03, 05, 07, 08, 09).",
+      );
+      return;
+    }
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanEmail && !EMAIL_REGEX.test(cleanEmail)) {
+      setError("Địa chỉ email không hợp lệ.");
+      return;
+    }
+    if (!STRONG_PASSWORD_REGEX.test(password)) {
+      setError(
+        "Mật khẩu cần ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.",
+      );
       return;
     }
     if (password !== confirmation) {
-      setError("Mật khẩu xác nhận không khớp.");
+      setError("Mật khẩu nhập lại không khớp.");
       return;
     }
-    if (mode === "REGISTER") {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-        setError("Địa chỉ email không hợp lệ.");
-        return;
-      }
-      await run(async () => {
-        const result = await registerMobile(
-          baseUrl,
-          email.trim().toLowerCase(),
-          password,
-          confirmation,
-          name.trim() || undefined,
-        );
-        setVerification(result);
-        setMode("VERIFY");
-        setNotice("");
+    await run(async () => {
+      const result = await registerMobile(baseUrl, {
+        displayName: cleanName,
+        phone: cleanPhone,
+        ...(cleanEmail ? { email: cleanEmail } : {}),
+        password,
+        confirmPassword: confirmation,
       });
-      return;
-    }
-    if (!/^\d{6}$/.test(code)) {
-      setError("Nhập đủ 6 chữ số xác minh.");
-      codeRef.current?.focus();
-      return;
-    }
-    if (verification)
-      await run(async () => {
-        await verifyEmailOtp(
-          baseUrl,
-          verification.verificationId,
-          code,
-          password,
-          confirmation,
-        );
-        setIdentifier(email.trim().toLowerCase());
-        setMode("LOGIN");
-        setVisible({});
-        setNotice(
-          "Xác minh thành công! Hãy đăng nhập bằng mật khẩu đã đăng ký.",
-        );
-        setPassword("");
-        setConfirmation("");
-        setCode("");
-        setVerification(null);
-      });
+      setIdentifier(result.phone);
+      setMode("LOGIN");
+      setVisible({});
+      setNotice(
+        "Đăng ký tài khoản thành công! Hãy đăng nhập bằng số điện thoại và mật khẩu vừa tạo.",
+      );
+      setName("");
+      setPhone("");
+      setEmail("");
+      setPassword("");
+      setConfirmation("");
+    });
   }
   function input(
     label: string,
@@ -197,6 +167,10 @@ export function AuthPanel({
     setValue: (value: string) => void,
     secret = false,
   ) {
+    const lowerLabel = label.toLowerCase();
+    const isEmail = !secret && lowerLabel.includes("email");
+    const isPhone = !secret && lowerLabel.includes("số điện thoại");
+    const isName = !secret && lowerLabel.includes("họ tên");
     return (
       <View style={s.inputBox}>
         <Text style={s.label}>{label}</Text>
@@ -208,22 +182,24 @@ export function AuthPanel({
             value={value}
             onChangeText={setValue}
             secureTextEntry={secret && !visible[label]}
-            autoCapitalize="none"
+            autoCapitalize={isName ? "words" : "none"}
             autoCorrect={false}
             editable={!busy}
             keyboardType={
-              !secret && label.toLowerCase().includes("email")
-                ? "email-address"
-                : "default"
+              isEmail ? "email-address" : isPhone ? "phone-pad" : "default"
             }
             autoComplete={
               secret
                 ? mode === "REGISTER"
                   ? "new-password"
                   : "current-password"
-                : label === "Email"
+                : isEmail
                   ? "email"
-                  : "off"
+                  : isPhone
+                    ? "tel"
+                    : isName
+                      ? "name"
+                      : "off"
             }
           />
           {secret && (
@@ -270,8 +246,7 @@ export function AuthPanel({
         accessibilityLabel="Chọn đăng nhập hoặc đăng ký"
       >
         {(["LOGIN", "REGISTER"] as const).map((next) => {
-          const selected =
-            next === "LOGIN" ? mode === "LOGIN" : mode !== "LOGIN";
+          const selected = mode === next;
           return (
             <Pressable
               key={next}
@@ -289,11 +264,6 @@ export function AuthPanel({
           );
         })}
       </View>
-      {mode === "VERIFY" && (
-        <Text accessibilityRole="header" style={s.heading}>
-          Xác minh email
-        </Text>
-      )}
       {notice ? (
         <Text style={s.success} accessibilityLiveRegion="polite">
           {notice}
@@ -304,53 +274,19 @@ export function AuthPanel({
           {input("Email hoặc số điện thoại", identifier, setIdentifier)}
           {input("Mật khẩu", password, setPassword, true)}
         </>
-      ) : null}
-      {mode === "REGISTER" ? (
+      ) : (
         <>
-          {input("Họ tên (không bắt buộc)", name, setName)}
-          {input("Email", email, setEmail)}
+          {input("Họ tên", name, setName)}
+          {input("Số điện thoại", phone, setPhone)}
+          {input("Email (không bắt buộc)", email, setEmail)}
           {input("Mật khẩu", password, setPassword, true)}
-          {input("Xác nhận mật khẩu", confirmation, setConfirmation, true)}
+          {input("Nhập lại mật khẩu", confirmation, setConfirmation, true)}
           <Text style={s.hint}>
-            Mật khẩu ít nhất 8 ký tự, gồm chữ và số. Xác minh email để kích hoạt
-            tài khoản.
+            Mật khẩu ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc
+            biệt.
           </Text>
         </>
-      ) : null}
-      {mode === "VERIFY" && verification ? (
-        <>
-          <Text style={s.hint}>
-            {verification.deliveryStatus === "SENT"
-              ? `Mã xác minh đã được gửi đến ${verification.emailMasked}. Kiểm tra cả thư rác.`
-              : verification.deliveryStatus === "FAILED"
-                ? "Chưa gửi được email. Bạn có thể thử gửi lại sau."
-                : "Yêu cầu gửi email đang được xử lý. Kiểm tra hộp thư trước khi gửi lại."}
-          </Text>
-          <Text style={s.hint}>
-            {expired
-              ? "Mã đã hết hạn. Hãy gửi lại mã."
-              : `Mã có hiệu lực đến ${new Date(verification.expiresAt).toLocaleTimeString("vi-VN")}.`}
-          </Text>
-          <View style={s.inputBox}>
-            <Text style={s.label}>Mã OTP</Text>
-            <TextInput
-              ref={codeRef}
-              onFocus={() => requestAnimationFrame(revealFocusedInput)}
-              accessibilityLabel="Mã OTP"
-              style={[s.input, s.otp]}
-              value={code}
-              onChangeText={(value) =>
-                setCode(value.replace(/\D/g, "").slice(0, 6))
-              }
-              keyboardType="number-pad"
-              autoComplete="one-time-code"
-              textContentType="oneTimeCode"
-              maxLength={6}
-              editable={!busy}
-            />
-          </View>
-        </>
-      ) : null}
+      )}
       {error ? (
         <Text
           accessibilityRole="alert"
@@ -365,64 +301,19 @@ export function AuthPanel({
       ) : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={
-          mode === "LOGIN"
-            ? "Đăng nhập"
-            : mode === "REGISTER"
-              ? "Đăng ký"
-              : "Xác nhận OTP"
-        }
-        disabled={busy || lockRemaining > 0 || (mode === "VERIFY" && expired)}
+        accessibilityLabel={mode === "LOGIN" ? "Đăng nhập" : "Đăng ký"}
+        disabled={busy || lockRemaining > 0}
         onPress={() => void submit()}
-        style={[
-          s.primary,
-          (busy || lockRemaining > 0 || (mode === "VERIFY" && expired)) &&
-            s.disabled,
-        ]}
+        style={[s.primary, (busy || lockRemaining > 0) && s.disabled]}
       >
         {busy ? (
           <ActivityIndicator color={C.ink} />
         ) : (
           <Text style={s.primaryText}>
-            {mode === "LOGIN"
-              ? "Đăng nhập"
-              : mode === "REGISTER"
-                ? "Đăng ký"
-                : "Xác nhận OTP"}
+            {mode === "LOGIN" ? "Đăng nhập" : "Đăng ký"}
           </Text>
         )}
       </Pressable>
-      {mode === "VERIFY" ? (
-        <>
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy || remaining > 0 || lockRemaining > 0}
-            style={s.textButton}
-            onPress={() =>
-              verification &&
-              void run(async () => {
-                setVerification(
-                  await resendEmailOtp(baseUrl, verification.verificationId),
-                );
-                setCode("");
-                setNotice("Đã gửi mã mới.");
-              })
-            }
-          >
-            <Text style={s.link}>
-              {remaining > 0 ? `Gửi lại mã sau ${remaining}s` : "Gửi lại mã"}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy}
-            onPress={() => switchMode("REGISTER")}
-            style={s.textButton}
-          >
-            <Text style={s.link}>Đổi email / Quay lại đăng ký</Text>
-          </Pressable>
-        </>
-      ) : null}
       {mode === "LOGIN" ? (
         <Text style={s.hint}>
           Quên mật khẩu? Vui lòng liên hệ lễ tân để được hỗ trợ.

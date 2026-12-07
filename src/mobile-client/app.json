@@ -1,7 +1,13 @@
 {
   "expo": {
     "name": "FitHub Mobile",
-    "slug": "fithub-mobile",
+    "slug": "fithub",
+    "owner": "neyuq19",
+    "extra": {
+      "eas": {
+        "projectId": "dc111a3b-5300-43a6-9981-2f84c1ba5537"
+      }
+    },
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -14,6 +20,7 @@
       "softwareKeyboardLayoutMode": "resize",
       "package": "vn.fithub.mobile",
       "versionCode": 1,
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#141416"
       },
@@ -21,6 +28,7 @@
     },
     "plugins": [
       "expo-secure-store",
+      "expo-notifications",
       [
         "expo-camera",
         {

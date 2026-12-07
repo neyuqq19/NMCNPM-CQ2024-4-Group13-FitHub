@@ -124,6 +124,10 @@ export class TrainingPlansService {
     days: unknown;
     validationWarnings: string[];
     appliedAt: Date;
+    draft?: {
+      healthDisclosureStatus: string;
+      limitationCodes: string[];
+    } | null;
   }): TrainingPlanDto {
     return {
       id: row.id,
@@ -133,6 +137,14 @@ export class TrainingPlansService {
       daysPerWeek: row.daysPerWeek,
       availableDays: row.availableDays as WeekdayCode[],
       sessionMinutes: row.sessionMinutes as 45 | 60,
+      ...(row.draft
+        ? {
+            healthDisclosure: {
+              status: row.draft.healthDisclosureStatus as HealthDisclosureStatus,
+              limitationCodes: row.draft.limitationCodes as HealthLimitationCode[],
+            },
+          }
+        : {}),
       days: row.days as TrainingPlanDayDto[],
       validationWarnings: row.validationWarnings,
       appliedAt: row.appliedAt.toISOString(),
@@ -425,6 +437,14 @@ export class TrainingPlansService {
     const current = await this.db.trainingPlan.findFirst({
       where: { memberId, isCurrent: true },
       orderBy: { appliedAt: "desc" },
+      include: {
+        draft: {
+          select: {
+            healthDisclosureStatus: true,
+            limitationCodes: true,
+          },
+        },
+      },
     });
     return {
       plan: current ? this.toPlanDto(current) : null,

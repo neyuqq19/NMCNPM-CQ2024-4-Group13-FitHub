@@ -107,12 +107,14 @@ export function ProgressRecoveryPanel({
   session,
   onBack,
   onNotifications,
+  onOpenProfile,
   backLabel,
 }: {
   baseUrl: string;
   session: MobileSession;
   onBack: () => void;
   onNotifications?: () => void;
+  onOpenProfile?: () => void;
   backLabel?: string;
 }) {
   const initialRange = useMemo(() => lastDays(30), []);
@@ -314,6 +316,7 @@ export function ProgressRecoveryPanel({
               baseUrl={baseUrl}
               session={session}
               metrics={data.bodyMetrics ?? null}
+              onOpenProfile={onOpenProfile}
               onUpdated={(bodyMetrics) => setData((current) => current ? { ...current, bodyMetrics } : current)}
             />
             <View style={s.card}>
@@ -385,11 +388,12 @@ const missingLabels: Record<string, string> = {
 };
 
 function BodyMetricsCard({
-  baseUrl, session, metrics, onUpdated,
+  baseUrl, session, metrics, onOpenProfile, onUpdated,
 }: {
   baseUrl: string;
   session: MobileSession;
   metrics: BodyMetricsDto | null;
+  onOpenProfile?: () => void;
   onUpdated: (metrics: BodyMetricsDto) => void;
 }) {
   const [height, setHeight] = useState(metrics?.heightCm == null ? "" : String(metrics.heightCm));
@@ -480,7 +484,31 @@ function BodyMetricsCard({
             <Metric label="Thời điểm đo" value={metrics.measuredAt ? formatDateTimeVN(metrics.measuredAt) : "Chưa ghi nhận"} />
           </View>
           {metrics.bmi == null || metrics.tdee == null ? (
-            <Text style={s.hint}>Còn thiếu {metrics.missingInputs.map((item) => missingLabels[item] ?? item.replace(/([A-Z])/g, " $1").replace(/[_-]/g, " ").toLowerCase()).join(", ") || "thông tin hồ sơ"}. Hãy bổ sung hồ sơ và số đo để máy chủ tính toán.</Text>
+            <View style={{ gap: 6 }}>
+              <Text style={s.hint}>
+                Còn thiếu{" "}
+                {metrics.missingInputs
+                  .map(
+                    (item) =>
+                      missingLabels[item] ??
+                      item
+                        .replace(/([A-Z])/g, " $1")
+                        .replace(/[_-]/g, " ")
+                        .toLowerCase(),
+                  )
+                  .join(", ") || "thông tin hồ sơ"}
+                . Hãy bổ sung hồ sơ và số đo để máy chủ tính toán.
+              </Text>
+              {onOpenProfile &&
+              (metrics.missingInputs.includes("dateOfBirth") ||
+                metrics.missingInputs.includes("gender")) ? (
+                <Pressable accessibilityRole="button" onPress={onOpenProfile}>
+                  <Text style={s.retry}>
+                    Cập nhật Ngày sinh / Giới tính tại Hồ sơ →
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
           ) : null}
         </>
       ) : (
