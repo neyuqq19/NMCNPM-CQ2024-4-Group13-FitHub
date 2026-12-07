@@ -5,6 +5,7 @@ import type {
   AppointmentDto,
   AppointmentPageDto,
   AppointmentStatus,
+  AutoNoShowResponse,
   PtSessionOutcome,
   Role,
 } from "@fithub/contracts";
@@ -177,6 +178,11 @@ export function PtBookingsPage({ role }: { role: Role }) {
   );
   const [cancelling, setCancelling] = useState<AppointmentDto | null>(null);
   const [reason, setReason] = useState("");
+  const [autoNoShowOpen, setAutoNoShowOpen] = useState(false);
+  const [graceMinutes, setGraceMinutes] = useState("30");
+  const [autoPreview, setAutoPreview] = useState<AutoNoShowResponse | null>(null);
+  const [autoBusy, setAutoBusy] = useState(false);
+  const [autoError, setAutoError] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState("");
@@ -203,6 +209,67 @@ export function PtBookingsPage({ role }: { role: Role }) {
     setCancelling(null);
     setReason("");
     setFailure("");
+  }
+
+  async function previewAutoNoShow(rawGrace = graceMinutes) {
+    const minutes = Number(rawGrace);
+    if (!Number.isInteger(minutes) || minutes < 0 || minutes > 1440) {
+      setAutoError("Thời gian ân hạn phải là số nguyên từ 0 đến 1440 phút.");
+      return;
+    }
+    setAutoBusy(true);
+    setAutoError("");
+    try {
+      const res = await fetchFromApi<AutoNoShowResponse>(
+        "/api/appointments/auto-no-show",
+        {
+          method: "POST",
+          body: JSON.stringify({ graceMinutes: minutes, dryRun: true }),
+        },
+      );
+      setAutoPreview(res);
+    } catch (e) {
+      setAutoError(errorMessage(e));
+    } finally {
+      setAutoBusy(false);
+    }
+  }
+
+  function openAutoNoShow() {
+    setGraceMinutes("30");
+    setAutoPreview(null);
+    setAutoError("");
+    setAutoNoShowOpen(true);
+    void previewAutoNoShow("30");
+  }
+
+  async function confirmAutoNoShow() {
+    const minutes = Number(graceMinutes);
+    if (!Number.isInteger(minutes) || minutes < 0 || minutes > 1440) {
+      setAutoError("Thời gian ân hạn phải là số nguyên từ 0 đến 1440 phút.");
+      return;
+    }
+    setAutoBusy(true);
+    setAutoError("");
+    try {
+      const res = await fetchFromApi<AutoNoShowResponse>(
+        "/api/appointments/auto-no-show",
+        {
+          method: "POST",
+          body: JSON.stringify({ graceMinutes: minutes, dryRun: false }),
+        },
+      );
+      setAutoNoShowOpen(false);
+      setAutoPreview(null);
+      setMessage(
+        `Đã chốt NO_SHOW cho ${res.updatedCount} lịch hẹn quá hạn (bỏ qua ${res.skippedWithCheckIn.length} lịch hội viên đã check-in trong ngày).`,
+      );
+      reload();
+    } catch (e) {
+      setAutoError(errorMessage(e));
+    } finally {
+      setAutoBusy(false);
+    }
   }
 
   async function run(path: string, body?: unknown) {
@@ -247,12 +314,21 @@ export function PtBookingsPage({ role }: { role: Role }) {
               {commissions ? "Ẩn hoa hồng PT" : "Xem hoa hồng PT"}
             </button>
             {role === "ADMIN" && (
-              <button
-                className="button primary"
-                onClick={() => setBooking(true)}
-              >
-                Đặt lịch hộ hội viên
-              </button>
+              <>
+                <button
+                  className="button outline"
+                  disabled={busy}
+                  onClick={openAutoNoShow}
+                >
+                  Chốt quá hạn (No-show)
+                </button>
+                <button
+                  className="button primary"
+                  onClick={() => setBooking(true)}
+                >
+                  Đặt lịch hộ hội viên
+                </button>
+              </>
             )}
             <button
               className="button outline"
@@ -435,6 +511,68 @@ export function PtBookingsPage({ role }: { role: Role }) {
             reload();
           }}
         />
+      )}
+      {autoNoShowOpen && role === "ADMIN" && (
+        <div className="pt-modal-backdrop">
+          <div
+            className="panel pt-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pt-auto-noshow-title"
+          >
+            <h2 id="pt-auto-noshow-title">Chốt quá hạn (No-show) hàng loạt</h2>
+            <p>
+              Các lịch đã xác nhận quá giờ kết thúc cộng thời gian ân hạn sẽ
+              được chuyển sang Vắng mặt (bỏ qua hội viên đã check-in trong ngày).
+            </p>
+            {autoError && <Notice error>{autoError}</Notice>}
+            <label className="field">
+              Thời gian ân hạn (phút)
+              <input
+                type="number"
+                min={0}
+                max={1440}
+                value={graceMinutes}
+                onChange={(e) => {
+                  setGraceMinutes(e.target.value);
+                  setAutoPreview(null);
+                  setAutoError("");
+                }}
+              />
+            </label>
+            {autoBusy && !autoPreview && <Notice>Đang kiểm tra lịch quá hạn…</Notice>}
+            {autoPreview && (
+              <Notice>
+                Dự kiến chốt <strong>{autoPreview.updatedCount}</strong> lịch quá
+                hạn (bỏ qua <strong>{autoPreview.skippedWithCheckIn.length}</strong>{" "}
+                lịch đã check-in).
+              </Notice>
+            )}
+            <div className="pt-modal-actions">
+              <button
+                className="button outline"
+                disabled={autoBusy}
+                onClick={() => setAutoNoShowOpen(false)}
+              >
+                Đóng
+              </button>
+              <button
+                className="button outline"
+                disabled={autoBusy}
+                onClick={() => void previewAutoNoShow()}
+              >
+                Kiểm tra lại
+              </button>
+              <button
+                className="button primary"
+                disabled={autoBusy || !autoPreview || autoPreview.updatedCount === 0}
+                onClick={() => void confirmAutoNoShow()}
+              >
+                Xác nhận chốt NO_SHOW
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {cancelling && (
         <div className="pt-modal-backdrop">

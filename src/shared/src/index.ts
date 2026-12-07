@@ -902,6 +902,16 @@ export interface AppointmentActionResponse {
   ptSessionOutcome: PtSessionOutcome | null;
   ptAvailable: number;
 }
+export interface AutoNoShowRequest {
+  graceMinutes?: number;
+  dryRun?: boolean;
+}
+export interface AutoNoShowResponse {
+  updatedCount: number;
+  appointmentIds: string[];
+  skippedWithCheckIn: string[];
+  dryRun: boolean;
+}
 export * from "./pa5";
 
 // ===== UC12 — Thư viện bài tập chuẩn hóa =====

@@ -457,6 +457,17 @@ export const updateMyBodyMetrics = (
     session.accessToken,
   );
 
+export const getMyAiConversation = (
+  baseUrl: string,
+  session: MobileSession,
+) =>
+  mobileRequest<import("@fithub/contracts").MyAiConversationsResponse>(
+    baseUrl,
+    "/api/ai/exercise-assistant/conversations/my",
+    {},
+    session.accessToken,
+  );
+
 export const chatWithExerciseAssistant = (
   baseUrl: string,
   session: MobileSession,

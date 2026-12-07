@@ -483,25 +483,33 @@ function BodyMetricsCard({
             <Metric label="Vận động" value={activityOptions.find((item) => item.value === metrics.activityLevel)?.label ?? "Chưa đủ dữ liệu"} />
             <Metric label="Thời điểm đo" value={metrics.measuredAt ? formatDateTimeVN(metrics.measuredAt) : "Chưa ghi nhận"} />
           </View>
-          {metrics.bmi == null || metrics.tdee == null ? (
+          {metrics.bmi == null || metrics.tdee == null || metrics.bmrUnavailableReason ? (
             <View style={{ gap: 6 }}>
-              <Text style={s.hint}>
-                Còn thiếu{" "}
-                {metrics.missingInputs
-                  .map(
-                    (item) =>
-                      missingLabels[item] ??
-                      item
-                        .replace(/([A-Z])/g, " $1")
-                        .replace(/[_-]/g, " ")
-                        .toLowerCase(),
-                  )
-                  .join(", ") || "thông tin hồ sơ"}
-                . Hãy bổ sung hồ sơ và số đo để máy chủ tính toán.
-              </Text>
+              {metrics.bmrUnavailableReason ? (
+                <Text style={s.hint} testID="bmr-unavailable-reason">
+                  {metrics.bmrUnavailableReason}
+                </Text>
+              ) : null}
+              {metrics.missingInputs.length > 0 || (metrics.bmi == null && !metrics.bmrUnavailableReason) ? (
+                <Text style={s.hint}>
+                  Còn thiếu{" "}
+                  {metrics.missingInputs
+                    .map(
+                      (item) =>
+                        missingLabels[item] ??
+                        item
+                          .replace(/([A-Z])/g, " $1")
+                          .replace(/[_-]/g, " ")
+                          .toLowerCase(),
+                    )
+                    .join(", ") || "thông tin hồ sơ"}
+                  . Hãy bổ sung hồ sơ và số đo để máy chủ tính toán.
+                </Text>
+              ) : null}
               {onOpenProfile &&
               (metrics.missingInputs.includes("dateOfBirth") ||
-                metrics.missingInputs.includes("gender")) ? (
+                metrics.missingInputs.includes("gender") ||
+                Boolean(metrics.bmrUnavailableReason)) ? (
                 <Pressable accessibilityRole="button" onPress={onOpenProfile}>
                   <Text style={s.retry}>
                     Cập nhật Ngày sinh / Giới tính tại Hồ sơ →
