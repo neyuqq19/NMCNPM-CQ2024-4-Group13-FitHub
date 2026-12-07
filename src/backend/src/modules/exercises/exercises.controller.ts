@@ -1,10 +1,14 @@
 import {
+  Body,
   Controller,
   Get,
   Header,
   Headers,
+  HttpCode,
   Inject,
   Param,
+  Patch,
+  Post,
   Query,
 } from "@nestjs/common";
 import { ExercisesService } from "./exercises.service";
@@ -29,6 +33,32 @@ export class ExercisesController {
     @Query() query: Record<string, string> = {},
   ) {
     return this.service.list(header, query);
+  }
+
+  @Post()
+  create(
+    @Body() body: unknown,
+    @Headers("authorization") header?: string,
+  ) {
+    return this.service.create(header, body);
+  }
+
+  @Patch(":id")
+  update(
+    @Param("id") id: string,
+    @Body() body: unknown,
+    @Headers("authorization") header?: string,
+  ) {
+    return this.service.update(header, id, body);
+  }
+
+  @Post(":id/archive")
+  @HttpCode(200)
+  archive(
+    @Param("id") id: string,
+    @Headers("authorization") header?: string,
+  ) {
+    return this.service.archive(header, id);
   }
 
   @Get(":id/history")

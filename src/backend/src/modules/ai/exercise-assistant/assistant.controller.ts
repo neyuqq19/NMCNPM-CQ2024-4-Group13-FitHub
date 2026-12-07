@@ -1,4 +1,13 @@
-import { Body, Controller, Headers, Inject, Param, Post } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Headers,
+  Inject,
+  Param,
+  Post,
+} from "@nestjs/common";
 import { AssistantService } from "./assistant.service";
 
 // UC19 — Trợ lý tập luyện và gợi ý đổi bài (MEMBER-only).
@@ -7,6 +16,12 @@ export class AssistantController {
   constructor(
     @Inject(AssistantService) private readonly service: AssistantService,
   ) {}
+
+  @Get("conversations/my")
+  @Header("Cache-Control", "no-store")
+  getMyConversation(@Headers("authorization") header?: string) {
+    return this.service.getMyConversation(header);
+  }
 
   @Post("chat")
   chat(@Body() body: unknown, @Headers("authorization") header?: string) {

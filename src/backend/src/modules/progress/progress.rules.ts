@@ -262,7 +262,11 @@ export function computeBodyMetrics(
   if (weightKg === null) missingInputs.push("weightKg");
   if (!input.activityLevel) missingInputs.push("activityLevel");
   if (age === null) missingInputs.push("dateOfBirth");
-  if (input.gender !== "MALE" && input.gender !== "FEMALE") {
+  let bmrUnavailableReason: string | null = null;
+  if (input.gender === "OTHER") {
+    bmrUnavailableReason =
+      "Công thức Mifflin-St Jeor hiện chỉ hỗ trợ tính BMR/TDEE cho giới tính Nam (MALE) và Nữ (FEMALE).";
+  } else if (input.gender !== "MALE" && input.gender !== "FEMALE") {
     missingInputs.push("gender");
   }
 
@@ -297,10 +301,13 @@ export function computeBodyMetrics(
     weightKg,
     activityLevel: input.activityLevel,
     measuredAt: input.measuredAt ? input.measuredAt.toISOString() : null,
+    dateOfBirth: input.dateOfBirth ? input.dateOfBirth.toISOString().slice(0, 10) : null,
+    gender: input.gender,
     bmi,
     bmiCategory,
     bmr,
     tdee,
+    bmrUnavailableReason,
     missingInputs,
   };
 }
