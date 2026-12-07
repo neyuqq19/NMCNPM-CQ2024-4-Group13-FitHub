@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger, OnModuleInit } from "@nestjs/common";
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import type {
   CompletionQrDto,
   CompletionResultDto,
@@ -18,6 +18,21 @@ import {
   text,
   uuid,
 } from "./pa5.common";
+
+const MANUAL_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const MANUAL_CODE_LENGTH = 5;
+
+function generateManualCode(): string {
+  let out = "";
+  for (let i = 0; i < MANUAL_CODE_LENGTH; i++) {
+    out += MANUAL_CODE_ALPHABET[randomInt(0, MANUAL_CODE_ALPHABET.length)];
+  }
+  return out;
+}
+
+function normalizeManualCode(raw: string): string {
+  return raw.replace(/[\s-]+/g, "").toUpperCase();
+}
 
 const include = {
   slot: true,
@@ -124,11 +139,13 @@ export class CompletionService implements OnModuleInit {
       const challengeId = randomUUID();
       const value = `FHC1.${id}.${a.trainerId}.${challengeId}.${+now}.${+expiresAt}`;
       const qrPayload = `${value}.${this.sign(value)}`;
+      const manualCode = generateManualCode();
       await tx.completionChallenge.create({
         data: {
           id: challengeId,
           appointmentId: id,
           payloadHash: hash(qrPayload),
+          manualCodeHash: hash(manualCode),
           issuedAt: now,
           expiresAt,
         },
@@ -136,6 +153,7 @@ export class CompletionService implements OnModuleInit {
       return {
         appointmentId: id,
         qrPayload,
+        manualCode,
         serverNow: now.toISOString(),
         expiresAt: expiresAt.toISOString(),
       };
@@ -149,43 +167,60 @@ export class CompletionService implements OnModuleInit {
     requireRole(user, ["MEMBER"]);
     const id = uuid(rawId),
       requestId = uuid(body?.requestId),
-      payload = text(body?.qrPayload, 1024);
-    // Never persist the raw QR, even inside replay records.
+      payload = text(body?.qrPayload, 1024).trim();
+    const manualCandidate = normalizeManualCode(payload);
+    const isManualCode =
+      !payload.startsWith("FHC1.") &&
+      /^[A-Z0-9]{5}$/.test(manualCandidate);
+    // Never persist the raw QR or manual code, even inside replay records.
     return this.db.$transaction((tx) =>
       mutation(
         tx,
         user,
         "PT_COMPLETION",
         requestId,
-        { id, qrHash: hash(payload) },
+        { id, qrHash: hash(isManualCode ? `M:${manualCandidate}` : payload) },
         async () => {
           const a = await this.appointment(tx, id);
           if (a.member.userId !== user.id) requireRole(user, []);
           const now = this.now();
           this.checkTime(a, now);
-          const parts = payload.split(".");
-          if (
-            parts.length !== 7 ||
-            parts[0] !== "FHC1" ||
-            parts[1] !== id ||
-            parts[2] !== a.trainerId ||
-            !/^[a-f0-9]{64}$/.test(parts[6])
-          )
-            throw conflict("QR_INVALID", "Mã xác nhận không hợp lệ.");
-          const signature = this.sign(parts.slice(0, 6).join("."));
-          if (!timingSafeEqual(Buffer.from(signature), Buffer.from(parts[6])))
-            throw conflict("QR_INVALID", "Mã xác nhận không hợp lệ.");
-          let challengeId: string;
-          try {
-            challengeId = uuid(parts[3]);
-          } catch {
-            throw conflict("QR_INVALID", "Mã xác nhận không hợp lệ.");
+          let c;
+          if (isManualCode) {
+            c = await tx.completionChallenge.findFirst({
+              where: {
+                appointmentId: id,
+                manualCodeHash: hash(manualCandidate),
+              },
+              orderBy: { issuedAt: "desc" },
+            });
+            if (!c)
+              throw conflict("QR_INVALID", "Mã xác nhận không hợp lệ.");
+          } else {
+            const parts = payload.split(".");
+            if (
+              parts.length !== 7 ||
+              parts[0] !== "FHC1" ||
+              parts[1] !== id ||
+              parts[2] !== a.trainerId ||
+              !/^[a-f0-9]{64}$/.test(parts[6])
+            )
+              throw conflict("QR_INVALID", "Mã xác nhận không hợp lệ.");
+            const signature = this.sign(parts.slice(0, 6).join("."));
+            if (!timingSafeEqual(Buffer.from(signature), Buffer.from(parts[6])))
+              throw conflict("QR_INVALID", "Mã xác nhận không hợp lệ.");
+            let challengeId: string;
+            try {
+              challengeId = uuid(parts[3]);
+            } catch {
+              throw conflict("QR_INVALID", "Mã xác nhận không hợp lệ.");
+            }
+            c = await tx.completionChallenge.findUnique({
+              where: { id: challengeId },
+            });
+            if (!c || c.appointmentId !== id || c.payloadHash !== hash(payload))
+              throw conflict("QR_INVALID", "Mã xác nhận không hợp lệ.");
           }
-          const c = await tx.completionChallenge.findUnique({
-            where: { id: challengeId },
-          });
-          if (!c || c.appointmentId !== id || c.payloadHash !== hash(payload))
-            throw conflict("QR_INVALID", "Mã xác nhận không hợp lệ.");
           if (c.consumedAt || c.revokedAt)
             throw conflict(
               "QR_ALREADY_USED",

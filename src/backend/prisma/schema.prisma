@@ -297,13 +297,16 @@ model CheckInQr {
   member       MemberProfile        @relation(fields: [memberId], references: [id], onDelete: Restrict)
   sessionId    String               @db.Uuid
   session      Session              @relation(fields: [sessionId], references: [id], onDelete: Restrict)
-  step         Int
-  createdAt    DateTime             @default(now()) @db.Timestamptz(3)
-  expiresAt    DateTime             @db.Timestamptz(3)
-  transactions CheckInTransaction[]
+  step            Int
+  manualCode      String?
+  manualExpiresAt DateTime?            @db.Timestamptz(3)
+  createdAt       DateTime             @default(now()) @db.Timestamptz(3)
+  expiresAt       DateTime             @db.Timestamptz(3)
+  transactions    CheckInTransaction[]
 
   @@unique([sessionId, step])
   @@index([memberId, createdAt])
+  @@index([manualCode, manualExpiresAt])
 }
 
 model CheckInTransaction {
@@ -791,16 +794,18 @@ model ApiMutation {
 }
 
 model CompletionChallenge {
-  id            String      @id @default(uuid()) @db.Uuid
-  appointmentId String      @db.Uuid
-  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
-  payloadHash   String      @unique
-  issuedAt      DateTime    @db.Timestamptz(3)
-  expiresAt     DateTime    @db.Timestamptz(3)
-  consumedAt    DateTime?   @db.Timestamptz(3)
-  revokedAt     DateTime?   @db.Timestamptz(3)
+  id             String      @id @default(uuid()) @db.Uuid
+  appointmentId  String      @db.Uuid
+  appointment    Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  payloadHash    String      @unique
+  manualCodeHash String?
+  issuedAt       DateTime    @db.Timestamptz(3)
+  expiresAt      DateTime    @db.Timestamptz(3)
+  consumedAt     DateTime?   @db.Timestamptz(3)
+  revokedAt      DateTime?   @db.Timestamptz(3)
 
   @@index([appointmentId, expiresAt])
+  @@index([appointmentId, manualCodeHash])
 }
 
 model CommissionAccrual {

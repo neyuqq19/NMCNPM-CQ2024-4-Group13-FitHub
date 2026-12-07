@@ -24,6 +24,10 @@ function formatDateVN(date: Date): string {
   return `${d}/${m}/${y}`;
 }
 
+function capabilitiesForRole(role: string): string[] {
+  return role === "ADMIN" ? ["REPORTS_VIEW"] : [];
+}
+
 @Injectable()
 export class AuthService {
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
@@ -132,10 +136,13 @@ export class AuthService {
         message: "Tài khoản Hội viên chỉ sử dụng trên ứng dụng FitHub Mobile.",
       });
     }
-    if (dto.platform === "MOBILE" && user.role === "ADMIN") {
+    if (dto.platform === "MOBILE" && user.role !== "MEMBER") {
       throw new ForbiddenException({
         code: "PLATFORM_FORBIDDEN",
-        message: "Tài khoản Quản trị viên chỉ sử dụng trên Web Admin.",
+        message:
+          user.role === "TRAINER"
+            ? "Tài khoản Huấn luyện viên chỉ sử dụng trên FitHub Web."
+            : "Tài khoản Quản trị viên chỉ sử dụng trên Web Admin.",
       });
     }
 
@@ -236,7 +243,7 @@ export class AuthService {
       email: user.email,
       phone: user.phone,
       role: user.role,
-      capabilities: user.role === "ADMIN" ? ["REPORTS_VIEW"] : [],
+      capabilities: capabilitiesForRole(user.role),
     };
 
     const membership =
@@ -298,7 +305,7 @@ export class AuthService {
       email: session.user.email,
       phone: session.user.phone,
       role: session.user.role,
-      capabilities: session.user.role === "ADMIN" ? ["REPORTS_VIEW"] : [],
+      capabilities: capabilitiesForRole(session.user.role),
     };
   }
 

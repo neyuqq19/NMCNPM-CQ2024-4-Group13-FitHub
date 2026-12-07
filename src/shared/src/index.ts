@@ -82,6 +82,30 @@ export interface CreateMemberRequest extends MemberProfileInput {
   phone?: string | null;
   existingUserId?: string;
 }
+export interface ResetMemberPasswordResponse {
+  temporaryPassword: string;
+  accountStatus: AccountStatus;
+  sessionsRevoked: number;
+  message: string;
+}
+export interface MyProfileDto {
+  id: string;
+  memberCode: string;
+  displayName: string;
+  email: string | null;
+  phone: string | null;
+  dateOfBirth: string | null;
+  gender: "MALE" | "FEMALE" | "OTHER" | null;
+  address: string | null;
+  version: number;
+}
+export interface UpdateMyProfileRequest {
+  displayName: string;
+  dateOfBirth?: string | null;
+  gender?: "MALE" | "FEMALE" | "OTHER" | null;
+  address?: string | null;
+  version: number;
+}
 export interface UpdateMemberRequest extends MemberProfileInput {
   version: number;
 }
@@ -136,11 +160,29 @@ export interface MemberPage {
   pageSize: number;
 }
 
+export const VN_PHONE_REGEX = /^0[35789]\d{8}$/;
+export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const STRONG_PASSWORD_REGEX =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])[\s\S]{8,128}$/;
+
+export function normalizeVnPhone(value: string): string {
+  const compact = value.trim().replace(/[\s.-]/g, "");
+  return compact.startsWith("+84") ? `0${compact.slice(3)}` : compact;
+}
+
 export interface RegisterRequest {
-  email: string;
+  displayName: string;
+  phone: string;
+  email?: string;
   password: string;
   confirmPassword: string;
-  displayName?: string;
+}
+export interface RegisterResponse {
+  registered: true;
+  phone: string;
+  email: string | null;
+  displayName: string;
+  message: string;
 }
 export interface EmailVerificationDto {
   verificationId: string;
@@ -181,6 +223,8 @@ export interface CheckInResult {
 export interface CheckInQrDto {
   id: string;
   payload: string;
+  manualCode?: string;
+  manualExpiresAt?: string;
   serverNow: string;
   expiresAt: string;
   member: CheckInMember;
@@ -858,6 +902,16 @@ export interface AppointmentActionResponse {
   ptSessionOutcome: PtSessionOutcome | null;
   ptAvailable: number;
 }
+export interface AutoNoShowRequest {
+  graceMinutes?: number;
+  dryRun?: boolean;
+}
+export interface AutoNoShowResponse {
+  updatedCount: number;
+  appointmentIds: string[];
+  skippedWithCheckIn: string[];
+  dryRun: boolean;
+}
 export * from "./pa5";
 
 // ===== UC12 — Thư viện bài tập chuẩn hóa =====
@@ -1131,6 +1185,10 @@ export interface TrainingPlanDto {
   daysPerWeek: number;
   availableDays: WeekdayCode[];
   sessionMinutes: 45 | 60;
+  healthDisclosure?: {
+    status: HealthDisclosureStatus;
+    limitationCodes: HealthLimitationCode[];
+  };
   days: TrainingPlanDayDto[];
   validationWarnings: string[];
   appliedAt: string;

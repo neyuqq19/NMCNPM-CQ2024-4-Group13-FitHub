@@ -9,6 +9,7 @@ export type EquipmentIncidentType = "DAMAGE" | "ELECTRICAL" | "NOISE" | "OTHER";
 export interface CompletionQrDto {
   appointmentId: string;
   qrPayload: string;
+  manualCode: string;
   serverNow: string;
   expiresAt: string;
 }

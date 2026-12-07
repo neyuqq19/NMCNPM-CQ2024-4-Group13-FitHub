@@ -7,7 +7,11 @@ import {
 } from "@nestjs/common";
 import type { CurrentUser, IncidentNoticeDto } from "@fithub/contracts";
 import { PrismaService } from "../../database/prisma.service";
-import { PUSH_ADAPTER, type PushAdapter } from "../notifications/push.adapter";
+import {
+  isFcmConfigured,
+  PUSH_ADAPTER,
+  type PushAdapter,
+} from "../notifications/push.adapter";
 import { pageQuery, requireRole } from "./pa5.common";
 
 @Injectable()
@@ -56,14 +60,24 @@ export class IncidentNoticesService implements OnModuleInit, OnModuleDestroy {
       lastError: n.lastError,
       createdAt: n.createdAt.toISOString(),
     }));
-    return { items, total, page, pageSize, pushMode: this.push.mode ?? "SIMULATED" };
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      pushMode: this.push.mode ?? (isFcmConfigured() ? "FCM" : "SIMULATED"),
+    };
   }
   async dispatchByAdmin(user: CurrentUser) {
     requireRole(user, ["ADMIN"]);
     return this.dispatch();
   }
   async dispatch() {
-    if (this.running) return { processed: 0, pushMode: this.push.mode ?? "SIMULATED" };
+    if (this.running)
+      return {
+        processed: 0,
+        pushMode: this.push.mode ?? (isFcmConfigured() ? "FCM" : "SIMULATED"),
+      };
     this.running = true;
     let processed = 0;
     try {
@@ -147,7 +161,10 @@ export class IncidentNoticesService implements OnModuleInit, OnModuleDestroy {
         }
         processed++;
       }
-      return { processed, pushMode: this.push.mode ?? "SIMULATED" };
+      return {
+        processed,
+        pushMode: this.push.mode ?? (isFcmConfigured() ? "FCM" : "SIMULATED"),
+      };
     } finally {
       this.running = false;
     }

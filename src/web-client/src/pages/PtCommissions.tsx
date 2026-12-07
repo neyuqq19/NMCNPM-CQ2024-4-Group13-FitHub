@@ -128,7 +128,7 @@ export function PtCommissions({ role }: { role: Role }) {
               aria-label="Lịch sử hoa hồng"
               tabIndex={0}
             >
-              <table>
+              <table className="responsive-cards">
                 <thead>
                   <tr>
                     {[
@@ -149,17 +149,23 @@ export function PtCommissions({ role }: { role: Role }) {
                 <tbody>
                   {result.data.items.map((item) => (
                     <tr key={item.id}>
-                      <td>
+                      <td data-label="PT">
                         {item.trainerCode} · {item.trainerName}
                       </td>
-                      <td className="incident-id">{item.appointmentId}</td>
-                      <td>
+                      <td data-label="Mã lịch hẹn" className="incident-id">
+                        {item.appointmentId}
+                      </td>
+                      <td data-label="Buổi tập">
                         {time(item.startsAt)} – {time(item.endsAt)}
                       </td>
-                      <td>{item.completedAt ? time(item.completedAt) : "—"}</td>
-                      <td>{time(item.createdAt)}</td>
-                      <td>{money.format(item.amountVnd)}</td>
-                      <td>
+                      <td data-label="Hoàn thành">
+                        {item.completedAt ? time(item.completedAt) : "—"}
+                      </td>
+                      <td data-label="Ghi nhận hoa hồng">
+                        {time(item.createdAt)}
+                      </td>
+                      <td data-label="Số tiền">{money.format(item.amountVnd)}</td>
+                      <td data-label="Trạng thái">
                         {item.status === "ACCRUED"
                           ? "Đã ghi nhận"
                           : item.status}

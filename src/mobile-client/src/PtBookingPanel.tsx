@@ -603,11 +603,12 @@ function CompletionCode({
                     setScanning(true);
                   }}
                 />
-                <Text style={s.text}>Hoặc nhập mã do PT cung cấp</Text>
+                <Text style={s.text}>Hoặc nhập mã 5 ký tự do PT cung cấp</Text>
                 <TextInput
                   accessibilityLabel="Mã QR do PT cung cấp"
+                  placeholder="VD: K7M3P"
                   style={s.input}
-                  autoCapitalize="none"
+                  autoCapitalize="characters"
                   autoCorrect={false}
                   value={payload}
                   onChangeText={setPayload}

@@ -72,7 +72,11 @@ after(async () => {
     where: { id: { in: audit.map((a) => a.entityId) } },
   });
   users.push(...profiles.map((p) => p.userId));
-  await db.auditLog.deleteMany({ where: { actorId: adminId } });
+  await db.auditLog.deleteMany({
+    where: {
+      OR: [{ actorId: adminId }, { entityId: { in: profiles.map((p) => p.id) } }],
+    },
+  });
   await db.memberProfile.deleteMany({
     where: { id: { in: profiles.map((p) => p.id) } },
   });
@@ -403,5 +407,83 @@ test("UC04-08: overview counts all profiles and only confirmed payments contribu
   assert.equal(
     updated.body.pendingVerification,
     overview.body.pendingVerification + 1,
+  );
+});
+
+test("UC04-09: admin resets password (activates pending, clears lock, revokes sessions) and member updates /api/members/me", async () => {
+  const { STRONG_PASSWORD_REGEX } = await import("@fithub/contracts");
+  const memberEmail = uniqueEmail();
+  const created = await api
+    .post("/api/members")
+    .set("Authorization", auth())
+    .send({ displayName: "Reset Self", email: memberEmail });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.accountStatus, "PENDING_VERIFY");
+
+  assert.equal(
+    (
+      await api
+        .post(`/api/members/${created.body.id}/reset-password`)
+        .set("Authorization", `Bearer ${trainerToken}`)
+    ).status,
+    403,
+  );
+
+  const resetRes = await api
+    .post(`/api/members/${created.body.id}/reset-password`)
+    .set("Authorization", auth());
+  assert.equal(resetRes.status, 200);
+  assert.match(resetRes.body.temporaryPassword, STRONG_PASSWORD_REGEX);
+  assert.equal(resetRes.body.accountStatus, "ACTIVE");
+
+  const memberLogin = await api.post("/api/auth/login").send({
+    identifier: memberEmail,
+    password: resetRes.body.temporaryPassword,
+    platform: "MOBILE",
+    deviceId: randomUUID(),
+    requestId: randomUUID(),
+  });
+  assert.equal(memberLogin.status, 200);
+  const memberAuth = `Bearer ${memberLogin.body.accessToken}`;
+
+  assert.equal(
+    (await api.get("/api/members/me").set("Authorization", auth())).status,
+    403,
+  );
+  const me = await api.get("/api/members/me").set("Authorization", memberAuth);
+  assert.equal(me.status, 200);
+  assert.equal(me.body.displayName, "Reset Self");
+
+  const stale = await api
+    .patch("/api/members/me")
+    .set("Authorization", memberAuth)
+    .send({ displayName: "Stale", version: me.body.version + 1 });
+  assert.equal(stale.status, 409);
+
+  const updated = await api
+    .patch("/api/members/me")
+    .set("Authorization", memberAuth)
+    .send({
+      displayName: "Nguyễn Minh Mới",
+      dateOfBirth: "1998-05-20",
+      gender: "MALE",
+      address: "Quận 1, TP.HCM",
+      version: me.body.version,
+    });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.body.displayName, "Nguyễn Minh Mới");
+  assert.equal(updated.body.dateOfBirth, "1998-05-20");
+  assert.equal(updated.body.gender, "MALE");
+  assert.equal(updated.body.address, "Quận 1, TP.HCM");
+  assert.equal(updated.body.version, me.body.version + 1);
+
+  const resetAgain = await api
+    .post(`/api/members/${created.body.id}/reset-password`)
+    .set("Authorization", auth());
+  assert.equal(resetAgain.status, 200);
+  assert.equal(resetAgain.body.sessionsRevoked, 1);
+  assert.equal(
+    (await api.get("/api/members/me").set("Authorization", memberAuth)).status,
+    401,
   );
 });

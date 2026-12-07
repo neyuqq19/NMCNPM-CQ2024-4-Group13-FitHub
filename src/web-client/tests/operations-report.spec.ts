@@ -144,4 +144,8 @@ test("UC17 live integration against real backend and PostgreSQL", async ({ page 
   await expect(page.locator(".finance-card").first()).toContainText("₫");
   await expect(page.getByRole("heading", { name: "Giờ cao điểm check-in" })).toBeVisible();
   await expect(page.getByText(/Chưa có sổ hoàn tiền/).first()).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Xuất CSV" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/^bao-cao-van-hanh_.*\.csv$/);
 });

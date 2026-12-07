@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Feather from "@expo/vector-icons/Feather";
 import * as Crypto from "expo-crypto";
 import type {
+  CreateVNPayUrlRequest,
   CreateVNPayUrlResponse,
   MyPaymentDto,
   PackageDto,
@@ -282,9 +283,10 @@ export function PackagePurchasePanel({
   async function startPayment() {
     if (!order) return;
     await run(async () => {
+      const payload: CreateVNPayUrlRequest = { returnTarget: "MOBILE" };
       const result = await call<CreateVNPayUrlResponse>(
         `/api/payments/${order.id}/vnpay-url`,
-        {},
+        payload,
       );
       setUrl(result);
       const p = await call<MyPaymentDto>(`/api/my/payments/${order.id}`);

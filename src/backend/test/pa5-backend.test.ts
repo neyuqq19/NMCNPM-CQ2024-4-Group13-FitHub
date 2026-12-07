@@ -313,6 +313,7 @@ test("UC09: ownership, ended-time guard, signed QR, atomic completion and stable
   completion.now = () => slot.endTime;
   const issued = await qr(a.id);
   assert.equal(issued.status, 201, JSON.stringify(issued.body));
+  assert.match(issued.body.manualCode, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{5}$/);
   assert.equal(
     +new Date(issued.body.expiresAt) - +new Date(issued.body.serverNow),
     60000,
@@ -406,6 +407,44 @@ test("UC09: renewal revokes old challenge; expiry boundary and cross-appointment
   assert.equal(
     await db.commissionAccrual.count({ where: { appointmentId: a.id } }),
     0,
+  );
+});
+
+test("UC09: 5-char manual code confirms completion, normalizes case/whitespace, and respects revocation/expiry", async () => {
+  const a = await appointment(),
+    b = await appointment();
+  const first = await qr(a.id),
+    second = await qr(a.id);
+  assert.match(first.body.manualCode, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{5}$/);
+  assert.match(second.body.manualCode, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{5}$/);
+  if (first.body.manualCode !== second.body.manualCode) {
+    assert.equal(
+      (await confirm(a.id, first.body.manualCode)).body.code,
+      "QR_ALREADY_USED",
+    );
+  }
+  assert.equal(
+    (await confirm(b.id, second.body.manualCode)).body.code,
+    "QR_INVALID",
+  );
+  completion.now = () => new Date(second.body.expiresAt);
+  assert.equal(
+    (await confirm(a.id, second.body.manualCode)).body.code,
+    "QR_EXPIRED",
+  );
+  completion.now = () => now;
+  const fresh = await qr(a.id);
+  const formatted = `${fresh.body.manualCode.slice(0, 2).toLowerCase()} ${fresh.body.manualCode.slice(2)}`;
+  const reqId = randomUUID();
+  const ok = await confirm(a.id, formatted, reqId);
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  assert.equal(ok.body.appointment.status, "COMPLETED");
+  assert.equal(ok.body.commission.amountVnd, 50000);
+  const replay = await confirm(a.id, formatted, reqId);
+  assert.deepEqual(replay.body, ok.body);
+  assert.equal(
+    (await confirm(a.id, fresh.body.manualCode, randomUUID())).body.code,
+    "APPOINTMENT_NOT_CONFIRMED",
   );
 });
 

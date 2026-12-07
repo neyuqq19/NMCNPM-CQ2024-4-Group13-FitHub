@@ -232,3 +232,20 @@
     white-space: normal;
   }
 }
+@media (max-width: 680px) {
+  .schedule-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .schedule-nav .field {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .schedule-head .button {
+    width: 100%;
+  }
+  .schedule-times {
+    grid-template-columns: 1fr;
+  }
+}

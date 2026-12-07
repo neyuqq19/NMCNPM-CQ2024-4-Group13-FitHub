@@ -756,7 +756,7 @@ export function HistoryPage() {
         ) : data.items.length ? (
           <>
             <div className="table-scroll">
-              <table>
+              <table className="responsive-cards">
                 <thead>
                   <tr>
                     <th>Mã</th>
@@ -770,7 +770,7 @@ export function HistoryPage() {
                 <tbody>
                   {data.items.map((p) => (
                     <tr key={p.id}>
-                      <td>
+                      <td data-label="Mã">
                         <Link
                           className="table-link"
                           to={`/payments/${p.id}${p.status === "CONFIRMED" ? "/success" : ""}`}
@@ -779,7 +779,7 @@ export function HistoryPage() {
                         </Link>
                         {p.isTest && <small> · TEST</small>}
                       </td>
-                      <td>
+                      <td data-label="Hội viên">
                         <Link
                           className="table-link"
                           to={`/members/${p.member.id}`}
@@ -787,10 +787,10 @@ export function HistoryPage() {
                           {p.member.displayName} · {p.member.memberCode}
                         </Link>
                       </td>
-                      <td>{p.membership.packageName}</td>
-                      <td>{date(p.createdAt)}</td>
-                      <td>{money(p.amount)}</td>
-                      <td>{statusLabel(p)}</td>
+                      <td data-label="Gói tập">{p.membership.packageName}</td>
+                      <td data-label="Ngày tạo">{date(p.createdAt)}</td>
+                      <td data-label="Số tiền">{money(p.amount)}</td>
+                      <td data-label="Trạng thái">{statusLabel(p)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -488,7 +488,10 @@ export function PackagesPage() {
           />
         ) : (
           <div className="table-scroll">
-            <table aria-label="Bảng danh mục gói tập">
+            <table
+              className="responsive-cards"
+              aria-label="Bảng danh mục gói tập"
+            >
               <thead>
                 <tr>
                   <th>Mã gói</th>
@@ -509,10 +512,10 @@ export function PackagesPage() {
                   const ptCount = pkg.ptSessionsIncluded ?? 0;
                   return (
                     <tr key={pkg.id}>
-                      <td>
+                      <td data-label="Mã gói">
                         <strong>{pkg.code}</strong>
                       </td>
-                      <td className="col-wrap">
+                      <td data-label="Tên gói tập" className="col-wrap">
                         <strong>{pkg.name}</strong>
                         {pkg.durationMonths >= 6 && (
                           <div style={{ fontSize: 12, opacity: 0.8 }}>
@@ -520,9 +523,11 @@ export function PackagesPage() {
                           </div>
                         )}
                       </td>
-                      <td className="col-center">{pkg.durationMonths} tháng</td>
-                      <td>{money(pkg.price)}</td>
-                      <td className="col-wrap">
+                      <td data-label="Thời hạn" className="col-center">
+                        {pkg.durationMonths} tháng
+                      </td>
+                      <td data-label="Đơn giá">{money(pkg.price)}</td>
+                      <td data-label="Khung giờ / Quyền lợi" className="col-wrap">
                         <div>{accessWindowLabel[windowKey]}</div>
                         <div style={{ fontSize: 12, opacity: 0.8 }}>
                           {pkg.grantsGymAccess
@@ -530,19 +535,19 @@ export function PackagesPage() {
                             : "Không cấp quyền vào cửa"}
                         </div>
                       </td>
-                      <td className="col-center">
+                      <td data-label="Buổi PT" className="col-center">
                         {ptCount > 0 ? (
                           <Badge tone="success">Kèm {ptCount} buổi PT</Badge>
                         ) : (
                           <span>Không kèm PT</span>
                         )}
                       </td>
-                      <td className="col-center">
+                      <td data-label="Trạng thái" className="col-center">
                         <Badge tone={active ? "success" : "neutral"}>
                           {active ? "Đang mở bán" : "Ngừng kinh doanh"}
                         </Badge>
                       </td>
-                      <td className="col-center">
+                      <td data-label="Thao tác" className="col-center cell-actions">
                         <div className="member-row-actions">
                           <button
                             type="button"

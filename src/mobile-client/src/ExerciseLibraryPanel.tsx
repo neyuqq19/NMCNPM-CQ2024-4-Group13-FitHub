@@ -519,9 +519,12 @@ export function ExerciseLibraryPanel({
                       {labelForMuscle(item.primaryMuscle, filters)} ·{" "}
                       {labelForMovement(item.movementPattern, filters)}
                     </Text>
-                    <Text style={s.cardMeta}>
-                      Dụng cụ: {labelForEquipment(item.equipmentCode, filters)}
-                    </Text>
+                    <View style={s.kvRow}>
+                      <Text style={s.kvLabel}>Dụng cụ</Text>
+                      <Text style={s.kvValue}>
+                        {labelForEquipment(item.equipmentCode, filters)}
+                      </Text>
+                    </View>
                   </View>
                 </Pressable>
                 <View style={s.cardFooter}>
@@ -623,21 +626,32 @@ export function ExerciseLibraryPanel({
                 <Text style={s.h1}>{detail.name}</Text>
 
                 <View style={s.detailMetaBox}>
-                  <Text style={s.cardMeta}>
-                    Nhóm cơ chính: {labelForMuscle(detail.primaryMuscle, filters)}
-                  </Text>
-                  <Text style={s.cardMeta}>
-                    Nhóm cơ phụ:{" "}
-                    {detail.secondaryMuscles.length
-                      ? detail.secondaryMuscles.map((g) => labelForMuscle(g, filters)).join(", ")
-                      : "Không có"}
-                  </Text>
-                  <Text style={s.cardMeta}>
-                    Kiểu vận động: {labelForMovement(detail.movementPattern, filters)}
-                  </Text>
-                  <Text style={s.cardMeta}>
-                    Dụng cụ: {labelForEquipment(detail.equipmentCode, filters)}
-                  </Text>
+                  <View style={s.kvRow}>
+                    <Text style={s.kvLabel}>Nhóm cơ chính</Text>
+                    <Text style={s.kvValue}>
+                      {labelForMuscle(detail.primaryMuscle, filters)}
+                    </Text>
+                  </View>
+                  <View style={s.kvRow}>
+                    <Text style={s.kvLabel}>Nhóm cơ phụ</Text>
+                    <Text style={s.kvValue}>
+                      {detail.secondaryMuscles.length
+                        ? detail.secondaryMuscles.map((g) => labelForMuscle(g, filters)).join(", ")
+                        : "Không có"}
+                    </Text>
+                  </View>
+                  <View style={s.kvRow}>
+                    <Text style={s.kvLabel}>Kiểu vận động</Text>
+                    <Text style={s.kvValue}>
+                      {labelForMovement(detail.movementPattern, filters)}
+                    </Text>
+                  </View>
+                  <View style={s.kvRow}>
+                    <Text style={s.kvLabel}>Dụng cụ</Text>
+                    <Text style={s.kvValue}>
+                      {labelForEquipment(detail.equipmentCode, filters)}
+                    </Text>
+                  </View>
                 </View>
 
                 {detail.media.length > 0 && (
@@ -985,5 +999,20 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
+  },
+  kvRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    gap: 12,
+  },
+  kvLabel: { color: "#A9A8B8", fontSize: 13, lineHeight: 19 },
+  kvValue: {
+    flexShrink: 1,
+    textAlign: "right",
+    color: "#E9E8F0",
+    fontSize: 13,
+    fontWeight: "600",
+    lineHeight: 19,
   },
 });

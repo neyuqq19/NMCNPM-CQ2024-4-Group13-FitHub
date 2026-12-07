@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Copy, Check, QrCode, X } from "lucide-react";
 import type {
   CompletionQrDto,
   AppointmentActionResponse,
   AppointmentDto,
   AppointmentPageDto,
   AppointmentStatus,
+  AutoNoShowResponse,
   PtSessionOutcome,
   Role,
 } from "@fithub/contracts";
@@ -75,14 +77,18 @@ function TrainerCompletionQr({
     Date.parse(appointment.endTime) <= wallNow;
   const [challenge, setChallenge] = useState<{
     payload: string;
+    manualCode: string;
     deadline: number;
   }>();
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const inFlight = useRef(false);
   const now = performance.now();
-  const payload =
-    challenge && now < challenge.deadline ? challenge.payload : "";
+  const activeChallenge =
+    challenge && now < challenge.deadline ? challenge : undefined;
+  const payload = activeChallenge?.payload ?? "";
   const graphic = useMemo(
     () =>
       payload
@@ -90,11 +96,20 @@ function TrainerCompletionQr({
         : "",
     [payload],
   );
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
   async function issue() {
     if (inFlight.current || !eligible) return;
     inFlight.current = true;
     setBusy(true);
     setError("");
+    setCopied(false);
     setChallenge(undefined);
     const requestedAt = performance.now();
     try {
@@ -104,54 +119,166 @@ function TrainerCompletionQr({
       );
       setChallenge({
         payload: qr.qrPayload,
+        manualCode: qr.manualCode,
         deadline:
           requestedAt + Date.parse(qr.expiresAt) - Date.parse(qr.serverNow),
       });
+      setOpen(true);
     } catch (e) {
       setError(errorMessage(e));
+      setOpen(true);
     } finally {
       inFlight.current = false;
       setBusy(false);
     }
   }
+  async function copyManualCode() {
+    if (!activeChallenge?.manualCode) return;
+    try {
+      await navigator.clipboard?.writeText(activeChallenge.manualCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable in restricted contexts.
+    }
+  }
+  const ineligibleNote = !longEnough
+    ? "Không thể phát QR: ca tập phải đủ ít nhất 60 phút."
+    : appointment.ptSessionState !== "HELD"
+      ? "Không thể phát QR: buổi PT không còn được giữ."
+      : !eligible
+        ? `Có thể phát QR từ ${dateTime.format(new Date(appointment.endTime))} ngày ${day(appointment.workDate)}.`
+        : "";
   return (
-    <div>
-      <p className="pt-note">
-        {!longEnough
-          ? "Không thể phát QR: ca tập phải đủ ít nhất 60 phút."
-          : appointment.ptSessionState !== "HELD"
-            ? "Không thể phát QR: buổi PT không còn được giữ."
-            : !eligible
-              ? `Có thể phát QR từ ${dateTime.format(new Date(appointment.endTime))} ngày ${day(appointment.workDate)}, khi ca tập kết thúc (ít nhất 60 phút).`
-              : "Đủ điều kiện phát QR: ca tập đã kết thúc và đủ ít nhất 60 phút."}
-      </p>
-      {payload && challenge ? (
-        <>
+    <div className="pt-qr-trigger-wrap">
+      {ineligibleNote && <p className="pt-note">{ineligibleNote}</p>}
+      <button
+        type="button"
+        className="button outline"
+        disabled={busy || !eligible}
+        onClick={() => {
+          if (activeChallenge) setOpen(true);
+          else void issue();
+        }}
+      >
+        <QrCode size={16} aria-hidden="true" />
+        <span>
+          {busy
+            ? "Đang tạo mã…"
+            : activeChallenge
+              ? "Xem mã QR"
+              : "Tạo QR xác nhận"}
+        </span>
+      </button>
+      {error && !open && <p role="alert">{error}</p>}
+      {open && (
+        <div
+          className="pt-modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
+        >
           <div
-            role="img"
-            aria-label={`Mã xác nhận lịch ${appointment.code}`}
-            style={{ background: "white", width: "fit-content" }}
-            dangerouslySetInnerHTML={{ __html: graphic }}
-          />
-          <p>Còn {Math.ceil((challenge.deadline - now) / 1000)} giây</p>
-          <details>
-            <summary>Mã nhập thủ công</summary>
-            <code style={{ overflowWrap: "anywhere" }}>{payload}</code>
-          </details>
-        </>
-      ) : (
-        <>
-          {challenge && <p role="status">Mã QR đã hết hạn.</p>}
-          <button
-            className="button outline"
-            disabled={busy || !eligible}
-            onClick={issue}
+            className="panel pt-modal pt-qr-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={`pt-qr-title-${appointment.id}`}
           >
-            {busy ? "Đang tạo mã…" : "Tạo QR xác nhận"}
-          </button>
-        </>
+            <div className="pt-qr-modal-head">
+              <div>
+                <h2 id={`pt-qr-title-${appointment.id}`}>
+                  QR xác nhận hoàn tất buổi PT
+                </h2>
+                <p className="pt-note pt-qr-meta">
+                  {appointment.code} · {appointment.member.displayName} ·{" "}
+                  {day(appointment.workDate)} ({range(appointment)})
+                </p>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Đóng hộp thoại QR"
+                onClick={() => setOpen(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            {activeChallenge ? (
+              <div className="pt-qr-body">
+                <div
+                  className="pt-qr-svg-frame"
+                  role="img"
+                  aria-label={`Mã xác nhận lịch ${appointment.code}`}
+                  dangerouslySetInnerHTML={{ __html: graphic }}
+                />
+                <p className="pt-qr-countdown">
+                  Còn{" "}
+                  <strong>
+                    {Math.max(
+                      1,
+                      Math.ceil((activeChallenge.deadline - now) / 1000),
+                    )}
+                  </strong>{" "}
+                  giây
+                </p>
+                <div className="pt-manual-code-card">
+                  <span className="pt-manual-code-label">
+                    Mã nhập thủ công (5 ký tự)
+                  </span>
+                  <div className="pt-manual-code-row">
+                    <code className="pt-manual-code-value">
+                      {activeChallenge.manualCode}
+                    </code>
+                    <button
+                      type="button"
+                      className="button outline pt-copy-code-btn"
+                      onClick={() => void copyManualCode()}
+                    >
+                      {copied ? (
+                        <>
+                          <Check size={16} aria-hidden="true" />
+                          <span>Đã chép</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={16} aria-hidden="true" />
+                          <span>Sao chép</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="pt-qr-body">
+                {challenge && (
+                  <p role="status" className="pt-qr-expired">
+                    Mã QR đã hết hạn.
+                  </p>
+                )}
+                {error && <Notice error>{error}</Notice>}
+                <button
+                  type="button"
+                  className="button primary"
+                  disabled={busy || !eligible}
+                  onClick={() => void issue()}
+                >
+                  {busy ? "Đang tạo mã…" : "Tạo QR xác nhận"}
+                </button>
+              </div>
+            )}
+            <div className="pt-modal-actions">
+              <button
+                type="button"
+                className="button outline"
+                onClick={() => setOpen(false)}
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
       )}
-      {error && <p role="alert">{error}</p>}
     </div>
   );
 }
@@ -177,6 +304,11 @@ export function PtBookingsPage({ role }: { role: Role }) {
   );
   const [cancelling, setCancelling] = useState<AppointmentDto | null>(null);
   const [reason, setReason] = useState("");
+  const [autoNoShowOpen, setAutoNoShowOpen] = useState(false);
+  const [graceMinutes, setGraceMinutes] = useState("30");
+  const [autoPreview, setAutoPreview] = useState<AutoNoShowResponse | null>(null);
+  const [autoBusy, setAutoBusy] = useState(false);
+  const [autoError, setAutoError] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [failure, setFailure] = useState("");
@@ -203,6 +335,67 @@ export function PtBookingsPage({ role }: { role: Role }) {
     setCancelling(null);
     setReason("");
     setFailure("");
+  }
+
+  async function previewAutoNoShow(rawGrace = graceMinutes) {
+    const minutes = Number(rawGrace);
+    if (!Number.isInteger(minutes) || minutes < 0 || minutes > 1440) {
+      setAutoError("Thời gian ân hạn phải là số nguyên từ 0 đến 1440 phút.");
+      return;
+    }
+    setAutoBusy(true);
+    setAutoError("");
+    try {
+      const res = await fetchFromApi<AutoNoShowResponse>(
+        "/api/appointments/auto-no-show",
+        {
+          method: "POST",
+          body: JSON.stringify({ graceMinutes: minutes, dryRun: true }),
+        },
+      );
+      setAutoPreview(res);
+    } catch (e) {
+      setAutoError(errorMessage(e));
+    } finally {
+      setAutoBusy(false);
+    }
+  }
+
+  function openAutoNoShow() {
+    setGraceMinutes("30");
+    setAutoPreview(null);
+    setAutoError("");
+    setAutoNoShowOpen(true);
+    void previewAutoNoShow("30");
+  }
+
+  async function confirmAutoNoShow() {
+    const minutes = Number(graceMinutes);
+    if (!Number.isInteger(minutes) || minutes < 0 || minutes > 1440) {
+      setAutoError("Thời gian ân hạn phải là số nguyên từ 0 đến 1440 phút.");
+      return;
+    }
+    setAutoBusy(true);
+    setAutoError("");
+    try {
+      const res = await fetchFromApi<AutoNoShowResponse>(
+        "/api/appointments/auto-no-show",
+        {
+          method: "POST",
+          body: JSON.stringify({ graceMinutes: minutes, dryRun: false }),
+        },
+      );
+      setAutoNoShowOpen(false);
+      setAutoPreview(null);
+      setMessage(
+        `Đã chốt NO_SHOW cho ${res.updatedCount} lịch hẹn quá hạn (bỏ qua ${res.skippedWithCheckIn.length} lịch hội viên đã check-in trong ngày).`,
+      );
+      reload();
+    } catch (e) {
+      setAutoError(errorMessage(e));
+    } finally {
+      setAutoBusy(false);
+    }
   }
 
   async function run(path: string, body?: unknown) {
@@ -247,12 +440,21 @@ export function PtBookingsPage({ role }: { role: Role }) {
               {commissions ? "Ẩn hoa hồng PT" : "Xem hoa hồng PT"}
             </button>
             {role === "ADMIN" && (
-              <button
-                className="button primary"
-                onClick={() => setBooking(true)}
-              >
-                Đặt lịch hộ hội viên
-              </button>
+              <>
+                <button
+                  className="button outline"
+                  disabled={busy}
+                  onClick={openAutoNoShow}
+                >
+                  Chốt quá hạn (No-show)
+                </button>
+                <button
+                  className="button primary"
+                  onClick={() => setBooking(true)}
+                >
+                  Đặt lịch hộ hội viên
+                </button>
+              </>
             )}
             <button
               className="button outline"
@@ -312,7 +514,7 @@ export function PtBookingsPage({ role }: { role: Role }) {
           <Notice error>{error || "Không tải được lịch hẹn."}</Notice>
         ) : data.items.length ? (
           <div className="table-scroll">
-            <table>
+            <table className="pt-bookings-table responsive-cards">
               <thead>
                 <tr>
                   <th>Mã</th>
@@ -332,15 +534,15 @@ export function PtBookingsPage({ role }: { role: Role }) {
                   const confirmed = a.status === "CONFIRMED";
                   return (
                     <tr key={a.id}>
-                      <td>{a.code}</td>
-                      <td>
+                      <td data-label="Mã">{a.code}</td>
+                      <td data-label="Hội viên">
                         {a.member.displayName}{" "}
                         <small>({a.member.memberCode})</small>
                       </td>
-                      <td>{a.trainer.displayName}</td>
-                      <td>{day(a.workDate)}</td>
-                      <td>{range(a)}</td>
-                      <td>
+                      <td data-label="PT">{a.trainer.displayName}</td>
+                      <td data-label="Ngày">{day(a.workDate)}</td>
+                      <td data-label="Giờ">{range(a)}</td>
+                      <td data-label="Trạng thái">
                         <Badge tone={statusTone[a.status]}>
                           {statusLabel[a.status]}
                         </Badge>
@@ -350,8 +552,8 @@ export function PtBookingsPage({ role }: { role: Role }) {
                           </small>
                         )}
                       </td>
-                      <td>{sessionLabel[a.ptSessionState]}</td>
-                      <td>
+                      <td data-label="Buổi PT">{sessionLabel[a.ptSessionState]}</td>
+                      <td data-label="Thao tác" className="cell-actions">
                         <div className="pt-actions">
                           {confirmed && !started && (
                             <button
@@ -380,7 +582,9 @@ export function PtBookingsPage({ role }: { role: Role }) {
                             </button>
                           )}
                           {a.cancelReason && !confirmed && (
-                            <small>{a.cancelReason}</small>
+                            <span className="pt-cancel-reason">
+                              {a.cancelReason}
+                            </span>
                           )}
                         </div>
                       </td>
@@ -435,6 +639,68 @@ export function PtBookingsPage({ role }: { role: Role }) {
             reload();
           }}
         />
+      )}
+      {autoNoShowOpen && role === "ADMIN" && (
+        <div className="pt-modal-backdrop">
+          <div
+            className="panel pt-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pt-auto-noshow-title"
+          >
+            <h2 id="pt-auto-noshow-title">Chốt quá hạn (No-show) hàng loạt</h2>
+            <p>
+              Các lịch đã xác nhận quá giờ kết thúc cộng thời gian ân hạn sẽ
+              được chuyển sang Vắng mặt (bỏ qua hội viên đã check-in trong ngày).
+            </p>
+            {autoError && <Notice error>{autoError}</Notice>}
+            <label className="field">
+              Thời gian ân hạn (phút)
+              <input
+                type="number"
+                min={0}
+                max={1440}
+                value={graceMinutes}
+                onChange={(e) => {
+                  setGraceMinutes(e.target.value);
+                  setAutoPreview(null);
+                  setAutoError("");
+                }}
+              />
+            </label>
+            {autoBusy && !autoPreview && <Notice>Đang kiểm tra lịch quá hạn…</Notice>}
+            {autoPreview && (
+              <Notice>
+                Dự kiến chốt <strong>{autoPreview.updatedCount}</strong> lịch quá
+                hạn (bỏ qua <strong>{autoPreview.skippedWithCheckIn.length}</strong>{" "}
+                lịch đã check-in).
+              </Notice>
+            )}
+            <div className="pt-modal-actions">
+              <button
+                className="button outline"
+                disabled={autoBusy}
+                onClick={() => setAutoNoShowOpen(false)}
+              >
+                Đóng
+              </button>
+              <button
+                className="button outline"
+                disabled={autoBusy}
+                onClick={() => void previewAutoNoShow()}
+              >
+                Kiểm tra lại
+              </button>
+              <button
+                className="button primary"
+                disabled={autoBusy || !autoPreview || autoPreview.updatedCount === 0}
+                onClick={() => void confirmAutoNoShow()}
+              >
+                Xác nhận chốt NO_SHOW
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {cancelling && (
         <div className="pt-modal-backdrop">

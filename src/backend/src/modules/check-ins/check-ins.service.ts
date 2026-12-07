@@ -10,6 +10,7 @@ import {
   createHash,
   createHmac,
   randomBytes,
+  randomInt,
   timingSafeEqual,
 } from "node:crypto";
 import { Prisma } from "@prisma/client";
@@ -26,8 +27,16 @@ import { COOLDOWN_MS, eligibleMembership } from "./eligibility";
 
 // A configured secret survives API restarts. Ephemeral fallback is limited to development.
 const developmentSecret = randomBytes(32).toString("hex");
+const MANUAL_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const MANUAL_CODE_TTL_MS = 60_000;
 const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
+function generateManualCode(): string {
+  return Array.from(
+    { length: 8 },
+    () => MANUAL_CODE_ALPHABET[randomInt(0, MANUAL_CODE_ALPHABET.length)]!,
+  ).join("");
+}
 function fail(code: string, message: string, retryAt?: string): never {
   throw new ConflictException({
     code,
@@ -208,19 +217,39 @@ export class CheckInsService {
           new Date(last.checkedInAt.getTime() + COOLDOWN_MS).toISOString(),
         );
       const step = Math.floor(now.getTime() / 20000);
+      const activeManual = await tx.checkInQr.findFirst({
+        where: {
+          sessionId: session.id,
+          manualCode: { not: null },
+          manualExpiresAt: { gt: now },
+        },
+        orderBy: { manualExpiresAt: "desc" },
+      });
+      const manualCode = activeManual?.manualCode ?? generateManualCode();
+      const manualExpiresAt =
+        activeManual?.manualExpiresAt ??
+        new Date(now.getTime() + MANUAL_CODE_TTL_MS);
+
       const qr = await tx.checkInQr.upsert({
         where: { sessionId_step: { sessionId: session.id, step } },
         create: {
           memberId: p.id,
           sessionId: session.id,
           step,
+          manualCode,
+          manualExpiresAt,
           expiresAt: new Date((step + 1) * 20000),
         },
-        update: {},
+        update: {
+          manualCode,
+          manualExpiresAt,
+        },
       });
       return {
         id: qr.id,
         payload: this.payload(qr),
+        manualCode: qr.manualCode ?? manualCode,
+        manualExpiresAt: (qr.manualExpiresAt ?? manualExpiresAt).toISOString(),
         serverNow: now.toISOString(),
         expiresAt: qr.expiresAt.toISOString(),
         member: this.memberDto(p),
@@ -308,11 +337,21 @@ export class CheckInsService {
           requestId: body.requestId,
           accepted: false,
           code: "QR_INVALID",
-          message: "Mã QR không hợp lệ.",
+          message: "Mã QR hoặc mã check-in không hợp lệ.",
           serverNow: this.now().toISOString(),
         };
         let membershipId: string | undefined;
         let memberId: string | undefined;
+        let resolvedQr: {
+          id: string;
+          memberId: string;
+          sessionId: string;
+          step: number;
+          expiresAt: Date;
+          manualExpiresAt: Date | null;
+        } | null = null;
+        let isManual = false;
+
         const match =
           /^FH1\.([0-9a-f-]{36})\.([0-9]{6})\.([A-Za-z0-9_-]{43})$/.exec(
             body.payload,
@@ -321,80 +360,106 @@ export class CheckInsService {
           const value = body.payload.slice(0, body.payload.lastIndexOf("."));
           const expected = this.sign(value);
           if (timingSafeEqual(Buffer.from(match[3]), Buffer.from(expected))) {
-            const qr = await tx.checkInQr.findUnique({
+            const candidate = await tx.checkInQr.findUnique({
               where: { id: match[1] },
             });
-            if (qr && this.payload(qr) === body.payload) {
-              qrId = qr.id;
-              const profile = await tx.memberProfile.findUniqueOrThrow({
-                where: { id: qr.memberId },
+            if (candidate && this.payload(candidate) === body.payload) {
+              resolvedQr = candidate;
+            }
+          }
+        } else {
+          const cleanCode = body.payload
+            .trim()
+            .toUpperCase()
+            .replace(/[\s-]/g, "");
+          if (/^[A-Z0-9]{8}$/.test(cleanCode)) {
+            isManual = true;
+            resolvedQr = await tx.checkInQr.findFirst({
+              where: { manualCode: cleanCode },
+              orderBy: { createdAt: "desc" },
+            });
+          }
+        }
+
+        if (resolvedQr) {
+          const qr = resolvedQr;
+          qrId = qr.id;
+          const profile = await tx.memberProfile.findUniqueOrThrow({
+            where: { id: qr.memberId },
+          });
+          await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${profile.userId}::uuid FOR UPDATE`;
+          // Lock profile/memberships too: deactivation and membership changes cannot race admission.
+          await tx.$queryRaw`SELECT "id" FROM "MemberProfile" WHERE "id"=${profile.id}::uuid FOR UPDATE`;
+          await tx.$queryRaw`SELECT "id" FROM "Membership" WHERE "memberId"=${profile.id}::uuid ORDER BY "id" FOR UPDATE`;
+          await tx.$queryRaw`SELECT p."id" FROM "Payment" p JOIN "Membership" m ON m."id"=p."membershipId" WHERE m."memberId"=${profile.id}::uuid ORDER BY p."id" FOR UPDATE OF p`;
+          await tx.$queryRaw`SELECT "id" FROM "Session" WHERE "id"=${qr.sessionId}::uuid FOR SHARE`;
+          const memberSession = await tx.session.findUniqueOrThrow({
+            where: { id: qr.sessionId },
+          });
+          const p = await tx.memberProfile.findUniqueOrThrow({
+            where: { id: profile.id },
+            include: {
+              user: true,
+              memberships: { include: { payment: true, freezePeriods: true } },
+            },
+          });
+          const now = this.now();
+          result.serverNow = now.toISOString();
+          result.member = this.memberDto(p);
+          const expired = isManual
+            ? !qr.manualExpiresAt || now >= qr.manualExpiresAt
+            : now >= qr.expiresAt || Math.floor(now.getTime() / 20000) !== qr.step;
+
+          if (
+            memberSession.revokedAt ||
+            memberSession.expiresAt <= now ||
+            p.user.status !== "ACTIVE"
+          ) {
+            result.code = "MEMBER_SESSION_INVALID";
+            result.message =
+              "Tài khoản hoặc phiên đăng nhập của hội viên không còn hiệu lực.";
+          } else if (expired) {
+            result.code = "QR_EXPIRED";
+            result.message = isManual
+              ? "Mã check-in đã hết hạn. Vui lòng lấy mã mới trên mobile."
+              : "Mã QR đã hết hạn. Vui lòng lấy mã mới trên mobile.";
+          } else {
+            const eligible = eligibleMembership(p.memberships, now);
+            result.code = eligible.code;
+            result.message = eligible.message;
+            if (eligible.membership) {
+              result.membership = this.packageDto(eligible.membership);
+              const last = await tx.checkInRecord.findFirst({
+                where: { memberId: p.id },
+                orderBy: { checkedInAt: "desc" },
               });
-              await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${profile.userId}::uuid FOR UPDATE`;
-              // Lock profile/memberships too: deactivation and membership changes cannot race admission.
-              await tx.$queryRaw`SELECT "id" FROM "MemberProfile" WHERE "id"=${profile.id}::uuid FOR UPDATE`;
-              await tx.$queryRaw`SELECT "id" FROM "Membership" WHERE "memberId"=${profile.id}::uuid ORDER BY "id" FOR UPDATE`;
-              await tx.$queryRaw`SELECT p."id" FROM "Payment" p JOIN "Membership" m ON m."id"=p."membershipId" WHERE m."memberId"=${profile.id}::uuid ORDER BY p."id" FOR UPDATE OF p`;
-              await tx.$queryRaw`SELECT "id" FROM "Session" WHERE "id"=${qr.sessionId}::uuid FOR SHARE`;
-              const memberSession = await tx.session.findUniqueOrThrow({
-                where: { id: qr.sessionId },
-              });
-              const p = await tx.memberProfile.findUniqueOrThrow({
-                where: { id: profile.id },
-                include: {
-                  user: true,
-                  memberships: { include: { payment: true, freezePeriods: true } },
-                },
-              });
-              const now = this.now();
-              result.serverNow = now.toISOString();
-              result.member = this.memberDto(p);
               if (
-                memberSession.revokedAt ||
-                memberSession.expiresAt <= now ||
-                p.user.status !== "ACTIVE"
+                last &&
+                now.getTime() < last.checkedInAt.getTime() + COOLDOWN_MS
               ) {
-                result.code = "MEMBER_SESSION_INVALID";
+                result.code = "CHECKIN_COOLDOWN";
                 result.message =
-                  "Tài khoản hoặc phiên đăng nhập của hội viên không còn hiệu lực.";
-              } else if (
-                now >= qr.expiresAt ||
-                Math.floor(now.getTime() / 20000) !== qr.step
-              ) {
-                result.code = "QR_EXPIRED";
-                result.message =
-                  "Mã QR đã hết hạn. Vui lòng lấy mã mới trên mobile.";
+                  "Chưa thể check-in lại trong vòng 10 phút.";
+                result.retryAt = new Date(
+                  last.checkedInAt.getTime() + COOLDOWN_MS,
+                ).toISOString();
               } else {
-                const eligible = eligibleMembership(p.memberships, now);
-                result.code = eligible.code;
-                result.message = eligible.message;
-                if (eligible.membership) {
-                  result.membership = this.packageDto(eligible.membership);
-                  const last = await tx.checkInRecord.findFirst({
-                    where: { memberId: p.id },
-                    orderBy: { checkedInAt: "desc" },
-                  });
-                  if (
-                    last &&
-                    now.getTime() < last.checkedInAt.getTime() + COOLDOWN_MS
-                  ) {
-                    result.code = "CHECKIN_COOLDOWN";
-                    result.message =
-                      "Chưa thể check-in lại trong vòng 10 phút.";
-                    result.retryAt = new Date(
-                      last.checkedInAt.getTime() + COOLDOWN_MS,
-                    ).toISOString();
-                  } else {
-                    result.accepted = true;
-                    result.code = "CHECKIN_ACCEPTED";
-                    result.message = "Được phép vào tập tại quầy.";
-                    result.checkedInAt = now.toISOString();
-                    result.retryAt = new Date(
-                      now.getTime() + COOLDOWN_MS,
-                    ).toISOString();
-                    membershipId = eligible.membership.id;
-                    memberId = p.id;
-                  }
-                }
+                result.accepted = true;
+                result.code = "CHECKIN_ACCEPTED";
+                result.message = "Được phép vào tập tại quầy.";
+                result.checkedInAt = now.toISOString();
+                result.retryAt = new Date(
+                  now.getTime() + COOLDOWN_MS,
+                ).toISOString();
+                membershipId = eligible.membership.id;
+                memberId = p.id;
+                await tx.checkInQr.updateMany({
+                  where: {
+                    sessionId: qr.sessionId,
+                    manualExpiresAt: { gt: now },
+                  },
+                  data: { manualExpiresAt: now },
+                });
               }
             }
           }

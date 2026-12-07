@@ -76,7 +76,8 @@ function Shell({
   }
 
   const location = useLocation();
-  const canViewReport = user.role === "ADMIN" && (user.capabilities === undefined || user.capabilities.includes("REPORTS_VIEW"));
+  const canViewReport =
+    user.role === "ADMIN" && !!user.capabilities?.includes("REPORTS_VIEW");
   useEffect(() => {
     setMenu(false);
     window.scrollTo(0, 0);
@@ -91,6 +92,14 @@ function Shell({
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
+  const initials = user.displayName
+    .split(" ")
+    .filter(Boolean)
+    .slice(-2)
+    .map((word) => word[0])
+    .join("");
+  const roleLabel =
+    user.role === "TRAINER" ? "Huấn luyện viên" : "Quản trị hệ thống";
   return (
     <div className={`app-shell ${collapsed ? "is-collapsed" : ""}`}>
       <a
@@ -114,23 +123,17 @@ function Shell({
           >
             {menu ? <X /> : <Menu />}
           </button>
+          <div className="topbar-mobile-brand">
+            <Brand />
+          </div>
         </div>
         <div className="account">
           <span className="avatar" aria-hidden="true">
-            {user.displayName
-              .split(" ")
-              .filter(Boolean)
-              .slice(-2)
-              .map((word) => word[0])
-              .join("")}
+            {initials}
           </span>
           <div>
             <strong>{user.displayName}</strong>
-            <small>
-              {user.role === "TRAINER"
-                ? "Huấn luyện viên"
-                : "Quản trị hệ thống · Ca Sáng"}
-            </small>
+            <small>{roleLabel}</small>
           </div>
         </div>
         <button className="button logout" onClick={onLogout}>
@@ -150,6 +153,15 @@ function Shell({
       >
         <div className="sidebar-brand">
           <Brand collapsed={collapsed} />
+        </div>
+        <div className="sidebar-mobile-account">
+          <span className="avatar" aria-hidden="true">
+            {initials}
+          </span>
+          <div>
+            <strong>{user.displayName}</strong>
+            <small>{roleLabel}</small>
+          </div>
         </div>
         <nav aria-label="Điều hướng chính" className="sidebar-nav">
           {user.role === "ADMIN" ? (
@@ -241,6 +253,56 @@ function Shell({
       <main id="main-content" className="main-content" tabIndex={-1}>
         <Outlet />
       </main>
+      <nav className="mobile-bottom-nav" aria-label="Điều hướng nhanh">
+        {user.role === "TRAINER" ? (
+          <>
+            <NavLink to="/trainers/me">
+              <ContactRound size={20} aria-hidden="true" />
+              <span>Hồ sơ</span>
+            </NavLink>
+            <NavLink to="/trainers/schedule">
+              <CalendarDays size={20} aria-hidden="true" />
+              <span>Lịch làm</span>
+            </NavLink>
+            <NavLink to="/pt-bookings">
+              <CalendarCheck size={20} aria-hidden="true" />
+              <span>Lịch hẹn</span>
+            </NavLink>
+          </>
+        ) : (
+          <>
+            <NavLink to="/" end>
+              <LayoutGrid size={20} aria-hidden="true" />
+              <span>Tổng quan</span>
+            </NavLink>
+            <NavLink to="/members">
+              <Users size={20} aria-hidden="true" />
+              <span>Hội viên</span>
+            </NavLink>
+            <NavLink to="/check-in">
+              <ScanLine size={20} aria-hidden="true" />
+              <span>Check-in</span>
+            </NavLink>
+            <NavLink to="/pt-bookings">
+              <CalendarCheck size={20} aria-hidden="true" />
+              <span>Lịch PT</span>
+            </NavLink>
+            <button
+              type="button"
+              aria-expanded={menu}
+              aria-controls="sidebar"
+              onClick={() => setMenu((prev) => !prev)}
+            >
+              {menu ? (
+                <X size={20} aria-hidden="true" />
+              ) : (
+                <Menu size={20} aria-hidden="true" />
+              )}
+              <span>Thêm</span>
+            </button>
+          </>
+        )}
+      </nav>
     </div>
   );
 }
@@ -392,7 +454,7 @@ export function App() {
             }
           />
           <Route path="reports/operations" element={<OperationsReport user={user!} />} />
-          <Route path="trainers" element={<TrainerList />} />
+          <Route path="trainers" element={<TrainerList isAdmin={user?.role === "ADMIN"} />} />
           <Route path="trainers/:id" element={<TrainerDetail />} />
           <Route path="*" element={<NotFound />} />
         </Route>

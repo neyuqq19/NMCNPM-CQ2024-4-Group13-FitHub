@@ -108,3 +108,63 @@ test("UC19 live integration: AI assistant responds from local backend (FAKE mode
   await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
   await expect(page.getByText(/giờ Việt Nam/)).toBeVisible();
 });
+
+test("UC19 reloads recent conversation history and keeps conversationId on next turn", async ({ page }) => {
+  const f = await checkInFixture(true);
+  const chatBodies: Record<string, unknown>[] = [];
+  await page.route("**/api/ai/exercise-assistant/conversations/my", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        conversation: {
+          conversationId: "conv-saved-1",
+          expiresAt: "2026-12-30T00:00:00.000Z",
+          createdAt: "2026-12-06T00:00:00.000Z",
+          messages: [
+            {
+              id: "msg-u1",
+              role: "USER",
+              content: "Câu hỏi cũ từ phiên trước",
+              safetyNotice: null,
+              referencedExerciseIds: [],
+              createdAt: "2026-12-06T01:00:00.000Z",
+            },
+            {
+              id: "msg-a1",
+              role: "ASSISTANT",
+              content: "Câu trả lời cũ đã lưu trong DB",
+              safetyNotice: null,
+              referencedExerciseIds: [],
+              createdAt: "2026-12-06T01:00:05.000Z",
+            },
+          ],
+        },
+      }),
+    });
+  });
+  await page.route("**/api/ai/exercise-assistant/chat", async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    chatBodies.push(body);
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        conversationId: "conv-saved-1",
+        answer: "Câu trả lời tiếp theo.",
+        safetyNotice: null,
+        referencedExerciseIds: [],
+        generatedAt: "2026-12-06T02:00:00.000Z",
+      }),
+    });
+  });
+  await login(page, f.email, f.password);
+  await page.getByRole("button", { name: "Hỏi Trợ lý tập luyện AI" }).click();
+  await expect(page.getByText("Câu hỏi cũ từ phiên trước")).toBeVisible();
+  await expect(page.getByText("Câu trả lời cũ đã lưu trong DB")).toBeVisible();
+
+  await page.getByLabel("Câu hỏi cho trợ lý").fill("Hỏi tiếp trong cùng hội thoại");
+  await page.getByRole("button", { name: "Gửi câu hỏi" }).click();
+  await expect(page.getByText("Câu trả lời tiếp theo.")).toBeVisible();
+  expect(chatBodies[0]?.conversationId).toBe("conv-saved-1");
+});

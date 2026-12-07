@@ -351,7 +351,7 @@ export function MemberList() {
           <>
             {result.items.length ? (
               <div className="table-scroll">
-                <table className="member-table">
+                <table className="member-table responsive-cards">
                   <thead>
                     <tr>
                       <th>Mã</th>
@@ -365,22 +365,27 @@ export function MemberList() {
                   <tbody>
                     {result.items.map((m) => (
                       <tr key={m.id}>
-                        <td>{m.memberCode}</td>
-                        <td>
+                        <td data-label="Mã">{m.memberCode}</td>
+                        <td data-label="Họ tên">
                           <Link className="table-link" to={`/members/${m.id}`}>
                             {m.displayName}
                           </Link>
                         </td>
-                        <td>{m.phone || "Chưa cung cấp"}</td>
-                        <td>
+                        <td data-label="Liên hệ">
+                          {m.phone || "Chưa cung cấp"}
+                        </td>
+                        <td data-label="Tài khoản">
                           <AccountBadge status={m.accountStatus} />
                         </td>
-                        <td>
+                        <td data-label="Gói tập">
                           {m.latestMembership
                             ? `${m.latestMembership.packageName} · ${membershipStatuses[m.latestMembership.status] || m.latestMembership.status}`
                             : "Chưa có gói"}
                         </td>
-                        <td className="member-action-cell">
+                        <td
+                          data-label="Thao tác"
+                          className="member-action-cell cell-actions"
+                        >
                           <div className="member-row-actions">
                             <Link
                               className="member-action"
@@ -468,6 +473,10 @@ export function MemberDetail() {
   const [freezeReason, setFreezeReason] = useState("");
   const [freezeError, setFreezeError] = useState("");
   const [freezeNotice, setFreezeNotice] = useState("");
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetResult, setResetResult] = useState<string | null>(null);
+  const [resetError, setResetError] = useState("");
+  const [resetCopied, setResetCopied] = useState(false);
   const lock = useRef(false);
   const reasonRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -541,6 +550,34 @@ export function MemberDetail() {
     } finally {
       lock.current = false;
       setBusy(false);
+    }
+  }
+  async function resetPassword() {
+    if (!m || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setResetError("");
+    setResetCopied(false);
+    try {
+      const result = await apiService.resetMemberPassword(m.id);
+      setResetResult(result.temporaryPassword);
+      retry();
+    } catch (e) {
+      setResetError(
+        e instanceof Error ? e.message : "Không thể đặt lại mật khẩu.",
+      );
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  async function copyTemporaryPassword() {
+    if (!resetResult) return;
+    try {
+      await navigator.clipboard.writeText(resetResult);
+      setResetCopied(true);
+    } catch {
+      setResetCopied(false);
     }
   }
   async function deactivate() {
@@ -634,7 +671,89 @@ export function MemberDetail() {
         <Link className="button outline" to={`/history?member=${m.id}`}>
           Lịch sử giao dịch
         </Link>
+        {m.accountStatus !== "DEACTIVATED" && (
+          <button
+            type="button"
+            className="button outline"
+            disabled={busy}
+            onClick={() => {
+              setResetOpen(true);
+              setResetResult(null);
+              setResetError("");
+              setResetCopied(false);
+            }}
+          >
+            Đặt lại mật khẩu
+          </button>
+        )}
       </div>
+      {resetOpen && (
+        <section
+          className="panel"
+          aria-labelledby="reset-password-title"
+          style={{ marginBottom: 16 }}
+        >
+          <h2 id="reset-password-title">Đặt lại mật khẩu hội viên</h2>
+          {resetResult ? (
+            <>
+              <Notice>
+                Mật khẩu tạm chỉ hiển thị một lần. Hãy sao chép và gửi cho hội
+                viên; các phiên đăng nhập cũ đã bị thu hồi.
+              </Notice>
+              <p>
+                <strong>Mật khẩu tạm:</strong>{" "}
+                <code data-testid="temporary-password">{resetResult}</code>
+              </p>
+              <div className="actions">
+                <button
+                  type="button"
+                  className="button primary"
+                  onClick={() => void copyTemporaryPassword()}
+                >
+                  {resetCopied ? "Đã sao chép" : "Sao chép mật khẩu"}
+                </button>
+                <button
+                  type="button"
+                  className="button outline"
+                  onClick={() => {
+                    setResetOpen(false);
+                    setResetResult(null);
+                  }}
+                >
+                  Đã gửi, đóng
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>
+                Hệ thống sẽ tạo mật khẩu tạm ngẫu nhiên, thu hồi mọi phiên đăng
+                nhập hiện tại, mở khóa đăng nhập và kích hoạt tài khoản nếu đang
+                chờ xác minh.
+              </p>
+              {resetError && <Notice error>{resetError}</Notice>}
+              <div className="actions">
+                <button
+                  type="button"
+                  className="button primary"
+                  disabled={busy}
+                  onClick={() => void resetPassword()}
+                >
+                  {busy ? "Đang xử lý…" : "Xác nhận đặt lại"}
+                </button>
+                <button
+                  type="button"
+                  className="button outline"
+                  disabled={busy}
+                  onClick={() => setResetOpen(false)}
+                >
+                  Hủy
+                </button>
+              </div>
+            </>
+          )}
+        </section>
+      )}
       {freezeTarget && (
         <form
           className="panel"
@@ -828,7 +947,7 @@ export function MemberDetail() {
           {m.purchaseHistory.length ? (
             <div className="table-scroll">
               <table
-                className="purchase-history-table"
+                className="purchase-history-table responsive-cards"
                 aria-label="Lịch sử mua gói tập"
               >
                 <thead>
@@ -868,23 +987,23 @@ export function MemberDetail() {
                             : "neutral";
                     return (
                       <tr key={purchase.id}>
-                        <td>
+                        <td data-label="Gói tập / Mã đăng ký">
                           <span className="cell-primary">
                             {purchase.packageName}
                           </span>
                           <div>{purchase.code}</div>
                         </td>
-                        <td>
+                        <td data-label="Ngày đăng ký">
                           <span className="cell-primary">
                             {date(purchase.registeredAt)}
                           </span>
                         </td>
-                        <td>
+                        <td data-label="Số tiền">
                           <span className="cell-primary">
                             {money(purchase.payment?.amount ?? purchase.price)}
                           </span>
                         </td>
-                        <td>
+                        <td data-label="Thanh toán">
                           <span className="cell-primary">
                             <Badge tone={paymentTone}>{paymentLabel}</Badge>
                           </span>
@@ -902,7 +1021,7 @@ export function MemberDetail() {
                             </div>
                           )}
                         </td>
-                        <td>
+                        <td data-label="Thời hạn / Trạng thái gói">
                           <span className="cell-primary">
                             {date(purchase.startsOn)} –{" "}
                             {date(

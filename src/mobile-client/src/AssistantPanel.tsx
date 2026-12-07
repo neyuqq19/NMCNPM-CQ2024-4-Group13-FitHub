@@ -4,7 +4,7 @@ import Feather from "@expo/vector-icons/Feather";
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { AiChatRequest } from "@fithub/contracts";
-import { chatWithExerciseAssistant, MobileApiError } from "./api";
+import { chatWithExerciseAssistant, getMyAiConversation, MobileApiError } from "./api";
 import { MobileBackHeader } from "./MobileBackHeader";
 import { formatDateTimeVN } from "./dateFormat";
 import { C } from "./theme";
@@ -39,6 +39,34 @@ export function AssistantPanel({ baseUrl, session, onBack, backLabel, onNotifica
   const [blocked, setBlocked] = useState(false);
   const pending = useRef<{ body: AiChatRequest; itemId: string } | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  useEffect(() => {
+    let live = true;
+    getMyAiConversation(baseUrl, session)
+      .then((res) => {
+        if (!live || !res.conversation) return;
+        const conv = res.conversation;
+        setConversationId((prev) => prev ?? conv.conversationId);
+        if (conv.messages.length > 0) {
+          setItems((prev) => {
+            if (prev.length > 0) return prev;
+            return conv.messages.map((m) => ({
+              id: m.id,
+              role: m.role === "USER" ? "member" : "assistant",
+              text: m.content,
+              generatedAt: m.createdAt,
+              safetyNotice: m.safetyNotice,
+            }));
+          });
+        }
+      })
+      .catch(() => {
+        // Best-effort: lỗi tải lịch sử không chặn người dùng mở câu hỏi mới.
+      });
+    return () => {
+      live = false;
+    };
+  }, [baseUrl, session.accessToken]);
 
   async function send(body: AiChatRequest, itemId: string) {
     if (busy || blocked) return;

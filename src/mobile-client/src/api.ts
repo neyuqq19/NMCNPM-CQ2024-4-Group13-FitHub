@@ -179,15 +179,16 @@ export const logoutMobile = (baseUrl: string, token: string) =>
   mobileRequest(baseUrl, "/api/auth/logout", { method: "POST" }, token);
 export const registerMobile = (
   baseUrl: string,
-  email: string,
-  password: string,
-  confirmPassword: string,
-  displayName?: string,
+  payload: import("@fithub/contracts").RegisterRequest,
 ) =>
-  mobileRequest<EmailVerification>(baseUrl, "/api/auth/register", {
-    method: "POST",
-    body: JSON.stringify({ email, password, confirmPassword, displayName }),
-  });
+  mobileRequest<import("@fithub/contracts").RegisterResponse>(
+    baseUrl,
+    "/api/auth/register",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
 export const resendEmailOtp = (baseUrl: string, verificationId: string) =>
   mobileRequest<EmailVerification>(baseUrl, "/api/auth/resend-email-otp", {
     method: "POST",
@@ -456,6 +457,17 @@ export const updateMyBodyMetrics = (
     session.accessToken,
   );
 
+export const getMyAiConversation = (
+  baseUrl: string,
+  session: MobileSession,
+) =>
+  mobileRequest<import("@fithub/contracts").MyAiConversationsResponse>(
+    baseUrl,
+    "/api/ai/exercise-assistant/conversations/my",
+    {},
+    session.accessToken,
+  );
+
 export const chatWithExerciseAssistant = (
   baseUrl: string,
   session: MobileSession,
@@ -499,6 +511,27 @@ export const replaceWorkoutExercise = (
     baseUrl,
     `/api/workouts/${encodeURIComponent(sessionId)}/exercises/${encodeURIComponent(workoutExerciseId)}/replace`,
     { method: "POST", body: JSON.stringify(body) },
+    session.accessToken,
+  );
+
+// ===== UC04 — Hồ sơ hội viên cá nhân =====
+export const getMyProfile = (baseUrl: string, session: MobileSession) =>
+  mobileRequest<import("@fithub/contracts").MyProfileDto>(
+    baseUrl,
+    "/api/members/me",
+    {},
+    session.accessToken,
+  );
+
+export const updateMyProfile = (
+  baseUrl: string,
+  session: MobileSession,
+  body: import("@fithub/contracts").UpdateMyProfileRequest,
+) =>
+  mobileRequest<import("@fithub/contracts").MyProfileDto>(
+    baseUrl,
+    "/api/members/me",
+    { method: "PATCH", body: JSON.stringify(body) },
     session.accessToken,
   );
 

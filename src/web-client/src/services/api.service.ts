@@ -17,6 +17,7 @@ import type {
   MemberOverviewDto,
   OperationsReportDto,
   PackageDto,
+  ResetMemberPasswordResponse,
   ResolveMaintenanceRequest,
   RetireEquipmentRequest,
   UpdateEquipmentRequest,
@@ -119,6 +120,11 @@ export const apiService = {
       method: "POST",
       body: JSON.stringify({ version, reason }),
     }),
+  resetMemberPassword: (id: string) =>
+    fetchFromApi<ResetMemberPasswordResponse>(
+      `/api/members/${id}/reset-password`,
+      { method: "POST" },
+    ),
   getPackages: (includeInactive = false) =>
     fetchFromApi<PackageDto[]>(
       `/api/packages${includeInactive ? "?includeInactive=true" : ""}`,

@@ -479,10 +479,10 @@ export function TrainingPlanPanel({
   const expired = !!draft && Date.parse(draft.expiresAt) <= now;
   return (
     <View style={s.layout}>
-      {!!message && (
-        <Text accessibilityRole="alert" style={s.warning}>
-          {message}
-        </Text>
+      {step !== "review" && !!message && (
+        <View accessibilityRole="alert" style={s.warningBanner}>
+          <Text style={s.warningBannerText}>⚠️ {message}</Text>
+        </View>
       )}
       {step === "current" && (
         <>
@@ -619,29 +619,51 @@ export function TrainingPlanPanel({
           <Text accessibilityRole="header" style={s.title}>
             Rà soát câu trả lời
           </Text>
-          <View style={s.card}>
-            <Text style={s.heading}>
-              {goals[goal]} · {count} buổi/tuần
-            </Text>
-            <Text style={s.body}>
-              {days.map((d) => weekdays[d]).join(", ")} · {minutes} phút/buổi
-            </Text>
-            <Text style={s.body}>
-              Dụng cụ:{" "}
-              {gear
-                .map(
-                  (d) =>
-                    catalog?.equipmentCodes.find((e) => e.code === d)?.label ??
-                    d,
-                )
-                .join(", ")}
-            </Text>
-            <Text style={s.body}>
-              Sức khỏe: {disclosures[health]}
-              {limits.length
-                ? " · " + limits.map((l) => limitations[l]).join(", ")
-                : ""}
-            </Text>
+          {!!message && (
+            <View accessibilityRole="alert" style={s.warningBanner}>
+              <Text style={s.warningBannerText}>⚠️ {message}</Text>
+            </View>
+          )}
+          <Text style={s.heading}>Thông tin lộ trình</Text>
+          <View style={s.reviewCard}>
+            <View style={[s.kvRow, s.kvRowDivider]}>
+              <Text style={s.kvLabel}>Mục tiêu</Text>
+              <Text style={[s.kvValue, s.kvValueLime]}>{goals[goal]}</Text>
+            </View>
+            <View style={[s.kvRow, s.kvRowDivider]}>
+              <Text style={s.kvLabel}>Tần suất</Text>
+              <Text style={s.kvValue}>
+                {count} buổi/tuần ({days.map((d) => weekdays[d]).join(", ")}) ·{" "}
+                {minutes} phút/buổi
+              </Text>
+            </View>
+            <View style={[s.kvRow, s.kvRowDivider]}>
+              <Text style={s.kvLabel}>Dụng cụ</Text>
+              <Text style={[s.kvValue, s.kvValueLime]}>
+                {gear
+                  .map(
+                    (d) =>
+                      catalog?.equipmentCodes.find((e) => e.code === d)?.label ??
+                      d,
+                  )
+                  .join(", ")}
+              </Text>
+            </View>
+            <View style={s.kvRow}>
+              <Text style={s.kvLabel}>Sức khỏe</Text>
+              <Text
+                style={[
+                  s.kvValue,
+                  health !== "ANSWERED_NONE" ? s.kvValueAmber : undefined,
+                ]}
+              >
+                {disclosures[health]}
+                {limits.length
+                  ? " · " + limits.map((l) => limitations[l]).join(", ")
+                  : ""}
+                {health !== "ANSWERED_NONE" ? " ⚠️" : ""}
+              </Text>
+            </View>
           </View>
           {!!retryTime && retryTime > now && (
             <Text style={s.warning}>
@@ -753,5 +775,48 @@ const s = StyleSheet.create({
     borderColor: C.strokeDark,
     paddingTop: 12,
     gap: 5,
+  },
+  kvRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    gap: 12,
+    paddingVertical: 12,
+  },
+  kvRowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: C.strokeDark,
+  },
+  kvLabel: { color: C.mutedOnDark, fontSize: 15, lineHeight: 22 },
+  kvValue: {
+    flexShrink: 1,
+    textAlign: "right",
+    color: C.white,
+    fontSize: 15,
+    fontWeight: "600",
+    lineHeight: 22,
+  },
+  kvValueLime: { color: C.lime, fontWeight: "700" },
+  kvValueAmber: { color: C.amber, fontWeight: "700" },
+  reviewCard: {
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+    backgroundColor: C.cardDark,
+    borderWidth: 1,
+    borderColor: C.strokeDark,
+  },
+  warningBanner: {
+    borderRadius: 12,
+    padding: 12,
+    backgroundColor: "rgba(245, 158, 11, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(245, 158, 11, 0.45)",
+  },
+  warningBannerText: {
+    color: C.amber,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "600",
   },
 });

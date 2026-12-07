@@ -47,7 +47,7 @@
 .report-details summary { width: fit-content; padding: 6px 0; cursor: pointer; font-weight: 700; }
 .report-table-wrap { max-width: 100%; overflow-x: auto; }
 .report-table-wrap table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.report-table-wrap th, .report-table-wrap td { padding: 9px 10px; border-bottom: 1px solid #e6e9ee; text-align: left; }
+.report-table-wrap th, .report-table-wrap td { padding: 9px 10px; border-bottom: 1px solid #e6e9ee; text-align: center; vertical-align: middle; }
 .report-table-wrap th { color: #475467; background: #f8f9fb; }
 .report-two-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px; align-items: start; }
 .report-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }

@@ -1,4 +1,3 @@
-import { useAuth } from "../hooks/useAuth";
 import { ScheduleDialog } from "./TrainerSchedule";
 import { AvailableSlots } from "./TrainerSchedule";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -40,8 +39,7 @@ function Specialties({ values }: { values: string[] }) {
   );
 }
 
-export function TrainerList() {
-  const { isAdmin } = useAuth();
+export function TrainerList({ isAdmin = false }: { isAdmin?: boolean } = {}) {
   const [creating, setCreating] = useState(false);
   const [query, setQuery] = useState("");
   const { data, error, loading, reload } = useResource(query, () =>
@@ -108,7 +106,7 @@ export function TrainerList() {
         {data &&
           (data.items.length ? (
             <div className="table-scroll">
-              <table>
+              <table className="responsive-cards">
                 <thead>
                   <tr>
                     <th>Huấn luyện viên</th>
@@ -122,7 +120,7 @@ export function TrainerList() {
                 <tbody>
                   {data.items.map((t) => (
                     <tr key={t.id}>
-                      <td>
+                      <td data-label="Huấn luyện viên">
                         <Link
                           className="table-link"
                           to={`/trainers/${encodeURIComponent(t.id)}`}
@@ -132,17 +130,21 @@ export function TrainerList() {
                         <br />
                         {t.trainerCode}
                       </td>
-                      <td>
+                      <td data-label="Liên hệ">
                         {t.email}
                         <br />
                         {t.phone}
                       </td>
-                      <td>
+                      <td data-label="Chuyên môn">
                         <Specialties values={t.specialties} />
                       </td>
-                      <td className="col-center">{t.experienceYears} năm</td>
-                      <td className="col-center">{t.certificationCount}</td>
-                      <td className="col-center">
+                      <td data-label="Kinh nghiệm" className="col-center">
+                        {t.experienceYears} năm
+                      </td>
+                      <td data-label="Chứng chỉ" className="col-center">
+                        {t.certificationCount}
+                      </td>
+                      <td data-label="Trạng thái" className="col-center">
                         <Badge
                           tone={
                             t.accountStatus === "ACTIVE" ? "success" : "neutral"
@@ -569,7 +571,7 @@ function TrainerProfileForm({
         <h2>Chứng chỉ hành nghề</h2>
         {profile.certifications.length ? (
           <div className="table-scroll">
-            <table>
+            <table className="responsive-cards">
               <thead>
                 <tr>
                   <th>Tên chứng chỉ</th>
@@ -582,10 +584,12 @@ function TrainerProfileForm({
               <tbody>
                 {profile.certifications.map((c) => (
                   <tr key={c.id}>
-                    <td>{c.name}</td>
-                    <td>{c.issuer}</td>
-                    <td>{trainerDateLabel(c.issuedAt.slice(0, 10))}</td>
-                    <td>
+                    <td data-label="Tên chứng chỉ">{c.name}</td>
+                    <td data-label="Tổ chức cấp">{c.issuer}</td>
+                    <td data-label="Ngày cấp">
+                      {trainerDateLabel(c.issuedAt.slice(0, 10))}
+                    </td>
+                    <td data-label="Minh chứng">
                       {c.credentialUrl &&
                       /^https?:\/\//i.test(c.credentialUrl) ? (
                         <a
@@ -604,7 +608,7 @@ function TrainerProfileForm({
                       )}
                     </td>
                     {owner && (
-                      <td>
+                      <td data-label="Thao tác" className="cell-actions">
                         <div className="cert-actions">
                           <button
                             type="button"
