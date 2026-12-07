@@ -156,3 +156,32 @@ export function queryText(value: unknown, key: string) {
   if (typeof value !== "string") invalid({ [key]: "Bộ lọc phải là văn bản." });
   return value.trim();
 }
+
+export function createTrainerInput(body: unknown) {
+  const b = fields(body, ["displayName", "email", "phone", "password"]);
+  const displayName =
+    typeof b.displayName === "string" ? b.displayName.trim() : "";
+  const email = typeof b.email === "string" ? b.email.trim().toLowerCase() : "";
+  const phone =
+    typeof b.phone === "string" ? b.phone.trim().replace(/[ .-]/g, "") : null;
+  const password = typeof b.password === "string" ? b.password : "";
+  const errors: Record<string, string> = {};
+  if (!displayName || displayName.length > 200)
+    errors.displayName = "Tên phải có từ 1 đến 200 ký tự.";
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    errors.email = "Email không hợp lệ.";
+  if (
+    (b.phone != null && typeof b.phone !== "string") ||
+    (phone && !/^0\d{9}$/.test(phone))
+  )
+    errors.phone = "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0.";
+  if (
+    password.length < 8 ||
+    password.length > 128 ||
+    !/[A-Za-z]/.test(password) ||
+    !/\d/.test(password)
+  )
+    errors.password = "Mật khẩu cần 8–128 ký tự, có chữ và số.";
+  if (Object.keys(errors).length) invalid(errors);
+  return { displayName, email, phone: phone || null, password };
+}

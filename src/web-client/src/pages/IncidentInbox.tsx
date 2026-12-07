@@ -15,6 +15,8 @@ import {
   fetchIncidentImage,
 } from "../services/api.service";
 import "./IncidentInbox.css";
+import { RejectIncident } from "./RejectIncident";
+import { IncidentNotifications } from "./IncidentNotifications";
 
 const inbox = "/equipments/incidents";
 const statusLabels: Record<IncidentStatus, string> = {
@@ -105,12 +107,24 @@ function IncidentImage({ id, index }: { id: string; index: number }) {
 }
 
 function IncidentDetail({ id, back }: { id: string; back: string }) {
-  const { data, loading, error, reload } = useResource(id, async () => {
+  const [rejected, setRejected] = useState<ReportedIncidentDto | null>(null);
+  const {
+    data: fetched,
+    loading,
+    error,
+    reload,
+  } = useResource(id, async () => {
     const item = await fetchFromApi<ReportedIncidentDto>(
       `/api/incidents/${encodeURIComponent(id)}`,
     );
-    return { item, equipment: await apiService.getEquipment(item.equipmentId) };
+    return {
+      item,
+      equipment: await apiService
+        .getEquipment(item.equipmentId)
+        .catch(() => null),
+    };
   });
+  const data = fetched ? { ...fetched, item: rejected ?? fetched.item } : null;
   return (
     <>
       <PageHeading
@@ -133,7 +147,7 @@ function IncidentDetail({ id, back }: { id: string; back: string }) {
         {data && (
           <>
             <h2>
-              {data.equipment.code} · {data.equipment.name}
+              {data.item.equipmentCode} · {data.item.equipmentName}
             </h2>
             <dl className="incident-facts">
               <dt>Mã phiếu</dt>
@@ -143,13 +157,17 @@ function IncidentDetail({ id, back }: { id: string; back: string }) {
                 <Status status={data.item.status} />
               </dd>
               <dt>Khu vực</dt>
-              <dd>{data.equipment.zone}</dd>
+              <dd>{data.equipment?.zone ?? "Chưa tải được"}</dd>
               <dt>Loại sự cố</dt>
               <dd>{incidentType(data.item)}</dd>
               <dt>Mức độ</dt>
               <dd>{severityLabels[data.item.severity]}</dd>
               <dt>Người báo</dt>
-              <dd>{reporter(data.item, data.equipment)}</dd>
+              <dd>
+                {data.equipment
+                  ? reporter(data.item, data.equipment)
+                  : "Chưa tải được"}
+              </dd>
               <dt>Thời điểm báo</dt>
               <dd>{dateTime(data.item.reportedAt)}</dd>
               {data.item.resolvedAt && (
@@ -165,8 +183,29 @@ function IncidentDetail({ id, back }: { id: string; back: string }) {
                 </>
               )}
             </dl>
+            {!data.equipment && (
+              <LoadError
+                error="Chưa tải được thông tin bổ sung của thiết bị."
+                retry={reload}
+              />
+            )}
             <h3>Mô tả sự cố</h3>
             <p className="incident-description">{data.item.description}</p>
+            {data.item.status === "OPEN" && (
+              <div className="actions">
+                <Link
+                  className="button outline"
+                  to={`/equipments/${encodeURIComponent(data.item.equipmentId)}`}
+                >
+                  Xử lý bảo trì thiết bị
+                </Link>
+                <RejectIncident
+                  id={id}
+                  onRejected={setRejected}
+                  reload={reload}
+                />
+              </div>
+            )}
             <h3>Ảnh đính kèm ({data.item.images.length})</h3>
             {data.item.images.length ? (
               <div className="incident-images">
@@ -210,20 +249,8 @@ function IncidentList() {
   const directory = useResource("incident-equipment-directory", () =>
     apiService.getEquipments(),
   );
-  const { data, error, loading, reload } = useResource(
-    query.toString(),
-    async () => {
-      const result = await fetchFromApi<IncidentPageDto>(
-        `/api/incidents?${query}`,
-      );
-      const ids = [...new Set(result.items.map((item) => item.equipmentId))];
-      const equipment = new Map(
-        (await Promise.all(ids.map((id) => apiService.getEquipment(id)))).map(
-          (eq) => [eq.id, eq],
-        ),
-      );
-      return { ...result, equipment };
-    },
+  const { data, error, loading, reload } = useResource(query.toString(), () =>
+    fetchFromApi<IncidentPageDto>(`/api/incidents?${query}`),
   );
   function update(key: string, value: string) {
     const next = new URLSearchParams(params);
@@ -251,6 +278,10 @@ function IncidentList() {
           </button>
         }
       />
+      <details className="panel">
+        <summary>Theo dõi thông báo sự cố</summary>
+        <IncidentNotifications />
+      </details>
       <section className="panel incident-inbox">
         <div className="search-bar">
           <label className="field">
@@ -328,7 +359,6 @@ function IncidentList() {
                         "Thiết bị",
                         "Khu vực",
                         "Loại sự cố",
-                        "Người báo",
                         "Thời điểm báo",
                         "Trạng thái",
                       ].map((label) => (
@@ -340,7 +370,9 @@ function IncidentList() {
                   </thead>
                   <tbody>
                     {data.items.map((item) => {
-                      const eq = data.equipment.get(item.equipmentId)!;
+                      const eq = directory.data?.items.find(
+                        (eq) => eq.id === item.equipmentId,
+                      );
                       const detail = new URLSearchParams(params);
                       detail.set("id", item.id);
                       return (
@@ -354,13 +386,12 @@ function IncidentList() {
                             </Link>
                           </td>
                           <td>
-                            {eq.code}
+                            {item.equipmentCode}
                             <br />
-                            {eq.name}
+                            {item.equipmentName}
                           </td>
-                          <td>{eq.zone}</td>
+                          <td>{eq?.zone ?? "—"}</td>
                           <td>{incidentType(item)}</td>
-                          <td>{reporter(item, eq)}</td>
                           <td>{dateTime(item.reportedAt)}</td>
                           <td>
                             <Status status={item.status} />

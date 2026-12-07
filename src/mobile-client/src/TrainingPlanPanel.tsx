@@ -14,6 +14,7 @@ import type {
   HealthDisclosureStatus,
   HealthLimitationCode,
   TrainingGoal,
+  TrainingPlanDayDto,
   TrainingPlanDraftDto,
   TrainingPlanDto,
   TrainingPlanPreviewRequest,
@@ -119,9 +120,11 @@ function toggle<T>(values: T[], value: T) {
 function PlanDays({
   plan,
   catalog,
+  onStartDay,
 }: {
   plan: TrainingPlanDraftDto | TrainingPlanDto;
   catalog?: ExerciseFilterOptionsDto;
+  onStartDay?: (day: TrainingPlanDayDto) => void;
 }) {
   return (
     <>
@@ -149,6 +152,7 @@ function PlanDays({
             {weekdays[day.dayOfWeek]} · {day.focus}
           </Text>
           <Text style={s.muted}>{day.estimatedMinutes} phút dự kiến</Text>
+          {onStartDay && <Action label="Tập theo ngày này" onPress={() => onStartDay(day)} />}
           {day.exercises.map((ex) => (
             <View key={ex.exerciseId} style={s.exercise}>
               <Text style={s.heading}>{ex.exerciseName}</Text>
@@ -192,7 +196,8 @@ export function TrainingPlanPanel({
   baseUrl,
   token,
   onStepChange,
-}: PlanConnection & { onStepChange: () => void }) {
+  onStartDay,
+}: PlanConnection & { onStepChange: () => void; onStartDay?: (day: TrainingPlanDayDto) => void }) {
   const conn = { baseUrl, token };
   const [step, setStep] = useState<Step>("current");
   useEffect(onStepChange, [onStepChange, step]);
@@ -504,7 +509,7 @@ export function TrainingPlanPanel({
               <Text style={s.muted}>
                 Áp dụng lúc {dateTime(current.appliedAt)}
               </Text>
-              <PlanDays plan={current} catalog={catalog} />
+              <PlanDays plan={current} catalog={catalog} onStartDay={onStartDay} />
             </>
           ) : (
             <Text style={s.body}>Bạn chưa có kế hoạch tập đang áp dụng.</Text>
