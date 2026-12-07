@@ -1,0 +1,52 @@
+
+> fithub@0.1.0 build
+> npm run build -w @fithub/contracts && npm run build -w @fithub/api && npm run build -w @fithub/web
+
+
+> @fithub/contracts@0.1.0 build
+> tsc
+
+
+> @fithub/api@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @fithub/web@0.1.0 build
+> tsc -b && vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 1854 modules transformed.
+[plugin vite:reporter] 
+rendering chunks...
+(!) D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/library/esm/index.js is dynamically imported by D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/src/services/qr-reader.ts but also statically imported by D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/common/HTMLCanvasElementLuminanceSource.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/index.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserAztecCodeReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserCodeReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserDatamatrixCodeReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserMultiFormatOneDReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserMultiFormatReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserPDF417Reader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserQRCodeReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/writers/BrowserCodeSvgWriter.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/writers/BrowserQRCodeSvgWriter.js, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/index.js is dynamically imported by D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/src/services/qr-reader.ts but also statically imported by D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/src/pages/Equipments.tsx, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/src/pages/PtBookings.tsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/index.html                                            0.60 kB │ gzip:   0.38 kB
+dist/assets/roboto-vietnamese-400-normal-Bf76hAzZ.woff     6.08 kB
+dist/assets/roboto-vietnamese-600-normal-C9uPZ5O6.woff     6.10 kB
+dist/assets/roboto-vietnamese-700-normal-kpkdMgbf.woff     6.10 kB
+dist/assets/roboto-vietnamese-500-normal-BgoYVz-9.woff     6.14 kB
+dist/assets/roboto-vietnamese-400-normal-D2PTxGxD.woff2    8.37 kB
+dist/assets/roboto-vietnamese-700-normal-BEVeWqJt.woff2    8.42 kB
+dist/assets/roboto-vietnamese-600-normal-B56_XnfP.woff2    8.47 kB
+dist/assets/roboto-vietnamese-500-normal-B3ncpOoB.woff2    8.54 kB
+dist/assets/roboto-latin-400-normal-D27F5sTu.woff         21.06 kB
+dist/assets/roboto-latin-500-normal-fsTFPL3E.woff         21.17 kB
+dist/assets/roboto-latin-600-normal-X4S5XP0J.woff         21.20 kB
+dist/assets/roboto-latin-700-normal-YuyVweIx.woff         21.22 kB
+dist/assets/roboto-latin-400-normal-BqEyEoaF.woff2        21.88 kB
+dist/assets/roboto-latin-500-normal-7RbcRiD8.woff2        22.20 kB
+dist/assets/roboto-latin-700-normal-BZpUvMxY.woff2        22.24 kB
+dist/assets/roboto-latin-600-normal-CzqH9ZEY.woff2        22.24 kB
+dist/assets/index-DkwuQDsl.css                            51.77 kB │ gzip:  11.44 kB
+dist/assets/index-Mv89hZ1C.js                            845.86 kB │ gzip: 238.07 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 21.79s

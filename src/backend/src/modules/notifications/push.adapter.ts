@@ -14,6 +14,7 @@ export interface PushSendOptions {
   simulateFailure?: boolean;
 }
 export interface PushAdapter {
+  readonly mode?: "SIMULATED" | "FCM";
   sendPush(message: PushMessage, options?: PushSendOptions): Promise<void>;
 }
 

@@ -1,3 +1,4 @@
+import { FcmPushAdapter } from "./fcm-push.adapter";
 import { Module } from "@nestjs/common";
 import { DatabaseModule } from "../../database/database.module";
 import { AuthModule } from "../auth/auth.module";
@@ -12,9 +13,10 @@ import { PUSH_ADAPTER, SimulatedPushAdapter } from "./push.adapter";
   controllers: [NotificationsController],
   providers: [
     NotificationsService,
-    { provide: PUSH_ADAPTER, useClass: SimulatedPushAdapter },
+    { provide: PUSH_ADAPTER, useFactory: () => process.env.FIREBASE_SERVICE_ACCOUNT_PATH
+      ? new FcmPushAdapter(process.env.FIREBASE_SERVICE_ACCOUNT_PATH) : new SimulatedPushAdapter() },
     { provide: APPOINTMENT_SOURCE, useClass: DatabaseAppointmentSource },
   ],
-  exports: [NotificationsService],
+  exports: [NotificationsService, PUSH_ADAPTER],
 })
 export class NotificationsModule {}

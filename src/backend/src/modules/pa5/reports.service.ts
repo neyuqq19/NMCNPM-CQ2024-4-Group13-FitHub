@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { ForbiddenException, Inject, Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import type {
   CurrentUser,
@@ -43,6 +43,8 @@ export class ReportsService {
     q: Record<string, unknown>,
   ): Promise<OperationsReportDto> {
     requireRole(user, ["ADMIN"], "REPORT_FORBIDDEN");
+    if (!user.capabilities?.includes("REPORTS_VIEW"))
+      throw new ForbiddenException({ code: "REPORT_FORBIDDEN", message: "Missing REPORTS_VIEW capability." });
     const from = dateOnly(q.from),
       to = dateOnly(q.to);
     const bucket = q.bucket === undefined ? "DAY" : q.bucket;

@@ -1,0 +1,83 @@
+{
+  "issue": "SCRUM-120",
+  "attachment": {
+    "filename": "hop.md",
+    "id": "10127",
+    "sha256": "518b855e5379b72f56897fdadeb6b344da3b424a309807bc4da7901732fbc14e"
+  },
+  "recordedAt": "2026-12-06T19:37:46.734830+07:00",
+  "timeZone": "Asia/Saigon",
+  "branch": "fix/hop-bugs-edge-cases",
+  "baseCommit": "bdd6f6f283f3c2a30e89d2a8feb93ccc2654ba13",
+  "workingTreeDirty": true,
+  "testedCommit": null,
+  "note": "Validated uncommitted working tree; hashes identify tested source content. Original SCRUM-114 evidence is unchanged.",
+  "database": {
+    "host": "127.0.0.1",
+    "port": 55432,
+    "name": "fithub_test",
+    "migrationCount": 27
+  },
+  "checks": [
+    {
+      "command": "node scripts/test-database.mjs",
+      "exitCode": 0,
+      "tests": 179,
+      "pass": 179,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "limitations": [
+    "No real FCM credential/device configured; transport mocked, handset delivery not accepted.",
+    "No UI/native/camera acceptance."
+  ],
+  "files": {
+    "docs/management/KE_HOACH_SCRUM_120.md": "0730c15d94cf8900da7c7d161d426cf5895039c70be19fa112683c0f18c80808",
+    "docs/test/SCRUM-120-TEST-REPORT.md": "d18dd6aaa3da8ba4864a083c5ac868f0162bc80568718fe4dd1ed1e144ca10ac",
+    "src/backend/.env.example": "9a7518e915f30d24d4187ffe7860ae97f45c436716c253647803206c668cd22e",
+    "src/backend/package.json": "995bed389da3f833a70918973b534174d20456b03f87a97256dbbe987972e34d",
+    "src/backend/src/modules/auth/auth.service.ts": "5a33f759c63c6209ad6fafa1973afaeefc2d9664bb246ae3d2b2215ebc8061b2",
+    "src/backend/src/modules/equipments/equipments.controller.ts": "5c1ac8941f16fb47d0bc726cb069801fe097931bc4b917672897a61f0fe28be1",
+    "src/backend/src/modules/equipments/equipments.service.ts": "b0f347a3904bb488365318802a63b53fa59121a9087257e4cc82d7211108be50",
+    "src/backend/src/modules/memberships/memberships.module.ts": "391689a856225e1fb761cc2adf50821b45be1825ecb83b24c21e3b46d496ec69",
+    "src/backend/src/modules/memberships/memberships.service.ts": "dc7092e542e1dee42157de0015c6354d951866eb9c0c3470a217b6cc89bb77b4",
+    "src/backend/src/modules/notifications/fcm-push.adapter.ts": "b98a107a71f1025a92c4fd9ff8dcb6dd40e201f087f93f7dbd54897759496823",
+    "src/backend/src/modules/notifications/notifications.module.ts": "c7e0d491596612f75442f2404f0a2a554120ccead770d3dc5c2e4cf0d797865a",
+    "src/backend/src/modules/notifications/push.adapter.ts": "deec1391ef7be43b872e14153ef5c197ea352c4213b5301a4228634058360995",
+    "src/backend/src/modules/pa5/commissions.service.ts": "58bb84fb6e7aaca949f305a916efc15fb48046155fd6fa8109fc0fba3a4f0803",
+    "src/backend/src/modules/pa5/completion.service.ts": "db317c573071a41209781c20a16c60574dccbf000258be59b909ca3311457c2a",
+    "src/backend/src/modules/pa5/incident-notices.service.ts": "9a51a6988aedebb048c015c776d588a1c8d8271100cf6a3c2522a3bb348a7cc9",
+    "src/backend/src/modules/pa5/incidents.service.ts": "cffcfe0c984dcae559550361b6a086cd9df36cb598da16770213301f9e8371bf",
+    "src/backend/src/modules/pa5/pa5.dto.ts": "a13437f84284cb4c43d76b563d9e8e32f38e7ab7e11d0dded3a59f2e74318f9d",
+    "src/backend/src/modules/pa5/pa5.module.ts": "8d9c2d138bb721088ba642fb405beefe6d82e02c870efb9b0f0882b55fb3e334",
+    "src/backend/src/modules/pa5/reports.service.ts": "4fa4ff5804853643bad8e937dc452be152be452d36b91522c491c109075a875b",
+    "src/backend/src/modules/sales/sales.module.ts": "8cda94a726a69adf1e806161bbffcc8d159d3c83509204846de6e0db5d02c1ef",
+    "src/backend/src/modules/sales/sales.service.ts": "23dd535adcfd9f6766604d7170c57a410cd3b17a06173fca4844ee0207d10897",
+    "src/backend/test/pa5-backend.test.ts": "010e6177b23d4ca0cb357789e9528b77f98be1d8e41bc5d8577e04b2026be62b",
+    "src/backend/test/packages-memberships.test.ts": "ce2f5b597514d89604f4b1d59c50ee3b8babfdbaa33677fb5652df7ac049df19",
+    "src/backend/test/sales.test.ts": "0b6c421bf1568227a038d132f12d0bef5ff9f0ac08b66d412db43408f74348d3",
+    "src/docs/SCRUM-120-BACKEND.md": "e8eef093640811f1c4692fbb408b1257338bbeccca64db260905e08fefdd61b2",
+    "src/package-lock.json": "a0cb9ae8f8090f133bf8867b6814bd90e20cc898affe6d76652e47b9e6842d00",
+    "src/scripts/test-database.mjs": "24ea08f61d644de59480895614fab6ec99e2ebe346a59a0e3573340256e96baa",
+    "src/shared/src/index.ts": "27006858830ea6b7a50a4d9192211d42bfdcd5788aec27aaf970f0115bd92a1c",
+    "src/shared/src/pa5.ts": "9252729a38cb31151284e094767cf59bc2d6a16326d99ea02ba102f8acd134c2"
+  },
+  "logs": {
+    "build.log": "f3df61bb7b43f5c9698ef3a4153b55802fe0c862e3f35a6cb018a2d715a1c58a",
+    "database-tests.log": "9a37ae5e61fb389f3e4cf8a052eebff30b47323b0e1ac237d9622bfd6ac04be7",
+    "typecheck.log": "b6adb6dd82f429013976fbed6c13f4f9f1d985a0206c74139214403925ffd2d8"
+  }
+}

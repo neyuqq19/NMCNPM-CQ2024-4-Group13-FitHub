@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnModuleInit } from "@nestjs/common";
+import { Inject, Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import type {
   CompletionQrDto,
@@ -52,6 +52,8 @@ export class CompletionService implements OnModuleInit {
       (process.env.NODE_ENV === "production"
         ? ""
         : "fithub-local-completion-development-only-2026");
+    if (!process.env.PT_COMPLETION_SECRET && process.env.NODE_ENV !== "production")
+      new Logger(CompletionService.name).warn("PT_COMPLETION_SECRET is using the development fallback; configure a private secret before deployment.");
     if (this.secret.length < 32)
       throw new Error("PT_COMPLETION_SECRET must have at least 32 characters.");
     const amount = process.env.PT_COMMISSION_PER_SESSION_VND ?? "50000";

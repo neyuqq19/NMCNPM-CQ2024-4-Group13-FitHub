@@ -19,16 +19,18 @@ import type { Request, Response } from "express";
 import { DatabaseModule } from "../../database/database.module";
 import { AuthModule } from "../auth/auth.module";
 import { AuthService } from "../auth/auth.service";
+import { CommissionsService } from "./commissions.service";
 import { CompletionService } from "./completion.service";
 import { IncidentsService } from "./incidents.service";
 import { ReportsService } from "./reports.service";
 import {
   ConfirmCompletionDto,
+  RejectIncidentDto,
   CreateReporterIncidentDto,
   SupplementIncidentDto,
 } from "./pa5.dto";
 import { IncidentNoticesService } from "./incident-notices.service";
-import { SimulatedPushAdapter } from "../notifications/push.adapter";
+import { NotificationsModule } from "../notifications/notifications.module";
 
 // Identity/role/commission are derived on the server, never from request fields.
 @UsePipes(
@@ -47,6 +49,7 @@ export class Pa5Controller {
     @Inject(IncidentNoticesService)
     private readonly notices: IncidentNoticesService,
     @Inject(ReportsService) private readonly reports: ReportsService,
+    @Inject(CommissionsService) private readonly commissions: CommissionsService,
   ) {}
   @Post("appointments/:id/completion-qr")
   @Header("Cache-Control", "no-store")
@@ -139,6 +142,21 @@ export class Pa5Controller {
       body,
     );
   }
+  @Get("commissions/my")
+  @Header("Cache-Control", "no-store")
+  async myCommissions(@Headers("authorization") h: string, @Query() q: Record<string, unknown>) {
+    return this.commissions.list(await this.auth.validateSession(h), q, true);
+  }
+  @Get("commissions")
+  @Header("Cache-Control", "no-store")
+  async allCommissions(@Headers("authorization") h: string, @Query() q: Record<string, unknown>) {
+    return this.commissions.list(await this.auth.validateSession(h), q, false);
+  }
+  @Post("incidents/:id/reject")
+  @HttpCode(200)
+  async reject(@Headers("authorization") h: string, @Param("id") id: string, @Body() body: RejectIncidentDto) {
+    return this.incidents.reject(await this.auth.validateSession(h), id, body);
+  }
   @Get("reports/operations")
   @Header("Cache-Control", "no-store")
   async operations(
@@ -150,14 +168,14 @@ export class Pa5Controller {
 }
 
 @Module({
-  imports: [DatabaseModule, AuthModule],
+  imports: [DatabaseModule, AuthModule, NotificationsModule],
   controllers: [Pa5Controller],
   providers: [
     CompletionService,
+    CommissionsService,
     IncidentsService,
     IncidentNoticesService,
     ReportsService,
-    SimulatedPushAdapter,
   ],
 })
 export class Pa5Module {}

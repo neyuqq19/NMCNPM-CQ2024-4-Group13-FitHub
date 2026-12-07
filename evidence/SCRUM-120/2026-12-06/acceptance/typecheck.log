@@ -1,0 +1,20 @@
+
+> fithub@0.1.0 typecheck
+> npm run build -w @fithub/contracts && npm run typecheck --workspaces --if-present
+
+
+> @fithub/contracts@0.1.0 build
+> tsc
+
+
+> @fithub/api@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @fithub/web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @fithub/mobile@0.1.0 typecheck
+> tsc --noEmit
+

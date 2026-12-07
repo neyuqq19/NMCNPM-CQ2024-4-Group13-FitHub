@@ -236,6 +236,7 @@ export class AuthService {
       email: user.email,
       phone: user.phone,
       role: user.role,
+      capabilities: user.role === "ADMIN" ? ["REPORTS_VIEW"] : [],
     };
 
     const membership =
@@ -297,6 +298,7 @@ export class AuthService {
       email: session.user.email,
       phone: session.user.phone,
       role: session.user.role,
+      capabilities: session.user.role === "ADMIN" ? ["REPORTS_VIEW"] : [],
     };
   }
 
