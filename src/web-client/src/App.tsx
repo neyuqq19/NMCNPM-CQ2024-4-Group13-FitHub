@@ -314,23 +314,36 @@ function Shell({
 function Home({ user }: { user: CurrentUser }) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const vnpCode = searchParams.get("vnp_ResponseCode");
-  const vnpTxnRef = searchParams.get("vnp_TxnRef") || "";
+  const windowParams = new URLSearchParams(window.location.search);
+  const vnpCode =
+    windowParams.get("vnp_ResponseCode") ||
+    searchParams.get("vnp_ResponseCode");
+  const vnpTxnRef =
+    windowParams.get("vnp_TxnRef") || searchParams.get("vnp_TxnRef") || "";
 
   useEffect(() => {
     if (!vnpCode) return;
     const responseCode = vnpCode;
     let cancelled = false;
+    function cleanSearchAndNavigate(to: string) {
+      if (window.location.search) {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.hash}`,
+        );
+      }
+      navigate(to, { replace: true });
+    }
     async function resolveReturn() {
       let paymentId: string | null = null;
       try {
         paymentId = sessionStorage.getItem("fithub_pending_vnpay_payment_id");
-        sessionStorage.removeItem("fithub_pending_vnpay_payment_id");
       } catch {
         // ignore storage errors
       }
       if (!paymentId && vnpTxnRef) {
-        const paymentCode = vnpTxnRef.replace(/-\d+$/, "");
+        const paymentCode = vnpTxnRef.replace(/A\d+$/, "");
         try {
           const list = await fetchFromApi<PaymentPageDto>(
             `/api/payments?q=${encodeURIComponent(paymentCode)}`,
@@ -342,11 +355,16 @@ function Home({ user }: { user: CurrentUser }) {
         }
       }
       if (cancelled) return;
+      try {
+        sessionStorage.removeItem("fithub_pending_vnpay_payment_id");
+      } catch {
+        // ignore storage errors
+      }
       if (!paymentId) {
-        navigate("/history", { replace: true });
+        cleanSearchAndNavigate("/history");
         return;
       }
-      if (vnpCode === "00") {
+      if (responseCode === "00") {
         for (let i = 0; i < 4; i++) {
           try {
             const p = await fetchFromApi<PaymentDetailDto>(
@@ -354,7 +372,7 @@ function Home({ user }: { user: CurrentUser }) {
             );
             if (cancelled) return;
             if (p.status === "CONFIRMED") {
-              navigate(`/payments/${paymentId}/success`, { replace: true });
+              cleanSearchAndNavigate(`/payments/${paymentId}/success`);
               return;
             }
           } catch {
@@ -363,13 +381,12 @@ function Home({ user }: { user: CurrentUser }) {
           await new Promise((r) => setTimeout(r, 800));
         }
         if (!cancelled) {
-          navigate(`/payments/${paymentId}?vnpayReturn=00`, { replace: true });
+          cleanSearchAndNavigate(`/payments/${paymentId}?vnpayReturn=00`);
         }
         return;
       }
-      navigate(
+      cleanSearchAndNavigate(
         `/payments/${paymentId}?vnpayCode=${encodeURIComponent(responseCode)}`,
-        { replace: true },
       );
     }
     void resolveReturn();
