@@ -104,6 +104,12 @@ export class IncidentNoticesService implements OnModuleInit, OnModuleDestroy {
         orderBy: { createdAt: "asc" },
         take: 20,
       });
+      const adminDevices = rows.length
+        ? await this.db.pushDevice.findMany({
+            where: { enabled: true, user: { role: "ADMIN", status: "ACTIVE" } },
+            select: { pushToken: true },
+          })
+        : [];
       for (const row of rows) {
         const claimNow = new Date();
         // A lease permits recovery after restart; conditional update prevents two workers claiming a row.
@@ -123,13 +129,9 @@ export class IncidentNoticesService implements OnModuleInit, OnModuleDestroy {
         if (!claimed.count) continue;
         const attempt = row.attempts + 1;
         try {
-          const devices = await this.db.pushDevice.findMany({
-            where: { enabled: true, user: { role: "ADMIN", status: "ACTIVE" } },
-            select: { pushToken: true },
-          });
-          if (!devices.length) throw new Error("NO_ADMIN_DEVICE");
+          if (!adminDevices.length) throw new Error("NO_ADMIN_DEVICE");
           let failed = false;
-          for (const device of devices) {
+          for (const device of adminDevices) {
             try {
               await this.push.sendPush({
                 token: device.pushToken,

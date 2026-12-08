@@ -74,7 +74,28 @@ export class ReportsService {
             >`SELECT to_char("createdAt" AT TIME ZONE 'Asia/Ho_Chi_Minh', ${format}) AS bucket, count(*) AS count FROM "MemberProfile" WHERE "createdAt" >= ${start} AND "createdAt" < ${end} GROUP BY bucket`,
             tx.$queryRaw<
               CountRow[]
-            >`SELECT to_char(first_at AT TIME ZONE 'Asia/Ho_Chi_Minh', ${format}) AS bucket, count(*) AS count FROM (SELECT m."memberId", MIN(p."confirmedAt") AS first_at FROM "Payment" p JOIN "Membership" m ON m.id = p."membershipId" WHERE p.status = 'CONFIRMED' AND p.code NOT LIKE 'GD-TESTQR-%' GROUP BY m."memberId") firsts WHERE first_at >= ${start} AND first_at < ${end} GROUP BY bucket`,
+            >`WITH candidate_members AS (
+                SELECT DISTINCT m."memberId"
+                FROM "Payment" p
+                JOIN "Membership" m ON m.id = p."membershipId"
+                WHERE p.status = 'CONFIRMED'
+                  AND p.code NOT LIKE 'GD-TESTQR-%'
+                  AND p."confirmedAt" >= ${start}
+                  AND p."confirmedAt" < ${end}
+              ),
+              firsts AS (
+                SELECT m."memberId", MIN(p."confirmedAt") AS first_at
+                FROM candidate_members cm
+                JOIN "Membership" m ON m."memberId" = cm."memberId"
+                JOIN "Payment" p ON p."membershipId" = m.id
+                WHERE p.status = 'CONFIRMED'
+                  AND p.code NOT LIKE 'GD-TESTQR-%'
+                GROUP BY m."memberId"
+              )
+              SELECT to_char(first_at AT TIME ZONE 'Asia/Ho_Chi_Minh', ${format}) AS bucket, count(*) AS count
+              FROM firsts
+              WHERE first_at >= ${start} AND first_at < ${end}
+              GROUP BY bucket`,
             tx.$queryRaw<
               CountRow[]
             >`SELECT to_char("checkedInAt" AT TIME ZONE 'Asia/Ho_Chi_Minh', ${format}) AS bucket, count(*) AS count FROM "CheckInRecord" WHERE "checkedInAt" >= ${start} AND "checkedInAt" < ${end} GROUP BY bucket`,

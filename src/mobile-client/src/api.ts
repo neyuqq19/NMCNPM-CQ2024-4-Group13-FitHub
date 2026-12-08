@@ -9,13 +9,6 @@ import type {
   MobileSession,
   MyMembershipSummary,
 } from "./types";
-export type EmailVerification = {
-  verificationId: string;
-  emailMasked: string;
-  expiresAt: string;
-  resendAt: string;
-  deliveryStatus: "SENDING" | "SENT" | "FAILED";
-};
 export class MobileApiError extends Error {
   constructor(
     public status: number,
@@ -23,7 +16,6 @@ export class MobileApiError extends Error {
       code?: string;
       message: string;
       retryAt?: string;
-      verification?: EmailVerification;
       fieldErrors?: Record<string, string | string[]>;
     },
   ) {
@@ -187,26 +179,6 @@ export const registerMobile = (
     {
       method: "POST",
       body: JSON.stringify(payload),
-    },
-  );
-export const resendEmailOtp = (baseUrl: string, verificationId: string) =>
-  mobileRequest<EmailVerification>(baseUrl, "/api/auth/resend-email-otp", {
-    method: "POST",
-    body: JSON.stringify({ verificationId }),
-  });
-export const verifyEmailOtp = (
-  baseUrl: string,
-  verificationId: string,
-  code: string,
-  password: string,
-  confirmPassword: string,
-) =>
-  mobileRequest<{ verified: boolean; message: string }>(
-    baseUrl,
-    "/api/auth/verify-email",
-    {
-      method: "POST",
-      body: JSON.stringify({ verificationId, code, password, confirmPassword }),
     },
   );
 

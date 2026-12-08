@@ -224,12 +224,21 @@ export class NotificationsService {
       where: { status: { in: ["ACTIVE", "SCHEDULED", "FROZEN"] }, endsBefore: { gt: now } },
       select: { id: true, endsBefore: true, member: { select: { userId: true } } },
     });
-    let scheduled = 0;
-    for (const m of memberships)
-      for (const r of expiryReminderTimes(m.endsBefore, now))
-        if (await this.upsertReminder(m.member.userId, "MEMBERSHIP", m.id, r.type, r.scheduledAt, true))
-          scheduled++;
-    return { memberships: memberships.length, scheduled };
+    const rows = memberships.flatMap((m) =>
+      expiryReminderTimes(m.endsBefore, now).map((r) => ({
+        recipientId: m.member.userId,
+        sourceType: "MEMBERSHIP" as const,
+        sourceId: m.id,
+        reminderType: r.type,
+        scheduledAt: r.scheduledAt,
+      })),
+    );
+    if (!rows.length) return { memberships: memberships.length, scheduled: 0 };
+    const { count } = await this.prisma.reminder.createMany({
+      data: rows,
+      skipDuplicates: true,
+    });
+    return { memberships: memberships.length, scheduled: count };
   }
 
   /** Cancel what has not been sent yet, e.g. when an appointment is cancelled. */

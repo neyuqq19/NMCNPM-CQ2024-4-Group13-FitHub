@@ -83,7 +83,6 @@ model User {
   updatedAt           DateTime            @updatedAt @db.Timestamptz(3)
   sessions            Session[]
   authEvents          AuthEvent[]
-  emailVerification   EmailVerification?
   trainerProfile      TrainerProfile?
   memberProfile       MemberProfile?
   confirmedPayments   Payment[]           @relation("PaymentConfirmer")
@@ -100,6 +99,8 @@ model User {
   apiRequests          ApiMutation[]
   incidentImages       IncidentImage[]
   incidentSupplements  IncidentSupplement[]
+
+  @@index([role, status])
 }
 
 model Session {
@@ -208,6 +209,7 @@ model Membership {
   appointments            Appointment[]
 
   @@index([memberId, status])
+  @@index([packageId])
 }
 
 model Payment {
@@ -238,6 +240,8 @@ model Payment {
 
   @@index([status, confirmedAt])
   @@index([createdAt, id])
+  @@index([status, createdAt, id])
+  @@index([confirmedById])
 
   transferReference String?
   vnpAttempts       Int       @default(0)
@@ -257,23 +261,7 @@ model AuditLog {
   createdAt     DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([entityType, entityId, createdAt])
-}
-
-model EmailVerification {
-  id             String    @id @default(uuid()) @db.Uuid
-  userId         String    @unique @db.Uuid
-  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  email          String
-  codeHash       String
-  generation     Int       @default(1)
-  expiresAt      DateTime  @db.Timestamptz(3)
-  lastSentAt     DateTime  @db.Timestamptz(3)
-  failedAttempts Int       @default(0)
-  lockedUntil    DateTime? @db.Timestamptz(3)
-  consumedAt     DateTime? @db.Timestamptz(3)
-  deliveryStatus String    @default("SENDING")
-  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+  @@index([actorId])
 }
 
 model CheckInScanner {
@@ -289,6 +277,7 @@ model CheckInScanner {
   transactions CheckInTransaction[]
 
   @@unique([sessionId, deviceId])
+  @@index([adminId])
 }
 
 model CheckInQr {
@@ -320,6 +309,9 @@ model CheckInTransaction {
   result      Json
   createdAt   DateTime       @default(now()) @db.Timestamptz(3)
   record      CheckInRecord?
+
+  @@index([qrId, createdAt])
+  @@index([scannerId])
 }
 
 model CheckInRecord {
@@ -334,6 +326,7 @@ model CheckInRecord {
 
   @@index([memberId, checkedInAt])
   @@index([checkedInAt])
+  @@index([membershipId])
 }
 
 // ===== UC13 — Nhật ký tập luyện (SAD 4.9, UCSpec 3.4.4) =====
@@ -389,6 +382,7 @@ model WorkoutExercise {
   @@unique([sessionId, exerciseKey])
   @@index([exerciseKey])
   @@index([exerciseId])
+  @@index([sessionId, exerciseId])
 }
 
 model WorkoutSet {
@@ -427,6 +421,7 @@ model PersonalRecord {
 
   @@unique([memberId, exerciseKey])
   @@index([memberId, exerciseId])
+  @@index([exerciseId])
 }
 
 enum FreezeStatus {
@@ -450,6 +445,7 @@ model FreezePeriod {
   updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
 
   @@index([membershipId, status])
+  @@index([createdById])
 }
 
 enum TrainerWorkStatus {
@@ -510,6 +506,8 @@ model WorkingSlot {
 
   @@unique([trainerId, workDate, startTime])
   @@unique([trainerId, startTime])
+  @@index([memberId])
+  @@index([workDate, startTime])
 }
 
 enum EquipmentCategory {
@@ -579,6 +577,9 @@ model EquipmentIncident {
   updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
 
   @@index([equipmentId, status])
+  @@index([reportedById, reportedAt])
+  @@index([resolvedById])
+  @@index([status, reportedAt])
 }
 
 model EquipmentHistory {
@@ -594,6 +595,7 @@ model EquipmentHistory {
   createdAt   DateTime         @default(now()) @db.Timestamptz(3)
 
   @@index([equipmentId, createdAt])
+  @@index([actorId])
 }
 
 // ===== UC16 - Nhac lich / nhac han goi tap (SAD 4.11) =====
@@ -644,7 +646,7 @@ model Reminder {
 
   @@unique([sourceType, sourceId, reminderType, recipientId])
   @@index([status, scheduledAt])
-  @@index([sourceType, sourceId])
+  @@index([recipientId])
 }
 
 // In-app inbox row. Stored independently of whether the push was delivered (BR04).
@@ -769,6 +771,8 @@ model Appointment {
   @@index([memberId, status])
   @@index([trainerId, status])
   @@index([slotId])
+  @@index([membershipId])
+  @@index([verifiedById])
 }
 
 // SCRUM-114: additive PA5 data. Legacy incidents/completions are not backfilled.
@@ -819,6 +823,7 @@ model CommissionAccrual {
   createdAt     DateTime       @default(now()) @db.Timestamptz(3)
 
   @@index([trainerId, createdAt])
+  @@index([createdAt, id])
 }
 
 // Private binary storage: no public URLs, no object-storage credentials needed.
@@ -849,6 +854,7 @@ model IncidentSupplement {
   createdAt    DateTime          @default(now()) @db.Timestamptz(3)
 
   @@index([incidentId, createdAt])
+  @@index([reporterId])
 }
 
 // Durable admin inbox + outbox. A failed push never removes the incident/inbox.
@@ -864,6 +870,8 @@ model IncidentNotice {
   createdAt    DateTime           @default(now()) @db.Timestamptz(3)
 
   @@index([status, createdAt])
+  @@index([incidentId])
+  @@index([createdAt, id])
 }
 
 // ===== UC12 — Thư viện bài tập chuẩn hóa =====
@@ -994,6 +1002,7 @@ model TrainingPlanDraft {
 
   @@unique([memberId, requestId])
   @@index([memberId, status, expiresAt])
+  @@index([memberId, version])
 }
 
 model TrainingPlan {

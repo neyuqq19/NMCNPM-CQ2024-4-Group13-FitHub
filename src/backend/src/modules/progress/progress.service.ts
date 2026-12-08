@@ -130,14 +130,28 @@ export class ProgressService {
 
     const fromDate = new Date(`${from}T00:00:00Z`);
     const toDate = new Date(`${to}T00:00:00Z`);
+    const recoveryStartDate = new Date(`${addDays(today, -30)}T00:00:00Z`);
+    const sessionWhere =
+      toDate >= recoveryStartDate
+        ? {
+            memberId,
+            status: "COMPLETED" as const,
+            performedOn: {
+              gte: fromDate < recoveryStartDate ? fromDate : recoveryStartDate,
+            },
+          }
+        : {
+            memberId,
+            status: "COMPLETED" as const,
+            OR: [
+              { performedOn: { gte: fromDate, lte: toDate } },
+              { performedOn: { gte: recoveryStartDate } },
+            ],
+          };
 
-    const [rangeSessions, recoveryWindowSessions, records] = await Promise.all([
+    const [fetchedSessions, records] = await Promise.all([
       this.db.workoutSession.findMany({
-        where: {
-          memberId,
-          status: "COMPLETED",
-          performedOn: { gte: fromDate, lte: toDate },
-        },
+        where: sessionWhere,
         include: {
           exercises: {
             where: { isCompleted: true },
@@ -149,26 +163,17 @@ export class ProgressService {
         },
         orderBy: [{ performedOn: "asc" }, { createdAt: "asc" }],
       }),
-      this.db.workoutSession.findMany({
-        where: {
-          memberId,
-          status: "COMPLETED",
-          performedOn: { gte: new Date(`${addDays(today, -30)}T00:00:00Z`) },
-        },
-        include: {
-          exercises: {
-            where: { isCompleted: true },
-            include: {
-              exercise: { select: { id: true, name: true, primaryMuscle: true } },
-              sets: { orderBy: { setNumber: "asc" } },
-            },
-          },
-        },
-      }),
       this.db.personalRecord.findMany({
         where: { memberId, exerciseId: { not: null } },
       }),
     ]);
+
+    const rangeSessions = fetchedSessions.filter(
+      (s) => s.performedOn >= fromDate && s.performedOn <= toDate,
+    );
+    const recoveryWindowSessions = fetchedSessions.filter(
+      (s) => s.performedOn >= recoveryStartDate,
+    );
 
     const recordByExerciseId = new Map(
       records.filter((r) => r.exerciseId).map((r) => [r.exerciseId!, r]),
@@ -222,25 +227,23 @@ export class ProgressService {
     const exerciseIdsInRange = [...groupedByExercise.keys()];
     const priorBestMap = new Map<string, number>();
     if (exerciseIdsInRange.length > 0) {
-      const priorExercises = await this.db.workoutExercise.findMany({
-        where: {
-          exerciseId: { in: exerciseIdsInRange },
-          isCompleted: true,
-          session: { memberId, status: "COMPLETED", performedOn: { lt: fromDate } },
-        },
-        select: {
-          exerciseId: true,
-          sets: { select: { estimated1RM: true } },
-        },
-      });
-      for (const pe of priorExercises) {
-        if (!pe.exerciseId) continue;
-        for (const st of pe.sets) {
-          if (st.estimated1RM === null) continue;
-          const val = Number(st.estimated1RM);
-          const cur = priorBestMap.get(pe.exerciseId);
-          if (cur === undefined || val > cur) priorBestMap.set(pe.exerciseId, val);
-        }
+      const priorRows = await this.db.$queryRaw<
+        { exerciseId: string; max1rm: string }[]
+      >`
+        SELECT we."exerciseId"::text AS "exerciseId", MAX(ws."estimated1RM")::text AS "max1rm"
+        FROM "WorkoutExercise" we
+        JOIN "WorkoutSession" wsess ON wsess."id" = we."sessionId"
+        JOIN "WorkoutSet" ws ON ws."exerciseId" = we."id"
+        WHERE wsess."memberId" = ${memberId}::uuid
+          AND wsess."status" = 'COMPLETED'
+          AND wsess."performedOn" < ${fromDate}
+          AND we."isCompleted" = true
+          AND we."exerciseId" = ANY(${exerciseIdsInRange}::uuid[])
+          AND ws."estimated1RM" IS NOT NULL
+        GROUP BY we."exerciseId"
+      `;
+      for (const row of priorRows) {
+        priorBestMap.set(row.exerciseId, Number(row.max1rm));
       }
     }
 
