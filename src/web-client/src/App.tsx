@@ -8,6 +8,7 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useSearchParams,
 } from "react-router-dom";
 import {
   CalendarCheck,
@@ -45,8 +46,12 @@ import {
   HistoryPage,
 } from "./pages/Payments";
 
-import type { CurrentUser } from "@fithub/contracts";
-import { apiService, ApiError } from "./services/api.service";
+import type {
+  CurrentUser,
+  PaymentDetailDto,
+  PaymentPageDto,
+} from "@fithub/contracts";
+import { apiService, ApiError, fetchFromApi } from "./services/api.service";
 function Shell({
   onLogout,
   user,
@@ -307,6 +312,79 @@ function Shell({
   );
 }
 function Home({ user }: { user: CurrentUser }) {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const vnpCode = searchParams.get("vnp_ResponseCode");
+  const vnpTxnRef = searchParams.get("vnp_TxnRef") || "";
+
+  useEffect(() => {
+    if (!vnpCode) return;
+    const responseCode = vnpCode;
+    let cancelled = false;
+    async function resolveReturn() {
+      let paymentId: string | null = null;
+      try {
+        paymentId = sessionStorage.getItem("fithub_pending_vnpay_payment_id");
+        sessionStorage.removeItem("fithub_pending_vnpay_payment_id");
+      } catch {
+        // ignore storage errors
+      }
+      if (!paymentId && vnpTxnRef) {
+        const paymentCode = vnpTxnRef.replace(/-\d+$/, "");
+        try {
+          const list = await fetchFromApi<PaymentPageDto>(
+            `/api/payments?q=${encodeURIComponent(paymentCode)}`,
+          );
+          paymentId =
+            list.items.find((item) => item.code === paymentCode)?.id ?? null;
+        } catch {
+          // ignore lookup failure
+        }
+      }
+      if (cancelled) return;
+      if (!paymentId) {
+        navigate("/history", { replace: true });
+        return;
+      }
+      if (vnpCode === "00") {
+        for (let i = 0; i < 4; i++) {
+          try {
+            const p = await fetchFromApi<PaymentDetailDto>(
+              `/api/payments/${paymentId}`,
+            );
+            if (cancelled) return;
+            if (p.status === "CONFIRMED") {
+              navigate(`/payments/${paymentId}/success`, { replace: true });
+              return;
+            }
+          } catch {
+            // ignore transient error
+          }
+          await new Promise((r) => setTimeout(r, 800));
+        }
+        if (!cancelled) {
+          navigate(`/payments/${paymentId}?vnpayReturn=00`, { replace: true });
+        }
+        return;
+      }
+      navigate(
+        `/payments/${paymentId}?vnpayCode=${encodeURIComponent(responseCode)}`,
+        { replace: true },
+      );
+    }
+    void resolveReturn();
+    return () => {
+      cancelled = true;
+    };
+  }, [vnpCode, vnpTxnRef, navigate]);
+
+  if (vnpCode) {
+    return (
+      <section className="panel">
+        <p role="status">Đang kiểm tra kết quả thanh toán VNPay…</p>
+      </section>
+    );
+  }
   return <Dashboard user={user} />;
 }
 function NotFound() {

@@ -467,7 +467,10 @@ function ReconcileSection({
 }
 export function PaymentPage() {
   const { paymentId } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const vnpayCode = searchParams.get("vnpayCode");
+  const vnpayReturn = searchParams.get("vnpayReturn");
   const { data, error, loading, reload } = useResource(
     `payment:${paymentId}`,
     () => getPayment(paymentId!),
@@ -489,6 +492,11 @@ export function PaymentPage() {
         `/api/payments/${data.id}/vnpay-url`,
         { method: "POST", body: JSON.stringify({ returnTarget: "WEB" }) },
       );
+      try {
+        sessionStorage.setItem("fithub_pending_vnpay_payment_id", data.id);
+      } catch {
+        // ignore storage errors
+      }
       window.location.assign(res.paymentUrl);
     } catch (e) {
       setSaveError(
@@ -540,6 +548,25 @@ export function PaymentPage() {
           <PaymentInfo p={data} />
           {data.status === "PENDING" || data.status === "FAILED" ? (
             <>
+              {vnpayCode && (
+                <Notice error>
+                  Thanh toán VNPay chưa hoàn tất (mã: {vnpayCode}). Bạn có thể
+                  thử lại hoặc hủy đăng ký.
+                </Notice>
+              )}
+              {vnpayReturn === "00" && (
+                <Notice>
+                  Đang chờ VNPay xác nhận giao dịch.{" "}
+                  <button
+                    type="button"
+                    className="button outline"
+                    style={{ marginLeft: "0.5rem" }}
+                    onClick={reload}
+                  >
+                    Làm mới
+                  </button>
+                </Notice>
+              )}
               {data.status === "FAILED" && (
                 <Notice error>
                   Thanh toán VNPay không thành công. Hội viên có thể thử lại
