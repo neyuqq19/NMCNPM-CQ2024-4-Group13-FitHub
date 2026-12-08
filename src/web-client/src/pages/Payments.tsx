@@ -9,6 +9,7 @@ import {
 import type {
   ConfirmPaymentRequest,
   CounterPaymentMethod,
+  CreateVNPayUrlResponse,
   InvoiceDto,
   PaymentDetailDto,
   PaymentPageDto,
@@ -473,11 +474,30 @@ export function PaymentPage() {
   );
   const [saveError, setSaveError] = useState(""),
     [busy, setBusy] = useState(false),
+    [vnpayBusy, setVnpayBusy] = useState(false),
     [cancel, setCancel] = useState(false),
-    [method, setMethod] = useState<CounterPaymentMethod>("CASH"),
-    [reference, setReference] = useState("");
+    [method, setMethod] = useState<CounterPaymentMethod>("CASH");
   const lock = useRef(false);
   const key = useRef<string | null>(null);
+  async function startVNPay() {
+    if (!data || lock.current) return;
+    lock.current = true;
+    setVnpayBusy(true);
+    setSaveError("");
+    try {
+      const res = await fetchFromApi<CreateVNPayUrlResponse>(
+        `/api/payments/${data.id}/vnpay-url`,
+        { method: "POST", body: JSON.stringify({ returnTarget: "WEB" }) },
+      );
+      window.location.assign(res.paymentUrl);
+    } catch (e) {
+      setSaveError(
+        e instanceof Error ? e.message : "Không thể tạo liên kết VNPay.",
+      );
+      lock.current = false;
+      setVnpayBusy(false);
+    }
+  }
   async function decide(isCancel = false) {
     if (!data || lock.current) return;
     lock.current = true;
@@ -488,10 +508,7 @@ export function PaymentPage() {
       const body: ConfirmPaymentRequest = {
         idempotencyKey: key.current,
         amount: data.amount,
-        method,
-        ...(method === "BANK_TRANSFER" && reference.trim()
-          ? { reference: reference.trim() }
-          : {}),
+        method: "CASH",
       };
       await fetchFromApi(
         `/api/payments/${data.id}/${isCancel ? "cancel" : "confirm"}`,
@@ -543,51 +560,57 @@ export function PaymentPage() {
                   <select
                     aria-label="Hình thức thu tại quầy"
                     value={method}
-                    disabled={busy}
+                    disabled={busy || vnpayBusy}
                     onChange={(e) =>
                       setMethod(e.target.value as CounterPaymentMethod)
                     }
                   >
                     <option value="CASH">Tiền mặt</option>
-                    <option value="BANK_TRANSFER">Chuyển khoản</option>
+                    <option value="BANK_TRANSFER">Chuyển khoản (VNPay)</option>
                   </select>
                 </label>
-                {method === "BANK_TRANSFER" && (
-                  <label className="field">
-                    Tham chiếu chuyển khoản (nếu có)
-                    <input
-                      aria-label="Tham chiếu chuyển khoản"
-                      maxLength={100}
-                      value={reference}
-                      disabled={busy}
-                      onChange={(e) => setReference(e.target.value)}
-                    />
-                  </label>
-                )}
               </div>
-              <p>
+              <p style={{ marginTop: "0.75rem" }}>
                 {method === "CASH"
                   ? "Chỉ xác nhận sau khi đã nhận đủ tiền mặt từ hội viên."
-                  : "Chỉ xác nhận sau khi tiền đã vào tài khoản của phòng tập."}
+                  : "Chuyển sang cổng thanh toán VNPay để quét QR hoặc thanh toán thẻ; hệ thống sẽ tự động xác nhận đơn."}
               </p>
               {saveError && <Notice error>{saveError}</Notice>}
-              <div className="actions">
-                <button
-                  className="button primary"
-                  disabled={
-                    busy ||
-                    data.member.accountStatus !== "ACTIVE" ||
-                    !!data.onlineExpiresAt
-                  }
-                  onClick={() => void decide()}
-                >
-                  {busy
-                    ? "Đang lưu…"
-                    : `Đã nhận ${money(data.amount)} · Xác nhận`}
-                </button>
+              <div className="actions" style={{ marginTop: "0.75rem" }}>
+                {method === "BANK_TRANSFER" ? (
+                  <button
+                    type="button"
+                    className="button primary"
+                    disabled={
+                      busy ||
+                      vnpayBusy ||
+                      data.member.accountStatus !== "ACTIVE"
+                    }
+                    onClick={() => void startVNPay()}
+                  >
+                    {vnpayBusy
+                      ? "Đang chuyển sang VNPay…"
+                      : `Thanh toán qua VNPay · ${money(data.amount)}`}
+                  </button>
+                ) : (
+                  <button
+                    className="button primary"
+                    disabled={
+                      busy ||
+                      vnpayBusy ||
+                      data.member.accountStatus !== "ACTIVE" ||
+                      !!data.onlineExpiresAt
+                    }
+                    onClick={() => void decide()}
+                  >
+                    {busy
+                      ? "Đang lưu…"
+                      : `Đã nhận ${money(data.amount)} · Xác nhận`}
+                  </button>
+                )}
                 <button
                   className="button outline"
-                  disabled={busy}
+                  disabled={busy || vnpayBusy}
                   onClick={() => setCancel(true)}
                 >
                   Hủy đăng ký
@@ -623,7 +646,14 @@ export function PaymentPage() {
           ) : (
             <Notice>Đăng ký đã hủy, chưa phát sinh quyền vào tập.</Notice>
           )}
-          <div className="actions">
+          <div
+            className="actions"
+            style={{
+              marginTop: "1rem",
+              paddingTop: "1rem",
+              borderTop: "1px solid var(--border, #e2e8f0)",
+            }}
+          >
             <Link className="button outline" to={`/members/${data.member.id}`}>
               Xem hồ sơ và gói tập
             </Link>
