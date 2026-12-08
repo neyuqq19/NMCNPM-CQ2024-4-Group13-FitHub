@@ -350,7 +350,6 @@ const s = StyleSheet.create({
     justifyContent: "center",
     marginRight: -8,
   },
-  heading: { fontSize: 24, fontWeight: "700", color: C.ink, marginBottom: 4 },
   inputBox: {
     backgroundColor: C.softGray,
     borderWidth: 1,
@@ -361,7 +360,6 @@ const s = StyleSheet.create({
   },
   label: { fontSize: 12, fontWeight: "600", color: C.inkSoft, marginBottom: 4 },
   input: { color: C.ink, fontSize: 16, minHeight: 32, paddingVertical: 4 },
-  otp: { letterSpacing: 8, fontSize: 24, textAlign: "center" },
   primary: {
     minHeight: 52,
     borderRadius: 28,
@@ -371,13 +369,6 @@ const s = StyleSheet.create({
   },
   primaryText: { color: C.ink, fontWeight: "700", fontSize: 16 },
   disabled: { opacity: 0.5 },
-  textButton: { minHeight: 44, justifyContent: "center", alignItems: "center" },
-  link: {
-    color: "#5943ae",
-    fontWeight: "600",
-    fontSize: 14,
-    textAlign: "center",
-  },
   hint: { fontSize: 13, color: C.inkSoft, lineHeight: 20 },
   error: { color: "#b42318", fontSize: 13, lineHeight: 20 },
   success: { color: "#087538", fontSize: 13, lineHeight: 20 },

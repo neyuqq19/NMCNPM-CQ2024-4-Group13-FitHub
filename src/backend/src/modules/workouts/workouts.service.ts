@@ -141,14 +141,49 @@ export class WorkoutsService {
 
   /** BR04: rebuild PersonalRecord and isPR flags for the given exercises. */
   private async rebuildRecords(tx: Tx, memberId: string, keys: Iterable<string>) {
-    for (const key of new Set(keys)) {
-      const exercises = await tx.workoutExercise.findMany({
-        where: { exerciseKey: key, session: { memberId } },
-        include: {
-          session: { select: { id: true, performedOn: true, createdAt: true } },
-          sets: { select: { id: true, setNumber: true, estimated1RM: true } },
+    const keyList = [...new Set(keys)];
+    if (!keyList.length) return;
+    const allExercises = await tx.workoutExercise.findMany({
+      where: { exerciseKey: { in: keyList }, session: { memberId } },
+      include: {
+        session: { select: { id: true, performedOn: true, createdAt: true } },
+        sets: {
+          select: {
+            id: true,
+            setNumber: true,
+            estimated1RM: true,
+            weightKg: true,
+            reps: true,
+          },
         },
-      });
+      },
+    });
+    const byKey = new Map<string, typeof allExercises>();
+    for (const ex of allExercises) {
+      const bucket = byKey.get(ex.exerciseKey);
+      if (bucket) bucket.push(ex);
+      else byKey.set(ex.exerciseKey, [ex]);
+    }
+
+    const allExerciseIds: string[] = [];
+    const allPrSetIds: string[] = [];
+    const keysToDelete: string[] = [];
+    const upserts: Array<{
+      key: string;
+      data: {
+        exerciseId: string | null;
+        exerciseName: string;
+        oneRepMax: number;
+        weightKg: (typeof allExercises)[number]["sets"][number]["weightKg"];
+        reps: number;
+        achievedOn: Date;
+        setId: string;
+        isBaseline: boolean;
+      };
+    }> = [];
+
+    for (const key of keyList) {
+      const exercises = byKey.get(key) ?? [];
       const { prSetIds, record } = replayPersonalRecords(
         exercises.map((e) => ({
           id: e.session.id,
@@ -157,29 +192,51 @@ export class WorkoutsService {
           sets: e.sets.map((s) => ({ ...s, estimated1RM: num(s.estimated1RM) })),
         })),
       );
-      const exerciseIds = exercises.map((e) => e.id);
-      await tx.workoutSet.updateMany({
-        where: { exerciseId: { in: exerciseIds }, isPR: true, id: { notIn: [...prSetIds] } },
-        data: { isPR: false },
-      });
-      if (prSetIds.size)
-        await tx.workoutSet.updateMany({ where: { id: { in: [...prSetIds] } }, data: { isPR: true } });
+      for (const e of exercises) allExerciseIds.push(e.id);
+      for (const id of prSetIds) allPrSetIds.push(id);
       if (!record) {
-        await tx.personalRecord.deleteMany({ where: { memberId, exerciseKey: key } });
+        keysToDelete.push(key);
         continue;
       }
       const holder = exercises.find((e) => e.session.id === record.sessionId)!;
-      const set = await tx.workoutSet.findUniqueOrThrow({ where: { id: record.setId } });
-      const data = {
-        exerciseId: holder.exerciseId,
-        exerciseName: holder.exerciseName,
-        oneRepMax: record.oneRepMax,
-        weightKg: set.weightKg,
-        reps: set.reps,
-        achievedOn: holder.session.performedOn,
-        setId: record.setId,
-        isBaseline: record.isBaseline,
-      };
+      const set = holder.sets.find((s) => s.id === record.setId)!;
+      upserts.push({
+        key,
+        data: {
+          exerciseId: holder.exerciseId,
+          exerciseName: holder.exerciseName,
+          oneRepMax: record.oneRepMax,
+          weightKg: set.weightKg,
+          reps: set.reps,
+          achievedOn: holder.session.performedOn,
+          setId: record.setId,
+          isBaseline: record.isBaseline,
+        },
+      });
+    }
+
+    if (allExerciseIds.length) {
+      await tx.workoutSet.updateMany({
+        where: {
+          exerciseId: { in: allExerciseIds },
+          isPR: true,
+          ...(allPrSetIds.length ? { id: { notIn: allPrSetIds } } : {}),
+        },
+        data: { isPR: false },
+      });
+    }
+    if (allPrSetIds.length) {
+      await tx.workoutSet.updateMany({
+        where: { id: { in: allPrSetIds } },
+        data: { isPR: true },
+      });
+    }
+    if (keysToDelete.length) {
+      await tx.personalRecord.deleteMany({
+        where: { memberId, exerciseKey: { in: keysToDelete } },
+      });
+    }
+    for (const { key, data } of upserts) {
       await tx.personalRecord.upsert({
         where: { memberId_exerciseKey: { memberId, exerciseKey: key } },
         create: { memberId, exerciseKey: key, ...data },

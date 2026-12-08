@@ -168,7 +168,9 @@ export class TrainersService {
         user: {
           role: "TRAINER",
           ...(admin ? {} : { status: "ACTIVE" as const }),
-          displayName: { contains: name, mode: "insensitive" },
+          ...(name
+            ? { displayName: { contains: name, mode: "insensitive" as const } }
+            : {}),
         },
         ...(admin ? {} : { bio: { not: "" }, specialties: { isEmpty: false } }),
       },

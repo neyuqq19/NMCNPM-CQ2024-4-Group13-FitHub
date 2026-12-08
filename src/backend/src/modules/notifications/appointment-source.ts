@@ -15,11 +15,15 @@ export interface AppointmentSource {
  */
 @Injectable()
 export class DatabaseAppointmentSource implements AppointmentSource {
+  private tableExists: boolean | null = null;
   constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
   async isConfirmed(appointmentId: string) {
-    const table = await this.prisma.$queryRaw<{ t: string | null }[]>`
-      SELECT to_regclass('"Appointment"')::text AS t`;
-    if (!table[0]?.t) return true;
+    if (this.tableExists !== true) {
+      const table = await this.prisma.$queryRaw<{ t: string | null }[]>`
+        SELECT to_regclass('"Appointment"')::text AS t`;
+      this.tableExists = Boolean(table[0]?.t);
+      if (!this.tableExists) return true;
+    }
     const rows = await this.prisma.$queryRawUnsafe<{ status: string }[]>(
       `SELECT "status"::text AS status FROM "Appointment" WHERE "id" = $1::uuid`,
       appointmentId,

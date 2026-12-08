@@ -3,7 +3,6 @@ import {
   IsEmail,
   IsOptional,
   IsString,
-  IsUUID,
   Matches,
   MaxLength,
   MinLength,
@@ -53,20 +52,4 @@ export class RegisterDto {
   @IsString({ message: "Vui lòng nhập lại mật khẩu." })
   @MaxLength(128)
   confirmPassword!: string;
-}
-
-export class ResendOtpDto {
-  @IsUUID() verificationId!: string;
-}
-
-export class VerifyEmailDto extends ResendOtpDto {
-  @IsString() @Matches(/^\d{6}$/) code!: string;
-  // Counter-created accounts only set their password after proof of email ownership.
-  @IsOptional()
-  @IsString()
-  @MinLength(8)
-  @MaxLength(128)
-  @Matches(STRONG_PASSWORD_REGEX)
-  password?: string;
-  @IsOptional() @IsString() @MaxLength(128) confirmPassword?: string;
 }

@@ -1,6 +1,6 @@
 import { Body, Controller, Inject, Post, UseGuards } from "@nestjs/common";
 import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
-import { RegisterDto, ResendOtpDto, VerifyEmailDto } from "./dto/register.dto";
+import { RegisterDto } from "./dto/register.dto";
 import { RegistrationService } from "./registration.service";
 @Controller("api/auth")
 @UseGuards(ThrottlerGuard)
@@ -12,11 +12,5 @@ export class RegistrationController {
   ) {}
   @Post("register") register(@Body() input: RegisterDto) {
     return this.registration.register(input);
-  }
-  @Post("resend-email-otp") resend(@Body() input: ResendOtpDto) {
-    return this.registration.resend(input.verificationId);
-  }
-  @Post("verify-email") verify(@Body() input: VerifyEmailDto) {
-    return this.registration.verify(input);
   }
 }

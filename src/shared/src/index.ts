@@ -184,19 +184,6 @@ export interface RegisterResponse {
   displayName: string;
   message: string;
 }
-export interface EmailVerificationDto {
-  verificationId: string;
-  emailMasked: string;
-  expiresAt: string;
-  resendAt: string;
-  deliveryStatus: "SENDING" | "SENT" | "FAILED";
-}
-export interface VerifyEmailRequest {
-  verificationId: string;
-  code: string;
-  password?: string;
-  confirmPassword?: string;
-}
 
 export interface CheckInMember {
   id: string;

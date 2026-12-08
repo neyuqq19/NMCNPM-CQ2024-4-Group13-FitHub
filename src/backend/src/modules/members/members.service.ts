@@ -26,6 +26,14 @@ const includeMember = {
     include: { payment: true, freezePeriods: true },
   },
 };
+const includeMemberList = {
+  user: true,
+  memberships: {
+    orderBy: { startsOn: "desc" as const },
+    take: 1,
+    include: { payment: true, freezePeriods: true },
+  },
+};
 type Profile = Prisma.MemberProfileGetPayload<{
   include: typeof includeMember;
 }>;
@@ -247,7 +255,7 @@ export class MembersService {
       this.prisma.memberProfile.count({ where }),
       this.prisma.memberProfile.findMany({
         where,
-        include: includeMember,
+        include: includeMemberList,
         orderBy: { memberCode: "asc" },
         skip: (page - 1) * pageSize,
         take: pageSize,

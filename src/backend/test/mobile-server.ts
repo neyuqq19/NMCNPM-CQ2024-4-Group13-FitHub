@@ -2,10 +2,8 @@ import "dotenv/config";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe } from "@nestjs/common";
-import { randomUUID } from "node:crypto";
 import { AppModule } from "../src/app.module";
 import { CheckInsService } from "../src/modules/check-ins/check-ins.service";
-import { OtpMailer } from "../src/modules/auth/otp-mailer";
 import { AllExceptionsFilter } from "../src/common/filters/http-exception.filter";
 const target = new URL(
   process.env.DATABASE_URL || "postgresql://invalid/invalid",
@@ -18,7 +16,6 @@ if (
   directTarget.pathname !== "/fithub_test"
 )
   throw Error("Test-only server requires isolated fithub_test.");
-process.env.OTP_HASH_SECRET = randomUUID() + randomUUID();
 process.env.AI_PROVIDER_MODE = process.env.AI_PROVIDER_MODE || "FAKE";
 async function start() {
   const app = await NestFactory.create(AppModule, { logger: false });
@@ -28,23 +25,6 @@ async function start() {
   app.enableCors();
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
   app.useGlobalFilters(new AllExceptionsFilter());
-  const codes = new Map<string, string>();
-  let failure = false;
-  const mailer = app.get(OtpMailer);
-  mailer.assertConfigured = () => {};
-  mailer.send = async (email, code) => {
-    if (failure) throw Error("Test delivery failure");
-    codes.set(email, code);
-  };
-  // This fixture endpoint exists only in this local, database-guarded test bootstrap.
-  const server = app.getHttpAdapter().getInstance();
-  server.get("/__test/otp", (req: any, res: any) =>
-    res.json({ code: codes.get(req.query.email) || null }),
-  );
-  server.post("/__test/delivery-failure", (req: any, res: any) => {
-    failure = req.query.enabled === "true";
-    res.json({ failure });
-  });
   await app.listen(3102, "127.0.0.1");
 }
 void start();
