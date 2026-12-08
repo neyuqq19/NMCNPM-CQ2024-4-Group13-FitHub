@@ -1,0 +1,102 @@
+{
+  "case": "TC-UC01-004",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:26:25.926Z",
+  "checks": {
+    "xác minh 2xx": true,
+    "ACTIVE": true,
+    "đã tiêu thụ OTP": true,
+    "đăng nhập được": true,
+    "không tạo phiên khi gửi lại lỗi": true
+  },
+  "data": {
+    "resend": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/resend-email-otp",
+        "body": {
+          "verificationId": "7fd061c6-d42a-4ab8-a8a4-4ff3475276b8"
+        }
+      },
+      "status": 503,
+      "body": {
+        "success": false,
+        "statusCode": 503,
+        "code": "EMAIL_NOT_CONFIGURED",
+        "message": "Dịch vụ gửi email chưa sẵn sàng. Vui lòng liên hệ quản trị viên.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/resend-email-otp"
+      }
+    },
+    "verify": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/verify-email",
+        "body": {
+          "verificationId": "7fd061c6-d42a-4ab8-a8a4-4ff3475276b8",
+          "code": "975310",
+          "password": "***",
+          "confirmPassword": "***"
+        }
+      },
+      "status": 201,
+      "body": {
+        "verified": true,
+        "message": "Đăng ký tài khoản thành công. Bạn có thể đăng nhập."
+      }
+    },
+    "reuse": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/verify-email",
+        "body": {
+          "verificationId": "7fd061c6-d42a-4ab8-a8a4-4ff3475276b8",
+          "code": "975310",
+          "password": "***",
+          "confirmPassword": "***"
+        }
+      },
+      "status": 201,
+      "body": {
+        "verified": true,
+        "message": "Đăng ký tài khoản thành công. Bạn có thể đăng nhập."
+      }
+    },
+    "db": {
+      "user": "ACTIVE",
+      "consumedAt": "2026-12-08T03:00:00.000Z"
+    },
+    "login": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "qa-pa5-uc01-d-3f9b76@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "9fa34b50-f9cc-4a5f-9d60-65ee4c76c88d",
+          "requestId": "ed32d360-3984-44db-8348-e3b221fb8a98"
+        }
+      },
+      "status": 200,
+      "body": {
+        "user": {
+          "id": "73e0c1c1-2467-46b1-b773-141fe6816501",
+          "displayName": "QA PA5 UC01-D 3f9b76",
+          "email": "qa-pa5-uc01-d-3f9b76@example.com",
+          "phone": null,
+          "role": "MEMBER",
+          "capabilities": []
+        },
+        "expiresAt": "2026-12-15T03:00:00.000Z",
+        "accessToken": "***",
+        "membership": {
+          "state": "NONE",
+          "memberCode": "QA-PA5-UC01-D-3f9b76",
+          "sessionsThisMonth": 0,
+          "allowedHoursLabel": "Chưa đăng ký gói tập"
+        }
+      }
+    }
+  }
+}

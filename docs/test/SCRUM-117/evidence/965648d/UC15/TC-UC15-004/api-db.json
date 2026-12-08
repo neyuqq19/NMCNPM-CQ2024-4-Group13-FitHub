@@ -1,0 +1,202 @@
+{
+  "case": "TC-UC15-004",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:31:51.322Z",
+  "checks": {
+    "ONLINE_PAYMENT_IN_PROGRESS": true,
+    "cùng key trả kết quả gốc": true,
+    "khác key 409": true,
+    "1 hóa đơn": true
+  },
+  "data": {
+    "counterDuringVnpay": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/698662d6-8388-4bda-87f9-fb3de25ca7d7/confirm",
+        "body": {
+          "idempotencyKey": "1a04dec2-91f9-4b15-a084-c5871c566dcf",
+          "amount": 500000,
+          "method": "CASH"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "ONLINE_PAYMENT_IN_PROGRESS",
+        "message": "Hội viên đang thanh toán qua VNPay. Chờ kết quả hoặc hết hạn thanh toán rồi mới thu tại quầy.",
+        "timestamp": "2026-12-08T03:31:51.156Z",
+        "path": "/api/payments/698662d6-8388-4bda-87f9-fb3de25ca7d7/confirm"
+      }
+    },
+    "first": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/5f60a77a-f9ec-43d4-bd6d-152b0873d7ae/confirm",
+        "body": {
+          "idempotencyKey": "1bf89233-8a35-40d4-9e05-d1571ee50dde",
+          "amount": 500000,
+          "method": "CASH"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "5f60a77a-f9ec-43d4-bd6d-152b0873d7ae",
+        "code": "GD000045",
+        "status": "CONFIRMED",
+        "amount": 500000,
+        "method": "CASH",
+        "createdAt": "2026-12-08T03:31:51.245Z",
+        "confirmedAt": "2026-12-08T03:31:51.267Z",
+        "confirmedBy": "Nguyễn Hữu Quyền",
+        "isTest": false,
+        "benefitStatus": "GRANTED",
+        "reconciliationStatus": "NONE",
+        "transferReference": null,
+        "onlineExpiresAt": null,
+        "invoice": {
+          "id": "a6bc4c4f-c446-447c-b8e2-2e0a0bf1d828",
+          "code": "INV-20261208-0010",
+          "status": "ISSUED",
+          "issuedAt": "2026-12-08T03:31:51.281Z",
+          "errorMessage": null,
+          "pdfUrl": null,
+          "receipt": {
+            "buyerName": "QA PA5 UC15-E b8094e",
+            "memberCode": "QA-PA5-UC15-E-b8094e",
+            "packageName": "Gym 1 tháng",
+            "period": "08/12/2026 – 07/01/2027",
+            "amount": 500000,
+            "method": "Tiền mặt",
+            "paidAt": "2026-12-08T03:31:51.267Z",
+            "cashier": "Nguyễn Hữu Quyền",
+            "paymentCode": "GD000045"
+          }
+        },
+        "member": {
+          "id": "f5d955e1-7c1d-4c0b-a47c-fbab36964abc",
+          "memberCode": "QA-PA5-UC15-E-b8094e",
+          "displayName": "QA PA5 UC15-E b8094e",
+          "accountStatus": "ACTIVE"
+        },
+        "membership": {
+          "id": "5e744302-87c6-430f-add8-5cb45ff230c8",
+          "code": "DK000045",
+          "packageName": "Gym 1 tháng",
+          "status": "ACTIVE",
+          "startsOn": "2026-12-08",
+          "endsBefore": "2027-01-08",
+          "accessWindow": "REGULAR",
+          "grantsGymAccess": true
+        }
+      }
+    },
+    "sameKey": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/5f60a77a-f9ec-43d4-bd6d-152b0873d7ae/confirm",
+        "body": {
+          "idempotencyKey": "1bf89233-8a35-40d4-9e05-d1571ee50dde",
+          "amount": 500000,
+          "method": "CASH"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "5f60a77a-f9ec-43d4-bd6d-152b0873d7ae",
+        "code": "GD000045",
+        "status": "CONFIRMED",
+        "amount": 500000,
+        "method": "CASH",
+        "createdAt": "2026-12-08T03:31:51.245Z",
+        "confirmedAt": "2026-12-08T03:31:51.267Z",
+        "confirmedBy": "Nguyễn Hữu Quyền",
+        "isTest": false,
+        "benefitStatus": "GRANTED",
+        "reconciliationStatus": "NONE",
+        "transferReference": null,
+        "onlineExpiresAt": null,
+        "invoice": {
+          "id": "a6bc4c4f-c446-447c-b8e2-2e0a0bf1d828",
+          "code": "INV-20261208-0010",
+          "status": "ISSUED",
+          "issuedAt": "2026-12-08T03:31:51.281Z",
+          "errorMessage": null,
+          "pdfUrl": null,
+          "receipt": {
+            "buyerName": "QA PA5 UC15-E b8094e",
+            "memberCode": "QA-PA5-UC15-E-b8094e",
+            "packageName": "Gym 1 tháng",
+            "period": "08/12/2026 – 07/01/2027",
+            "amount": 500000,
+            "method": "Tiền mặt",
+            "paidAt": "2026-12-08T03:31:51.267Z",
+            "cashier": "Nguyễn Hữu Quyền",
+            "paymentCode": "GD000045"
+          }
+        },
+        "member": {
+          "id": "f5d955e1-7c1d-4c0b-a47c-fbab36964abc",
+          "memberCode": "QA-PA5-UC15-E-b8094e",
+          "displayName": "QA PA5 UC15-E b8094e",
+          "accountStatus": "ACTIVE"
+        },
+        "membership": {
+          "id": "5e744302-87c6-430f-add8-5cb45ff230c8",
+          "code": "DK000045",
+          "packageName": "Gym 1 tháng",
+          "status": "ACTIVE",
+          "startsOn": "2026-12-08",
+          "endsBefore": "2027-01-08",
+          "accessWindow": "REGULAR",
+          "grantsGymAccess": true
+        }
+      }
+    },
+    "otherKey": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/5f60a77a-f9ec-43d4-bd6d-152b0873d7ae/confirm",
+        "body": {
+          "idempotencyKey": "b861f55b-8585-4181-966c-5e20558047a2",
+          "amount": 500000,
+          "method": "CASH"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "PAYMENT_ALREADY_PROCESSED",
+        "message": "Giao dịch đã được xác nhận trước đó.",
+        "timestamp": "2026-12-08T03:31:51.318Z",
+        "path": "/api/payments/5f60a77a-f9ec-43d4-bd6d-152b0873d7ae/confirm"
+      }
+    },
+    "db": {
+      "D": {
+        "code": "GD000044",
+        "status": "PENDING",
+        "method": "VNPAY",
+        "amount": 500000,
+        "confirmedById": null,
+        "reference": null,
+        "membership": "PENDING_PAYMENT",
+        "invoice": null
+      },
+      "E": {
+        "code": "GD000045",
+        "status": "CONFIRMED",
+        "method": "CASH",
+        "amount": 500000,
+        "confirmedById": "dc7fba2e-0a78-4ad1-b68f-ac1b5653ae69",
+        "reference": null,
+        "membership": "ACTIVE",
+        "invoice": {
+          "code": "INV-20261208-0010",
+          "status": "ISSUED"
+        }
+      }
+    }
+  }
+}

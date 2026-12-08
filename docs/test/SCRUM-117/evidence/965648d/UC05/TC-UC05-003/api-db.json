@@ -1,0 +1,595 @@
+{
+  "case": "TC-UC05-003",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:23:46.769Z",
+  "checks": {
+    "gợi ý nối tiếp": true,
+    "kỳ mới SCHEDULED": true,
+    "khoản CONFIRMED": true,
+    "kỳ cũ ACTIVE, hạn không đổi": true
+  },
+  "data": {
+    "purchaseOptions": {
+      "request": {
+        "method": "GET",
+        "path": "/api/members/a7a3559e-d7a3-47bc-83e7-7552aeeb6958/purchase-options",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "serverDate": "2026-12-08",
+        "member": {
+          "id": "a7a3559e-d7a3-47bc-83e7-7552aeeb6958",
+          "memberCode": "QA-PA5-UC05-M2-76d549",
+          "displayName": "QA PA5 UC05-M2 76d549",
+          "accountStatus": "ACTIVE",
+          "verified": true
+        },
+        "packages": [
+          {
+            "id": "020131d9-7cb9-4ffe-bde7-acc977ba119c",
+            "code": "df19258c-fbcd-4f49-8c7c-e89f2b71c9b5",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "07876e5f-11ed-4f03-abed-a44c1f38ed4a",
+            "code": "782906d0-9883-42e2-83cb-ff0723cfa562",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "07ffedcf-8c09-40ab-a42c-7d2f94cc54ac",
+            "code": "UC08-3e731d67",
+            "name": "Gói UC08",
+            "durationMonths": 1,
+            "price": 100000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "0ff8f797-f7d2-4afc-b72d-d09bdb1f6c6a",
+            "code": "12fdf651-9359-4178-ace7-159fc5349197",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "2523ec15-e98f-445d-a712-0a96a96022f9",
+            "code": "a1feba93-240e-4654-a539-ef92b3b51af3",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "28eeb936-d7b0-4780-9789-6a74dc8a0319",
+            "code": "UC16-5c3d03d7",
+            "name": "Gói UC16",
+            "durationMonths": 1,
+            "price": 100000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "2d7e7c9f-83fd-4c24-bcec-f8045e500830",
+            "code": "SALES-8c49249c-82ff-4d9a-b928-e40a69986fcd",
+            "name": "Gym sales test",
+            "durationMonths": 1,
+            "price": 100000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "2e92e622-2c78-4916-8d1f-ff9b1ad4c470",
+            "code": "P5-af094036-d66a-46cb-b1cb-6d6135eeece5",
+            "name": "PA5",
+            "durationMonths": 1,
+            "price": 100000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "44853785-4331-427a-9442-32e426c4ea50",
+            "code": "UC16-1e9fe1dc",
+            "name": "Gói UC16",
+            "durationMonths": 1,
+            "price": 100000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "49ea7378-d427-458f-a510-4464c7adc7f7",
+            "code": "5f8c4a5f-26db-4544-9a4c-4dc7494cd1f5",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "661de94e-3445-4e7a-ae30-c69913cdc852",
+            "code": "GYM01",
+            "name": "Gym 1 tháng",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "7d5f0b33-50ab-4cea-804a-c1a03e9737a8",
+            "code": "df958aec-07da-45dc-bb74-39a0f94a0973",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "823d0b28-123c-4c3c-85ab-a124396b9079",
+            "code": "MOBILE-72daad19-e35b-48a4-949c-8b29cb2a64de",
+            "name": "Gói mobile 3b09cf",
+            "durationMonths": 1,
+            "price": 123000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 5,
+            "isActive": true
+          },
+          {
+            "id": "98736ba6-e4f7-43e8-b696-2590348a1ef5",
+            "code": "4d97f7fe-bcf1-4bd9-870d-830d3493c984",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "99cda149-fb0b-4374-8cc4-7dc20bd2e17b",
+            "code": "659c6f9a-6d87-44eb-a04a-2e029f7ab06d",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "a63cc76b-e758-44b6-9a28-252c075f385f",
+            "code": "UC16-220c8f57",
+            "name": "Gói UC16",
+            "durationMonths": 1,
+            "price": 100000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "ad2faba8-2c6a-4fef-bc06-84c7f5658373",
+            "code": "1a6b47ed-5703-44f4-b2f8-643ebaf5a806",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "bb7326f3-7b55-4fbf-80d1-489d73fa787f",
+            "code": "c3e4e097-96e2-434c-a18e-97d666f04dbe",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "bb78c52d-9cb9-412b-b791-6f589cb8058c",
+            "code": "f02e5d46-d25b-4e13-948b-7069658c8f14",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "bbe0b534-1d00-4817-9b38-e1a720b8aa77",
+            "code": "MOBILE-db37006a-a970-4f10-b225-6c9a8a033230",
+            "name": "Gói mobile 24a89b",
+            "durationMonths": 1,
+            "price": 123000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 5,
+            "isActive": true
+          },
+          {
+            "id": "bd0491d3-bc64-4b2e-9e2b-c0600459db34",
+            "code": "MOBILE-35c95c60-2c5e-418c-8b1b-61381ed42c5f",
+            "name": "Gói mobile 066719",
+            "durationMonths": 1,
+            "price": 123000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 5,
+            "isActive": true
+          },
+          {
+            "id": "c0a8e133-fa2d-4e92-9cbf-1067907c60df",
+            "code": "ACCEPT-435bbec7-960d-4a4c-8f61-b409cf216463",
+            "name": "Acceptance package",
+            "durationMonths": 1,
+            "price": 12345,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "c22c1316-cf4c-4f84-9ac8-d73601a63baa",
+            "code": "c343ea67-8bb4-4cdc-992d-2aa720cac464",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "c38f77d6-7f27-458d-9535-bd47fb655351",
+            "code": "454c4819-485f-40a7-b3e1-9c37cf71f7d1",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": false,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "c568dd7e-6366-4c05-b3ee-50aa57f31ff5",
+            "code": "41697d2a-820a-4243-bd4f-67caf20561fb",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "caa2cfa4-7b9d-4751-b4df-f58f58d4188a",
+            "code": "34aed017-d5d9-4e01-b210-ea60afed81b3",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "cc69ca24-2b61-408c-abb5-b23a56e5358c",
+            "code": "74f92761-2d10-4138-aa52-456a99062484",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "d95a5aad-7f52-4ada-8f86-589087fd6cb1",
+            "code": "5f8881bf-e357-432d-823e-42670186cc69",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "dadee874-2194-42a2-ac2c-2f10b68fb97e",
+            "code": "193acaba-41df-4741-bd61-cf62e499fc4e",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "dc1afeca-54ad-4f45-93b8-43a676bd6d75",
+            "code": "ba1bff0c-152a-4d97-b32f-00d34cf2cd2d",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "e113e8a8-8db6-4e35-a160-e5b3fa961df4",
+            "code": "9e20f406-3c59-4e72-b55e-2f23cc7fac85",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "ee76f39c-7b53-4ca4-a6ca-a9c70ea1461d",
+            "code": "96850b9b-7021-4ba0-bd54-c304a5271c55",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "OFF_PEAK",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "f150b287-b135-47ee-8e81-5c60fd40dba3",
+            "code": "9f0ea0a2-035a-408e-9024-dbb8530409fc",
+            "name": "Gym UC03",
+            "durationMonths": 1,
+            "price": 500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "09185cab-ce9f-486e-8a26-6d8e2e0f849b",
+            "code": "GYM03",
+            "name": "Gym 3 tháng",
+            "durationMonths": 3,
+            "price": 1350000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "9572df02-056d-417d-91a7-6616a2fe0881",
+            "code": "GYM03-7E957B",
+            "name": "Gói 3 tháng UC05",
+            "durationMonths": 3,
+            "price": 1350000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 0,
+            "isActive": true
+          },
+          {
+            "id": "a1b4b987-ae72-4c0d-8566-911abff5338e",
+            "code": "GYM06",
+            "name": "Gym 6 tháng + PT",
+            "durationMonths": 6,
+            "price": 2400000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 6,
+            "isActive": true
+          },
+          {
+            "id": "c5b725d2-c396-4f47-a64b-4247ee8b77c0",
+            "code": "GYM06-3572C2",
+            "name": "Gói 6 tháng + PT UC05",
+            "durationMonths": 6,
+            "price": 2400000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 4,
+            "isActive": true
+          },
+          {
+            "id": "f6d6edb7-cc56-4742-8ff3-223e22fb4b5c",
+            "code": "GYM12",
+            "name": "Gym 12 tháng VIP",
+            "durationMonths": 12,
+            "price": 4500000,
+            "grantsGymAccess": true,
+            "accessWindow": "REGULAR",
+            "ptSessionsIncluded": 12,
+            "isActive": true
+          }
+        ],
+        "suggestedStartsOn": "2027-01-07",
+        "pendingPayments": []
+      }
+    },
+    "register": {
+      "request": {
+        "method": "POST",
+        "path": "/api/members/a7a3559e-d7a3-47bc-83e7-7552aeeb6958/memberships",
+        "body": {
+          "requestId": "d6459bb2-5808-4c82-aa0d-2c5fff6e7190",
+          "packageId": "661de94e-3445-4e7a-ae30-c69913cdc852",
+          "startsOn": "2027-01-07",
+          "expectedPrice": 500000
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "33acaa5f-89af-499b-ac37-bd4fd29c544e",
+        "code": "GD000035",
+        "status": "PENDING",
+        "amount": 500000,
+        "method": "CASH",
+        "createdAt": "2026-12-08T03:23:46.734Z",
+        "confirmedAt": null,
+        "confirmedBy": null,
+        "isTest": false,
+        "benefitStatus": "GRANTED",
+        "reconciliationStatus": "NONE",
+        "transferReference": null,
+        "onlineExpiresAt": null,
+        "invoice": null,
+        "member": {
+          "id": "a7a3559e-d7a3-47bc-83e7-7552aeeb6958",
+          "memberCode": "QA-PA5-UC05-M2-76d549",
+          "displayName": "QA PA5 UC05-M2 76d549",
+          "accountStatus": "ACTIVE"
+        },
+        "membership": {
+          "id": "e8053d3a-5c7a-43a6-85dd-bbc598b246d5",
+          "code": "DK000035",
+          "packageName": "Gym 1 tháng",
+          "status": "PENDING_PAYMENT",
+          "startsOn": "2027-01-07",
+          "endsBefore": "2027-02-07",
+          "accessWindow": "REGULAR",
+          "grantsGymAccess": true
+        }
+      }
+    },
+    "confirm": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/33acaa5f-89af-499b-ac37-bd4fd29c544e/confirm",
+        "body": {
+          "idempotencyKey": "bf2ecdfb-bb55-465d-9456-41854dacbd70",
+          "amount": 500000,
+          "method": "CASH"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "33acaa5f-89af-499b-ac37-bd4fd29c544e",
+        "code": "GD000035",
+        "status": "CONFIRMED",
+        "amount": 500000,
+        "method": "CASH",
+        "createdAt": "2026-12-08T03:23:46.734Z",
+        "confirmedAt": "2026-12-08T03:00:00.000Z",
+        "confirmedBy": "Nguyễn Hữu Quyền",
+        "isTest": false,
+        "benefitStatus": "GRANTED",
+        "reconciliationStatus": "NONE",
+        "transferReference": null,
+        "onlineExpiresAt": null,
+        "invoice": {
+          "id": "8da15b0b-16b2-4852-8e20-a4e8ab09f816",
+          "code": "INV-20261208-0004",
+          "status": "ISSUED",
+          "issuedAt": "2026-12-08T03:23:46.762Z",
+          "errorMessage": null,
+          "pdfUrl": null,
+          "receipt": {
+            "buyerName": "QA PA5 UC05-M2 76d549",
+            "memberCode": "QA-PA5-UC05-M2-76d549",
+            "packageName": "Gym 1 tháng",
+            "period": "07/01/2027 – 06/02/2027",
+            "amount": 500000,
+            "method": "Tiền mặt",
+            "paidAt": "2026-12-08T03:00:00.000Z",
+            "cashier": "Nguyễn Hữu Quyền",
+            "paymentCode": "GD000035"
+          }
+        },
+        "member": {
+          "id": "a7a3559e-d7a3-47bc-83e7-7552aeeb6958",
+          "memberCode": "QA-PA5-UC05-M2-76d549",
+          "displayName": "QA PA5 UC05-M2 76d549",
+          "accountStatus": "ACTIVE"
+        },
+        "membership": {
+          "id": "e8053d3a-5c7a-43a6-85dd-bbc598b246d5",
+          "code": "DK000035",
+          "packageName": "Gym 1 tháng",
+          "status": "SCHEDULED",
+          "startsOn": "2027-01-07",
+          "endsBefore": "2027-02-07",
+          "accessWindow": "REGULAR",
+          "grantsGymAccess": true
+        }
+      }
+    },
+    "current": {
+      "code": "QA-f983849d-96b7-44d3-b794-23c42eeb641d",
+      "status": "ACTIVE",
+      "startsOn": "2026-12-08",
+      "endsBefore": "2027-01-07",
+      "payment": {
+        "code": "QA-daed6a4e-67f6-4c31-815c-83a8f37fa8d0",
+        "status": "CONFIRMED",
+        "amount": 500000,
+        "method": "CASH",
+        "confirmedById": "dc7fba2e-0a78-4ad1-b68f-ac1b5653ae69",
+        "confirmedAt": "2026-12-08T03:23:46.713Z",
+        "invoice": null
+      },
+      "freezes": []
+    },
+    "next": {
+      "code": "DK000035",
+      "status": "SCHEDULED",
+      "startsOn": "2027-01-07",
+      "endsBefore": "2027-02-07",
+      "payment": {
+        "code": "GD000035",
+        "status": "CONFIRMED",
+        "amount": 500000,
+        "method": "CASH",
+        "confirmedById": "dc7fba2e-0a78-4ad1-b68f-ac1b5653ae69",
+        "confirmedAt": "2026-12-08T03:00:00.000Z",
+        "invoice": {
+          "code": "INV-20261208-0004",
+          "status": "ISSUED"
+        }
+      },
+      "freezes": []
+    }
+  }
+}

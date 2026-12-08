@@ -1,0 +1,118 @@
+{
+  "case": "TC-UC15-003",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:31:51.036Z",
+  "checks": {
+    "BAD_SIGNATURE → IPN 400 INVALID_SIGNATURE": true,
+    "sửa hash 400": true,
+    "lệch tiền 400": true,
+    "vẫn PENDING": true
+  },
+  "data": {
+    "vnpayUrl": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/0e3dd839-a12b-4a29-9f67-5b4975aa1765/vnpay-url",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "paymentId": "0e3dd839-a12b-4a29-9f67-5b4975aa1765",
+        "paymentCode": "GD000043",
+        "paymentUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=50000000&vnp_Command=pay&vnp_CreateDate=20261208103151&vnp_CurrCode=VND&vnp_ExpireDate=20261208104651&vnp_IpAddr=127.0.0.1&vnp_Locale=vn&vnp_OrderInfo=Thanh+toan+goi+tap+GD000043&vnp_OrderType=other&vnp_ReturnUrl=http%3A%2F%2Flocalhost%3A5173%2F&vnp_TmnCode=FITHUBSIM&vnp_TxnRef=GD000043A1&vnp_Version=2.1.0&vnp_SecureHash=3d211b1659aed610d7d15b37df70651d259760561d0a0701332aa2775faf146e565184c5480f43987135a0e027dd2eaaa98a2ed5e0db455e544a743480a3db74",
+        "returnUrl": "http://localhost:5173/",
+        "txnRef": "GD000043A1",
+        "amount": 500000,
+        "expiresAt": "2026-12-08T03:46:51.010Z",
+        "mode": "SIMULATED",
+        "simulationAllowed": true
+      }
+    },
+    "simulateBadSignature": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/0e3dd839-a12b-4a29-9f67-5b4975aa1765/vnpay-simulate",
+        "body": {
+          "result": "BAD_SIGNATURE"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ipn": {
+          "httpStatus": 400,
+          "RspCode": "97",
+          "Message": "Invalid signature",
+          "code": "INVALID_SIGNATURE"
+        },
+        "payment": {
+          "id": "0e3dd839-a12b-4a29-9f67-5b4975aa1765",
+          "code": "GD000043",
+          "status": "PENDING",
+          "amount": 500000,
+          "method": "VNPAY",
+          "createdAt": "2026-12-08T03:31:51.003Z",
+          "confirmedAt": null,
+          "confirmedBy": null,
+          "isTest": false,
+          "benefitStatus": "GRANTED",
+          "reconciliationStatus": "NONE",
+          "transferReference": null,
+          "onlineExpiresAt": "2026-12-08T03:46:51.010Z",
+          "invoice": null,
+          "member": {
+            "id": "0711258c-2795-4d7f-b1ea-625a5001ba33",
+            "memberCode": "QA-PA5-UC15-C-7696f1",
+            "displayName": "QA PA5 UC15-C 7696f1",
+            "accountStatus": "ACTIVE"
+          },
+          "membership": {
+            "id": "1d1a128b-8d2b-4f2f-873b-686fdb693149",
+            "code": "DK000043",
+            "packageName": "Gym 1 tháng",
+            "status": "PENDING_PAYMENT",
+            "startsOn": "2026-12-08",
+            "endsBefore": "2027-01-08",
+            "accessWindow": "REGULAR",
+            "grantsGymAccess": true
+          }
+        }
+      }
+    },
+    "ipnTamperedHash": {
+      "request": {
+        "method": "GET",
+        "path": "/api/webhooks/vnpay?vnp_TmnCode=FITHUBSIM&vnp_Amount=50000000&vnp_TxnRef=GD000043A1&vnp_BankCode=NCB&vnp_TransactionNo=700711030&vnp_ResponseCode=00&vnp_TransactionStatus=00&vnp_PayDate=20261208100000&vnp_SecureHash=03285809a9bf5b5a68d9c04dba6a8a3d6f39d2467ae3c7b3c494a731da748b4e1e5357a6bcbc93209c51c7a54c08e8668d5ba5b284975376df133457ea962319",
+        "body": null
+      },
+      "status": 400,
+      "body": {
+        "RspCode": "97",
+        "Message": "Invalid signature",
+        "code": "INVALID_SIGNATURE"
+      }
+    },
+    "ipnWrongAmount": {
+      "request": {
+        "method": "GET",
+        "path": "/api/webhooks/vnpay?vnp_TmnCode=FITHUBSIM&vnp_Amount=49900000&vnp_TxnRef=GD000043A1&vnp_BankCode=NCB&vnp_TransactionNo=700711031&vnp_ResponseCode=00&vnp_TransactionStatus=00&vnp_PayDate=20261208100000&vnp_SecureHash=0511cd60b02af627fd94f31e314a829a8b52a210c1ce7d3d11439ff7a2ed5a14fdabc4c7647773a0ec3c344196a5eb5107d29aedaf43c27dc1a37fda89306b76",
+        "body": null
+      },
+      "status": 400,
+      "body": {
+        "RspCode": "04",
+        "Message": "Invalid amount",
+        "code": "AMOUNT_MISMATCH"
+      }
+    },
+    "db": {
+      "code": "GD000043",
+      "status": "PENDING",
+      "method": "VNPAY",
+      "amount": 500000,
+      "confirmedById": null,
+      "reference": null,
+      "membership": "PENDING_PAYMENT",
+      "invoice": null
+    }
+  }
+}

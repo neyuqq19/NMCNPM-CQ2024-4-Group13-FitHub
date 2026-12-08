@@ -1,0 +1,119 @@
+{
+  "case": "TC-UC16-003",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:32:58.219Z",
+  "checks": {
+    "có 2 lịch nhắc 7d/3d": true,
+    "lần 1 sinh 1": true,
+    "lần 2 không trùng (7d)": true,
+    "3d không trùng": true
+  },
+  "data": {
+    "reminders": [
+      {
+        "reminderType": "PACKAGE_EXPIRY_7D",
+        "scheduledAt": "2027-06-01T01:00:00.000Z",
+        "status": "PENDING"
+      },
+      {
+        "reminderType": "PACKAGE_EXPIRY_3D",
+        "scheduledAt": "2027-06-05T01:00:00.000Z",
+        "status": "PENDING"
+      }
+    ],
+    "first": {
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/dispatch-due",
+        "body": {
+          "now": "2027-06-01T01:01:00.000Z"
+        }
+      },
+      "status": 200,
+      "body": {
+        "due": 29,
+        "sent": 1,
+        "cancelled": 20,
+        "skipped": 8,
+        "deferred": 0,
+        "pushSent": 0,
+        "pushFailed": 1
+      }
+    },
+    "second": {
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/dispatch-due",
+        "body": {
+          "now": "2027-06-01T01:02:00.000Z"
+        }
+      },
+      "status": 200,
+      "body": {
+        "due": 0,
+        "sent": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "deferred": 0,
+        "pushSent": 0,
+        "pushFailed": 0
+      }
+    },
+    "third": {
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/dispatch-due",
+        "body": {
+          "now": "2027-06-05T01:01:00.000Z"
+        }
+      },
+      "status": 200,
+      "body": {
+        "due": 1,
+        "sent": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "deferred": 0,
+        "pushSent": 0,
+        "pushFailed": 1
+      }
+    },
+    "fourth": {
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/dispatch-due",
+        "body": {
+          "now": "2027-06-05T01:02:00.000Z"
+        }
+      },
+      "status": 200,
+      "body": {
+        "due": 0,
+        "sent": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "deferred": 0,
+        "pushSent": 0,
+        "pushFailed": 0
+      }
+    },
+    "notifications": [
+      {
+        "type": "PACKAGE_EXPIRY",
+        "title": "Gói tập sắp hết hạn (7 ngày)",
+        "createdAt": "2026-12-08T03:32:58.202Z",
+        "reminder": {
+          "reminderType": "PACKAGE_EXPIRY_7D"
+        }
+      },
+      {
+        "type": "PACKAGE_EXPIRY",
+        "title": "Gói tập sắp hết hạn (3 ngày)",
+        "createdAt": "2026-12-08T03:32:58.215Z",
+        "reminder": {
+          "reminderType": "PACKAGE_EXPIRY_3D"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,604 @@
+{
+  "TC-UC03-001": {
+    "actual": "Cấp QR 200 (hạn 2026-12-08T03:00:20.000Z); quét → HTTP 200, accepted=true, hội viên QA-PA5-UC03-A-5bc7d6; trạng thái QR phía mobile có kết quả requestId trùng (true); CheckInRecord 0 → 1, đúng hội viên/gói (true).",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:22:22.953Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC03-A-5bc7d6, gói GYM03 ACTIVE (fixture), đồng hồ API 2026-12-08T03:00:00.000Z",
+    "evidence": "evidence/965648d/UC03/TC-UC03-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC03-005": {
+    "actual": "Gửi lại sau 5 giây (đồng hồ API 2026-12-08T03:00:05.000Z): HTTP 200, nội dung giống hệt lần đầu (so sánh deepStrictEqual, bỏ qua thứ tự khóa) = true (accepted=true); CheckInRecord vẫn 1.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:22:22.965Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC03-A-5bc7d6, yêu cầu quét gốc của 001",
+    "evidence": "evidence/965648d/UC03/TC-UC03-005/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC03-004": {
+    "actual": "+30s: 409 CHECKIN_COOLDOWN retryAt 2026-12-08T03:10:00.000Z; +9:59,999: 409 CHECKIN_COOLDOWN retryAt 2026-12-08T03:10:00.000Z; +10 phút: 200 cấp QR mới; CheckInRecord vẫn 1.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:22:22.993Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC03-A-5bc7d6 sau lượt của 001",
+    "evidence": "evidence/965648d/UC03/TC-UC03-004/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC03-002": {
+    "actual": "QR hết hạn 2026-12-08T03:00:20.000Z; quét sau 1 giây: HTTP 200 QR_EXPIRED, accepted=false; trạng thái QR phía mobile result={\"code\":\"QR_EXPIRED\",\"member\":{\"id\":\"1c68cd6c-efb6-4f04-9f77-371cb1b170bf\",\"memberCode\":\"QA-PA5-UC03-B-fa569d\",\"displayName\":\"QA PA5 UC03-B fa569d\"},\"message\":\"Mã QR đã hết hạn. Vui lòng lấy mã mới trên mobile.\",\"accepted\":false,\"requestId\":\"389b8ba8-868b-4e2d-a279-958b51c3ef2b\",\"serverNow\":\"2026-12-08T03:00:21.000Z\"}; CheckInRecord 0 → 0.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:22:23.107Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC03-B-fa569d, gói GYM03 ACTIVE (fixture)",
+    "evidence": "evidence/965648d/UC03/TC-UC03-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC03-003": {
+    "actual": "API cấp QR → 409 NO_MEMBERSHIP (\"Bạn chưa có gói tập đủ điều kiện. Vui lòng liên hệ quầy lễ tân.\"), có payload = false; CheckInRecord 0.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:22:23.187Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC03-C-c9c9e4, 0 gói",
+    "evidence": "evidence/965648d/UC03/TC-UC03-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC03-006": {
+    "actual": "Quét QR sai chữ ký → HTTP 200 QR_INVALID, accepted=false; trạng thái QR thật result=null; CheckInRecord 0.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:22:23.289Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC03-D-09ddc0, QR thật đang chờ + QR sửa 1 ký tự chữ ký",
+    "evidence": "evidence/965648d/UC03/TC-UC03-006/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC03-007": {
+    "actual": "Thu hồi phiên ở +2s, quét ở +3s (QR hạn 2026-12-08T03:00:20.000Z): HTTP 200 MEMBER_SESSION_INVALID; gói vẫn ACTIVE; CheckInRecord 0.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:22:23.397Z",
+    "tool": "Script API + fixture thu hồi phiên (DB)",
+    "data": "QA-PA5-UC03-E-768c38, gói GYM03 ACTIVE (fixture)",
+    "evidence": "evidence/965648d/UC03/TC-UC03-007/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC05-001": {
+    "actual": "Đăng ký GYM03 từ 2026-12-08 → 201; giá 1.350.000 ₫, thời hạn 2026-12-08 – trước 2027-03-08; DB: 1 đăng ký PENDING_PAYMENT, khoản PENDING 1.350.000 ₫. Chưa có quyền: cấp QR check-in → 409 PAYMENT_PENDING.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:23:46.619Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC05-M1-c954be (chưa có gói), GYM03, bắt đầu 2026-12-08",
+    "evidence": "evidence/965648d/UC05/TC-UC05-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC05-002": {
+    "actual": "Xác nhận tiền mặt → 200; khoản CONFIRMED (CASH) 1.350.000 ₫, người xác nhận = admin (true); gói ACTIVE 2026-12-08 – trước 2027-03-08; hóa đơn INV-20261208-0003 (ISSUED). Gửi lặp cùng khóa → 200; khác khóa → 409 PAYMENT_ALREADY_PROCESSED; vẫn 1 gói, 1 khoản, 1 hóa đơn.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:23:46.681Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Khoản chờ của 001 (GD000034), Tiền mặt",
+    "evidence": "evidence/965648d/UC05/TC-UC05-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC05-003": {
+    "actual": "Ngày gợi ý 2027-01-07 (kỳ hiện tại hết trước 2027-01-07); đăng ký → 201, xác nhận → 200; kỳ mới SCHEDULED 2027-01-07 – trước 2027-02-07 (khoản CONFIRMED); kỳ hiện tại vẫn ACTIVE, hạn 2027-01-07.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:23:46.770Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC05-M2-76d549, kỳ hiện tại GYM01 2026-12-08 – trước 2027-01-07 (fixture)",
+    "evidence": "evidence/965648d/UC05/TC-UC05-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC05-004": {
+    "actual": "Bảo lưu 7 ngày từ 2026-12-08 → 200; gói FROZEN; kỳ bảo lưu ACTIVE 2026-12-08 – trước 2026-12-15, 7 ngày; hạn gói 2027-12-03 → 2027-12-10; audit MEMBERSHIP_FREEZE; cấp QR check-in → 409 MEMBERSHIP_FROZEN.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:23:46.868Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC05-M3-196dc6, GYM12 ACTIVE (fixture), 7 ngày từ 2026-12-08",
+    "evidence": "evidence/965648d/UC05/TC-UC05-004/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC05-005": {
+    "actual": "API bảo lưu 7 ngày gói GYM03 → 400 FREEZE_NOT_ELIGIBLE; FreezePeriod 0; gói vẫn ACTIVE, hạn giữ 2027-03-08.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:23:46.909Z",
+    "tool": "Script API + Prisma (không chụp lại UI: nút Bảo lưu chỉ kiểm qua API ở đợt này)",
+    "data": "QA-PA5-UC05-M4-7a32ed, GYM03 3 tháng ACTIVE (fixture)",
+    "evidence": "evidence/965648d/UC05/TC-UC05-005/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC05-006": {
+    "actual": "Fixture: bảo lưu 24 ngày (200), đồng hồ API 2027-01-01T03:00:00.000Z (kỳ ENDED). Xin thêm 7 ngày (tổng 31) → 400 FREEZE_MAX_30_DAYS \"Tổng thời gian bảo lưu tối đa là 30 ngày cho mỗi gói.\"; số ngày đã dùng vẫn 24, 1 kỳ, hạn giữ 2027-12-27.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:23:47.013Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC05-M5-625e8b, GYM12, đã dùng 24 ngày (kỳ 2026-12-08 – 2027-01-01 đã ENDED), đồng hồ API +24 ngày",
+    "evidence": "evidence/965648d/UC05/TC-UC05-006/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC05-008": {
+    "actual": "Fixture đã dùng 23 ngày (kỳ ENDED); xin 7 ngày từ 2026-12-31 → 200; tổng 23 → 30 ngày; hạn 2027-12-26 → 2028-01-02; gói FROZEN.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:23:47.163Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC05-M6-525dda, GYM12, đã dùng 23 ngày, đồng hồ API +23 ngày",
+    "evidence": "evidence/965648d/UC05/TC-UC05-008/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC05-007": {
+    "actual": "Bảo lưu 10 ngày từ 2026-12-08 (200, hạn 2027-12-13); đồng hồ API 2026-12-11T03:00:00.000Z: Kích hoạt lại → 200; kỳ bảo lưu ENDED, thực dùng 3 ngày (endedAt 2026-12-11T03:00:00.000Z); gói ACTIVE; hạn 2027-12-13 → 2027-12-06; audit MEMBERSHIP_FREEZE, MEMBERSHIP_UNFREEZE; cấp QR check-in 10:00 → 200.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:23:47.315Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC05-M7-03ab36 (GYM12 riêng), bảo lưu 10 ngày từ 2026-12-08, kích hoạt lại sau 3 ngày",
+    "evidence": "evidence/965648d/UC05/TC-UC05-007/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC08-001": {
+    "actual": "Đặt ca 2026-12-10T23:00:00.000Z → 201, lịch LH000014 CONFIRMED/HELD; ca OPEN → BOOKED; số buổi 4 → 3; mã LH000014 có trong lịch hội viên (true), Admin (true), PT (true).",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:24:47.290Z",
+    "tool": "Script API + Prisma (danh sách lịch đối chiếu qua API hội viên/Admin/PT; không chụp lại UI)",
+    "data": "QA-PA5-UC08-A-f6f03e (GYM06, 4 buổi, fixture), PT PT0000000051 (fixture), ca 2026-12-10T23:00:00.000Z",
+    "evidence": "evidence/965648d/UC08/TC-UC08-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC08-002": {
+    "actual": "Xem trước đặt lịch → 400 INSUFFICIENT_PT_SESSIONS; API đặt lịch → 400 INSUFFICIENT_PT_SESSIONS; ca vẫn OPEN; số buổi 0 → 0; lịch phát sinh: 0.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:24:47.379Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC08-B-f3c079 (0 buổi), ca 2026-12-11T00:15:00.000Z",
+    "evidence": "evidence/965648d/UC08/TC-UC08-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC08-003": {
+    "actual": "Phản hồi [201, 409] — người thua 409 SLOT_ALREADY_BOOKED; 1 lịch trên ca; số buổi C 3 → 2, D 3 → 3.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:24:47.540Z",
+    "tool": "Script API, 2 yêu cầu đồng thời (Promise.all)",
+    "data": "QA-PA5-UC08-C-9ba77c và QA-PA5-UC08-D-9609ec (mỗi người 3 buổi), cùng ca 2026-12-11T01:30:00.000Z",
+    "evidence": "evidence/965648d/UC08/TC-UC08-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC08-004": {
+    "actual": "API xử lý lúc 2026-12-10T00:45:00.000Z (trước 26 giờ) → 200; lịch CANCELLED_BY_MEMBER/REFUNDED, đền bù=false; số buổi 4 → 3 → 4; ca BOOKED → OPEN.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:24:47.680Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC08-E-8bf575 (4 buổi), PT PT0000000051, ca 2026-12-11T02:45:00.000Z, hủy bởi hội viên trước 26 giờ, đồng hồ API cố định",
+    "evidence": "evidence/965648d/UC08/TC-UC08-004/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC08-005": {
+    "actual": "API xử lý lúc 2026-12-11T02:30:00.000Z (trước 1.5 giờ) → 200; lịch CANCELLED_BY_PT/REFUNDED, đền bù=true; số buổi 4 → 3 → 5; ca BOOKED → UNAVAILABLE.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:24:47.813Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC08-F-9b14be (4 buổi), PT PT0000000051, ca 2026-12-11T04:00:00.000Z, hủy bởi PT trước 1.5 giờ, đồng hồ API cố định",
+    "evidence": "evidence/965648d/UC08/TC-UC08-005/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC08-006": {
+    "actual": "API xử lý lúc 2026-12-11T01:15:00.000Z (trước 4 giờ) → 200; lịch CANCELLED_BY_MEMBER/CONSUMED, đền bù=false; số buổi 4 → 3 → 3; ca BOOKED → OPEN.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:24:47.944Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC08-G-fe1d7f (4 buổi), PT PT0000000051, ca 2026-12-11T05:15:00.000Z, hủy bởi hội viên trước 4 giờ, đồng hồ API cố định",
+    "evidence": "evidence/965648d/UC08/TC-UC08-006/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC08-007": {
+    "actual": "API xử lý lúc 2026-12-10T22:30:00.000Z (trước 8 giờ) → 200; lịch CANCELLED_BY_PT/REFUNDED, đền bù=false; số buổi 4 → 3 → 4; ca BOOKED → UNAVAILABLE.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:24:48.075Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC08-H-f61a37 (4 buổi), PT PT0000000051, ca 2026-12-11T06:30:00.000Z, hủy bởi PT trước 8 giờ, đồng hồ API cố định",
+    "evidence": "evidence/965648d/UC08/TC-UC08-007/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC08-008": {
+    "actual": "API xử lý lúc 2026-12-10T19:45:00.000Z (trước 12 giờ) → 200; lịch CANCELLED_BY_MEMBER/REFUNDED, đền bù=false; số buổi 4 → 3 → 4; ca BOOKED → OPEN.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:24:48.208Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC08-I-666159 (4 buổi), PT PT0000000051, ca 2026-12-11T07:45:00.000Z, hủy bởi hội viên trước 12 giờ, đồng hồ API cố định",
+    "evidence": "evidence/965648d/UC08/TC-UC08-008/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC08-009": {
+    "actual": "API xử lý lúc 2026-12-11T03:00:00.000Z (trước 6 giờ) → 200; lịch CANCELLED_BY_PT/REFUNDED, đền bù=false; số buổi 4 → 3 → 4; ca BOOKED → UNAVAILABLE.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:24:48.336Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "QA-PA5-UC08-J-fb32c5 (4 buổi), PT PT0000000051, ca 2026-12-11T09:00:00.000Z, hủy bởi PT trước 6 giờ, đồng hồ API cố định",
+    "evidence": "evidence/965648d/UC08/TC-UC08-009/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC01-001": {
+    "actual": "Đăng ký (SĐT + email + mật khẩu hợp lệ) → 201 registered=true, \"Đăng ký tài khoản thành công. Bạn có thể đăng nhập.\"; DB: user ACTIVE, role MEMBER, mã hội viên HV001012; không phát sinh bước OTP (build 965648d tạo ACTIVE ngay). Đăng nhập Mobile → 200, /api/auth/me → 200 (qa-pa5-uc01-a-67faf8@example.com).",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:26:25.523Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Tài khoản mới qa-pa5-uc01-a-67faf8@example.com",
+    "evidence": "evidence/965648d/UC01/TC-UC01-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC01-002": {
+    "actual": "Email đã có (hoangnam@example.com) → 409 EMAIL_ALREADY_REGISTERED; SĐT đã có → 409 PHONE_ALREADY_REGISTERED; nhập lại mật khẩu không khớp → 400 PASSWORD_MISMATCH; mật khẩu yếu → 400 WEAK_PASSWORD; SĐT sai định dạng → 400 INVALID_PHONE. Không tạo user mới (0), hoangnam@example.com vẫn 1 tài khoản.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:26:25.589Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Email trùng hoangnam@example.com, SĐT trùng của 001",
+    "evidence": "evidence/965648d/UC01/TC-UC01-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC01-003": {
+    "actual": "Nhập sai OTP 5 lần: 400 OTP_INVALID, 400 OTP_INVALID, 400 OTP_INVALID, 400 OTP_INVALID, 429 OTP_LOCKED (retryAt 2026-12-08T03:15:00.000Z); lần 6 nhập đúng mã vẫn → 429 OTP_LOCKED; DB failedAttempts=5, lockedUntil=2026-12-08T03:15:00.000Z, tài khoản vẫn PENDING_VERIFY. OTP hết hạn (đúng mốc +5 phút) → 400 OTP_EXPIRED, tài khoản vẫn PENDING_VERIFY.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:26:25.823Z",
+    "tool": "Script API + fixture EmailVerification (mã OTP biết trước, băm HMAC như backend)",
+    "data": "Fixture tài khoản tạo tại quầy qa-pa5-uc01-c-047e53@example.com / qa-pa5-uc01-e-db3691@example.com (PENDING_VERIFY, OTP gắn sẵn vì môi trường local không cấu hình RESEND_API_KEY)",
+    "evidence": "evidence/965648d/UC01/TC-UC01-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC01-004": {
+    "actual": "Gửi lại OTP trong 60 giây → 503 EMAIL_NOT_CONFIGURED (môi trường local không có RESEND_API_KEY nên không kiểm được nhánh OTP_RESEND_TOO_SOON). Nhập OTP đúng còn hạn + đặt mật khẩu → 201; tài khoản ACTIVE, consumedAt 2026-12-08T03:00:00.000Z; dùng lại mã → 201 (trả kết quả đã xác minh); đăng nhập Mobile → 200.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:26:25.926Z",
+    "tool": "Script API + fixture EmailVerification",
+    "data": "Fixture tài khoản tạo tại quầy qa-pa5-uc01-d-3f9b76@example.com",
+    "evidence": "evidence/965648d/UC01/TC-UC01-004/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC02-001": {
+    "actual": "ADMIN (Web) → 200, vai trò ADMIN, /me 200; TRAINER (Web) → 200, vai trò TRAINER, /me 200; MEMBER hoangnam (Mobile) → 200, vai trò MEMBER, /me 200.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:26:56.706Z",
+    "tool": "Script API (điều hướng màn hình / , /trainers/me, 01_HOME là phần UI — không chụp lại ở đợt này)",
+    "data": "admin@fithub.vn, trainer@fithub.vn, hoangnam@example.com (seed)",
+    "evidence": "evidence/965648d/UC02/TC-UC02-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC02-002": {
+    "actual": "LOCKED (locked@example.com) → 403 ACCOUNT_LOCKED; PENDING_VERIFY (thuha@example.com) → 403 ACCOUNT_PENDING_VERIFY; sai mật khẩu → 401 INVALID_CREDENTIALS; hội viên đăng nhập Web → 403 PLATFORM_FORBIDDEN; không cấp token ở cả 4 lần (true).",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:26:56.829Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "locked@example.com, thuha@example.com (seed); sai mật khẩu dùng fixture qa-pa5-uc02-w-9d9f10@example.com",
+    "evidence": "evidence/965648d/UC02/TC-UC02-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC02-003": {
+    "actual": "5 lần sai: 401 INVALID_CREDENTIALS, 401 INVALID_CREDENTIALS, 401 INVALID_CREDENTIALS, 401 INVALID_CREDENTIALS, 401 INVALID_CREDENTIALS; lần 6 nhập ĐÚNG mật khẩu → 403 LOGIN_TEMPORARILY_LOCKED (retryAt 2026-12-08T03:15:00.000Z); DB loginLockedUntil 2026-12-08T03:15:00.000Z; +14:59 → 403 LOGIN_TEMPORARILY_LOCKED; đúng +15 phút → 200.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:26:57.054Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Fixture qa-pa5-uc02-l-53bbb3@example.com, đồng hồ API cố định 2026-12-08T03:00:00.000Z",
+    "evidence": "evidence/965648d/UC02/TC-UC02-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC02-004": {
+    "actual": "Thiết bị 1 đăng nhập → 200, /me 200; thiết bị 2 (deviceId khác) đăng nhập → 200; phiên cũ gọi /me → 401 SESSION_EXPIRED_OR_REVOKED; phiên mới /me → 200; DB: 2 phiên, phiên cũ revokedAt có. Token MEMBER gọi GET /api/members → 403 FORBIDDEN_ROLE.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:26:57.159Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Fixture qa-pa5-uc02-s-5939bf@example.com, 2 deviceId khác nhau",
+    "evidence": "evidence/965648d/UC02/TC-UC02-004/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC04-001": {
+    "actual": "Tạo hội viên → 201, mã HV001013, trạng thái tài khoản PENDING_VERIFY; tìm theo tên → 200 có hồ sơ (true), theo SĐT → 200 có hồ sơ (true); DB MemberProfile HV001013 ↔ User qa-pa5-uc04-a-abb1f0@example.com/0846835772.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:27:37.797Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Hội viên mới QA PA5 UC04 Tạo abb1f0",
+    "evidence": "evidence/965648d/UC04/TC-UC04-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC04-002": {
+    "actual": "Thiếu họ tên → 400 VALIDATION_ERROR fieldErrors=displayName; SĐT sai → 400 VALIDATION_ERROR fieldErrors=phone; email của Admin → 409 CONTACT_ROLE_CONFLICT; email hội viên đã có → 409 MEMBER_EXISTS; số hồ sơ 207 → 207.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:27:37.811Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Email admin@fithub.vn và hoangnam@example.com (seed)",
+    "evidence": "evidence/965648d/UC04/TC-UC04-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC04-003": {
+    "actual": "Hồ sơ version=0; PATCH lần 1 → 200, version 1; PATCH lần 2 với version=0 cũ → 409 VERSION_CONFLICT; DB giữ dữ liệu lần 1 (tên \"QA PA5 UC04 Lần 1\", địa chỉ \"1 Lê Lợi, Q1\"), version 1.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:27:37.834Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Hồ sơ fixture HV001014",
+    "evidence": "evidence/965648d/UC04/TC-UC04-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC04-004": {
+    "actual": "Ngừng sử dụng (version 0, có lý do) → 201, accountStatus DEACTIVATED; hồ sơ vẫn còn trong DB (true), user DEACTIVATED; AuditLog MEMBER_DEACTIVATE lý do \"QA PA5 — hội viên yêu cầu ngừng\"; phiên còn hiệu lực: 0; phiên cũ /me 200 → 401; đăng nhập lại → 403 ACCOUNT_DEACTIVATED.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:27:37.918Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Fixture QA-PA5-UC04-D-cab4af",
+    "evidence": "evidence/965648d/UC04/TC-UC04-004/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC06-001": {
+    "actual": "Cập nhật hồ sơ (version 0) → 200, version 1; thêm chứng chỉ → 201, version 2; tải lại /me → bio \"PT sức mạnh & giảm mỡ (QA PA5)\", chuyên môn [\"Strength\",\"Fat loss\"], 5 năm, 1 chứng chỉ; phía hội viên: danh sách PT có 1 dòng (chuyên môn [\"Strength\",\"Fat loss\"], 5 năm, certificationCount 1); trang chi tiết PT → 200, bio khớp (true), 1 chứng chỉ.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:03.592Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "PT fixture qa-pa5-uc06-a-fd0152@example.com (PT0000000055); hội viên fixture QA-PA5-UC06-M-16b99b",
+    "evidence": "evidence/965648d/UC06/TC-UC06-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC06-002": {
+    "actual": "bio rỗng → 400 INVALID_TRAINER_PROFILE (fieldErrors: bio); experienceYears = -1 → 400 INVALID_TRAINER_PROFILE (fieldErrors: experienceYears); chứng chỉ ngày cấp 2026-12-09 → 400 FUTURE_ISSUE_DATE; version 2 → 2.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:03.602Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "PT fixture PT0000000055",
+    "evidence": "evidence/965648d/UC06/TC-UC06-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC06-003": {
+    "actual": "PT A sửa hồ sơ PT B → 403 NOT_PROFILE_OWNER; hội viên sửa hồ sơ PT B → 403 NOT_PROFILE_OWNER; hồ sơ B nguyên vẹn (bio \"\", version 0 → 0).",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:03.608Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "PT A PT0000000055, PT B PT0000000056, hội viên QA-PA5-UC06-M-16b99b (fixture)",
+    "evidence": "evidence/965648d/UC06/TC-UC06-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC06-004": {
+    "actual": "PT mở khung 2026-12-12 08:00–10:30 → 201 (2 ca); trước khi nghỉ: 2 ca OPEN; đổi workStatus ON_LEAVE → 200 (ON_LEAVE, tài khoản ACTIVE); available-slots → []; /api/auth/me khi nghỉ → 200; đổi lại ACTIVE → 200; available-slots → 2 ca.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:03.636Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "PT fixture PT0000000055, ngày 2026-12-12",
+    "evidence": "evidence/965648d/UC06/TC-UC06-004/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC07-001": {
+    "actual": "Tạo khung 2026-12-13 08:00 → 10:30 → 201; sinh 2 ca: 08:00–09:00 OPEN, 09:15–10:15 OPEN; phút bỏ dư 15.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:03.712Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "PT fixture PT0000000057, ngày 2026-12-13",
+    "evidence": "evidence/965648d/UC07/TC-UC07-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC07-002": {
+    "actual": "Khung chồng lấn 09:30–11:00 → 409 SLOT_OVERLAP; khung 45 phút 13:00–13:45 → 400 RANGE_TOO_SHORT; ngày quá khứ → 400 INVALID_RANGE; số ca trong ngày vẫn 2.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:03.722Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "PT fixture PT0000000057",
+    "evidence": "evidence/965648d/UC07/TC-UC07-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC07-003": {
+    "actual": "Ca 08:00 (còn 118 giờ) báo bận kèm lý do → 200, trạng thái UNAVAILABLE, lý do \"QA PA5 — đi tập huấn\"; available-slots của hội viên: 2 → 1 ca, ca đã báo bận còn hiển thị = false.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:03.732Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "PT fixture PT0000000057, ca 2026-12-13T01:00:00.000Z",
+    "evidence": "evidence/965648d/UC07/TC-UC07-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC07-004": {
+    "actual": "Ca 15:00 lúc còn 23 giờ 59 phút: báo bận → 400 NOTICE_TOO_LATE, xóa → 400 NOTICE_TOO_LATE. Ca 09:15 đã được hội viên đặt (201): báo bận → 409 SLOT_ALREADY_BOOKED, xóa → 409 SLOT_ALREADY_BOOKED; DB: BOOKED, OPEN.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:03.853Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "PT fixture PT0000000057; ca đã đặt bởi QA-PA5-UC06-M-16b99b",
+    "evidence": "evidence/965648d/UC07/TC-UC07-004/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC10-001": {
+    "actual": "Thêm thiết bị CARDIO → 201, mã EQ-CARDIO-997996541, QR \"FITHUB://EQUIPMENT/EQ-CARDIO-997996541\", trạng thái OPERATIONAL; lọc nhóm CARDIO + khu + tìm theo mã → 200, 1 dòng đúng thiết bị (true).",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:42.549Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Thiết bị mới, khu \"QA PA5 Khu 860249\"",
+    "evidence": "evidence/965648d/UC10/TC-UC10-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC10-002": {
+    "actual": "Tên rỗng → 400 VALIDATION_ERROR (fieldErrors: name); warrantyUntil < purchasedAt → 400 VALIDATION_ERROR (fieldErrors: warrantyUntil); sửa trường code → 400 IMMUTABLE_FIELD; DB: mã EQ-CARDIO-997996541, tên \"Máy chạy bộ QA PA5 860249\".",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:42.561Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Thiết bị EQ-CARDIO-997996541",
+    "evidence": "evidence/965648d/UC10/TC-UC10-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC10-003": {
+    "actual": "Ghi nhận sự cố (Admin) → 201; thiết bị OPERATIONAL → OUT_OF_ORDER; hoàn tất bảo trì kèm ghi chú → 200; thiết bị → OPERATIONAL, sự cố RESOLVED (ghi chú \"QA PA5 — đã thay dây curoa, chạy thử ổn\"); EquipmentHistory: CREATED:-→OPERATIONAL, INCIDENT_REPORTED:OPERATIONAL→OUT_OF_ORDER, MAINTENANCE_RESOLVED:OUT_OF_ORDER→OPERATIONAL.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:42.589Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Thiết bị EQ-CARDIO-997996541",
+    "evidence": "evidence/965648d/UC10/TC-UC10-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC10-004": {
+    "actual": "Ngưng sử dụng kèm lý do → 200, trạng thái RETIRED, lịch sử mới nhất RETIRED; sửa sau đó → 409 EQUIPMENT_RETIRED; báo hỏng → 409 EQUIPMENT_RETIRED; MEMBER tạo thiết bị → 403; TRAINER tạo → 403, sửa → 403; DB: RETIRED, tên \"Máy chạy bộ QA PA5 860249\".",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:29:42.722Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Thiết bị EQ-CARDIO-997996541; hội viên fixture QA-PA5-UC10-M-31f336; trainer@fithub.vn",
+    "evidence": "evidence/965648d/UC10/TC-UC10-004/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC13-001": {
+    "actual": "Tạo buổi tập (W 60kg×10, R 80kg×10) → 201, tổng volume 1400; hiệp W: 1RM null, hiệp R: 1RM 106.67, isPR false; kỷ lục: 1 bản ghi 106.67 kg (baseline=true); tải lại → 200, volume 1400, 2 hiệp.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:30:41.404Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Hội viên fixture QA-PA5-UC13-A-1c9a8c, ngày tập 2026-12-05",
+    "evidence": "evidence/965648d/UC13/TC-UC13-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC13-002": {
+    "actual": "Buổi 2 (R 90kg×10) → 201, 1RM 120, newRecords [{\"exerciseName\":\"Back Squat\",\"oneRepMax\":120}]; /records → 120 kg (isPR=true). Buổi 3 (W 150×5, D 140×6, F 160×3, R 0kg×20) → 201, có hiệp được tính 1RM/PR = false, newRecords []; /records vẫn 120 kg.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:30:41.443Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Hội viên fixture QA-PA5-UC13-A-1c9a8c",
+    "evidence": "evidence/965648d/UC13/TC-UC13-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC13-003": {
+    "actual": "0 bài tập → 400 EMPTY_WORKOUT_SESSION; 0 hiệp → 400 EMPTY_WORKOUT_SESSION; reps = 0 → 400 VALIDATION_ERROR (fieldErrors: exercises[0].sets[0].reps); weightKg = -5 → 400 VALIDATION_ERROR (fieldErrors: exercises[0].sets[0].weightKg); ngày tập tương lai 2026-12-10 → 400 VALIDATION_ERROR (fieldErrors: performedOn); số buổi trong DB 3 → 3.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:30:41.463Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Hội viên fixture QA-PA5-UC13-A-1c9a8c",
+    "evidence": "evidence/965648d/UC13/TC-UC13-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC13-004": {
+    "actual": "Sửa buổi 2 thành R 85×10 + W 50×10 → 200, volume 1350, isPR true; kỷ lục tính lại 120 → 113.33 kg (isPR=true, baseline=false); xóa buổi 1 → 200, kỷ lục tính lại 113.33 kg (phiên buổi 2); GET buổi đã xóa → 404; hội viên khác GET → 403 FORBIDDEN, PUT → 403 FORBIDDEN.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:30:41.504Z",
+    "tool": "Script API + Prisma (đồng hồ nghỉ Rest Timer là phần UI Mobile, kiểm riêng bằng ảnh)",
+    "data": "Hội viên fixture QA-PA5-UC13-A-1c9a8c, hội viên khác QA-PA5-UC13-B-905844",
+    "evidence": "evidence/965648d/UC13/TC-UC13-004/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC15-001": {
+    "actual": "Hội viên tạo đơn GYM01 → 201, khoản GD000041 PENDING; Admin xác nhận chuyển khoản kèm mã FT26120800123 → 200, method BANK_TRANSFER, tham chiếu FT26120800123; DB: khoản CONFIRMED, gói ACTIVE, 1 hóa đơn INV-20261208-0008 (ISSUED); GET /invoice → 200 INV-20261208-0008.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:31:50.771Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Hội viên fixture QA-PA5-UC15-A-7b6102, GYM01 500.000 ₫",
+    "evidence": "evidence/965648d/UC15/TC-UC15-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC15-002": {
+    "actual": "Tạo URL VNPay → 200 (mode SIMULATED, txnRef GD000042A1, vnp_Amount 50000000); mô phỏng SUCCESS → 200; khoản CONFIRMED, method VNPAY, confirmedBy null, gói ACTIVE, hóa đơn INV-20261208-0009 (ISSUED).",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:31:50.911Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Hội viên fixture QA-PA5-UC15-B-474dda, GYM01",
+    "evidence": "evidence/965648d/UC15/TC-UC15-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC15-003": {
+    "actual": "vnpay-simulate BAD_SIGNATURE → HTTP 200, kết quả IPN bên trong 400 INVALID_SIGNATURE (RspCode 97), khoản trả về PENDING; callback /api/webhooks/vnpay bị sửa vnp_SecureHash → 400 INVALID_SIGNATURE; callback ký đúng nhưng vnp_Amount lệch 1.000 ₫ → 400 AMOUNT_MISMATCH; DB: khoản PENDING, gói PENDING_PAYMENT.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:31:51.036Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Hội viên fixture QA-PA5-UC15-C-7696f1; IPN ký bằng khóa VNPay mô phỏng của môi trường dev",
+    "evidence": "evidence/965648d/UC15/TC-UC15-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC15-004": {
+    "actual": "Khoản GD000044 đang có phiên VNPay còn hạn, thu tại quầy → 409 ONLINE_PAYMENT_IN_PROGRESS, khoản vẫn PENDING. Khoản GD000045: xác nhận lần đầu → 200; gửi lại cùng idempotencyKey → 200 (cùng hóa đơn true); khác key → 409 PAYMENT_ALREADY_PROCESSED; 1 hóa đơn, khoản CONFIRMED.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:31:51.322Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Hội viên fixture QA-PA5-UC15-D-a59581, QA-PA5-UC15-E-b8094e",
+    "evidence": "evidence/965648d/UC15/TC-UC15-004/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC16-002": {
+    "actual": "Đặt lịch PT 2026-12-11T02:00:00.000Z → 201; hệ thống lập 4 lịch nhắc (PT_REMINDER_24H, PT_REMINDER_2H, PT_REMINDER_24H, PT_REMINDER_2H). Admin quét dispatch-due tại mốc −24h → 200 (sent 6); hội viên 1 thông báo [PT_REMINDER_24H], PT 1 [PT_REMINDER_24H]. Quét tại mốc −2h → 200 (sent 4); hội viên 2 [PT_REMINDER_24H+PT_REMINDER_2H], PT 2 [PT_REMINDER_24H+PT_REMINDER_2H]; tiêu đề: \"Sắp đến giờ tập với PT\".",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:32:58.152Z",
+    "tool": "Script API (dispatch-due với tham số now) + Prisma",
+    "data": "Hội viên fixture QA-PA5-UC16-M-d39ca4 (GYM06 mua qua API), PT fixture PT0000000058, ca 2026-12-11T02:00:00.000Z",
+    "evidence": "evidence/965648d/UC16/TC-UC16-002/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC16-003": {
+    "actual": "Gói DK000046 hết trước 2027-06-08; lịch nhắc PACKAGE_EXPIRY_7D@2027-06-01T01:00:00.000Z, PACKAGE_EXPIRY_3D@2027-06-05T01:00:00.000Z. Mốc 7 ngày: quét lần 1 → sent 1, hội viên có 1 thông báo nhắc hạn; quét lần 2 liền sau → sent 0, vẫn 1. Mốc 3 ngày: lần 1 sent 1, lần 2 sent 0; tổng 2 thông báo [PACKAGE_EXPIRY_7D+PACKAGE_EXPIRY_3D].",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:32:58.220Z",
+    "tool": "Script API (dispatch-due với tham số now) + Prisma",
+    "data": "Hội viên fixture QA-PA5-UC16-M-d39ca4, gói GYM06 DK000046",
+    "evidence": "evidence/965648d/UC16/TC-UC16-003/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC16-001": {
+    "actual": "Mở hộp thư → 200, 4 thông báo, mới nhất trước (true), unreadCount 4; đọc 1 thông báo → 200; tải lại unreadCount 3, thông báo đó isRead=true; \"Đọc tất cả\" → 200; tải lại unreadCount 0.",
+    "status": "Passed",
+    "testedAt": "2026-12-08T03:32:58.309Z",
+    "tool": "Script API (màn hình NotificationInboxPanel không chụp lại ở đợt này)",
+    "data": "Hội viên fixture QA-PA5-UC16-M-d39ca4 (4 thông báo do bộ quét sinh ở 002/003)",
+    "evidence": "evidence/965648d/UC16/TC-UC16-001/api-db.json",
+    "files": [],
+    "failedChecks": []
+  },
+  "TC-UC16-004": {
+    "actual": "Hội viên A đánh dấu đã đọc thông báo của hội viên M → 403 FORBIDDEN; thông báo của M vẫn chưa đọc (isRead=false); đăng ký thiết bị platform \"TV\" → 400 INVALID_PLATFORM; platform MOBILE hợp lệ → 200.",
+    "status": "Failed",
+    "testedAt": "2026-12-08T03:32:58.396Z",
+    "tool": "Script API (Node fetch) + Prisma",
+    "data": "Hội viên A fixture QA-PA5-UC16-A-9bad02, hội viên M QA-PA5-UC16-M-d39ca4",
+    "evidence": "evidence/965648d/UC16/TC-UC16-004/api-db.json",
+    "files": [],
+    "failedChecks": [
+      "platform sai 400 VALIDATION_ERROR"
+    ]
+  }
+}

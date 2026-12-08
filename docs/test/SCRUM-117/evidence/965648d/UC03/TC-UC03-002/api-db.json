@@ -1,0 +1,94 @@
+{
+  "case": "TC-UC03-002",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:22:23.107Z",
+  "checks": {
+    "QR_EXPIRED": true,
+    "không accepted": true,
+    "mobile không thành công": true,
+    "0 lượt": true
+  },
+  "data": {
+    "issue": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/qr",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "d50e48ff-2d2d-4242-b52c-d3e8480c2bb1",
+        "payload": "***",
+        "manualCode": "3UGDJFKG",
+        "manualExpiresAt": "2026-12-08T03:01:00.000Z",
+        "serverNow": "2026-12-08T03:00:00.000Z",
+        "expiresAt": "2026-12-08T03:00:20.000Z",
+        "member": {
+          "id": "1c68cd6c-efb6-4f04-9f77-371cb1b170bf",
+          "memberCode": "QA-PA5-UC03-B-fa569d",
+          "displayName": "QA PA5 UC03-B fa569d"
+        },
+        "membership": {
+          "id": "4138d385-dc79-440f-a86a-01424a9deb72",
+          "name": "Gym 3 tháng",
+          "startsOn": "2026-12-07",
+          "endsBefore": "2027-03-07"
+        }
+      }
+    },
+    "scan": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/scan",
+        "body": {
+          "scannerId": "b2bd6ee5-d2a0-4b99-aea8-689f3954a97d",
+          "requestId": "389b8ba8-868b-4e2d-a279-958b51c3ef2b",
+          "payload": "***"
+        }
+      },
+      "status": 200,
+      "body": {
+        "requestId": "389b8ba8-868b-4e2d-a279-958b51c3ef2b",
+        "accepted": false,
+        "code": "QR_EXPIRED",
+        "message": "Mã QR đã hết hạn. Vui lòng lấy mã mới trên mobile.",
+        "serverNow": "2026-12-08T03:00:21.000Z",
+        "member": {
+          "id": "1c68cd6c-efb6-4f04-9f77-371cb1b170bf",
+          "memberCode": "QA-PA5-UC03-B-fa569d",
+          "displayName": "QA PA5 UC03-B fa569d"
+        }
+      }
+    },
+    "mobileStatus": {
+      "request": {
+        "method": "GET",
+        "path": "/api/check-ins/qr/d50e48ff-2d2d-4242-b52c-d3e8480c2bb1/status",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "serverNow": "2026-12-08T03:00:21.000Z",
+        "result": {
+          "code": "QR_EXPIRED",
+          "member": {
+            "id": "1c68cd6c-efb6-4f04-9f77-371cb1b170bf",
+            "memberCode": "QA-PA5-UC03-B-fa569d",
+            "displayName": "QA PA5 UC03-B fa569d"
+          },
+          "message": "Mã QR đã hết hạn. Vui lòng lấy mã mới trên mobile.",
+          "accepted": false,
+          "requestId": "389b8ba8-868b-4e2d-a279-958b51c3ef2b",
+          "serverNow": "2026-12-08T03:00:21.000Z"
+        }
+      }
+    },
+    "apiClock": {
+      "offsetMs": -1322107,
+      "frozen": true,
+      "apiNow": "2026-12-08T03:00:21.000Z",
+      "wallNow": "2026-12-08T03:22:23.107Z"
+    },
+    "count": 0
+  }
+}

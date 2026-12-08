@@ -1,0 +1,29 @@
+{
+  "case": "TC-UC03-003",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:22:23.186Z",
+  "checks": {
+    "409 NO_MEMBERSHIP": true,
+    "không payload": true,
+    "0 lượt": true
+  },
+  "data": {
+    "issue": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/qr",
+        "body": null
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "NO_MEMBERSHIP",
+        "message": "Bạn chưa có gói tập đủ điều kiện. Vui lòng liên hệ quầy lễ tân.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/check-ins/qr"
+      }
+    },
+    "count": 0
+  }
+}

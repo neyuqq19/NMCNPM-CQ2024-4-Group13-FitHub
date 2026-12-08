@@ -1,0 +1,89 @@
+{
+  "case": "TC-UC01-001",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:26:25.522Z",
+  "checks": {
+    "201": true,
+    "user ACTIVE + hồ sơ hội viên": true,
+    "đăng nhập được": true
+  },
+  "data": {
+    "register": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "body": {
+          "displayName": "QA PA5 UC01 A 67faf8",
+          "phone": "0972808359",
+          "email": "qa-pa5-uc01-a-67faf8@example.com",
+          "password": "***",
+          "confirmPassword": "***"
+        }
+      },
+      "status": 201,
+      "body": {
+        "registered": true,
+        "phone": "0972808359",
+        "email": "qa-pa5-uc01-a-67faf8@example.com",
+        "displayName": "QA PA5 UC01 A 67faf8",
+        "message": "Đăng ký tài khoản thành công. Bạn có thể đăng nhập."
+      }
+    },
+    "db": {
+      "email": "qa-pa5-uc01-a-67faf8@example.com",
+      "phone": "0972808359",
+      "status": "ACTIVE",
+      "role": "MEMBER",
+      "verifiedAt": "2026-12-08T03:00:00.000Z",
+      "memberCode": "HV001012"
+    },
+    "login": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "qa-pa5-uc01-a-67faf8@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "c1d2c8d3-b0a9-4348-af50-5ab3e4e70f9b",
+          "requestId": "ac2a1629-4612-4123-9ada-7875d76a935e"
+        }
+      },
+      "status": 200,
+      "body": {
+        "user": {
+          "id": "763d1ac2-1826-4e8b-bbbd-90bdaff777ae",
+          "displayName": "QA PA5 UC01 A 67faf8",
+          "email": "qa-pa5-uc01-a-67faf8@example.com",
+          "phone": "0972808359",
+          "role": "MEMBER",
+          "capabilities": []
+        },
+        "expiresAt": "2026-12-15T03:00:00.000Z",
+        "accessToken": "***",
+        "membership": {
+          "state": "NONE",
+          "memberCode": "HV001012",
+          "sessionsThisMonth": 0,
+          "allowedHoursLabel": "Chưa đăng ký gói tập"
+        }
+      }
+    },
+    "me": {
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "763d1ac2-1826-4e8b-bbbd-90bdaff777ae",
+        "displayName": "QA PA5 UC01 A 67faf8",
+        "email": "qa-pa5-uc01-a-67faf8@example.com",
+        "phone": "0972808359",
+        "role": "MEMBER",
+        "capabilities": []
+      }
+    }
+  }
+}

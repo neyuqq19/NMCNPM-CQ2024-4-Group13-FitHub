@@ -1,0 +1,204 @@
+{
+  "case": "TC-UC13-002",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:30:41.442Z",
+  "checks": {
+    "1RM 120": true,
+    "PR mới": true,
+    "W/D/F/0kg không tính": true,
+    "PR giữ 120": true
+  },
+  "data": {
+    "second": {
+      "request": {
+        "method": "POST",
+        "path": "/api/workouts",
+        "body": {
+          "title": "Leg Day QA PA5",
+          "performedOn": "2026-12-06",
+          "durationMinutes": 45,
+          "exercises": [
+            {
+              "exerciseName": "Back Squat",
+              "sets": [
+                {
+                  "setType": "R",
+                  "weightKg": 90,
+                  "reps": 10
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "51b6129d-62b8-4f13-95f7-1487dad60c2e",
+        "title": "Leg Day QA PA5",
+        "performedOn": "2026-12-06",
+        "performedAt": null,
+        "status": "COMPLETED",
+        "durationMinutes": 45,
+        "notes": null,
+        "totalVolume": 900,
+        "createdAt": "2026-12-08T03:30:41.411Z",
+        "updatedAt": "2026-12-08T03:30:41.411Z",
+        "exercises": [
+          {
+            "id": "ff8e5da6-5343-4c0d-a102-820e90923998",
+            "exerciseId": null,
+            "exerciseName": "Back Squat",
+            "orderIndex": 0,
+            "isCompleted": true,
+            "sets": [
+              {
+                "id": "d89ed7ed-1eed-491e-a4ac-dc4462e8994a",
+                "setNumber": 1,
+                "setType": "R",
+                "reps": 10,
+                "weightKg": 90,
+                "volume": 900,
+                "estimated1RM": 120,
+                "isPR": true
+              }
+            ]
+          }
+        ],
+        "newRecords": [
+          {
+            "exerciseName": "Back Squat",
+            "oneRepMax": 120
+          }
+        ]
+      }
+    },
+    "recordsAfterSecond": [
+      {
+        "exerciseName": "Back Squat",
+        "oneRepMax": 120,
+        "weightKg": 90,
+        "reps": 10,
+        "achievedOn": "2026-12-06",
+        "sessionId": "51b6129d-62b8-4f13-95f7-1487dad60c2e",
+        "isBaseline": false,
+        "isPR": true,
+        "updatedAt": "2026-12-08T03:30:41.417Z"
+      }
+    ],
+    "nonRecordSession": {
+      "request": {
+        "method": "POST",
+        "path": "/api/workouts",
+        "body": {
+          "title": "Không tính PR",
+          "performedOn": "2026-12-07",
+          "exercises": [
+            {
+              "exerciseName": "Back Squat",
+              "sets": [
+                {
+                  "setType": "W",
+                  "weightKg": 150,
+                  "reps": 5
+                },
+                {
+                  "setType": "D",
+                  "weightKg": 140,
+                  "reps": 6
+                },
+                {
+                  "setType": "F",
+                  "weightKg": 160,
+                  "reps": 3
+                },
+                {
+                  "setType": "R",
+                  "weightKg": 0,
+                  "reps": 20
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "a130da79-5373-415d-83f8-3291414d98a6",
+        "title": "Không tính PR",
+        "performedOn": "2026-12-07",
+        "performedAt": null,
+        "status": "COMPLETED",
+        "durationMinutes": null,
+        "notes": null,
+        "totalVolume": 2070,
+        "createdAt": "2026-12-08T03:30:41.429Z",
+        "updatedAt": "2026-12-08T03:30:41.429Z",
+        "exercises": [
+          {
+            "id": "5e2e3f34-79da-4525-b97b-c4e7b169f6a0",
+            "exerciseId": null,
+            "exerciseName": "Back Squat",
+            "orderIndex": 0,
+            "isCompleted": true,
+            "sets": [
+              {
+                "id": "abf88730-ccc1-4e73-b0cb-cbd883063bbe",
+                "setNumber": 1,
+                "setType": "W",
+                "reps": 5,
+                "weightKg": 150,
+                "volume": 750,
+                "estimated1RM": null,
+                "isPR": false
+              },
+              {
+                "id": "ffdb3600-a130-4451-8366-7c110222e017",
+                "setNumber": 2,
+                "setType": "D",
+                "reps": 6,
+                "weightKg": 140,
+                "volume": 840,
+                "estimated1RM": null,
+                "isPR": false
+              },
+              {
+                "id": "0c1835de-5fb0-4310-b20c-efe98fce2a59",
+                "setNumber": 3,
+                "setType": "F",
+                "reps": 3,
+                "weightKg": 160,
+                "volume": 480,
+                "estimated1RM": null,
+                "isPR": false
+              },
+              {
+                "id": "70b2be68-773f-4751-a100-226e731a5a06",
+                "setNumber": 4,
+                "setType": "R",
+                "reps": 20,
+                "weightKg": 0,
+                "volume": 0,
+                "estimated1RM": null,
+                "isPR": false
+              }
+            ]
+          }
+        ],
+        "newRecords": []
+      }
+    },
+    "recordsAfterThird": [
+      {
+        "exerciseName": "Back Squat",
+        "oneRepMax": 120,
+        "weightKg": 90,
+        "reps": 10,
+        "achievedOn": "2026-12-06",
+        "sessionId": "51b6129d-62b8-4f13-95f7-1487dad60c2e",
+        "isBaseline": false,
+        "isPR": true,
+        "updatedAt": "2026-12-08T03:30:41.433Z"
+      }
+    ]
+  }
+}

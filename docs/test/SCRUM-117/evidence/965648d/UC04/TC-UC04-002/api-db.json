@@ -1,0 +1,104 @@
+{
+  "case": "TC-UC04-002",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:27:37.810Z",
+  "checks": {
+    "thiếu tên 400 + fieldErrors": true,
+    "SĐT sai 400 + fieldErrors": true,
+    "email Admin 409 CONTACT_ROLE_CONFLICT": true,
+    "hội viên đã có 409": true,
+    "không tạo hồ sơ": true
+  },
+  "data": {
+    "noName": {
+      "request": {
+        "method": "POST",
+        "path": "/api/members",
+        "body": {
+          "displayName": "",
+          "phone": "0898065191"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Vui lòng kiểm tra các trường được đánh dấu.",
+        "fieldErrors": {
+          "displayName": "Vui lòng nhập họ và tên."
+        },
+        "timestamp": "2026-12-08T03:27:37.800Z",
+        "path": "/api/members"
+      }
+    },
+    "badPhone": {
+      "request": {
+        "method": "POST",
+        "path": "/api/members",
+        "body": {
+          "displayName": "QA PA5 UC04 B ca4ed3",
+          "phone": "0123"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Vui lòng kiểm tra các trường được đánh dấu.",
+        "fieldErrors": {
+          "phone": "Số điện thoại cần có 10 chữ số hợp lệ."
+        },
+        "timestamp": "2026-12-08T03:27:37.802Z",
+        "path": "/api/members"
+      }
+    },
+    "adminEmail": {
+      "request": {
+        "method": "POST",
+        "path": "/api/members",
+        "body": {
+          "displayName": "QA PA5 UC04 C ca4ed3",
+          "email": "admin@fithub.vn"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "CONTACT_ROLE_CONFLICT",
+        "message": "Liên hệ thuộc tài khoản Admin/PT.",
+        "fieldErrors": {
+          "contact": "Không thể đổi vai trò tài khoản."
+        },
+        "timestamp": "2026-12-08T03:27:37.805Z",
+        "path": "/api/members"
+      }
+    },
+    "existingMember": {
+      "request": {
+        "method": "POST",
+        "path": "/api/members",
+        "body": {
+          "displayName": "QA PA5 UC04 D ca4ed3",
+          "email": "hoangnam@example.com"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "MEMBER_EXISTS",
+        "message": "Hội viên đã có hồ sơ.",
+        "memberId": "50090888-cc67-4179-bcd2-fc249c98dddc",
+        "timestamp": "2026-12-08T03:27:37.809Z",
+        "path": "/api/members"
+      }
+    },
+    "profiles": {
+      "before": 207,
+      "after": 207
+    }
+  }
+}

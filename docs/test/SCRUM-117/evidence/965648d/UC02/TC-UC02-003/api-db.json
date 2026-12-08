@@ -1,0 +1,206 @@
+{
+  "case": "TC-UC02-003",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:26:57.053Z",
+  "checks": {
+    "5 lần sai bị từ chối": true,
+    "lần 6 bị chặn": true,
+    "khóa 15 phút": true,
+    "+14:59 vẫn chặn": true,
+    "+15 phút đăng nhập lại được": true
+  },
+  "data": {
+    "failures": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "body": {
+            "identifier": "qa-pa5-uc02-l-53bbb3@example.com",
+            "password": "***",
+            "platform": "MOBILE",
+            "deviceId": "3feacdc1-7e0b-4a77-9d97-2f460b0d7d45",
+            "requestId": "3e8d1e7e-d69b-4015-85cf-0d748b629a9c"
+          }
+        },
+        "status": 401,
+        "body": {
+          "success": false,
+          "statusCode": 401,
+          "code": "INVALID_CREDENTIALS",
+          "message": "Thông tin đăng nhập hoặc mật khẩu không chính xác.",
+          "timestamp": "2026-12-08T03:00:00.000Z",
+          "path": "/api/auth/login"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "body": {
+            "identifier": "qa-pa5-uc02-l-53bbb3@example.com",
+            "password": "***",
+            "platform": "MOBILE",
+            "deviceId": "542e3860-e096-494b-814b-3bd8ee3970d1",
+            "requestId": "7dcc9fbd-e394-4baa-8f6f-acdee6dcdf36"
+          }
+        },
+        "status": 401,
+        "body": {
+          "success": false,
+          "statusCode": 401,
+          "code": "INVALID_CREDENTIALS",
+          "message": "Thông tin đăng nhập hoặc mật khẩu không chính xác.",
+          "timestamp": "2026-12-08T03:00:00.000Z",
+          "path": "/api/auth/login"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "body": {
+            "identifier": "qa-pa5-uc02-l-53bbb3@example.com",
+            "password": "***",
+            "platform": "MOBILE",
+            "deviceId": "6ad7d0f6-b75f-43a3-9e0f-78ffe5a2b0cd",
+            "requestId": "54ade7e3-1397-46fa-aa4c-0719c5672d81"
+          }
+        },
+        "status": 401,
+        "body": {
+          "success": false,
+          "statusCode": 401,
+          "code": "INVALID_CREDENTIALS",
+          "message": "Thông tin đăng nhập hoặc mật khẩu không chính xác.",
+          "timestamp": "2026-12-08T03:00:00.000Z",
+          "path": "/api/auth/login"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "body": {
+            "identifier": "qa-pa5-uc02-l-53bbb3@example.com",
+            "password": "***",
+            "platform": "MOBILE",
+            "deviceId": "7010bf07-5b25-4641-8b9d-c96bdd82bbbb",
+            "requestId": "2bee639c-548a-4d84-aaf6-4cde19163c27"
+          }
+        },
+        "status": 401,
+        "body": {
+          "success": false,
+          "statusCode": 401,
+          "code": "INVALID_CREDENTIALS",
+          "message": "Thông tin đăng nhập hoặc mật khẩu không chính xác.",
+          "timestamp": "2026-12-08T03:00:00.000Z",
+          "path": "/api/auth/login"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "body": {
+            "identifier": "qa-pa5-uc02-l-53bbb3@example.com",
+            "password": "***",
+            "platform": "MOBILE",
+            "deviceId": "62462422-6821-4d1a-94a7-46a82279d3be",
+            "requestId": "356d0945-4cad-4f4f-8880-1899dabf6077"
+          }
+        },
+        "status": 401,
+        "body": {
+          "success": false,
+          "statusCode": 401,
+          "code": "INVALID_CREDENTIALS",
+          "message": "Thông tin đăng nhập hoặc mật khẩu không chính xác.",
+          "timestamp": "2026-12-08T03:00:00.000Z",
+          "path": "/api/auth/login"
+        }
+      }
+    ],
+    "sixthCorrect": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "qa-pa5-uc02-l-53bbb3@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "e7b9ebde-6886-49ee-b64b-1ce742f71b2e",
+          "requestId": "7680c225-a0ef-4805-997e-5029add784b6"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "LOGIN_TEMPORARILY_LOCKED",
+        "message": "Tài khoản tạm khóa 15 phút do nhập sai mật khẩu quá 5 lần.",
+        "retryAt": "2026-12-08T03:15:00.000Z",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/login"
+      }
+    },
+    "lockedUntil": "2026-12-08T03:15:00.000Z",
+    "plus14m59s": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "qa-pa5-uc02-l-53bbb3@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "723c0a9d-1dbc-4cb8-bd68-7ecef1ec2bb0",
+          "requestId": "77a97560-ea5e-480d-a4f1-a7339905b2e9"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "LOGIN_TEMPORARILY_LOCKED",
+        "message": "Tài khoản tạm khóa 15 phút do nhập sai mật khẩu quá 5 lần.",
+        "retryAt": "2026-12-08T03:15:00.000Z",
+        "timestamp": "2026-12-08T03:14:59.000Z",
+        "path": "/api/auth/login"
+      }
+    },
+    "plus15m": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "qa-pa5-uc02-l-53bbb3@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "17f6726a-e58f-4719-99ff-eda6385d1d02",
+          "requestId": "65a87b76-a444-4d07-8c82-7a4a762ff587"
+        }
+      },
+      "status": 200,
+      "body": {
+        "user": {
+          "id": "7702d437-fba9-4182-88b3-49e07c73c5ac",
+          "displayName": "QA PA5 UC02-L 53bbb3",
+          "email": "qa-pa5-uc02-l-53bbb3@example.com",
+          "phone": null,
+          "role": "MEMBER",
+          "capabilities": []
+        },
+        "expiresAt": "2026-12-15T03:15:00.000Z",
+        "accessToken": "***",
+        "membership": {
+          "state": "NONE",
+          "memberCode": "QA-PA5-UC02-L-53bbb3",
+          "sessionsThisMonth": 0,
+          "allowedHoursLabel": "Chưa đăng ký gói tập"
+        }
+      }
+    },
+    "apiClock": "2026-12-08T03:00:00.000Z"
+  }
+}

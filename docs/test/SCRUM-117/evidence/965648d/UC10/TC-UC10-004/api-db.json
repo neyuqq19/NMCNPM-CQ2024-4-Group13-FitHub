@@ -1,0 +1,191 @@
+{
+  "case": "TC-UC10-004",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:29:42.722Z",
+  "checks": {
+    "RETIRED": true,
+    "sửa bị chặn": true,
+    "báo hỏng bị chặn": true,
+    "member 403": true,
+    "trainer 403": true,
+    "tên không đổi": true
+  },
+  "data": {
+    "retire": {
+      "request": {
+        "method": "POST",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22/retire",
+        "body": {
+          "reason": "QA PA5 — thanh lý do hết khấu hao"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+        "code": "EQ-CARDIO-997996541",
+        "name": "Máy chạy bộ QA PA5 860249",
+        "category": "CARDIO",
+        "zone": "QA PA5 Khu 860249",
+        "status": "RETIRED",
+        "qrCodePayload": "***",
+        "purchasedAt": "2026-01-15",
+        "warrantyUntil": "2028-01-15",
+        "notes": null,
+        "openIncident": null,
+        "createdAt": "2026-12-08T03:29:42.501Z",
+        "updatedAt": "2026-12-08T03:29:42.594Z",
+        "incidents": [
+          {
+            "id": "3bcfcd01-719d-45e7-ba5f-cb4799efde43",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "description": "QA PA5 — băng tải trượt, kêu to",
+            "severity": "HIGH",
+            "status": "RESOLVED",
+            "resolutionNote": "QA PA5 — đã thay dây curoa, chạy thử ổn",
+            "reportedBy": "Nguyễn Hữu Quyền",
+            "resolvedBy": "Nguyễn Hữu Quyền",
+            "reportedAt": "2026-12-08T03:29:42.566Z",
+            "resolvedAt": "2026-12-08T03:29:42.580Z"
+          }
+        ],
+        "history": [
+          {
+            "id": "b269eb3b-4fd1-457d-94dc-ca2c9402a55f",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "action": "RETIRED",
+            "fromStatus": "OPERATIONAL",
+            "toStatus": "RETIRED",
+            "note": "QA PA5 — thanh lý do hết khấu hao",
+            "actorName": "Nguyễn Hữu Quyền",
+            "createdAt": "2026-12-08T03:29:42.595Z"
+          },
+          {
+            "id": "335b97c3-8231-4ccb-843a-10b1c575ab70",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "action": "MAINTENANCE_RESOLVED",
+            "fromStatus": "OUT_OF_ORDER",
+            "toStatus": "OPERATIONAL",
+            "note": "QA PA5 — đã thay dây curoa, chạy thử ổn",
+            "actorName": "Nguyễn Hữu Quyền",
+            "createdAt": "2026-12-08T03:29:42.582Z"
+          },
+          {
+            "id": "44f3ece5-3691-444c-aaad-13fe05538043",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "action": "INCIDENT_REPORTED",
+            "fromStatus": "OPERATIONAL",
+            "toStatus": "OUT_OF_ORDER",
+            "note": "[HIGH] QA PA5 — băng tải trượt, kêu to",
+            "actorName": "Nguyễn Hữu Quyền",
+            "createdAt": "2026-12-08T03:29:42.572Z"
+          },
+          {
+            "id": "374a9480-f8da-4164-8c6b-a32b09bfe3fc",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "action": "CREATED",
+            "fromStatus": null,
+            "toStatus": "OPERATIONAL",
+            "note": "Khởi tạo thiết bị mới (EQ-CARDIO-997996541) tại QA PA5 Khu 860249",
+            "actorName": "Nguyễn Hữu Quyền",
+            "createdAt": "2026-12-08T03:29:42.502Z"
+          }
+        ]
+      }
+    },
+    "editRetired": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+        "body": {
+          "name": "Sửa sau thanh lý"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "EQUIPMENT_RETIRED",
+        "message": "Thiết bị đã ngưng sử dụng vĩnh viễn, không thể thay đổi trạng thái.",
+        "timestamp": "2026-12-08T03:29:42.600Z",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22"
+      }
+    },
+    "incidentRetired": {
+      "request": {
+        "method": "POST",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22/incidents",
+        "body": {
+          "description": "Báo hỏng sau thanh lý",
+          "severity": "LOW"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "EQUIPMENT_RETIRED",
+        "message": "Thiết bị đã ngưng sử dụng vĩnh viễn, không thể thay đổi trạng thái.",
+        "timestamp": "2026-12-08T03:29:42.602Z",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22/incidents"
+      }
+    },
+    "memberCreate": {
+      "request": {
+        "method": "POST",
+        "path": "/api/equipments",
+        "body": {
+          "name": "Thiết bị trái phép",
+          "category": "CARDIO",
+          "zone": "QA PA5 Khu 860249"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Chỉ quản trị viên mới có quyền quản lý thiết bị phòng tập.",
+        "timestamp": "2026-12-08T03:29:42.717Z",
+        "path": "/api/equipments"
+      }
+    },
+    "trainerCreate": {
+      "request": {
+        "method": "POST",
+        "path": "/api/equipments",
+        "body": {
+          "name": "PT tạo",
+          "category": "CARDIO",
+          "zone": "QA PA5 Khu 860249"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Chỉ quản trị viên mới có quyền quản lý thiết bị phòng tập.",
+        "timestamp": "2026-12-08T03:29:42.720Z",
+        "path": "/api/equipments"
+      }
+    },
+    "trainerEdit": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+        "body": {
+          "name": "PT sửa"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Chỉ quản trị viên mới có quyền quản lý thiết bị phòng tập.",
+        "timestamp": "2026-12-08T03:29:42.719Z",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22"
+      }
+    }
+  }
+}
