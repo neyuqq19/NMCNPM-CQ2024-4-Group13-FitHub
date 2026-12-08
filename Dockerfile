@@ -17,6 +17,7 @@ COPY src/backend ./backend
 RUN npx prisma generate --schema=backend/prisma/schema.prisma \
   && npm run build -w @fithub/contracts \
   && npm run build -w @fithub/api \
+  && node -e "const fs=require('fs'),p='shared/package.json',j=JSON.parse(fs.readFileSync(p,'utf8'));delete j.scripts.prepare;fs.writeFileSync(p,JSON.stringify(j,null,2));" \
   && cp -a node_modules/.prisma /tmp/.prisma \
   && npm prune --omit=dev --ignore-scripts \
   && rm -rf node_modules/.prisma \
