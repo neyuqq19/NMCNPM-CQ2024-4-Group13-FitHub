@@ -25,6 +25,7 @@ import {
   Min,
 } from "class-validator";
 import { DatabaseModule } from "../../database/database.module";
+import { createDtoValidationPipe } from "../../common/pipes/dto-validation.pipe";
 import { AuthModule } from "../auth/auth.module";
 import { AuthService } from "../auth/auth.service";
 import { PaymentsModule } from "../payments/payments.module";
@@ -104,14 +105,7 @@ class SalesController {
   }
   @Post("payments/:id/confirm") @HttpCode(200) confirm(
     @Param("id", new ParseUUIDPipe()) id: string,
-    @Body(
-      new ValidationPipe({
-        expectedType: ConfirmDto,
-        whitelist: true,
-        transform: true,
-      }),
-    )
-    b: ConfirmDto,
+    @Body(createDtoValidationPipe(ConfirmDto)) b: ConfirmDto,
     @Headers("authorization") h?: string,
   ) {
     return this.auth

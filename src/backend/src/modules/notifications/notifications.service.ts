@@ -149,7 +149,11 @@ export class NotificationsService {
     if (typeof deviceId !== "string" || !deviceId.trim() || deviceId.length > 128)
       throw fail("INVALID_DEVICE", "Mã thiết bị là chuỗi từ 1 đến 128 ký tự.");
     if (platform !== "WEB" && platform !== "MOBILE")
-      throw fail("INVALID_PLATFORM", "Nền tảng chỉ nhận WEB hoặc MOBILE.");
+      throw new BadRequestException({
+        code: "VALIDATION_ERROR",
+        message: "Nền tảng chỉ nhận WEB hoặc MOBILE.",
+        fieldErrors: { platform: "Nền tảng chỉ nhận WEB hoặc MOBILE." },
+      });
     if (typeof pushToken !== "string" || !pushToken.trim() || pushToken.length > 4096)
       throw fail("INVALID_PUSH_TOKEN", "Push token là chuỗi từ 1 đến 4096 ký tự.");
     if (body?.enabled !== undefined && typeof body.enabled !== "boolean")

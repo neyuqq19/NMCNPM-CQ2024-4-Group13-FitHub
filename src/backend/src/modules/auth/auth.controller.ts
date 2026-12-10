@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ThrottlerGuard } from "@nestjs/throttler";
+import { createDtoValidationPipe } from "../../common/pipes/dto-validation.pipe";
 import { AuthService } from "./auth.service";
 import { LoginDto } from "./dto/login.dto";
 
@@ -19,7 +20,7 @@ export class AuthController {
   @Post("auth/login")
   @UseGuards(ThrottlerGuard)
   @HttpCode(200)
-  async login(@Body() dto: LoginDto) {
+  async login(@Body(createDtoValidationPipe(LoginDto)) dto: LoginDto) {
     return this.authService.login(dto);
   }
 

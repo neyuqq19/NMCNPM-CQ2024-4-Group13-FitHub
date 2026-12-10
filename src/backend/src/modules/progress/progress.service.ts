@@ -236,7 +236,7 @@ export class ProgressService {
         JOIN "WorkoutSet" ws ON ws."exerciseId" = we."id"
         WHERE wsess."memberId" = ${memberId}::uuid
           AND wsess."status" = 'COMPLETED'
-          AND wsess."performedOn" < ${fromDate}
+          AND wsess."performedOn" < ${from}::date
           AND we."isCompleted" = true
           AND we."exerciseId" = ANY(${exerciseIdsInRange}::uuid[])
           AND ws."estimated1RM" IS NOT NULL
