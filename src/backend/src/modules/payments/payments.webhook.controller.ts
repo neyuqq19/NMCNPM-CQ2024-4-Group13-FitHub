@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   HttpCode,
   Inject,
   Post,
@@ -51,5 +52,12 @@ export class PaymentsWebhookController {
         : (body ?? {}),
       res,
     );
+  }
+
+  /** Trang cầu nối trả kết quả VNPay cho Mobile App (mở lại scheme fithub://payment-result). */
+  @Get("vnpay/mobile-return")
+  @Header("Content-Type", "text/html; charset=utf-8")
+  async mobileReturn(@Query() query: Record<string, unknown>) {
+    return this.payments.handleVNPayMobileReturn(query);
   }
 }

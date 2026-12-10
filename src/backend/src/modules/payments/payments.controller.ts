@@ -28,6 +28,22 @@ class SimulateDto {
 const pipe = (type: new () => object) =>
   new ValidationPipe({ expectedType: type, whitelist: true, transform: true });
 
+function backendOrigin(req: {
+  protocol?: string;
+  headers?: Record<string, string | string[] | undefined>;
+}): string | undefined {
+  const firstHeader = (name: string) => {
+    const v = req.headers?.[name];
+    const raw = Array.isArray(v) ? v[0] : v;
+    return raw?.split(",")[0]?.trim();
+  };
+  const host = firstHeader("x-forwarded-host") || firstHeader("host");
+  if (!host || !/^[a-zA-Z0-9.:-]+$/.test(host)) return undefined;
+  const proto = firstHeader("x-forwarded-proto") || req.protocol || "http";
+  if (proto !== "http" && proto !== "https") return undefined;
+  return `${proto}://${host}`;
+}
+
 /**
  * UC15 — các endpoint mới của thanh toán. GET /api/payments, GET /api/payments/:id,
  * POST /api/payments/:id/confirm và /cancel nằm ở SalesController (đã có từ UC05).
@@ -44,7 +60,12 @@ export class PaymentsController {
   @HttpCode(200)
   async vnpayUrl(
     @Param("id", new ParseUUIDPipe()) id: string,
-    @Req() req: { ip?: string },
+    @Req()
+    req: {
+      ip?: string;
+      protocol?: string;
+      headers?: Record<string, string | string[] | undefined>;
+    },
     @Query("returnTarget") queryReturnTarget?: string,
     @Body() body?: { returnTarget?: string },
     @Headers("authorization") h?: string,
@@ -62,7 +83,13 @@ export class PaymentsController {
       returnTarget = rawTarget;
     }
     const user = await this.auth.validateSession(h);
-    return this.payments.createVNPayUrl(user, id, req.ip, returnTarget);
+    return this.payments.createVNPayUrl(
+      user,
+      id,
+      req.ip,
+      returnTarget,
+      backendOrigin(req),
+    );
   }
 
   /** Chỉ SIMULATED + ngoài production: giả lập IPN đã ký đi qua đúng đường xử lý thật. */

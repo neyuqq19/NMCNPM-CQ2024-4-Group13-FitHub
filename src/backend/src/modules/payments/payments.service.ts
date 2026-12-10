@@ -198,6 +198,7 @@ export class PaymentsService {
     id: string,
     ip?: string,
     returnTarget?: VNPayReturnTarget,
+    backendBaseUrl?: string,
   ): Promise<CreateVNPayUrlResponse> {
     if (user.role !== "ADMIN" && user.role !== "MEMBER")
       throw new ForbiddenException({
@@ -218,7 +219,7 @@ export class PaymentsService {
       );
     }
     const minutes = this.vnpay.expireMinutes;
-    const returnUrl = this.vnpay.resolveReturnUrl(returnTarget);
+    const returnUrl = this.vnpay.resolveReturnUrl(returnTarget, backendBaseUrl);
     const out = await this.db.$transaction(
       async (tx) => {
         const p = await lockPaymentChain(tx, id);
@@ -573,6 +574,106 @@ export class PaymentsService {
         query.vnp_SecureHash.slice(1);
     const ipn = await this.handleVNPayCallback(query);
     return { ipn, payment: await this.dto(id) };
+  }
+
+  /**
+   * Trang cầu nối công khai cho Mobile sau khi thanh toán xong trên cổng VNPay:
+   * - Xác thực chữ ký & cập nhật trạng thái đơn idempotent (nếu chữ ký hợp lệ)
+   * - Hiển thị kết quả cho hội viên & tự động mở lại app qua deep link fithub://payment-result
+   */
+  async handleVNPayMobileReturn(rawQuery: Record<string, unknown>): Promise<string> {
+    const query: Record<string, string> = {};
+    for (const [k, v] of Object.entries(rawQuery ?? {})) {
+      if (typeof v === "string") query[k] = v;
+    }
+
+    let verified = false;
+    let parsed: ReturnType<VNPayAdapter["parseCallback"]> = null;
+    try {
+      verified = this.vnpay.verifySignature(query);
+      if (verified) {
+        parsed = this.vnpay.parseCallback(query);
+        await this.handleVNPayCallback(query);
+      }
+    } catch (error) {
+      this.log.warn(
+        `Xử lý mobile-return VNPay gặp lỗi: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+
+    const esc = (s: string) =>
+      s
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const status = verified && parsed ? (parsed.success ? "SUCCESS" : "FAILED") : "PENDING";
+    const heading =
+      status === "SUCCESS"
+        ? "Thanh toán VNPay thành công"
+        : status === "FAILED"
+          ? "Thanh toán chưa hoàn tất"
+          : "Đã nhận phản hồi từ VNPay";
+    const description =
+      status === "SUCCESS"
+        ? "Gói tập của bạn đang được kích hoạt. Bấm nút bên dưới để quay lại ứng dụng FitHub."
+        : status === "FAILED"
+          ? "Giao dịch đã bị hủy hoặc chưa thành công. Bạn có thể quay lại ứng dụng FitHub để thử lại."
+          : "Vui lòng quay lại ứng dụng FitHub để kiểm tra trạng thái mới nhất của giao dịch.";
+    const accent =
+      status === "SUCCESS" ? "#B6F023" : status === "FAILED" ? "#F87171" : "#FACC15";
+
+    const safeParams = new URLSearchParams();
+    for (const key of [
+      "vnp_ResponseCode",
+      "vnp_TxnRef",
+      "vnp_TransactionStatus",
+      "vnp_Amount",
+    ]) {
+      if (query[key]) safeParams.set(key, query[key]);
+    }
+    const qs = safeParams.toString();
+    const deepLink = qs ? `fithub://payment-result?${qs}` : "fithub://payment-result";
+    const infoRows =
+      verified && parsed
+        ? `<div class="meta"><div><span>Mã tham chiếu</span><strong>${esc(parsed.txnRef)}</strong></div><div><span>Số tiền</span><strong>${esc(parsed.amountVnd.toLocaleString("vi-VN"))} đ</strong></div></div>`
+        : "";
+
+    return `<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>${esc(heading)} — FitHub</title>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#141416;color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    .card{width:100%;max-width:420px;background:#1e1e22;border:1px solid #2e2e34;border-radius:16px;padding:24px;box-sizing:border-box}
+    .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.08);color:${accent};margin-bottom:12px}
+    h1{margin:0 0 8px;font-size:22px;line-height:1.3}
+    p{margin:0 0 18px;color:#a1a1aa;font-size:14px;line-height:1.5}
+    .meta{background:#141416;border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:13px}
+    .meta div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+    .meta span{color:#a1a1aa}
+    .btn{display:block;width:100%;box-sizing:border-box;text-align:center;padding:14px 16px;border-radius:12px;background:#b6f023;color:#141416;font-weight:700;font-size:15px;text-decoration:none}
+    .hint{margin-top:14px;margin-bottom:0;font-size:12px;text-align:center;color:#71717a}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">FitHub · VNPay</span>
+    <h1>${esc(heading)}</h1>
+    <p>${esc(description)}</p>
+    ${infoRows}
+    <a class="btn" href="${esc(deepLink)}">Quay lại ứng dụng FitHub</a>
+    <p class="hint">Nếu ứng dụng chưa tự mở, hãy bấm nút trên hoặc chuyển về lại app FitHub.</p>
+  </main>
+  <script>
+    setTimeout(function () { window.location.href = ${JSON.stringify(deepLink)}; }, 250);
+  </script>
+</body>
+</html>`;
   }
 
   // ───────────────────────── PAY-04: hóa đơn ─────────────────────────

@@ -202,10 +202,17 @@ export function PackagePurchasePanel({
         void reload();
       }
     });
+    const urlSub = Linking.addEventListener("url", ({ url: incoming }) => {
+      if (incoming.startsWith("fithub://payment-result")) {
+        void read();
+        void reload();
+      }
+    });
     return () => {
       live = false;
       clearInterval(timer);
       sub.remove();
+      urlSub.remove();
     };
   }, [activeId, order?.status, baseUrl, session.accessToken]);
   async function run(action: () => Promise<void>) {

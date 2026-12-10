@@ -2,6 +2,7 @@
   "expo": {
     "name": "FitHub Mobile",
     "slug": "fithub",
+    "scheme": "fithub",
     "owner": "neyuq19",
     "extra": {
       "eas": {

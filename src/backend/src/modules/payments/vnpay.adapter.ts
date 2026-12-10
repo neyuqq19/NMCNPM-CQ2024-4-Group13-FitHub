@@ -51,13 +51,28 @@ export class VNPayAdapter {
       returnUrl: process.env.VNPAY_RETURN_URL || "http://localhost:5173/",
     };
   }
-  resolveReturnUrl(returnTarget?: "WEB" | "MOBILE"): string {
+  resolveReturnUrl(
+    returnTarget?: "WEB" | "MOBILE",
+    backendBaseUrl?: string,
+  ): string {
     if (returnTarget === "MOBILE") {
-      return (
-        process.env.VNPAY_MOBILE_RETURN_URL ||
-        process.env.VNPAY_RETURN_URL ||
-        "fithub://payment-result"
-      );
+      const explicit = process.env.VNPAY_MOBILE_RETURN_URL?.trim();
+      if (explicit) return explicit;
+      const configuredPublic =
+        process.env.BACKEND_PUBLIC_URL?.trim() ||
+        (process.env.RAILWAY_PUBLIC_DOMAIN?.trim()
+          ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN.trim()}`
+          : "");
+      if (configuredPublic) {
+        return `${configuredPublic.replace(/\/+$/, "")}/api/webhooks/vnpay/mobile-return`;
+      }
+      if (
+        (process.env.VNPAY_RETURN_URL?.trim() || this.mode === "SANDBOX") &&
+        backendBaseUrl
+      ) {
+        return `${backendBaseUrl.replace(/\/+$/, "")}/api/webhooks/vnpay/mobile-return`;
+      }
+      return "fithub://payment-result";
     }
     return this.config.returnUrl;
   }

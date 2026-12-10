@@ -10,6 +10,7 @@ import { AppModule } from "../src/app.module";
 import { AllExceptionsFilter } from "../src/common/filters/http-exception.filter";
 import { hashPassword } from "../src/modules/auth/password";
 import { CheckInsService } from "../src/modules/check-ins/check-ins.service";
+import { VNPayAdapter } from "../src/modules/payments/vnpay.adapter";
 import { addMonths } from "../src/modules/sales/sales.service";
 for (const value of [process.env.DATABASE_URL, process.env.DIRECT_URL]) {
   const u = new URL(value || "postgresql://invalid/invalid");
@@ -532,4 +533,72 @@ test("Member purchase: concurrent duplicate requests create one registration", a
   const res=await Promise.all([1,2].map(()=>api.post('/api/memberships/register').set(auth(m.token)).send(req)));
   assert.deepEqual(res.map(r=>r.status),[201,201]);assert.equal(res[0].body.id,res[1].body.id);
   assert.equal(await db.membership.count({where:{memberId:m.id}}),1);
+});
+
+test("Mobile VNPay return URL routes to /api/webhooks/vnpay/mobile-return and never falls back to Web Admin", async () => {
+  const prevWeb = process.env.VNPAY_RETURN_URL;
+  const prevMob = process.env.VNPAY_MOBILE_RETURN_URL;
+  const prevPub = process.env.BACKEND_PUBLIC_URL;
+  const prevRail = process.env.RAILWAY_PUBLIC_DOMAIN;
+  const vnpay = app.get(VNPayAdapter);
+  try {
+    process.env.VNPAY_RETURN_URL = "https://admin.fithub.example.com/";
+    delete process.env.VNPAY_MOBILE_RETURN_URL;
+    delete process.env.BACKEND_PUBLIC_URL;
+    delete process.env.RAILWAY_PUBLIC_DOMAIN;
+    const m = await fixture();
+    const order = (await api.post('/api/memberships/register').set(auth(m.token)).send(body()).expect(201)).body;
+    const urlRes = (await api
+      .post(`/api/payments/${order.id}/vnpay-url`)
+      .set(auth(m.token))
+      .set('host', 'api.fithub.example.com')
+      .set('x-forwarded-proto', 'https')
+      .send({ returnTarget: 'MOBILE' })
+      .expect(200)).body;
+    assert.equal(urlRes.returnUrl, "https://api.fithub.example.com/api/webhooks/vnpay/mobile-return");
+    assert.notEqual(urlRes.returnUrl, "https://admin.fithub.example.com/");
+
+    // Default test config (no VNPAY_RETURN_URL) still keeps fithub://payment-result
+    delete process.env.VNPAY_RETURN_URL;
+    assert.equal(vnpay.resolveReturnUrl("MOBILE"), "fithub://payment-result");
+
+    // Signed mobile return bridge confirms order & serves deep-link HTML
+    const signed = vnpay.buildSimulatedCallback({
+      txnRef: urlRes.txnRef,
+      amountVnd: order.amount,
+      success: true,
+      transactionNo: "11223344",
+      now: new Date(),
+    });
+    const htmlRes = await api
+      .get(`/api/webhooks/vnpay/mobile-return?${new URLSearchParams(signed)}`)
+      .expect(200)
+      .expect('Content-Type', /text\/html/);
+    assert.ok(htmlRes.text.includes("Thanh toán VNPay thành công"));
+    assert.ok(htmlRes.text.includes("fithub://payment-result?"));
+    assert.ok(htmlRes.text.includes(urlRes.txnRef));
+
+    const paid = (await api.get(`/api/my/payments/${order.id}`).set(auth(m.token)).expect(200)).body;
+    assert.equal(paid.status, "CONFIRMED");
+    assert.equal(paid.membershipStatus, "ACTIVE");
+
+    // Invalid signature + XSS does not confirm order and escapes script tags
+    const m2 = await fixture();
+    const o2 = (await api.post('/api/memberships/register').set(auth(m2.token)).send(body()).expect(201)).body;
+    const badRes = await api
+      .get(`/api/webhooks/vnpay/mobile-return?vnp_ResponseCode=00&vnp_TxnRef=${encodeURIComponent('<script>alert(1)</script>')}&vnp_SecureHash=bad`)
+      .expect(200);
+    assert.ok(!badRes.text.includes("<script>alert(1)</script>"));
+    const unpaid = (await api.get(`/api/my/payments/${o2.id}`).set(auth(m2.token)).expect(200)).body;
+    assert.equal(unpaid.status, "PENDING");
+  } finally {
+    if (prevWeb === undefined) delete process.env.VNPAY_RETURN_URL;
+    else process.env.VNPAY_RETURN_URL = prevWeb;
+    if (prevMob === undefined) delete process.env.VNPAY_MOBILE_RETURN_URL;
+    else process.env.VNPAY_MOBILE_RETURN_URL = prevMob;
+    if (prevPub === undefined) delete process.env.BACKEND_PUBLIC_URL;
+    else process.env.BACKEND_PUBLIC_URL = prevPub;
+    if (prevRail === undefined) delete process.env.RAILWAY_PUBLIC_DOMAIN;
+    else process.env.RAILWAY_PUBLIC_DOMAIN = prevRail;
+  }
 });

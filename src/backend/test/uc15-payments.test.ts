@@ -414,4 +414,45 @@ describe("UC15 — returnTarget chọn đúng vnp_ReturnUrl và URL vẫn ký đ
     const row = await db.payment.findUniqueOrThrow({ where: { id: o.payment.id } });
     assert.equal(row.vnpTxnRef ?? null, null);
   });
+
+  it("GET /api/webhooks/vnpay/mobile-return xác thực chữ ký, kích hoạt gói và trả HTML mở fithub://payment-result", async () => {
+    const o = await order();
+    const started = await startOnline(o.payment.id);
+    const signed = withSignature(
+      {
+        vnp_TmnCode: TMN,
+        vnp_Amount: String(o.payment.amount * 100),
+        vnp_TxnRef: started.txnRef,
+        vnp_BankCode: "NCB",
+        vnp_TransactionNo: "99887766",
+        vnp_ResponseCode: "00",
+        vnp_TransactionStatus: "00",
+        vnp_PayDate: "20261113100000",
+      },
+      SECRET,
+    );
+    const qs = new URLSearchParams(signed).toString();
+    const res = await fetch(`${API}/api/webhooks/vnpay/mobile-return?${qs}`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get("content-type") ?? "", /text\/html/);
+    const html = await res.text();
+    assert.ok(html.includes("Thanh toán VNPay thành công"));
+    assert.ok(html.includes("fithub://payment-result?"));
+    assert.ok(html.includes(started.txnRef));
+
+    const p = await get(o.payment.id);
+    assert.equal(p.status, "CONFIRMED");
+    assert.equal(p.membership.status, "ACTIVE");
+
+    // Chữ ký giả + XSS không xác nhận đơn và được escape an toàn
+    const o2 = await order();
+    const s2 = await startOnline(o2.payment.id);
+    const badRes = await fetch(
+      `${API}/api/webhooks/vnpay/mobile-return?vnp_ResponseCode=00&vnp_TxnRef=${encodeURIComponent(s2.txnRef + "<script>alert(1)</script>")}&vnp_SecureHash=bad`,
+    );
+    assert.equal(badRes.status, 200);
+    const badHtml = await badRes.text();
+    assert.ok(!badHtml.includes("<script>alert(1)</script>"));
+    assert.equal((await get(o2.payment.id)).status, "PENDING");
+  });
 });

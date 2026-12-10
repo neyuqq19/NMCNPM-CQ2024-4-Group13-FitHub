@@ -49,6 +49,8 @@ npm run db:status
 | `REMINDER_DISPATCH_ENABLED` | `true` hoặc `false` | Bật scheduler nhắc lịch PT & hạn gói UC16. |
 | `REMINDER_DISPATCH_INTERVAL_MS` | `60000` | Tối thiểu `10000` ms. |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Nội dung JSON service account (1 dòng) | Dùng nếu bật Push FCM thật; không dùng `FIREBASE_SERVICE_ACCOUNT_PATH` trỏ file local trên container. |
+| `VNPAY_RETURN_URL` | `https://<vercel-domain>/` | URL trả về sau khi thanh toán VNPay từ Web Admin. |
+| `VNPAY_MOBILE_RETURN_URL` | `https://<railway-domain>/api/webhooks/vnpay/mobile-return` | Tùy chọn; mặc định tự trỏ `/api/webhooks/vnpay/mobile-return` trên backend để mở lại app qua `fithub://payment-result` thay vì trả về Web Admin. |
 
 ---
 
