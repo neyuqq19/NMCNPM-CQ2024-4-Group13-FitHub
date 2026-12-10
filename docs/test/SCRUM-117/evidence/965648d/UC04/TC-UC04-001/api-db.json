@@ -1,0 +1,110 @@
+{
+  "case": "TC-UC04-001",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:27:37.795Z",
+  "checks": {
+    "201": true,
+    "mã HV...": true,
+    "tìm theo tên": true,
+    "tìm theo SĐT": true,
+    "DB khớp": true
+  },
+  "data": {
+    "create": {
+      "request": {
+        "method": "POST",
+        "path": "/api/members",
+        "body": {
+          "displayName": "QA PA5 UC04 Tạo abb1f0",
+          "phone": "0846835772",
+          "email": "qa-pa5-uc04-a-abb1f0@example.com",
+          "gender": "MALE",
+          "dateOfBirth": "1999-05-20"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "cd49c821-d7d1-4bd8-b93f-99d8e5331578",
+        "memberCode": "HV001013",
+        "displayName": "QA PA5 UC04 Tạo abb1f0",
+        "email": "qa-pa5-uc04-a-abb1f0@example.com",
+        "phone": "0846835772",
+        "accountStatus": "PENDING_VERIFY",
+        "verifiedAt": null,
+        "version": 0,
+        "createdAt": "2026-12-08T03:27:37.745Z",
+        "totalSpent": 0,
+        "dateOfBirth": "1999-05-20",
+        "gender": "MALE",
+        "address": null,
+        "heightCm": null,
+        "weightKg": null,
+        "injuryHistory": null,
+        "memberships": [],
+        "purchaseHistory": []
+      }
+    },
+    "searchByName": {
+      "request": {
+        "method": "GET",
+        "path": "/api/members?q=UC04%20T%E1%BA%A1o%20abb1f0",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "cd49c821-d7d1-4bd8-b93f-99d8e5331578",
+            "memberCode": "HV001013",
+            "displayName": "QA PA5 UC04 Tạo abb1f0",
+            "email": "qa-pa5-uc04-a-abb1f0@example.com",
+            "phone": "0846835772",
+            "accountStatus": "PENDING_VERIFY",
+            "verifiedAt": null,
+            "version": 0,
+            "latestMembership": null
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "pageSize": 20
+      }
+    },
+    "searchByPhone": {
+      "request": {
+        "method": "GET",
+        "path": "/api/members?q=0846835772",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "cd49c821-d7d1-4bd8-b93f-99d8e5331578",
+            "memberCode": "HV001013",
+            "displayName": "QA PA5 UC04 Tạo abb1f0",
+            "email": "qa-pa5-uc04-a-abb1f0@example.com",
+            "phone": "0846835772",
+            "accountStatus": "PENDING_VERIFY",
+            "verifiedAt": null,
+            "version": 0,
+            "latestMembership": null
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "pageSize": 20
+      }
+    },
+    "db": {
+      "memberCode": "HV001013",
+      "version": 0,
+      "user": {
+        "email": "qa-pa5-uc04-a-abb1f0@example.com",
+        "phone": "0846835772",
+        "displayName": "QA PA5 UC04 Tạo abb1f0",
+        "status": "PENDING_VERIFY"
+      }
+    }
+  }
+}

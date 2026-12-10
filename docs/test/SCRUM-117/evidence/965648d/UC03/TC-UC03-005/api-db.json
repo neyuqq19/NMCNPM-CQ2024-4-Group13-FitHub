@@ -1,0 +1,83 @@
+{
+  "case": "TC-UC03-005",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:22:22.965Z",
+  "checks": {
+    "HTTP 200": true,
+    "phản hồi giống lần đầu": true,
+    "vẫn 1 lượt": true
+  },
+  "data": {
+    "first": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/scan",
+        "body": {
+          "scannerId": "b2bd6ee5-d2a0-4b99-aea8-689f3954a97d",
+          "requestId": "61a057cd-cd7d-4048-80e7-8af3c5c49b51",
+          "payload": "***"
+        }
+      },
+      "status": 200,
+      "body": {
+        "requestId": "61a057cd-cd7d-4048-80e7-8af3c5c49b51",
+        "accepted": true,
+        "code": "CHECKIN_ACCEPTED",
+        "message": "Được phép vào tập tại quầy.",
+        "serverNow": "2026-12-08T03:00:00.000Z",
+        "member": {
+          "id": "89326a90-2b36-4365-a1ed-ba42e8705078",
+          "memberCode": "QA-PA5-UC03-A-5bc7d6",
+          "displayName": "QA PA5 UC03-A 5bc7d6"
+        },
+        "membership": {
+          "id": "855400ab-d900-4345-a2a5-9aa44ffe9512",
+          "name": "Gym 3 tháng",
+          "startsOn": "2026-12-07",
+          "endsBefore": "2027-03-07"
+        },
+        "checkedInAt": "2026-12-08T03:00:00.000Z",
+        "retryAt": "2026-12-08T03:10:00.000Z"
+      }
+    },
+    "replay": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/scan",
+        "body": {
+          "scannerId": "b2bd6ee5-d2a0-4b99-aea8-689f3954a97d",
+          "requestId": "61a057cd-cd7d-4048-80e7-8af3c5c49b51",
+          "payload": "***"
+        }
+      },
+      "status": 200,
+      "body": {
+        "code": "CHECKIN_ACCEPTED",
+        "member": {
+          "id": "89326a90-2b36-4365-a1ed-ba42e8705078",
+          "memberCode": "QA-PA5-UC03-A-5bc7d6",
+          "displayName": "QA PA5 UC03-A 5bc7d6"
+        },
+        "message": "Được phép vào tập tại quầy.",
+        "retryAt": "2026-12-08T03:10:00.000Z",
+        "accepted": true,
+        "requestId": "61a057cd-cd7d-4048-80e7-8af3c5c49b51",
+        "serverNow": "2026-12-08T03:00:00.000Z",
+        "membership": {
+          "id": "855400ab-d900-4345-a2a5-9aa44ffe9512",
+          "name": "Gym 3 tháng",
+          "startsOn": "2026-12-07",
+          "endsBefore": "2027-03-07"
+        },
+        "checkedInAt": "2026-12-08T03:00:00.000Z"
+      }
+    },
+    "apiClock": {
+      "offsetMs": -1337965,
+      "frozen": true,
+      "apiNow": "2026-12-08T03:00:05.000Z",
+      "wallNow": "2026-12-08T03:22:22.965Z"
+    },
+    "count": 1
+  }
+}

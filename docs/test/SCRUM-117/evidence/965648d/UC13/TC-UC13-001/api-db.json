@@ -1,0 +1,153 @@
+{
+  "case": "TC-UC13-001",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:30:41.403Z",
+  "checks": {
+    "201": true,
+    "volume 1400": true,
+    "W không tính 1RM": true,
+    "Epley 106.67": true,
+    "baseline": true,
+    "tải lại giữ nguyên": true
+  },
+  "data": {
+    "create": {
+      "request": {
+        "method": "POST",
+        "path": "/api/workouts",
+        "body": {
+          "title": "Leg Day QA PA5",
+          "performedOn": "2026-12-05",
+          "durationMinutes": 45,
+          "exercises": [
+            {
+              "exerciseName": "Back Squat",
+              "sets": [
+                {
+                  "setType": "W",
+                  "weightKg": 60,
+                  "reps": 10
+                },
+                {
+                  "setType": "R",
+                  "weightKg": 80,
+                  "reps": 10
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "4b1f6884-d469-4527-87c6-3adc324e3c1e",
+        "title": "Leg Day QA PA5",
+        "performedOn": "2026-12-05",
+        "performedAt": null,
+        "status": "COMPLETED",
+        "durationMinutes": 45,
+        "notes": null,
+        "totalVolume": 1400,
+        "createdAt": "2026-12-08T03:30:41.385Z",
+        "updatedAt": "2026-12-08T03:30:41.385Z",
+        "exercises": [
+          {
+            "id": "3df37122-30fc-4766-b3b0-ab408fd74b5f",
+            "exerciseId": null,
+            "exerciseName": "Back Squat",
+            "orderIndex": 0,
+            "isCompleted": true,
+            "sets": [
+              {
+                "id": "ba82ee5a-85bc-4c0d-92c1-77b7b8339204",
+                "setNumber": 1,
+                "setType": "W",
+                "reps": 10,
+                "weightKg": 60,
+                "volume": 600,
+                "estimated1RM": null,
+                "isPR": false
+              },
+              {
+                "id": "b4cade8c-6029-4a23-92fb-e68087a0967e",
+                "setNumber": 2,
+                "setType": "R",
+                "reps": 10,
+                "weightKg": 80,
+                "volume": 800,
+                "estimated1RM": 106.67,
+                "isPR": false
+              }
+            ]
+          }
+        ],
+        "newRecords": []
+      }
+    },
+    "records": [
+      {
+        "exerciseName": "Back Squat",
+        "oneRepMax": 106.67,
+        "weightKg": 80,
+        "reps": 10,
+        "achievedOn": "2026-12-05",
+        "sessionId": "4b1f6884-d469-4527-87c6-3adc324e3c1e",
+        "isBaseline": true,
+        "isPR": false,
+        "updatedAt": "2026-12-08T03:30:41.391Z"
+      }
+    ],
+    "reload": {
+      "request": {
+        "method": "GET",
+        "path": "/api/workouts/4b1f6884-d469-4527-87c6-3adc324e3c1e",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "4b1f6884-d469-4527-87c6-3adc324e3c1e",
+        "title": "Leg Day QA PA5",
+        "performedOn": "2026-12-05",
+        "performedAt": null,
+        "status": "COMPLETED",
+        "durationMinutes": 45,
+        "notes": null,
+        "totalVolume": 1400,
+        "createdAt": "2026-12-08T03:30:41.385Z",
+        "updatedAt": "2026-12-08T03:30:41.385Z",
+        "exercises": [
+          {
+            "id": "3df37122-30fc-4766-b3b0-ab408fd74b5f",
+            "exerciseId": null,
+            "exerciseName": "Back Squat",
+            "orderIndex": 0,
+            "isCompleted": true,
+            "sets": [
+              {
+                "id": "ba82ee5a-85bc-4c0d-92c1-77b7b8339204",
+                "setNumber": 1,
+                "setType": "W",
+                "reps": 10,
+                "weightKg": 60,
+                "volume": 600,
+                "estimated1RM": null,
+                "isPR": false
+              },
+              {
+                "id": "b4cade8c-6029-4a23-92fb-e68087a0967e",
+                "setNumber": 2,
+                "setType": "R",
+                "reps": 10,
+                "weightKg": 80,
+                "volume": 800,
+                "estimated1RM": 106.67,
+                "isPR": false
+              }
+            ]
+          }
+        ],
+        "newRecords": []
+      }
+    }
+  }
+}

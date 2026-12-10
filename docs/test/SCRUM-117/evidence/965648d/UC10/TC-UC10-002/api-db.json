@@ -1,0 +1,80 @@
+{
+  "case": "TC-UC10-002",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:29:42.560Z",
+  "checks": {
+    "tên rỗng 400": true,
+    "ngày ngược 400": true,
+    "IMMUTABLE_FIELD": true,
+    "mã giữ nguyên": true
+  },
+  "data": {
+    "emptyName": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+        "body": {
+          "name": "  "
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Tên thiết bị không hợp lệ.",
+        "fieldErrors": {
+          "name": "Tên thiết bị bắt buộc (1–150 ký tự)."
+        },
+        "timestamp": "2026-12-08T03:29:42.554Z",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22"
+      }
+    },
+    "reversedDates": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+        "body": {
+          "purchasedAt": "2026-06-01",
+          "warrantyUntil": "2026-05-31"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Hạn bảo hành không được nhỏ hơn ngày mua.",
+        "fieldErrors": {
+          "warrantyUntil": "Hạn bảo hành phải sau hoặc bằng ngày mua."
+        },
+        "timestamp": "2026-12-08T03:29:42.557Z",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22"
+      }
+    },
+    "mutateCode": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+        "body": {
+          "code": "EQ-HACK-999",
+          "name": "Máy mới"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "IMMUTABLE_FIELD",
+        "message": "Không được phép sửa trực tiếp mã thiết bị, tem QR hoặc trạng thái qua API cập nhật thông tin.",
+        "timestamp": "2026-12-08T03:29:42.559Z",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22"
+      }
+    },
+    "db": {
+      "code": "EQ-CARDIO-997996541",
+      "name": "Máy chạy bộ QA PA5 860249",
+      "warrantyUntil": "2028-01-15T00:00:00.000Z"
+    }
+  }
+}

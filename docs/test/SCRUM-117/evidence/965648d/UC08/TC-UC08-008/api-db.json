@@ -1,0 +1,120 @@
+{
+  "case": "TC-UC08-008",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:24:48.207Z",
+  "checks": {
+    "200": true,
+    "trạng thái": true,
+    "đền bù": true,
+    "số buổi": true,
+    "ca": true
+  },
+  "data": {
+    "book": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments",
+        "body": {
+          "slotId": "64a474c1-7469-4674-b2ea-079362dfcb62"
+        }
+      },
+      "status": 201,
+      "body": {
+        "appointment": {
+          "id": "df44494a-9d55-41b3-86bb-e79ce50ebd77",
+          "code": "LH000020",
+          "status": "CONFIRMED",
+          "ptSessionState": "HELD",
+          "slotId": "64a474c1-7469-4674-b2ea-079362dfcb62",
+          "workDate": "2026-12-11",
+          "startTime": "2026-12-11T07:45:00.000Z",
+          "endTime": "2026-12-11T08:45:00.000Z",
+          "trainer": {
+            "id": "c020bd9c-578c-4da1-bb96-1b25f591fb40",
+            "displayName": "QA PA5 UC08-PT c83232",
+            "trainerCode": "PT0000000051"
+          },
+          "member": {
+            "id": "b5b47abc-4dc2-4de7-bc57-f6b04a696d32",
+            "displayName": "QA PA5 UC08-I 666159",
+            "memberCode": "QA-PA5-UC08-I-666159"
+          },
+          "cancelReason": null,
+          "cancelledAt": null,
+          "compensationGranted": false,
+          "createdAt": "2026-12-08T03:24:48.151Z"
+        },
+        "ptSessionOutcome": null,
+        "ptAvailable": 3
+      }
+    },
+    "apiClock": {
+      "offsetMs": 231611793,
+      "frozen": true,
+      "apiNow": "2026-12-10T19:45:00.000Z",
+      "wallNow": "2026-12-08T03:24:48.207Z"
+    },
+    "cancel": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/df44494a-9d55-41b3-86bb-e79ce50ebd77/cancel-by-member",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "appointment": {
+          "id": "df44494a-9d55-41b3-86bb-e79ce50ebd77",
+          "code": "LH000020",
+          "status": "CANCELLED_BY_MEMBER",
+          "ptSessionState": "REFUNDED",
+          "slotId": "64a474c1-7469-4674-b2ea-079362dfcb62",
+          "workDate": "2026-12-11",
+          "startTime": "2026-12-11T07:45:00.000Z",
+          "endTime": "2026-12-11T08:45:00.000Z",
+          "trainer": {
+            "id": "c020bd9c-578c-4da1-bb96-1b25f591fb40",
+            "displayName": "QA PA5 UC08-PT c83232",
+            "trainerCode": "PT0000000051"
+          },
+          "member": {
+            "id": "b5b47abc-4dc2-4de7-bc57-f6b04a696d32",
+            "displayName": "QA PA5 UC08-I 666159",
+            "memberCode": "QA-PA5-UC08-I-666159"
+          },
+          "cancelReason": "Hội viên hủy lịch",
+          "cancelledAt": "2026-12-10T19:45:00.000Z",
+          "compensationGranted": false,
+          "createdAt": "2026-12-08T03:24:48.151Z"
+        },
+        "ptSessionOutcome": "REFUND",
+        "ptAvailable": 4
+      }
+    },
+    "appointment": {
+      "completedAt": null,
+      "id": "df44494a-9d55-41b3-86bb-e79ce50ebd77",
+      "code": "LH000020",
+      "memberId": "b5b47abc-4dc2-4de7-bc57-f6b04a696d32",
+      "trainerId": "c020bd9c-578c-4da1-bb96-1b25f591fb40",
+      "slotId": "64a474c1-7469-4674-b2ea-079362dfcb62",
+      "membershipId": "c98d4d79-3f9e-4f9b-bc73-16ec733b5a39",
+      "status": "CANCELLED_BY_MEMBER",
+      "ptSessionState": "REFUNDED",
+      "cancelReason": "Hội viên hủy lịch",
+      "cancelledAt": "2026-12-10T19:45:00.000Z",
+      "compensationGranted": false,
+      "verifiedById": null,
+      "createdAt": "2026-12-08T03:24:48.151Z",
+      "updatedAt": "2026-12-08T03:24:48.201Z"
+    },
+    "remaining": {
+      "before": 4,
+      "afterBook": 3,
+      "after": 4
+    },
+    "slot": {
+      "start": "2026-12-11T07:45:00.000Z",
+      "status": "OPEN"
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "case": "TC-UC15-002",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:31:50.910Z",
+  "checks": {
+    "URL 200": true,
+    "CONFIRMED VNPAY": true,
+    "không người thu": true,
+    "gói ACTIVE": true,
+    "hóa đơn ISSUED": true
+  },
+  "data": {
+    "vnpayUrl": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/55f484f4-72d0-4f0d-a447-8f5da5bca62e/vnpay-url",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "paymentId": "55f484f4-72d0-4f0d-a447-8f5da5bca62e",
+        "paymentCode": "GD000042",
+        "paymentUrl": "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html?vnp_Amount=50000000&vnp_Command=pay&vnp_CreateDate=20261208103150&vnp_CurrCode=VND&vnp_ExpireDate=20261208104650&vnp_IpAddr=127.0.0.1&vnp_Locale=vn&vnp_OrderInfo=Thanh+toan+goi+tap+GD000042&vnp_OrderType=other&vnp_ReturnUrl=http%3A%2F%2Flocalhost%3A5173%2F&vnp_TmnCode=FITHUBSIM&vnp_TxnRef=GD000042A1&vnp_Version=2.1.0&vnp_SecureHash=23355a6d2bcc90f7e334ba441466a6124f4dea989862d14ca37a909138601ee4aad83200241415cb62585693b946235be58b057f97f3c8d71e2e720d7e31fef1",
+        "returnUrl": "http://localhost:5173/",
+        "txnRef": "GD000042A1",
+        "amount": 500000,
+        "expiresAt": "2026-12-08T03:46:50.868Z",
+        "mode": "SIMULATED",
+        "simulationAllowed": true
+      }
+    },
+    "simulate": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/55f484f4-72d0-4f0d-a447-8f5da5bca62e/vnpay-simulate",
+        "body": {
+          "result": "SUCCESS"
+        }
+      },
+      "status": 200,
+      "body": {
+        "ipn": {
+          "httpStatus": 200,
+          "RspCode": "00",
+          "Message": "Confirm Success"
+        },
+        "payment": {
+          "id": "55f484f4-72d0-4f0d-a447-8f5da5bca62e",
+          "code": "GD000042",
+          "status": "CONFIRMED",
+          "amount": 500000,
+          "method": "VNPAY",
+          "createdAt": "2026-12-08T03:31:50.861Z",
+          "confirmedAt": "2026-12-08T03:31:50.896Z",
+          "confirmedBy": null,
+          "isTest": false,
+          "benefitStatus": "GRANTED",
+          "reconciliationStatus": "NONE",
+          "transferReference": null,
+          "onlineExpiresAt": null,
+          "invoice": null,
+          "member": {
+            "id": "445784e3-b400-472b-9324-d002f4ab6596",
+            "memberCode": "QA-PA5-UC15-B-474dda",
+            "displayName": "QA PA5 UC15-B 474dda",
+            "accountStatus": "ACTIVE"
+          },
+          "membership": {
+            "id": "2f126578-4908-4390-86ea-546442b8fc69",
+            "code": "DK000042",
+            "packageName": "Gym 1 tháng",
+            "status": "ACTIVE",
+            "startsOn": "2026-12-08",
+            "endsBefore": "2027-01-08",
+            "accessWindow": "REGULAR",
+            "grantsGymAccess": true
+          }
+        }
+      }
+    },
+    "payment": {
+      "id": "55f484f4-72d0-4f0d-a447-8f5da5bca62e",
+      "code": "GD000042",
+      "status": "CONFIRMED",
+      "amount": 500000,
+      "method": "VNPAY",
+      "createdAt": "2026-12-08T03:31:50.861Z",
+      "confirmedAt": "2026-12-08T03:31:50.896Z",
+      "confirmedBy": null,
+      "isTest": false,
+      "benefitStatus": "GRANTED",
+      "reconciliationStatus": "NONE",
+      "transferReference": null,
+      "onlineExpiresAt": null,
+      "invoice": {
+        "id": "b68bb9be-c875-4b88-8fa0-8718aa7c4a03",
+        "code": "INV-20261208-0009",
+        "status": "ISSUED",
+        "issuedAt": "2026-12-08T03:31:50.906Z",
+        "errorMessage": null,
+        "pdfUrl": null,
+        "receipt": {
+          "buyerName": "QA PA5 UC15-B 474dda",
+          "memberCode": "QA-PA5-UC15-B-474dda",
+          "packageName": "Gym 1 tháng",
+          "period": "08/12/2026 – 07/01/2027",
+          "amount": 500000,
+          "method": "VNPay",
+          "paidAt": "2026-12-08T03:31:50.896Z",
+          "cashier": null,
+          "paymentCode": "GD000042"
+        }
+      },
+      "member": {
+        "id": "445784e3-b400-472b-9324-d002f4ab6596",
+        "memberCode": "QA-PA5-UC15-B-474dda",
+        "displayName": "QA PA5 UC15-B 474dda",
+        "accountStatus": "ACTIVE"
+      },
+      "membership": {
+        "id": "2f126578-4908-4390-86ea-546442b8fc69",
+        "code": "DK000042",
+        "packageName": "Gym 1 tháng",
+        "status": "ACTIVE",
+        "startsOn": "2026-12-08",
+        "endsBefore": "2027-01-08",
+        "accessWindow": "REGULAR",
+        "grantsGymAccess": true
+      }
+    }
+  }
+}

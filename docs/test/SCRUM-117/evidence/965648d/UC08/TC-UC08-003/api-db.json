@@ -1,0 +1,74 @@
+{
+  "case": "TC-UC08-003",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:24:47.539Z",
+  "checks": {
+    "201 + 409": true,
+    "SLOT_ALREADY_BOOKED": true,
+    "1 lịch": true,
+    "chỉ người thắng mất 1 buổi": true
+  },
+  "data": {
+    "C": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments",
+        "body": {
+          "slotId": "f9f9359e-59d7-4233-9652-cdfb87167693"
+        }
+      },
+      "status": 201,
+      "body": {
+        "appointment": {
+          "id": "e090b192-5e1b-4075-a301-509847420930",
+          "code": "LH000015",
+          "status": "CONFIRMED",
+          "ptSessionState": "HELD",
+          "slotId": "f9f9359e-59d7-4233-9652-cdfb87167693",
+          "workDate": "2026-12-11",
+          "startTime": "2026-12-11T01:30:00.000Z",
+          "endTime": "2026-12-11T02:30:00.000Z",
+          "trainer": {
+            "id": "c020bd9c-578c-4da1-bb96-1b25f591fb40",
+            "displayName": "QA PA5 UC08-PT c83232",
+            "trainerCode": "PT0000000051"
+          },
+          "member": {
+            "id": "f039aec2-c845-42ec-9096-bfa60b1a772b",
+            "displayName": "QA PA5 UC08-C 9ba77c",
+            "memberCode": "QA-PA5-UC08-C-9ba77c"
+          },
+          "cancelReason": null,
+          "cancelledAt": null,
+          "compensationGranted": false,
+          "createdAt": "2026-12-08T03:24:47.526Z"
+        },
+        "ptSessionOutcome": null,
+        "ptAvailable": 2
+      }
+    },
+    "D": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments",
+        "body": {
+          "slotId": "f9f9359e-59d7-4233-9652-cdfb87167693"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "SLOT_ALREADY_BOOKED",
+        "message": "Ca này vừa có người đặt. Vui lòng chọn ca khác.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/appointments"
+      }
+    },
+    "appointments": 1,
+    "remaining": {
+      "C": 2,
+      "D": 3
+    }
+  }
+}

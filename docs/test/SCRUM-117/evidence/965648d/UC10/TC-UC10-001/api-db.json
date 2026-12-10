@@ -1,0 +1,117 @@
+{
+  "case": "TC-UC10-001",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:29:42.548Z",
+  "checks": {
+    "201": true,
+    "mã EQ-CARDIO-": true,
+    "QR tĩnh": true,
+    "lọc/tìm đúng": true
+  },
+  "data": {
+    "create": {
+      "request": {
+        "method": "POST",
+        "path": "/api/equipments",
+        "body": {
+          "name": "Máy chạy bộ QA PA5 860249",
+          "category": "CARDIO",
+          "zone": "QA PA5 Khu 860249",
+          "purchasedAt": "2026-01-15",
+          "warrantyUntil": "2028-01-15"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+        "code": "EQ-CARDIO-997996541",
+        "name": "Máy chạy bộ QA PA5 860249",
+        "category": "CARDIO",
+        "zone": "QA PA5 Khu 860249",
+        "status": "OPERATIONAL",
+        "qrCodePayload": "***",
+        "purchasedAt": "2026-01-15",
+        "warrantyUntil": "2028-01-15",
+        "notes": null,
+        "openIncident": null,
+        "createdAt": "2026-12-08T03:29:42.501Z",
+        "updatedAt": "2026-12-08T03:29:42.501Z",
+        "incidents": [],
+        "history": [
+          {
+            "id": "374a9480-f8da-4164-8c6b-a32b09bfe3fc",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "action": "CREATED",
+            "fromStatus": null,
+            "toStatus": "OPERATIONAL",
+            "note": "Khởi tạo thiết bị mới (EQ-CARDIO-997996541) tại QA PA5 Khu 860249",
+            "actorName": "Nguyễn Hữu Quyền",
+            "createdAt": "2026-12-08T03:29:42.502Z"
+          }
+        ]
+      }
+    },
+    "db": {
+      "id": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+      "code": "EQ-CARDIO-997996541",
+      "name": "Máy chạy bộ QA PA5 860249",
+      "category": "CARDIO",
+      "zone": "QA PA5 Khu 860249",
+      "status": "OPERATIONAL",
+      "qrCodePayload": "***",
+      "purchasedAt": "2026-01-15T00:00:00.000Z",
+      "warrantyUntil": "2028-01-15T00:00:00.000Z",
+      "notes": null,
+      "createdAt": "2026-12-08T03:29:42.501Z",
+      "updatedAt": "2026-12-08T03:29:42.501Z"
+    },
+    "search": {
+      "request": {
+        "method": "GET",
+        "path": "/api/equipments?category=CARDIO&zone=QA%20PA5%20Khu%20860249&q=EQ-CARDIO-997996541",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "code": "EQ-CARDIO-997996541",
+            "name": "Máy chạy bộ QA PA5 860249",
+            "category": "CARDIO",
+            "zone": "QA PA5 Khu 860249",
+            "status": "OPERATIONAL",
+            "qrCodePayload": "***",
+            "purchasedAt": "2026-01-15",
+            "warrantyUntil": "2028-01-15",
+            "notes": null,
+            "openIncident": null,
+            "createdAt": "2026-12-08T03:29:42.501Z",
+            "updatedAt": "2026-12-08T03:29:42.501Z"
+          }
+        ],
+        "overview": {
+          "total": 35,
+          "operational": 21,
+          "outOfOrder": 11,
+          "retired": 3
+        },
+        "zones": [
+          "ACCEPT-129df720-7103-4810-a6df-5b0762020bf9",
+          "ACCEPT-ea2e25bb-6bb6-405d-a9c3-49afbe527ccd",
+          "Khu Cardio Test 63d92a",
+          "Khu chức năng",
+          "QA PA5 Khu 860249",
+          "TEST",
+          "Tầng 1 - Khu Cardio",
+          "Tầng 2 - Khu Free Weight",
+          "Tầng 2 - Khu Máy khối",
+          "Tầng 2 - Khu Strength",
+          "Tầng 2 - Khu Tạ Tự Do",
+          "Tầng 2 - Khu Tạ rời",
+          "Tầng 3 - Khu Functional"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "case": "TC-UC13-003",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:30:41.462Z",
+  "checks": {
+    "rỗng EMPTY_WORKOUT_SESSION": true,
+    "0 hiệp bị chặn": true,
+    "reps 0 400": true,
+    "cân âm 400": true,
+    "ngày tương lai 400": true,
+    "có fieldErrors": true,
+    "không lưu rác": true
+  },
+  "data": {
+    "empty": {
+      "request": {
+        "method": "POST",
+        "path": "/api/workouts",
+        "body": {
+          "title": "Rỗng",
+          "performedOn": "2026-12-07",
+          "exercises": []
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "EMPTY_WORKOUT_SESSION",
+        "message": "Buổi tập cần ít nhất 1 bài tập và 1 hiệp tập hợp lệ.",
+        "timestamp": "2026-12-08T03:30:41.450Z",
+        "path": "/api/workouts"
+      }
+    },
+    "noSets": {
+      "request": {
+        "method": "POST",
+        "path": "/api/workouts",
+        "body": {
+          "title": "0 hiệp",
+          "performedOn": "2026-12-07",
+          "exercises": [
+            {
+              "exerciseName": "Back Squat",
+              "sets": []
+            }
+          ]
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "EMPTY_WORKOUT_SESSION",
+        "message": "Bài \"Back Squat\" chưa có hiệp tập nào.",
+        "timestamp": "2026-12-08T03:30:41.453Z",
+        "path": "/api/workouts"
+      }
+    },
+    "repsZero": {
+      "request": {
+        "method": "POST",
+        "path": "/api/workouts",
+        "body": {
+          "title": "Leg Day QA PA5",
+          "performedOn": "2026-12-07",
+          "durationMinutes": 45,
+          "exercises": [
+            {
+              "exerciseName": "Back Squat",
+              "sets": [
+                {
+                  "setType": "R",
+                  "weightKg": 80,
+                  "reps": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Vui lòng kiểm tra các trường được đánh dấu.",
+        "fieldErrors": {
+          "exercises[0].sets[0].reps": "Số lần lặp là số nguyên từ 1 đến 500."
+        },
+        "timestamp": "2026-12-08T03:30:41.456Z",
+        "path": "/api/workouts"
+      }
+    },
+    "negativeWeight": {
+      "request": {
+        "method": "POST",
+        "path": "/api/workouts",
+        "body": {
+          "title": "Leg Day QA PA5",
+          "performedOn": "2026-12-07",
+          "durationMinutes": 45,
+          "exercises": [
+            {
+              "exerciseName": "Back Squat",
+              "sets": [
+                {
+                  "setType": "R",
+                  "weightKg": -5,
+                  "reps": 10
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Vui lòng kiểm tra các trường được đánh dấu.",
+        "fieldErrors": {
+          "exercises[0].sets[0].weightKg": "Mức tạ từ 0 đến 1000 kg, tối đa 2 chữ số thập phân."
+        },
+        "timestamp": "2026-12-08T03:30:41.459Z",
+        "path": "/api/workouts"
+      }
+    },
+    "futureDate": {
+      "request": {
+        "method": "POST",
+        "path": "/api/workouts",
+        "body": {
+          "title": "Leg Day QA PA5",
+          "performedOn": "2026-12-10",
+          "durationMinutes": 45,
+          "exercises": [
+            {
+              "exerciseName": "Back Squat",
+              "sets": [
+                {
+                  "setType": "R",
+                  "weightKg": 80,
+                  "reps": 10
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Vui lòng kiểm tra các trường được đánh dấu.",
+        "fieldErrors": {
+          "performedOn": "Ngày tập không được nằm trong tương lai."
+        },
+        "timestamp": "2026-12-08T03:30:41.461Z",
+        "path": "/api/workouts"
+      }
+    },
+    "sessions": {
+      "before": 3,
+      "after": 3
+    }
+  }
+}

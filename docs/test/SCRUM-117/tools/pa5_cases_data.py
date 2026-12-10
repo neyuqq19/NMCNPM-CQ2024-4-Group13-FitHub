@@ -1,0 +1,307 @@
+"""Nội dung ca kiểm thử PA5 đợt 1 (SCRUM-117) — dùng bởi tools/fill_test_cases.py.
+
+NEW_CASES: 36 ca thiết kế mới cho 9 UC PA4 (Việc 3), đã chạy trên build 965648d.
+SKELETON : khung ca Not Run cho 7 UC PA5 (Việc 4). Viết từ tài liệu PA5 có trong repo
+           (src/docs/api-contracts/UC09|UC11|UC17, docs/test/SCRUM-114-ACCEPTANCE.md,
+           src/docs/QUANG-PA5-QA-GUIDE.md, src/docs/UC09-UC11-FRONTEND-QA.md, src/docs/UC18-FRONTEND-QA.md)
+           vì bản Tri-Kiem-thu.md mục 4.1–4.7 chưa có trên máy.
+Mỗi ca: (Case ID, tên ca, Test step, Expected Result[, ghi chú]).
+"""
+
+NEW_CASES = {
+    "UC01": [
+        ("TC-UC01-001", "Đăng ký tài khoản hợp lệ và đăng nhập ngay",
+         "1. POST /api/auth/register với SĐT, email qa-pa5-uc01-…, mật khẩu đủ mạnh và nhập lại khớp.\n"
+         "2. Kiểm tra DB: User + MemberProfile.\n3. Đăng nhập Mobile bằng tài khoản vừa tạo, gọi /api/auth/me.",
+         "201 registered=true; user ACTIVE, vai trò MEMBER, có mã hội viên HV…; đăng nhập Mobile 200 và /me 200.\n"
+         "(Build 965648d bỏ bước OTP khi tự đăng ký — commit b8b876d; file giao còn ghi PENDING_VERIFY → OTP.)"),
+        ("TC-UC01-002", "Chặn đăng ký trùng hoặc dữ liệu sai",
+         "1. Đăng ký bằng email đã có (hoangnam@example.com).\n2. Đăng ký bằng SĐT đã có.\n"
+         "3. Nhập lại mật khẩu không khớp.\n4. Mật khẩu yếu.\n5. SĐT sai định dạng.\n6. Đếm user trong DB trước/sau.",
+         "Lần lượt 409 EMAIL_ALREADY_REGISTERED, 409 PHONE_ALREADY_REGISTERED, 400 PASSWORD_MISMATCH, "
+         "400 WEAK_PASSWORD, 400 INVALID_PHONE; không tạo thêm user, email trùng vẫn chỉ 1 tài khoản."),
+        ("TC-UC01-003", "Khóa OTP sau 5 lần sai và từ chối OTP hết hạn",
+         "1. Fixture tài khoản tạo tại quầy (PENDING_VERIFY) có OTP biết trước.\n2. POST /api/auth/verify-email với mã sai 5 lần.\n"
+         "3. Lần 6 nhập mã đúng.\n4. Fixture khác: đặt đồng hồ API đúng mốc +5 phút rồi nhập mã đúng.",
+         "Lần 5 trả 429 OTP_LOCKED kèm retryAt +15 phút; lần 6 dù đúng mã vẫn 429 OTP_LOCKED; OTP quá 5 phút → 400 OTP_EXPIRED; "
+         "tài khoản vẫn PENDING_VERIFY."),
+        ("TC-UC01-004", "Xác thực OTP đúng cho tài khoản tạo tại quầy",
+         "1. Fixture PENDING_VERIFY có OTP còn hạn.\n2. Gửi lại OTP trong vòng 60 giây (POST /api/auth/resend-email-otp).\n"
+         "3. Nhập OTP đúng + đặt mật khẩu.\n4. Gửi lại cùng mã.\n5. Đăng nhập Mobile.",
+         "OTP đúng còn hạn → tài khoản ACTIVE, mã được đánh dấu đã dùng; gửi lại cùng mã không tạo xác thực mới; đăng nhập 200."),
+    ],
+    "UC02": [
+        ("TC-UC02-001", "Đăng nhập đúng cho 3 vai trò",
+         "1. ADMIN admin@fithub.vn đăng nhập platform WEB.\n2. TRAINER trainer@fithub.vn đăng nhập WEB.\n"
+         "3. MEMBER hoangnam@example.com đăng nhập MOBILE.\n4. Mỗi phiên gọi /api/auth/me.",
+         "Cả 3 trả 200 đúng vai trò, /me 200 (UI điều hướng tới /, /trainers/me, 01_HOME)."),
+        ("TC-UC02-002", "Từ chối tài khoản khóa, chưa xác minh, sai mật khẩu, sai nền tảng",
+         "1. Đăng nhập locked@example.com.\n2. Đăng nhập thuha@example.com (PENDING_VERIFY).\n3. Sai mật khẩu (fixture).\n"
+         "4. Hội viên đăng nhập platform WEB.",
+         "403 ACCOUNT_LOCKED, 403 ACCOUNT_PENDING_VERIFY, 401 INVALID_CREDENTIALS, 403 PLATFORM_FORBIDDEN; không cấp token."),
+        ("TC-UC02-003", "Khóa đăng nhập 15 phút sau 5 lần sai",
+         "1. Fixture qa-pa5-uc02-…, cố định đồng hồ API.\n2. Sai mật khẩu 5 lần.\n3. Lần 6 nhập đúng mật khẩu.\n"
+         "4. Thử lại ở +14:59 và đúng +15:00.",
+         "5 lần đầu 401 INVALID_CREDENTIALS; lần 6 403 LOGIN_TEMPORARILY_LOCKED (retryAt +15 phút); +14:59 vẫn khóa; +15:00 đăng nhập 200."),
+        ("TC-UC02-004", "Một phiên hoạt động và chặn quyền Admin",
+         "1. Fixture MEMBER đăng nhập thiết bị 1, gọi /me.\n2. Đăng nhập thiết bị 2 (deviceId khác).\n3. Phiên cũ và phiên mới gọi /me.\n"
+         "4. Token MEMBER gọi GET /api/members.",
+         "Phiên cũ 401 (bị thu hồi), phiên mới 200; DB phiên cũ có revokedAt; MEMBER gọi API Admin → 403."),
+    ],
+    "UC04": [
+        ("TC-UC04-001", "Admin tạo hội viên và tìm lại được",
+         "1. POST /api/members với họ tên, SĐT, email qa-pa5-uc04-….\n2. Tìm theo tên và theo SĐT.\n3. Đối chiếu MemberProfile ↔ User.",
+         "201, server cấp mã HV…; tìm theo tên/SĐT thấy đúng hồ sơ; DB liên kết đúng User."),
+        ("TC-UC04-002", "Chặn hồ sơ thiếu/sai và trùng liên hệ",
+         "1. Thiếu họ tên.\n2. SĐT sai định dạng.\n3. Dùng email của Admin.\n4. Dùng email hội viên đã có.\n5. Đếm hồ sơ trước/sau.",
+         "400 VALIDATION_ERROR kèm fieldErrors đúng trường (displayName, phone); 409 CONTACT_ROLE_CONFLICT; 409 MEMBER_EXISTS; số hồ sơ không đổi."),
+        ("TC-UC04-003", "Khóa lạc quan theo version",
+         "1. Lấy hồ sơ fixture (version v).\n2. PATCH lần 1 với version v.\n3. PATCH lần 2 vẫn version v cũ.\n4. Đọc DB.",
+         "Lần 1 200, version v+1; lần 2 409 VERSION_CONFLICT; DB giữ dữ liệu lần 1."),
+        ("TC-UC04-004", "Ngừng sử dụng hồ sơ (xóa mềm) và thu hồi phiên",
+         "1. Fixture hội viên đang đăng nhập.\n2. POST /api/members/:id/deactivate kèm version và reason.\n"
+         "3. Kiểm tra DB, AuditLog, phiên.\n4. Phiên cũ gọi /me; đăng nhập lại.",
+         "Hồ sơ còn trong DB, trạng thái DEACTIVATED; có AuditLog kèm lý do; không còn phiên hiệu lực, phiên cũ 401; đăng nhập lại 403 ACCOUNT_DEACTIVATED."),
+    ],
+    "UC06": [
+        ("TC-UC06-001", "PT tự cập nhật hồ sơ chuyên môn và chứng chỉ",
+         "1. PT fixture đăng nhập WEB, PUT hồ sơ (bio, specialties, experienceYears) với version hiện tại.\n2. Thêm 1 chứng chỉ hợp lệ.\n"
+         "3. Tải lại /api/trainers/me.\n4. Hội viên xem danh sách và chi tiết PT.",
+         "200/201, version tăng mỗi lần ghi; tải lại giữ dữ liệu mới; phía hội viên thấy chuyên môn, số năm, số chứng chỉ và bio khớp."),
+        ("TC-UC06-002", "Từ chối hồ sơ PT không hợp lệ",
+         "1. bio rỗng.\n2. experienceYears = -1.\n3. Chứng chỉ có ngày cấp ở tương lai.\n4. Đọc version.",
+         "400 INVALID_TRAINER_PROFILE (fieldErrors bio / experienceYears); 400 FUTURE_ISSUE_DATE; version không đổi."),
+        ("TC-UC06-003", "Chặn sửa hồ sơ PT của người khác",
+         "1. PT A gọi PUT /api/trainers/<PT B>/profile.\n2. Hội viên gọi cùng API.\n3. Đọc hồ sơ PT B.",
+         "Cả hai bị 403 NOT_PROFILE_OWNER; hồ sơ PT B nguyên vẹn, version không đổi."),
+        ("TC-UC06-004", "PT nghỉ phép thì ẩn ca trống",
+         "1. PT mở khung làm việc tương lai (2 ca).\n2. Đổi workStatus = ON_LEAVE.\n3. Hội viên xem available-slots; PT gọi /me.\n4. Đổi lại ACTIVE.",
+         "Khi ON_LEAVE available-slots = [] và PT vẫn đăng nhập được; đổi lại ACTIVE thì 2 ca OPEN hiện trở lại."),
+    ],
+    "UC07": [
+        ("TC-UC07-001", "Chia khung làm việc thành ca 60 phút + 15 phút đệm",
+         "1. PT fixture tạo khung tương lai 08:00 → 10:30.\n2. GET /api/trainers/me/slots ngày đó.",
+         "201; sinh đúng 2 ca 08:00–09:00 và 09:15–10:15 trạng thái OPEN, không tạo ca lẻ cuối."),
+        ("TC-UC07-002", "Chặn khung chồng lấn, quá ngắn hoặc ở quá khứ",
+         "1. Tạo khung 09:30–11:00 chồng ca đã có.\n2. Khung 45 phút.\n3. Khung ngày quá khứ.\n4. Đếm ca trong ngày.",
+         "409 SLOT_OVERLAP; 400 (RANGE_TOO_SHORT / INVALID_RANGE); số ca không đổi."),
+        ("TC-UC07-003", "Báo bận ca còn ≥ 24 giờ",
+         "1. Ca OPEN cách hiện tại ≥ 24 giờ.\n2. PATCH availability = UNAVAILABLE kèm lý do.\n3. Hội viên xem available-slots.",
+         "200, ca UNAVAILABLE lưu lý do; ca biến mất khỏi danh sách ca trống của hội viên."),
+        ("TC-UC07-004", "Chặn báo bận/xóa ca sát giờ hoặc đã được đặt",
+         "1. Ca OPEN còn 23 giờ 59 phút: báo bận, xóa.\n2. Ca đã có hội viên đặt: báo bận, xóa.\n3. Đọc DB.",
+         "Ca sát giờ: 400 NOTICE_TOO_LATE; ca đã đặt: 409 SLOT_ALREADY_BOOKED; trạng thái các ca giữ nguyên."),
+    ],
+    "UC10": [
+        ("TC-UC10-001", "Thêm thiết bị, sinh mã bất biến và QR tĩnh",
+         "1. Admin POST /api/equipments nhóm CARDIO, khu riêng QA.\n2. Lọc theo nhóm + khu + mã.\n3. Đọc DB.",
+         "201, mã EQ-CARDIO-<số>, QR FITHUB://EQUIPMENT/<mã>, trạng thái OPERATIONAL; lọc/tìm ra đúng 1 thiết bị.\n"
+         "(Build dùng OPERATIONAL; file giao gọi AVAILABLE.)"),
+        ("TC-UC10-002", "Từ chối sửa sai và sửa mã bất biến",
+         "1. PATCH name rỗng.\n2. PATCH warrantyUntil < purchasedAt.\n3. PATCH có trường code.\n4. Đọc DB.",
+         "400 VALIDATION_ERROR (2 lần đầu); 400 IMMUTABLE_FIELD; mã và tên giữ nguyên."),
+        ("TC-UC10-003", "Ghi nhận sự cố rồi hoàn tất bảo trì",
+         "1. Admin ghi nhận sự cố (severity HIGH).\n2. Kiểm tra trạng thái máy.\n3. resolve-maintenance kèm resolutionNote.\n4. Đọc sự cố và EquipmentHistory.",
+         "Máy OPERATIONAL → OUT_OF_ORDER → OPERATIONAL; sự cố RESOLVED lưu ghi chú; lịch sử ghi đủ các lần chuyển."),
+        ("TC-UC10-004", "Ngưng sử dụng thiết bị và phân quyền",
+         "1. retire kèm lý do.\n2. Sửa và báo hỏng thiết bị đã RETIRED.\n3. MEMBER tạo thiết bị; TRAINER tạo/sửa.",
+         "RETIRED; sửa/báo hỏng → 409 EQUIPMENT_RETIRED; MEMBER/TRAINER → 403; dữ liệu không đổi."),
+    ],
+    "UC13": [
+        ("TC-UC13-001", "Ghi buổi tập, tính volume và 1RM baseline",
+         "1. Hội viên fixture POST /api/workouts: Back Squat, W 60kg×10, R 80kg×10.\n2. GET /api/workouts/my/records.\n3. Tải lại buổi tập.",
+         "201; volume 1400; hiệp W không tính 1RM; hiệp R Epley 106.67 kg là baseline; tải lại giữ nguyên."),
+        ("TC-UC13-002", "Cập nhật PR và bỏ qua hiệp không tính",
+         "1. Buổi 2: R 90kg×10.\n2. Xem /records.\n3. Buổi 3: W 150×5, D 140×6, F 160×3, R 0kg×20.\n4. Xem lại /records.",
+         "Buổi 2 1RM 120 kg là PR mới; buổi 3 không hiệp nào được tính 1RM/PR; PR giữ 120 kg."),
+        ("TC-UC13-003", "Từ chối buổi tập rỗng hoặc sai dữ liệu",
+         "1. 0 bài tập.\n2. 0 hiệp.\n3. reps = 0.\n4. weightKg = -5.\n5. Ngày tập tương lai.\n6. Đếm buổi tập trong DB.",
+         "400 EMPTY_WORKOUT_SESSION / 400; 400 VALIDATION_ERROR kèm fieldErrors; DB không thêm buổi nào."),
+        ("TC-UC13-004", "Sửa/xóa buổi tập tính lại PR và chặn người khác",
+         "1. Sửa buổi 2 thành R 85×10 + W 50×10.\n2. Xóa buổi 1.\n3. GET buổi đã xóa.\n4. Hội viên khác GET/PUT buổi 2.",
+         "Sửa 200, volume 1350, PR tính lại 113.33 kg; xóa 200, PR vẫn đúng; buổi đã xóa 404; người khác 403 FORBIDDEN. "
+        ""),
+    ],
+    "UC15": [
+        ("TC-UC15-001", "Thu tiền chuyển khoản kèm mã tham chiếu",
+         "1. Hội viên tạo đơn GYM01.\n2. Admin confirm method BANK_TRANSFER, reference FT….\n3. Đọc DB và GET /invoice.",
+         "Khoản PENDING → CONFIRMED, lưu tham chiếu; gói ACTIVE; đúng 1 hóa đơn INV-… tra cứu được.\n"
+         "(Hóa đơn build 965648d có trạng thái ISSUED; file giao ghi SIMULATED.)"),
+        ("TC-UC15-002", "Thanh toán VNPay mô phỏng thành công",
+         "1. Hội viên tạo đơn, POST /vnpay-url.\n2. POST /vnpay-simulate result SUCCESS.\n3. Đọc khoản thu.",
+         "URL có vnp_Amount = giá × 100; khoản CONFIRMED, method VNPAY, confirmedBy null; gói ACTIVE; hóa đơn ISSUED."),
+        ("TC-UC15-003", "Từ chối IPN sai chữ ký hoặc lệch tiền",
+         "1. vnpay-simulate BAD_SIGNATURE.\n2. Gọi /api/webhooks/vnpay với vnp_SecureHash bị sửa.\n3. IPN ký đúng nhưng vnp_Amount lệch.\n4. Đọc DB.",
+         "IPN 400 INVALID_SIGNATURE (2 lần) và 400 AMOUNT_MISMATCH; khoản vẫn PENDING, gói PENDING_PAYMENT."),
+        ("TC-UC15-004", "Chống thu tiền hai lần",
+         "1. Khoản đang có phiên VNPay còn hạn: thu tại quầy.\n2. Khoản khác: confirm, gửi lại cùng idempotencyKey, rồi key khác.\n3. Đếm hóa đơn.",
+         "409 ONLINE_PAYMENT_IN_PROGRESS; cùng key trả kết quả gốc (cùng hóa đơn); khác key 409 PAYMENT_ALREADY_PROCESSED; đúng 1 hóa đơn."),
+    ],
+    "UC16": [
+        ("TC-UC16-001", "Hộp thư: sắp xếp, đọc một và đọc tất cả",
+         "1. Hội viên có 4 thông báo (sinh ở 002/003) mở GET /api/notifications/my.\n2. PATCH /:id/read thông báo mới nhất.\n"
+         "3. Tải lại.\n4. POST /read-all, tải lại.",
+         "Mới nhất trước; unreadCount giảm 1 và giữ sau tải lại; đọc tất cả → unreadCount = 0."),
+        ("TC-UC16-002", "Nhắc lịch PT trước 24 giờ và 2 giờ",
+         "1. Hội viên đặt ca PT cách 3 ngày.\n2. Admin dispatch-due với now = giờ ca − 24h.\n3. dispatch-due với now = giờ ca − 2h.\n4. Đọc thông báo hội viên và PT.",
+         "4 lịch nhắc (2 người × 24h/2h); mỗi mốc sinh đúng 1 thông báo cho hội viên và 1 cho PT."),
+        ("TC-UC16-003", "Nhắc hạn gói 7/3 ngày không trùng",
+         "1. Gói GYM06 ACTIVE mua qua API.\n2. dispatch-due ở mốc 7 ngày 2 lần liên tiếp.\n3. Mốc 3 ngày 2 lần liên tiếp.\n4. Đếm thông báo.",
+         "Mỗi mốc lần 1 sinh đúng 1 thông báo, lần 2 không tạo trùng; tổng 2 thông báo (7D + 3D)."),
+        ("TC-UC16-004", "Chặn đọc thông báo người khác và kiểm tra nền tảng thiết bị",
+         "1. Hội viên A PATCH /api/notifications/<của hội viên M>/read.\n2. Đọc trạng thái thông báo của M.\n"
+         "3. A POST /api/notifications/devices platform \"TV\".\n4. Lặp lại với platform MOBILE.",
+         "403 FORBIDDEN (hoặc 404), thông báo của M vẫn chưa đọc; platform sai → 400 VALIDATION_ERROR; MOBILE hợp lệ → 200."),
+    ],
+}
+
+D_NOTE = ("Phụ thuộc quyết định nhóm — chưa đối chiếu được mã D01–D08 vì Tri-Kiem-thu.md chưa có trên máy; "
+          "chốt lại ở buổi họp 06–09/12.")
+
+SKELETON = {
+    "UC09": [
+        ("TC-UC09-001", "PT phát QR hoàn tất và hội viên xác nhận thành công",
+         "1. Lịch PT CONFIRMED/HELD, ca ≥ 60 phút, đồng hồ API sau endTime.\n2. PT (WEB) POST /api/appointments/:id/completion-qr.\n"
+         "3. Hội viên (MOBILE) quét/nhập mã, POST /confirm-completion với requestId mới.\n4. Đọc lịch, buổi PT, sổ hoa hồng.",
+         "201 QR hạn 60 giây (no-store); xác nhận 200: lịch COMPLETED, ptSessionState CONSUMED, completedAt lấy từ server; "
+         "1 dòng hoa hồng ACCRUED 50.000 ₫; không trừ thêm buổi PT; nhắc lịch PENDING bị hủy.",
+         "Mức hoa hồng 50.000 ₫ (PT_COMMISSION_PER_SESSION_VND). " + D_NOTE),
+        ("TC-UC09-002", "Không cấp QR trước giờ kết thúc ca hoặc lịch chưa xác nhận",
+         "1. Đồng hồ API trước endTime: PT xin QR.\n2. Lịch đã hủy/NO_SHOW: PT xin QR.",
+         "409 SESSION_NOT_ENDED; 409 APPOINTMENT_NOT_CONFIRMED; không sinh QR.", ""),
+        ("TC-UC09-003", "QR hết hạn và QR cũ bị thu hồi khi cấp lại",
+         "1. Cấp QR, chờ đúng 60 giây rồi xác nhận.\n2. Cấp QR A, cấp tiếp QR B, xác nhận bằng A.\n3. Xác nhận bằng B.",
+         "Đúng mốc expiresAt → 409 QR_EXPIRED; QR A → 409 QR_ALREADY_USED (đã thu hồi); QR B thành công.", ""),
+        ("TC-UC09-004", "Từ chối QR giả và sai chủ sở hữu",
+         "1. Sửa 1 ký tự payload.\n2. Dùng QR của lịch khác.\n3. PT khác xin QR cho lịch này.\n4. Hội viên khác xác nhận.\n5. Admin xác nhận thay hội viên.",
+         "409 QR_INVALID cho QR sai/sai lịch; 403 cho sai PT, sai hội viên, Admin; lịch giữ CONFIRMED.", ""),
+        ("TC-UC09-005", "Gửi lại cùng requestId sau khi mất phản hồi",
+         "1. Xác nhận thành công.\n2. Gửi lại đúng requestId + payload.\n3. Gửi requestId mới.\n4. Đếm dòng hoa hồng.",
+         "Lần 2 trả đúng kết quả gốc (replay); requestId mới → 409 APPOINTMENT_NOT_CONFIRMED; đúng 1 dòng hoa hồng.", ""),
+        ("TC-UC09-006", "Giới hạn cấp QR và tranh chấp với NO_SHOW",
+         "1. PT xin QR 11 lần trong 1 phút.\n2. Gửi đồng thời xác nhận hoàn tất và đánh dấu NO_SHOW cho cùng lịch.",
+         "Lần 11 → 409 QR_RATE_LIMITED; tranh chấp chỉ có 1 trạng thái cuối, không có hoa hồng cho NO_SHOW.", ""),
+    ],
+    "UC11": [
+        ("TC-UC11-001", "Hội viên tra thiết bị và báo hỏng kèm ảnh",
+         "1. Hội viên GET /api/incidents/equipment-lookup?code=<mã>.\n2. POST /api/incidents/uploads ảnh PNG < 5 MiB.\n"
+         "3. POST /api/incidents loại ELECTRICAL kèm imageIds.\n4. Đọc thiết bị, phiếu, IncidentNotice.",
+         "Lookup chỉ trả {id,code,name,zone,status}; phiếu 201 OPEN, severity HIGH do server gán; máy OUT_OF_ORDER; "
+         "sinh đúng 1 thông báo cho Admin (pushMode SIMULATED).",
+         "Bảng loại → mức độ (DAMAGE/ELECTRICAL HIGH, NOISE/OTHER MEDIUM). " + D_NOTE),
+        ("TC-UC11-002", "Chặn báo trùng và báo máy đã thanh lý",
+         "1. Máy đang có phiếu OPEN: báo tiếp (người khác).\n2. Máy RETIRED: báo hỏng.\n3. OTHER không có mô tả.",
+         "409 INCIDENT_ALREADY_OPEN; 409 EQUIPMENT_RETIRED; 400 VALIDATION_ERROR; không tạo phiếu.", ""),
+        ("TC-UC11-003", "Kiểm tra ảnh tải lên",
+         "1. Ảnh > 5 MiB.\n2. Tệp sai kiểu (text đổi đuôi .png).\n3. Gắn 4 ảnh cho 1 phiếu.\n4. Gắn ảnh đã quá 30 phút.",
+         "413 IMAGE_TOO_LARGE; 415 IMAGE_TYPE_INVALID; vượt 3 ảnh/phiếu bị từ chối; 409 IMAGE_EXPIRED.", ""),
+        ("TC-UC11-004", "Bổ sung phiếu và quyền xem",
+         "1. Chủ phiếu POST /api/incidents/:id/supplements kèm mô tả.\n2. Người khác xem/bổ sung phiếu.\n3. Bổ sung phiếu đã xử lý.\n4. Gửi lại cùng requestId.",
+         "Chủ phiếu 200; người khác 403; phiếu đã xử lý 409 INCIDENT_CLOSED; cùng requestId không tạo bổ sung trùng.", ""),
+        ("TC-UC11-005", "Admin xem danh sách phiếu và hoàn tất bảo trì",
+         "1. Admin GET /api/incidents?status=OPEN.\n2. Mở chi tiết, tải ảnh riêng tư.\n3. resolve-maintenance (route UC10).",
+         "Danh sách sắp mới nhất trước, có phân trang; ảnh tải về đúng bytes (no-store, attachment); phiếu RESOLVED, máy OPERATIONAL.", ""),
+        ("TC-UC11-006", "Giới hạn tần suất và thông báo bền vững",
+         "1. Một người tạo/bổ sung 6 lần trong 1 giờ; tải 11 ảnh trong 1 giờ.\n2. Admin POST /api/incidents/notifications/dispatch.",
+         "Lần vượt → 429 RATE_LIMITED; dispatch xử lý thông báo, lỗi push không làm mất phiếu.", ""),
+    ],
+    "UC12": [
+        ("TC-UC12-001", "Tìm kiếm và lọc thư viện bài tập",
+         "1. Hội viên GET /api/exercises/filters.\n2. GET /api/exercises?q=&muscle=&equipment=&movement=&page=1&pageSize=20.",
+         "Trả danh mục lọc chuẩn; kết quả đúng bộ lọc, phân trang, chỉ bài ACTIVE.", ""),
+        ("TC-UC12-002", "Xem chi tiết bài tập và tình trạng thiết bị",
+         "1. GET /api/exercises/:id cho bài dùng máy đang OPERATIONAL, bài dùng máy hỏng hết, bài BODYWEIGHT.",
+         "Có media (nếu có); equipmentStatus AVAILABLE / UNAVAILABLE / AVAILABLE; không lộ qrCodePayload.",
+         "Cách tính equipmentStatus khi không xác định nhóm máy (UNKNOWN). " + D_NOTE),
+        ("TC-UC12-003", "Lịch sử tập theo bài chỉ cho hội viên",
+         "1. Hội viên có nhật ký UC13 gọi GET /api/exercises/:id/history.\n2. PT gọi cùng API.",
+         "Hội viên thấy lịch sử của chính mình; PT → 403 ROLE_FORBIDDEN.", ""),
+        ("TC-UC12-004", "Tham số tìm kiếm không hợp lệ",
+         "1. pageSize = 101.\n2. page = 0.\n3. muscle không có trong danh mục.\n4. id không tồn tại.",
+         "400 VALIDATION_ERROR cho tham số sai; 404 cho id không tồn tại.", ""),
+        ("TC-UC12-005", "Bài tập đã lưu trữ không hiện cho hội viên",
+         "1. Admin archive một bài.\n2. Hội viên tìm kiếm và mở chi tiết bài đó.",
+         "Bài ARCHIVED không có trong danh sách; mở chi tiết trả 404 (hoặc theo hợp đồng).", ""),
+    ],
+    "UC14": [
+        ("TC-UC14-001", "Chuỗi 1RM và PR theo khoảng ngày",
+         "1. Hội viên có nhật ký nhiều buổi (UC13).\n2. GET /api/progress/my?from=&to=.",
+         "1RM = kg × (1 + reps/30) chỉ cho hiệp R có tạ > 0; phân biệt isBaseline/isPR; header Cache-Control no-store.", ""),
+        ("TC-UC14-002", "Bản đồ nhiệt phục hồi 72 giờ",
+         "1. Ghi hiệp R/D/F với performedAt cách 24h, 60h, 80h; thêm hiệp W.\n2. Xem heatmap.",
+         "< 48h RED, 48–72h YELLOW, ≥ 72h GREEN; hiệp W không tính.", ""),
+        ("TC-UC14-003", "Log cũ chỉ có ngày không bị suy diễn",
+         "1. Nhật ký cũ không có performedAt; bài chưa map exerciseId.\n2. Xem heatmap.",
+         "timestampSource DATE_ONLY, freshness STALE, status NO_DATA; không đoán nhóm cơ.", ""),
+        ("TC-UC14-004", "Tính BMI/BMR/TDEE từ chỉ số cơ thể",
+         "1. PUT /api/progress/my/body-metrics chiều cao, cân nặng, mức vận động (hội viên có ngày sinh, giới tính MALE/FEMALE).\n2. GET /api/progress/my.",
+         "BMI làm tròn 1 chữ số và phân loại đúng; BMR/TDEE theo Mifflin-St Jeor × hệ số vận động.",
+         "D04 (BMI/TDEE) — công thức, ngưỡng phân loại và hệ số vận động cần nhóm chốt trước khi chạy."),
+        ("TC-UC14-005", "Thiếu dữ liệu hoặc giới tính OTHER",
+         "1. Hội viên chưa có chiều cao/ngày sinh.\n2. Hội viên giới tính OTHER đủ chỉ số.",
+         "Trả danh sách missingInputs; BMR/TDEE null kèm bmrUnavailableReason cho OTHER; BMI vẫn tính khi đủ chiều cao/cân nặng.",
+         "D04 (BMI/TDEE)."),
+        ("TC-UC14-006", "Phân quyền và dữ liệu chỉ số sai",
+         "1. PT gọi GET /api/progress/my.\n2. PUT body-metrics với chiều cao/cân nặng âm hoặc 0; from > to.",
+         "PT → 403; dữ liệu sai → 400 VALIDATION_ERROR, không ghi đè chỉ số cũ.", ""),
+    ],
+    "UC17": [
+        ("TC-UC17-001", "Admin xem báo cáo vận hành theo ngày",
+         "1. Admin GET /api/reports/operations?from=&to=&bucket=DAY.\n2. Đối chiếu Payment CONFIRMED, MemberProfile mới, CheckInRecord trong kỳ.",
+         "collectedVnd là chuỗi số nguyên (loại GD-TESTQR-), newMembers, firstTimePurchasers, checkIns khớp DB; series đủ ngày, ngày trống = 0; "
+         "checkInsByHour 24 phần tử theo giờ VN.", ""),
+        ("TC-UC17-002", "Gộp theo tháng/năm và biên múi giờ",
+         "1. bucket=MONTH và YEAR.\n2. Giao dịch lúc 23:59 và 00:00 giờ VN ở biên kỳ.\n3. Kỳ chưa kết thúc.",
+         "Biên ngày tính theo Asia/Ho_Chi_Minh; bucket đầu/cuối chỉ lấy phần giao; provisional = true khi kỳ chưa qua.", ""),
+        ("TC-UC17-003", "Chỉ số chưa có nguồn trả null",
+         "1. Xem metrics refundedVnd, netCollectedVnd, ptUtilization, churn, retention.",
+         "value null, dataStatus INSUFFICIENT_HISTORY, reason NO_REFUND_LEDGER / NO_SLOT_STATUS_HISTORY / NO_MEMBERSHIP_STATUS_HISTORY.",
+         "Quyết định v1 để null các chỉ số rời bỏ/giữ chân/hiệu suất PT (mô tả UC còn ghi các chỉ số này). " + D_NOTE),
+        ("TC-UC17-004", "Tham số kỳ báo cáo không hợp lệ",
+         "1. Thiếu from.\n2. from > to.\n3. Kỳ 367 ngày.\n4. Ngày không có thật (2026-02-30).\n5. bucket=WEEK.",
+         "400 VALIDATION_ERROR cho mọi trường hợp.", ""),
+        ("TC-UC17-005", "Chỉ Admin được xem báo cáo",
+         "1. PT gọi API.\n2. Hội viên gọi API.\n3. Admin mở /api/dashboard cũ.",
+         "PT/hội viên → 403 REPORT_FORBIDDEN; dashboard cũ không đổi.", ""),
+    ],
+    "UC18": [
+        ("TC-UC18-001", "Tạo bản nháp kế hoạch tập từ khảo sát",
+         "1. Hội viên POST /api/ai/training-plans/preview: goal, daysPerWeek 2–6, availableDays đủ, sessionMinutes 45/60, dụng cụ, khai báo sức khỏe.",
+         "201 status READY, version 1; số ngày và thời lượng khớp khảo sát; bài tập lấy từ thư viện UC12; bản nháp hạn 24 giờ; "
+         "gửi lại cùng requestId không tạo bản nháp mới.",
+         "Chạy với AI_PROVIDER_MODE=FAKE hay Gemini thật. " + D_NOTE),
+        ("TC-UC18-002", "Khai báo sức khỏe cần đánh giá an toàn",
+         "1. preview với healthDisclosure có giới hạn (ví dụ POST_SURGERY).\n2. NOT_ANSWERED.",
+         "Giới hạn nặng → 422 SAFETY_REVIEW_REQUIRED, không tạo bản nháp; NOT_ANSWERED → có validationWarnings, cường độ bảo thủ.", ""),
+        ("TC-UC18-003", "Áp dụng bản nháp và xem kế hoạch hiện tại",
+         "1. POST /api/ai/training-plans/:draftId/apply với expectedVersion.\n2. GET /api/ai/training-plans/my/current.",
+         "Kế hoạch mới isCurrent = true, kế hoạch cũ false; GET trả đúng kế hoạch vừa áp dụng.", ""),
+        ("TC-UC18-004", "Xung đột phiên bản, bản nháp hết hạn hoặc đã dùng",
+         "1. apply với expectedVersion cũ.\n2. apply sau 24 giờ.\n3. apply lại bản đã áp dụng.\n4. Hội viên khác apply.",
+         "409 DRAFT_VERSION_CONFLICT; DRAFT_EXPIRED; DRAFT_ALREADY_APPLIED; 403/404 cho người khác.", ""),
+        ("TC-UC18-005", "AI không khả dụng và dữ liệu khảo sát sai",
+         "1. GEMINI_API_KEY rỗng hoặc AI_TIMEOUT_MS=1.\n2. daysPerWeek = 7; availableDays ít hơn daysPerWeek.\n3. PT gọi preview.",
+         "503 AI_UNAVAILABLE, không tạo bản nháp giả; 400 VALIDATION_ERROR; PT → 403 ROLE_FORBIDDEN.", ""),
+    ],
+    "UC19": [
+        ("TC-UC19-001", "Trò chuyện với trợ lý tập luyện và xem lịch sử",
+         "1. Hội viên POST /api/ai/exercise-assistant/chat câu hỏi tập luyện/dinh dưỡng.\n2. GET /api/ai/exercise-assistant/conversations/my.",
+         "Trả lời từ AI, không sửa dữ liệu nghiệp vụ; lịch sử hội thoại lưu đúng thứ tự.",
+         "Mô tả UC ghi tư vấn dinh dưỡng qua RAG; build hiện có chat + đổi bài. " + D_NOTE),
+        ("TC-UC19-002", "Chặn câu hỏi đau cấp tính",
+         "1. chat mô tả đau ngực/đau cấp khi tập.",
+         "422 SAFETY_REVIEW_REQUIRED, khuyên dừng tập và gặp chuyên gia.", ""),
+        ("TC-UC19-003", "Gợi ý đổi bài khi máy bận",
+         "1. Buổi tập IN_PROGRESS, bài chưa hoàn tất.\n2. POST /swap-suggestions reason EQUIPMENT_OCCUPIED.",
+         "201 tối đa 3 lựa chọn từ thư viện UC12, cùng nhóm cơ, loại máy đang bận/hỏng và bài chống chỉ định; gợi ý hạn 30 phút.", ""),
+        ("TC-UC19-004", "Thay bài theo gợi ý giữ nguyên dữ liệu đã tập",
+         "1. POST /api/workouts/:sessionId/exercises/:workoutExerciseId/replace với suggestionId, requestId, expectedSessionUpdatedAt.\n2. Gửi lại cùng requestId.",
+         "Bài được thay; hiệp đã tập và PR của bài khác không mất; gửi lại cùng requestId không thay lần 2.", ""),
+        ("TC-UC19-005", "Chặn thay bài khi dữ liệu đã đổi hoặc gợi ý không hợp lệ",
+         "1. expectedSessionUpdatedAt cũ.\n2. Gợi ý quá 30 phút hoặc đã dùng.\n3. Bài đã hoàn tất.\n4. Hội viên khác dùng gợi ý.",
+         "409 SESSION_CHANGED; SUGGESTION_EXPIRED / SUGGESTION_ALREADY_CONSUMED; EXERCISE_ALREADY_COMPLETED; 403 FORBIDDEN.", ""),
+    ],
+}
+
+assert sum(len(v) for v in NEW_CASES.values()) == 36
+assert {k: len(v) for k, v in SKELETON.items()} == {"UC09": 6, "UC11": 6, "UC12": 5, "UC14": 6, "UC17": 5, "UC18": 5, "UC19": 5}

@@ -1,0 +1,152 @@
+{
+  "case": "TC-UC02-004",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:26:57.159Z",
+  "checks": {
+    "phiên cũ 401": true,
+    "phiên mới 200": true,
+    "khác thiết bị": true,
+    "phiên cũ bị thu hồi trong DB": true,
+    "member gọi API Admin 403": true
+  },
+  "data": {
+    "device1": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "qa-pa5-uc02-s-5939bf@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "a3dbfc2a-5290-4b4b-98c8-8ab6e64a8886",
+          "requestId": "64622ec3-cf8d-4c6d-b1ba-acdf452fd502"
+        }
+      },
+      "status": 200,
+      "body": {
+        "user": {
+          "id": "7decab7f-155e-4ced-852b-20823c9e2e8a",
+          "displayName": "QA PA5 UC02-S 5939bf",
+          "email": "qa-pa5-uc02-s-5939bf@example.com",
+          "phone": null,
+          "role": "MEMBER",
+          "capabilities": []
+        },
+        "expiresAt": "2026-12-15T03:00:00.000Z",
+        "accessToken": "***",
+        "membership": {
+          "state": "NONE",
+          "memberCode": "QA-PA5-UC02-S-5939bf",
+          "sessionsThisMonth": 0,
+          "allowedHoursLabel": "Chưa đăng ký gói tập"
+        }
+      }
+    },
+    "device2": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "qa-pa5-uc02-s-5939bf@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "75fa920a-d80c-4881-b8d1-71fb18040f33",
+          "requestId": "8c44251c-8537-4d78-b262-e117c5911881"
+        }
+      },
+      "status": 200,
+      "body": {
+        "user": {
+          "id": "7decab7f-155e-4ced-852b-20823c9e2e8a",
+          "displayName": "QA PA5 UC02-S 5939bf",
+          "email": "qa-pa5-uc02-s-5939bf@example.com",
+          "phone": null,
+          "role": "MEMBER",
+          "capabilities": []
+        },
+        "expiresAt": "2026-12-15T03:00:00.000Z",
+        "accessToken": "***",
+        "membership": {
+          "state": "NONE",
+          "memberCode": "QA-PA5-UC02-S-5939bf",
+          "sessionsThisMonth": 0,
+          "allowedHoursLabel": "Chưa đăng ký gói tập"
+        }
+      }
+    },
+    "oldMeBefore": {
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "7decab7f-155e-4ced-852b-20823c9e2e8a",
+        "displayName": "QA PA5 UC02-S 5939bf",
+        "email": "qa-pa5-uc02-s-5939bf@example.com",
+        "phone": null,
+        "role": "MEMBER",
+        "capabilities": []
+      }
+    },
+    "oldMeAfter": {
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "body": null
+      },
+      "status": 401,
+      "body": {
+        "success": false,
+        "statusCode": 401,
+        "code": "SESSION_EXPIRED_OR_REVOKED",
+        "message": "Phiên đăng nhập đã hết hạn hoặc bị thu hồi.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/me"
+      }
+    },
+    "newMe": {
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "7decab7f-155e-4ced-852b-20823c9e2e8a",
+        "displayName": "QA PA5 UC02-S 5939bf",
+        "email": "qa-pa5-uc02-s-5939bf@example.com",
+        "phone": null,
+        "role": "MEMBER",
+        "capabilities": []
+      }
+    },
+    "memberCallsAdminApi": {
+      "request": {
+        "method": "GET",
+        "path": "/api/members",
+        "body": null
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN_ROLE",
+        "message": "Chỉ Admin có quyền quản lý hội viên.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/members"
+      }
+    },
+    "sessions": [
+      {
+        "deviceId": "a3dbfc2a-5290-4b4b-98c8-8ab6e64a8886",
+        "revokedAt": "2026-12-08T03:00:00.000Z"
+      },
+      {
+        "deviceId": "75fa920a-d80c-4881-b8d1-71fb18040f33",
+        "revokedAt": null
+      }
+    ]
+  }
+}
