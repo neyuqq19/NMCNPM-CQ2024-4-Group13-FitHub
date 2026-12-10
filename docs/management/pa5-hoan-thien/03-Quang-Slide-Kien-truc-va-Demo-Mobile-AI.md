@@ -32,9 +32,8 @@ Lấy lại các sơ đồ đã chuẩn hóa từ gói PA4 (`D:\DoAnNMCNPM\Nộp
 
 Demo diễn ra trên **Mobile App (Expo APK trên điện thoại/emulator hoặc Mobile Expo Web chạy cạnh Web Admin)**, nối tiếp trực tiếp sau khi Hợp kết thúc phần Web Admin & PT:
 
-### Lưu ý dữ liệu BẮT BUỘC trước khi Demo (tránh `BUG-PA5-UC14-001`)
-- Nhóm giữ nguyên bug `BUG-PA5-UC14-001` trên bộ test PA5 (`progress.service.ts:239` bị lệch nếu lọc `from` đúng vào ngày tập đầu tiên của hội viên mới).
-- Vì vậy, tài khoản hội viên dùng để Demo (`minhanh@example.com` / `HV001`) **phải có sẵn ít nhất 2–3 buổi tập trong vòng 7–14 ngày trước ngày thuyết trình `19/12`**, và khi Demo `UC14` **giữ nguyên bộ lọc mặc định `30 ngày`** (không chỉnh `Từ ngày` trùng đúng ngày của buổi tập đầu tiên) → màn hình `UC14` sẽ lên số liệu 1RM, PR, BMI/BMR/TDEE và heatmap phục hồi hoàn toàn chính xác!
+### Lưu ý dữ liệu trước khi Demo (`UC14` đã được fix trên `7f2ed1a`)
+- Lỗi `BUG-PA5-UC14-001` ở `progress.service.ts:239` đã được fix (ép `${from}::date`) và retest pass trên `7f2ed1a`, nhưng tài khoản hội viên Demo (`minhanh@example.com` / `HV001`) vẫn **nên có sẵn 2–3 buổi tập trong vòng 7–14 ngày trước ngày thuyết trình `19/12`** để khi mở màn hình `UC14` (bộ lọc mặc định `30 ngày`) hiển thị ngay biểu đồ tiến độ 1RM, PR, BMI/BMR/TDEE và heatmap phục hồi sinh động.
 - Đảm bảo backend Demo có cấu hình **`GEMINI_API_KEY` thật** (không chạy chế độ `FAKE` khi trình diễn phần AI nếu đang demo bản production/staging) và đã test sẵn phản hồi `UC18`/`UC19` nhanh dưới 5–8 giây.
 
 ### Trình tự 5 bước thao tác mượt (~2.0–2.5 phút)
@@ -65,4 +64,4 @@ Demo diễn ra trên **Mobile App (Expo APK trên điện thoại/emulator hoặ
 3. **Chuẩn bị trả lời Q&A (10 phút):**
    - Cách kiến trúc `@fithub/contracts` dùng chung giữa Backend/Web/Mobile và xử lý công thức Epley 1RM.
    - Cách thiết kế AI Guardrails (`UC18`, `UC19`), fallback khi Gemini lỗi (`503 AI_UNAVAILABLE`), và lý do không cho AI tự ghi đè dữ liệu tập khi chưa có user confirm.
-   - Hướng xử lý dứt điểm lỗi timezone `BUG-PA5-UC14-001` (`progress.service.ts:239` ép kiểu `::date`).
+   - Cách xử lý dứt điểm lỗi timezone `BUG-PA5-UC14-001` đã được thực hiện trên `7f2ed1a` (`progress.service.ts:239` ép kiểu `${from}::date`).

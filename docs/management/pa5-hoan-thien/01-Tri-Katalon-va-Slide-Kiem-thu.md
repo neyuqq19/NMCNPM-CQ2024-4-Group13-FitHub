@@ -11,12 +11,12 @@
 ## 1. Ghi nhận hiện trạng phần Mục b (Đã chốt xong, KHÔNG phải chạy lại)
 
 Bộ kiểm thử thủ công & bán tự động cho **19/19 Use Cases** đã hoàn tất và đóng gói dưới tên `Tester: Nguyễn Trần Minh Trí`:
-- File Test Cases: `Group13-FitHub/docs/test/SCRUM-117/PA5-FitHub-Test-Cases.xlsx` (**98 ca**: `96 Passed`, `2 Failed`, `0 Not Run`).
-- File Test Report: `Group13-FitHub/docs/test/SCRUM-117/PA5-FitHub-Test-Report.xlsx` (**4 lỗi Open**: `BUG-UC05-002`, `BUG-PA5-UC02-001`, `BUG-PA5-UC16-001`, `BUG-PA5-UC14-001`).
+- File Test Cases: `Group13-FitHub/docs/test/SCRUM-117/PA5-FitHub-Test-Cases.xlsx` (**98 ca**: **98 Passed, 0 Failed, 0 Not Run**).
+- File Test Report: `Group13-FitHub/docs/test/SCRUM-117/PA5-FitHub-Test-Report.xlsx` (**4 lỗi đã Closed**: `BUG-UC05-002`, `BUG-PA5-UC02-001`, `BUG-PA5-UC16-001`, `BUG-PA5-UC14-001`).
 - Ảnh chụp UI thực tế: **37 ảnh `.png`** (34 ảnh gắn vào đủ 19/19 UC + 3 ảnh `smoke/`) tại `evidence/965648d/` và `evidence/5cf1e8f/`.
-- Build kiểm thử: Đợt 1 (`965648d`), Đợt 2 (`5cf1e8f` — tương đương `origin/main` `c7ecc60`, PR #40).
+- Build kiểm thử: Đợt 1 (`965648d`), Đợt 2 (`5cf1e8f` / `c7ecc60`), Đợt 3 Retest sau fix lỗi (`7f2ed1a` — `origin/main`).
 
-**Lưu ý quan trọng:** Nhóm đã quyết định **giữ nguyên kết quả `96 Passed / 2 Failed` và 4 bug Open** để làm căn cứ trình bày trung thực. Trí không cần chạy lại 98 ca này nữa.
+**Lưu ý quan trọng:** Toàn bộ **98/98 ca đã đạt Passed** và **4/4 bug đã được fix & đóng (`Closed`)**. Trí không cần chạy lại 98 ca này nữa.
 
 ---
 
@@ -112,7 +112,7 @@ Tạo file Word theo đúng 4 phần sau (đặt trong thư mục `c_Automated_T
 ## 3. Nhiệm vụ 2: Đồng bộ `FitHub-Group13-TestPlan-PA5.docx`
 
 Mở file `D:\DoAnNMCNPM\PA5\FitHub-Group13-TestPlan-PA5.docx` và rà nhanh 3 điểm sau để khớp với 2 file Excel đã hoàn thiện ở Mục b:
-1. Tổng số lượng kiểm thử cập nhật thống nhất thành **19/19 Use Cases**, **98 Test Cases** (`>= 3 ca/UC`), thực hiện qua 2 đợt (`965648d` ngày `08/12/2026` và `5cf1e8f` / `c7ecc60` ngày `10/12/2026`).
+1. Tổng số lượng kiểm thử cập nhật thống nhất thành **19/19 Use Cases**, **98 Test Cases** (`>= 3 ca/UC`), thực hiện qua 3 mốc (`965648d` ngày `08/12`, `5cf1e8f` ngày `10/12`, và retest fix 4 bug trên `7f2ed1a` ngày `10/12`, đạt `98/98 Passed`, `4/4 Closed`).
 2. Mô tả môi trường kiểm thử bổ sung đầy đủ: API `tsx` + `tools/qa-clock.mjs`, DB PostgreSQL `fithub_test`, ảnh chụp UI bằng Playwright trên Web Admin/PT (`1280×960`) và Mobile Expo Web (`390×844`), `pushMode=SIMULATED`, `AI_PROVIDER_MODE=FAKE` (trừ ca `503 AI_UNAVAILABLE` kiểm bằng mode `GEMINI`).
 3. Thêm mục mô tả **Kiểm thử tự động bằng Katalon Studio** (2 UC, 4 kịch bản) khớp với báo cáo ở Nhiệm vụ 1.
 
@@ -122,19 +122,19 @@ Mở file `D:\DoAnNMCNPM\PA5\FitHub-Group13-TestPlan-PA5.docx` và rà nhanh 3 �
 
 ### Nội dung 4 slide Trí cần soạn (bằng tiếng Việt ngắn gọn, gửi cho Liệu trước 22:00 ngày 15/12)
 - **Slide 11 — Môi trường & Kế hoạch kiểm thử:** Mục tiêu kiểm thử 19/19 UC (`>= 3` ca/UC); môi trường cô lập `fithub_test` + `qa-clock.mjs` + chụp UI bằng Playwright; quy trình grey-box (API + DB Prisma + UI).
-- **Slide 12 — Kết quả kiểm thử thủ công (`Mục b`):** Bảng tóm tắt số liệu: `19` UC, `98` ca kiểm thử, `96` Passed (`97.96%`), `2` Failed, `0` Not Run; kèm 2–3 ảnh UI thực tế rõ nét (Web Báo cáo `UC17` + Mobile AI/Tiến độ `UC14`/`UC19`).
+- **Slide 12 — Kết quả kiểm thử thủ công (`Mục b`):** Bảng tóm tắt số liệu: `19` UC, `98` ca kiểm thử, **98 Passed (`100%`)**, `0` Failed, `0` Not Run; kèm 2–3 ảnh UI thực tế rõ nét (Web Báo cáo `UC17` + Mobile AI/Tiến độ `UC14`/`UC19`).
 - **Slide 13 — Kiểm thử tự động với Katalon Studio (`Mục c`):** Nêu rõ 2 UC (`UC02`, `UC17` hoặc `UC04`), 4 kịch bản tự động, công cụ Katalon Studio, kết quả `4/4 Passed` + ảnh chụp màn hình Test Suite Log xanh.
-- **Slide 14 — Tổng hợp lỗi & Hướng khắc phục (`4 lỗi Open`):** Bảng 4 bug (`3 Low`, `1 Medium`: `BUG-PA5-UC14-001` ở `progress.service.ts:239` so sánh `DATE < TIMESTAMPTZ` theo `+07`) + giải pháp khắc phục đề xuất.
+- **Slide 14 — Tổng hợp lỗi phát hiện & Kết quả Retest (`4/4 lỗi đã Closed`):** Bảng 4 bug từng phát hiện (`BUG-UC05-002`, `BUG-PA5-UC02-001`, `BUG-PA5-UC16-001`, `BUG-PA5-UC14-001`), nguyên nhân gốc rễ (nhấn mạnh bug timezone `progress.service.ts:239`) và kết quả đã sửa + retest `22/22 Passed` trên build `7f2ed1a`.
 
 ### Lưu ý khi thuyết trình & Q&A (~3.0–3.5 phút)
-- Nhấn mạnh nhóm có **100% bao phủ (19/19 UC, 0 Not Run)** và có đầy đủ bằng chứng API/DB + ảnh UI thực tế.
-- Tự tin giải thích lý do **2 ca Failed** là phát hiện giá trị của QA (đặc biệt bug timezone `UC14`), không phải lỗi sót chưa kiểm.
+- Nhấn mạnh nhóm có **100% bao phủ (19/19 UC, 98/98 Passed, 0 Not Run)** và có đầy đủ bằng chứng API/DB + ảnh UI thực tế.
+- Trình bày rõ chu trình **Test → Phát hiện 4 lỗi → Fix & Retest đóng 4/4 bug** (đặc biệt bug timezone `UC14`), thể hiện quy trình QA khép kín.
 
 ---
 
 ## 5. Tin nhắn mẫu gửi nhanh cho Trí
 
-> Trí ơi, phần Test Cases + Test Report Mục b (cả 7 UC PA5 mới + 37 ảnh chụp UI 19/19 UC) mình đã chạy bổ sung và đóng gói xong hết dưới tên Trí rồi (`98 ca: 96 Passed, 2 Failed, 0 Not Run`).  
+> Trí ơi, phần Test Cases + Test Report Mục b (cả 7 UC PA5 mới + 37 ảnh chụp UI 19/19 UC + fix & retest xong 4 bug) mình đã chạy bổ sung và đóng gói xong hết dưới tên Trí rồi (**98/98 Passed, 0 Failed, 0 Not Run, 4/4 bug Closed** trên build `7f2ed1a`).  
 > Chặng cuối còn 3 việc Trí nhận giúp nhóm để cân tải với mọi người nhé:  
 > 1) **Mục c – Katalon Studio (10 điểm):** Chỉ cần làm **2 UC Web thuần không dính AI key/VNPay**: **UC02 (Đăng nhập)** và **UC17 (Báo cáo vận hành)** (hoặc UC04 Hội viên), mỗi UC **2 kịch bản** (1 luồng đúng + 1 luồng lỗi validation), tổng 4 test case record trên Katalon + xuất file báo cáo Word theo mẫu trong file hướng dẫn `01-Tri-Katalon-va-Slide-Kiem-thu.md`.  
 > 2) **Cập nhật TestPlan (`FitHub-Group13-TestPlan-PA5.docx`):** Khớp số liệu 98 ca / 19 UC / 4 bug.  

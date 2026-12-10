@@ -12,8 +12,8 @@
 
 | Mục trong đề PA5 | Trọng số | Hiện trạng (10/12/2026) | Việc còn cần làm |
 |---|---|---|---|
-| **a – Hiện thực** | Chấm qua Demo | **Đã hoàn thành 19/19 UC** trên `origin/main` (`c7ecc60`, PR #40). Có 4 lỗi Open (1 Medium ở `UC14`, 3 Low). | **Đóng băng code** (`freeze`) cho bộ kiểm thử hiện tại; không sửa code trừ khi phát sinh lỗi chặn Demo. |
-| **b – Test Cases, thực thi & Test Report** | **30 điểm** | **Đã xong 95%:** [PA5-FitHub-Test-Cases.xlsx](../../test/SCRUM-117/PA5-FitHub-Test-Cases.xlsx) (`98` ca: `96 Passed`, `2 Failed`, `0 Not Run`, đủ `19/19 UC`, `37` ảnh UI thực tế), [PA5-FitHub-Test-Report.xlsx](../../test/SCRUM-117/PA5-FitHub-Test-Report.xlsx) (`4` lỗi). | Đồng bộ lại số liệu `98 ca / 19 UC / 4 bug` vào `FitHub-Group13-TestPlan-PA5.docx` để khớp 100% khi nộp. |
+| **a – Hiện thực** | Chấm qua Demo | **Đã hoàn thành 19/19 UC** trên `origin/main` (`7f2ed1a` — đã fix xong cả 4 bug QA). | **Đóng băng code** (`freeze`) cho bản demo & kiểm thử; chỉ chuẩn bị dữ liệu demo sạch. |
+| **b – Test Cases, thực thi & Test Report** | **30 điểm** | **Đã xong 95%:** [PA5-FitHub-Test-Cases.xlsx](../../test/SCRUM-117/PA5-FitHub-Test-Cases.xlsx) (`98` ca: **98 Passed, 0 Failed, 0 Not Run**, đủ `19/19 UC`, `37` ảnh UI thực tế), [PA5-FitHub-Test-Report.xlsx](../../test/SCRUM-117/PA5-FitHub-Test-Report.xlsx) (**4/4 lỗi đã Closed**). | Đồng bộ lại số liệu `98/98 Passed / 4 bug Closed` vào `FitHub-Group13-TestPlan-PA5.docx` để khớp 100% khi nộp. |
 | **c – Kiểm thử tự động (Katalon Studio)** | **10 điểm** *(+ chấm thuyết trình)* | **Chưa làm.** | Làm trên **Katalon Studio**: tối thiểu **2 Use Cases**, mỗi UC **2 kịch bản** (4 test script chạy được) + tài liệu báo cáo chi tiết. |
 | **d – Báo cáo hằng tuần** | **5 điểm** | Đã nộp tới Week 7 (`18/11 – 24/11`). | Bổ sung đầy đủ **Week 8, Week 9, Week 10, Week 11** đến ngày thuyết trình `19/12/2026`. |
 | **e – Thuyết trình & Demo** | **80 điểm** *(Nội dung 30%, Trình bày 30%, Demo 40%)* | **Chưa làm.** | Làm bộ **16–18 slide tiếng Việt cơ bản** (khuyến nghị 15–20 slide), chuẩn bị môi trường & kịch bản **Demo liền mạch**, quay video dự phòng, tập duyệt **≤ 15 phút** (mỗi người **≥ 2 phút**) + **Q&A**. |
@@ -66,9 +66,9 @@
 | **9** | Công nghệ sử dụng & Mô hình dữ liệu (NestJS, Prisma, PostgreSQL, React, Expo, Gemini, VNPay) | Quang | ↳ Quang |
 | **10** | Điểm nhấn kỹ thuật PA5 (Chống trùng lặp Idempotency, 1RM/Phục hồi, Kiểm soát an toàn AI) | Quang | ↳ Quang |
 | **11** | Tổng quan Kiểm thử: Môi trường & Kế hoạch kiểm thử (`fithub_test`, `qa-clock`, `19/19 UC`) | Trí | **Trí** *(~3.0–3.5 phút cho Slide 11–14)* |
-| **12** | Kết quả Kiểm thử thủ công & Minh chứng (`98` ca: `96 Passed`, `2 Failed`, `4` lỗi Open + ảnh UI) | Trí | ↳ Trí |
+| **12** | Kết quả Kiểm thử thủ công & Minh chứng (`98` ca: `98 Passed`, `0 Failed`, `37` ảnh UI) | Trí | ↳ Trí |
 | **13** | Kiểm thử tự động với Katalon Studio (`2 UC × 2 kịch bản`, kết quả thực thi) | Trí | ↳ Trí |
-| **14** | Phân tích lỗi nổi bật & Hướng khắc phục (`BUG-PA5-UC14-001` & giải pháp) | Trí | ↳ Trí |
+| **14** | Tổng hợp lỗi phát hiện & Kết quả Retest (`4/4 lỗi đã Closed` trên `7f2ed1a`) | Trí | ↳ Trí |
 | **15** | Kịch bản Demo trực tiếp (Luồng khép kín: Web Admin/PT ↔ Mobile Member + AI) | Hợp | **Hợp (~2.5p) + Quang (~2.0p)** *(Demo trực tiếp tổng ~4.5–5.0 phút)* |
 | **16** | Các bước kiểm tra Demo / Màn hình dự phòng *(ẩn hoặc chiếu khi cần)* | Hợp + Quang | ↳ Dự phòng nếu rớt mạng |
 | **17** | Kết quả đạt được & Tổng kết tiến độ hằng tuần | Quyền | **Quyền** *(~2.0 phút cho Slide 7 + 17–18)* |
@@ -80,8 +80,8 @@
 
 ## 5. Bộ câu hỏi Q&A trọng tâm cần chuẩn bị trước (10 phút)
 
-1. **Tại sao có 2 Test Case Failed (`TC-UC14-001`, `TC-UC16-004`) mà chưa sửa trước khi nộp Test Report?** *(Trí + Quang trả lời)*  
-   - Nhóm giữ nguyên kết quả thực thi trung thực trên bản build đóng băng để minh họa quy trình phát hiện và phân tích lỗi. `BUG-PA5-UC16-001` chỉ khác tên mã lỗi (`INVALID_PLATFORM` vs `VALIDATION_ERROR`), hệ thống vẫn chặn HTTP 400 đúng. `BUG-PA5-UC14-001` đã truy vết chính xác tới dòng `progress.service.ts:239` (so sánh `DATE` với `TIMESTAMPTZ` theo múi giờ `+07`), chỉ kích hoạt khi lọc `from` trùng đúng ngày tập đầu tiên và đã có phương án ép `::date`.
+1. **Quá trình phát hiện & xử lý 4 lỗi trong PA5 (bao gồm `BUG-PA5-UC14-001` và `BUG-PA5-UC16-001`) diễn ra như thế nào?** *(Trí + Quang trả lời)*  
+   - Nhóm thực hiện 2 đợt kiểm thử phát hiện `2` ca `Failed` (`TC-UC16-004`, `TC-UC14-001`) và `4` lỗi (`BUG-UC05-002`, `BUG-PA5-UC02-001`, `BUG-PA5-UC16-001`, `BUG-PA5-UC14-001`), sau đó vá dứt điểm trong build `7f2ed1a` (tạo `createDtoValidationPipe` chuẩn hóa `VALIDATION_ERROR` + `fieldErrors`, sửa `notifications.service.ts`, và ép kiểu `${from}::date` ở `progress.service.ts:239`), chạy retest lại `22` ca đạt **22/22 Passed** và đóng toàn bộ **4/4 lỗi (Closed)**.
 2. **Tại sao dùng Katalon Studio cho 2 UC Web mà không dùng cho AI/Mobile?** *(Trí + Quyền trả lời)*  
    - Chọn 2 luồng Web ổn định, tất định (`UC02`, `UC17`/`UC04`) giúp kịch bản hồi quy chạy nhanh, không phụ thuộc bên thứ ba (VNPay/LLM) và dễ tái lập khi chấm bài. Các luồng Mobile & AI được kiểm tra thông qua bộ test API/E2E và chụp UI thực tế ở Mục b.
 3. **Làm sao tránh quét QR check-in / thanh toán / hoàn thành buổi PT bị ghi nhận 2 lần khi mạng chậm?** *(Hợp + Quang trả lời)*  
@@ -101,10 +101,10 @@ PA5-Group13/
 │   └── HUONG_DAN_CHAY_VA_DEPLOY.md        # Lệnh chạy local & thông tin môi trường
 ├── b_Testing/
 │   ├── FitHub-Group13-TestPlan-PA5.docx   # Đã đồng bộ số liệu 98 ca / 19 UC / 4 bug
-│   ├── PA5-FitHub-Test-Cases.xlsx         # 98 ca (96 Passed, 2 Failed, 0 Not Run)
-│   ├── PA5-FitHub-Test-Report.xlsx        # Tổng kết 19 UC + 4 lỗi
-│   ├── SCRUM-117-TEST-REPORT.md           # Tóm tắt kỹ thuật đợt 1 & đợt 2
-│   └── evidence/                          # Bằng chứng API/DB + 37 ảnh chụp UI thực tế (965648d & 5cf1e8f)
+│   ├── PA5-FitHub-Test-Cases.xlsx         # 98 ca (98 Passed, 0 Failed, 0 Not Run)
+│   ├── PA5-FitHub-Test-Report.xlsx        # Tổng kết 19 UC + 4 lỗi (Closed)
+│   ├── SCRUM-117-TEST-REPORT.md           # Tóm tắt kỹ thuật đợt 1, đợt 2 & retest
+│   └── evidence/                          # Bằng chứng API/DB + 37 ảnh chụp UI thực tế (965648d, 5cf1e8f, 7f2ed1a)
 ├── c_Automated_Testing/
 │   ├── Katalon-FitHub-PA5/                # Toàn bộ thư mục project Katalon Studio chạy được
 │   └── Automated-Testing-Report-PA5.docx  # Báo cáo chi tiết tên ca, kịch bản từng bước, kết quả & ảnh log
