@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { cert, getApps, initializeApp, type ServiceAccount } from "firebase-admin/app";
 import { getMessaging } from "firebase-admin/messaging";
 import type { PushAdapter, PushMessage, PushSendOptions } from "./push.adapter";
 
@@ -7,11 +7,11 @@ import type { PushAdapter, PushMessage, PushSendOptions } from "./push.adapter";
 export class FcmPushAdapter implements PushAdapter {
   readonly mode = "FCM" as const;
   private readonly send: (message: PushMessage) => Promise<unknown>;
-  constructor(path: string, send?: (message: PushMessage) => Promise<unknown>) {
+  constructor(source: string | ServiceAccount, send?: (message: PushMessage) => Promise<unknown>) {
     if (send) { this.send = send; return; }
     const name = "fithub-push";
     const app = getApps().find(a => a.name === name) ?? initializeApp({
-      credential: cert(JSON.parse(readFileSync(path, "utf8"))),
+      credential: cert(typeof source === "string" ? JSON.parse(readFileSync(source, "utf8")) : source),
     }, name);
     const messaging = getMessaging(app);
     this.send = message => messaging.send({ token: message.token,

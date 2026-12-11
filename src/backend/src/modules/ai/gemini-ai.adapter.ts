@@ -6,6 +6,7 @@ import {
   UnprocessableEntityException,
 } from "@nestjs/common";
 import { getAppConfig } from "../../config/configuration";
+import { normalizeTrainingPlanUnits, trainingPlanResponseSchema } from "./training-plans/training-plan-output";
 import type {
   AiProvider,
   AnswerExerciseQuestionInput,
@@ -56,6 +57,7 @@ export class GeminiAiAdapter implements AiProvider, OnModuleInit {
     requestId: string,
     systemPrompt: string,
     userPayload: unknown,
+    responseJsonSchema?: Record<string, unknown>,
   ): Promise<T> {
     const { geminiApiKey, geminiModel, timeoutMs, maxRetries } = this.assertConfigured();
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
@@ -68,6 +70,7 @@ export class GeminiAiAdapter implements AiProvider, OnModuleInit {
       generationConfig: {
         responseMimeType: "application/json",
         temperature: 0.2,
+        ...(responseJsonSchema ? { responseJsonSchema } : {}),
       },
     });
 
@@ -192,10 +195,12 @@ export class GeminiAiAdapter implements AiProvider, OnModuleInit {
       "You are a fitness plan structuring assistant for FitHub.",
       "Return ONLY valid JSON matching { days: [{ dayOfWeek, focus, estimatedMinutes, exercises: [{ exerciseId, sets, reps, restSeconds, notes }] }], warnings?: string[] }.",
       "CRITICAL: Use ONLY exerciseId values present in allowedExercises. Never invent IDs, HTML, or URLs.",
+      'reps MUST be a string containing a 1-2 digit count or range, optionally followed by s (seconds) or m (minutes): "10", "8-12", "30s", "1-2m". Never write "seconds", "minutes", "per side", or other prose inside reps; put instructions in notes.',
+      "Return exactly daysPerWeek unique days from availableDays, with no duplicate exerciseId within a day. Respect sessionMinutes, sets 1..8, and restSeconds 15..300.",
       "Respect healthDisclosureStatus and limitationCodes conservatively.",
     ].join(" ");
 
-    return this.callGeminiJson<RawAiTrainingPlanOutput>(
+    const output = await this.callGeminiJson<RawAiTrainingPlanOutput>(
       "uc18.training-plans.preview",
       input.requestId,
       systemPrompt,
@@ -209,7 +214,9 @@ export class GeminiAiAdapter implements AiProvider, OnModuleInit {
         limitationCodes: input.limitationCodes,
         allowedExercises: input.allowedExercises,
       },
+      trainingPlanResponseSchema(input),
     );
+    return normalizeTrainingPlanUnits(output);
   }
 
   async answerExerciseQuestion(

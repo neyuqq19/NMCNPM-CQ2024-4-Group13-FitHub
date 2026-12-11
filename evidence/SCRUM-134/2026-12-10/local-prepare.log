@@ -1,0 +1,92 @@
+
+> fithub@0.1.0 demo:prepare
+> node scripts/demo-local.mjs prepare
+
+PASS stable local signing secrets prepared in ignored backend/.env (values hidden).
+PASS local PostgreSQL: workspace cluster ready on loopback port 54329.
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+
+✔ Generated Prisma Client (v6.19.3) to .\..\node_modules\@prisma\client in 2.11s
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub", schema "public" at "localhost:54329"
+
+33 migrations found in prisma/migrations
+
+Applying migration `202612050001_uc03_manual_checkin_code`
+Applying migration `202612050001_uc19_ai_messages`
+Applying migration `202612070001_uc09_completion_manual_code`
+Applying migration `202612080001_drop_email_verification`
+Applying migration `202612080002_postgres_query_index_optimizations`
+Applying migration `202612080003_security_hardening_functions`
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.19.3 -> 8.0.0-rc.42                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202612050001_uc03_manual_checkin_code/
+    └─ migration.sql
+  └─ 202612050001_uc19_ai_messages/
+    └─ migration.sql
+  └─ 202612070001_uc09_completion_manual_code/
+    └─ migration.sql
+  └─ 202612080001_drop_email_verification/
+    └─ migration.sql
+  └─ 202612080002_postgres_query_index_optimizations/
+    └─ migration.sql
+  └─ 202612080003_security_hardening_functions/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 1858 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/library/esm/index.js is dynamically imported by D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/src/services/qr-reader.ts but also statically imported by D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/common/HTMLCanvasElementLuminanceSource.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/index.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserAztecCodeReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserCodeReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserDatamatrixCodeReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserMultiFormatOneDReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserMultiFormatReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserPDF417Reader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/readers/BrowserQRCodeReader.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/writers/BrowserCodeSvgWriter.js, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/writers/BrowserQRCodeSvgWriter.js, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/node_modules/@zxing/browser/esm/index.js is dynamically imported by D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/src/services/qr-reader.ts but also statically imported by D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/src/pages/Equipments.tsx, D:/CNTT/Năm 3 - HK1/Nhập môn CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/web-client/src/pages/PtBookings.tsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/index.html                                              0.60 kB │ gzip:   0.38 kB
+dist/assets/roboto-vietnamese-400-normal-Bf76hAzZ.woff       6.08 kB
+dist/assets/roboto-vietnamese-600-normal-C9uPZ5O6.woff       6.10 kB
+dist/assets/roboto-vietnamese-700-normal-kpkdMgbf.woff       6.10 kB
+dist/assets/roboto-vietnamese-500-normal-BgoYVz-9.woff       6.14 kB
+dist/assets/roboto-vietnamese-400-normal-D2PTxGxD.woff2      8.37 kB
+dist/assets/roboto-vietnamese-700-normal-BEVeWqJt.woff2      8.42 kB
+dist/assets/roboto-vietnamese-600-normal-B56_XnfP.woff2      8.47 kB
+dist/assets/roboto-vietnamese-500-normal-B3ncpOoB.woff2      8.54 kB
+dist/assets/roboto-latin-400-normal-D27F5sTu.woff           21.06 kB
+dist/assets/roboto-latin-500-normal-fsTFPL3E.woff           21.17 kB
+dist/assets/roboto-latin-600-normal-X4S5XP0J.woff           21.20 kB
+dist/assets/roboto-latin-700-normal-YuyVweIx.woff           21.22 kB
+dist/assets/roboto-latin-400-normal-BqEyEoaF.woff2          21.88 kB
+dist/assets/roboto-latin-500-normal-7RbcRiD8.woff2          22.20 kB
+dist/assets/roboto-latin-600-normal-CzqH9ZEY.woff2          22.24 kB
+dist/assets/roboto-latin-700-normal-BZpUvMxY.woff2          22.24 kB
+dist/assets/index-BD67an_S.css                              59.75 kB │ gzip:  12.93 kB
+dist/assets/index-BY4ooKCV.js                            1,378.24 kB │ gzip: 315.00 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2m 15s
+PASS local demo prepared. Run npm run demo:local.

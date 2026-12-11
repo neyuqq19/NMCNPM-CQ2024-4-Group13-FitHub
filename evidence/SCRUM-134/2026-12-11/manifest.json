@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-11",
+  "timezone": "Asia/Saigon",
+  "baseCommit": "5d28947d3a92561a75dfeaee12c4a97648983b6c",
+  "testedCommit": null,
+  "dirtyWorkingTree": true,
+  "apkBuildCommit": null,
+  "deployedCommit": null,
+  "apkSha256": "f02b68eafaf848cba0753ac4fb6cd85f737749833342551d51b2b2ca1e990030",
+  "files": [
+    {
+      "file": "ai-assistant-unavailable.png",
+      "sha256": "46bb17f1100a12edca8bad274913cb4dbfd6e9a53af843578ffcf50fb06c1402"
+    },
+    {
+      "file": "ai-plan-unavailable.png",
+      "sha256": "d7d9ca429163a11316287eadace2673628f89c3be00ad609d378894bca2a803f"
+    },
+    {
+      "file": "exercise-library.png",
+      "sha256": "156e8b9fbbc2df8f227f1e7459f0166a59f22757351b80d7f5f2f7ada325c2ca"
+    },
+    {
+      "file": "journey-log.json",
+      "sha256": "1880dd4919afa0761aefa6600ee7d1aacc4b38879564c97efb1cdad5fcdb212e"
+    },
+    {
+      "file": "local-gemini-check.json",
+      "sha256": "5ff67540096b4ea64bb111c8d8073ff6e55cd592cb244fcc8e4f4226dfce1008"
+    },
+    {
+      "file": "local-plan-check.json",
+      "sha256": "8ab45015b05d5efc2023ec0d1dc13e1151af182c1b1cfc628d0380bbd5e79f10"
+    },
+    {
+      "file": "local-plan-diagnostic.json",
+      "sha256": "905fab5ec8f79a477e96564649fc3787e150179a4a5e19ab6309dadc5811ad7c"
+    },
+    {
+      "file": "pt-no-slot.png",
+      "sha256": "278fd2e73241309db4280ef7fb9495ae037c4172d3a7dfe8947826444611c65b"
+    },
+    {
+      "file": "qr-no-package.png",
+      "sha256": "387526e509413d1141d5faf73416fe4722d512e0dfbafab852521b2f050c04ff"
+    }
+  ]
+}
