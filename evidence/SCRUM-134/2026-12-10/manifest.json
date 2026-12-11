@@ -1,0 +1,89 @@
+{
+  "issue": "SCRUM-134",
+  "recordedAt": "2026-12-10T23:22:27.299810+07:00",
+  "timezone": "Asia/Saigon",
+  "branch": "fix/hop-scrum134-demo-env",
+  "baseCommit": "5d28947d3a92561a75dfeaee12c4a97648983b6c",
+  "testedCommit": null,
+  "workingTreeDirty": true,
+  "note": "Source tested before commit; file hashes identify this workspace. Existing deployment commit and its environment Variables/migration history are not established by HTTP readiness.",
+  "deployment": {
+    "web": "https://fithubgroup13.vercel.app",
+    "api": "https://fithub-api-production-ade31245.up.railway.app",
+    "newBranchPublished": false
+  },
+  "checks": {
+    "unitTests": {
+      "pass": 9,
+      "total": 9
+    },
+    "backendRegression": {
+      "pass": 19,
+      "total": 19
+    },
+    "http": {
+      "deploy-http-final.json": {
+        "pass": 21,
+        "total": 21
+      },
+      "local-http-before-restart.json": {
+        "pass": 21,
+        "total": 21
+      },
+      "local-http-after-restart.json": {
+        "pass": 21,
+        "total": 21
+      }
+    },
+    "containerRuntime": {
+      "pass": 6,
+      "total": 6,
+      "image": "sha256:d1f463f7f76c07fa52d244adaba0fc84b20db9098fc4fdb856cce7d6c14765dc"
+    },
+    "localRestartDataPreserved": true,
+    "localMigrations": 33,
+    "localPostgresPort": 54329,
+    "contractsApiWebBuild": true,
+    "syntaxAndWhitespace": true
+  },
+  "limitations": [
+    "Local Gemini key not configured; real AI not accepted.",
+    "No actual handset/camera/FCM or VNPay Sandbox payment acceptance.",
+    "Existing deployed Variables, migration history and release commit require owner confirmation."
+  ],
+  "files": {
+    ".dockerignore": "c2ea0699e74f489d68885416ecddf7b0c8cecb38932667f168a3f79153b122d2",
+    "DEPLOY.md": "2a52284f8f6aaa628a40a86a23973e52dcd68c7d0bce782616a07583938a0532",
+    "Dockerfile": "d04e6caa7b6f36d8fa5106e7e43ec20b431f48752e08bc405db6d63840ef8ad5",
+    "docs/management/KE_HOACH_SCRUM_134.md": "1b6fa199069780631b9fabe85d7c9965c70cc44940b32f0e6c62678c90604c44",
+    "docs/test/SCRUM-134-ENVIRONMENT-REPORT.md": "f341ec592b9d350dd7d6b750faf72900c2ae2fdb0766b4d144379522a202aa24",
+    "src/backend/src/app.controller.ts": "469b8a6ee2551dabf97ea3b5652eabba04ca0844845f26e20f68645c1cd9445e",
+    "src/backend/src/modules/notifications/fcm-push.adapter.ts": "a25cbe165c01e7cf5945b1367c68925a6987d21c08a53ca96ccf4989edaa6b43",
+    "src/backend/src/modules/notifications/notifications.module.ts": "270e07f6c580ac0e6636873908caf66467fdd941fe6801c4a0dc5a98478fb947",
+    "src/backend/src/modules/notifications/push.factory.ts": "460154c64f667797646d4f17a15af2c9d55481f118fc4e8a9d1f99d40bbc405d",
+    "src/backend/test/demo-env.test.ts": "d0c8435151b88162c59cb60b425fd8558d40f7210daf1b10580146880165f4ec",
+    "src/docs/SCRUM-134-DEMO.md": "21bff67eb313b1060eb982ddd5eae4fe71bde9c4bbe4343b9e3d8c697a9011b4",
+    "src/package.json": "9024bee218994380d9a210eaf5a191282f9d60e2b1184e76f9539bb9371b334a",
+    "src/scripts/demo-check.mjs": "2c4ae592b55f259325d736e8baab903a244b534b30c421fa09adb4cc5f4637e2",
+    "src/scripts/demo-config.mjs": "23e339f2764b982bdf6f8f355eb9eaaf5a519ae4a4d00675716dbcecefe22cae",
+    "src/scripts/demo-db.mjs": "178a261fc1024f9ce6594af65bb8a9365d80941b73947e23a4d85c0eda4394e3",
+    "src/scripts/demo-local.mjs": "533a41801826049ecd37ee2030a0b24c4a6d0b895cc21f947a9c13b43b52af98",
+    "src/scripts/demo-smoke.mjs": "a812e1f0684cf17ee368db6344aad899f3effd299dbc7f5b8fc306f4203b80d3",
+    "src/scripts/local-postgres.mjs": "3f4db77e76d733ee60647be966ae0059536593d4047ee3caab6cc9c9a1bec9f1",
+    "src/scripts/test/demo-config.test.mjs": "9c713f2721df57bd3eda77853a1c1f30c30a76853172749dc33faa1fe2eb2316"
+  },
+  "evidence": {
+    "backend-regression.log": "6fd9402503a66232e3063912cc17602ade4c879be1be939364f493308f81b2e4",
+    "container-runtime.json": "c6300d11cd7872f70e2314c3f8f8797b778276ea579d71ff661bbefa9488c875",
+    "demo-tests.log": "832f924b8c3ef8841e6dae3855e7ee6608c7a89fa7db94c93fa26bb9598f078c",
+    "deploy-http-final.json": "72fb098300946d4f16e0ca32b1f86778b234b8692ff6a60ff7a259e31a38ed10",
+    "deploy-http.json": "1efdf4e6e84894b01a3d842e0f3232d3b9a66bd285327541f0a6f7413cfe5565",
+    "docker-build.log": "13a1c394bf0fe9c15788b60e985f05675884f519443b98b2305474dc660b9c5a",
+    "local-config.log": "525078388a248732d22c3ee2ba47f1b0eed4bb966238375c0c9f8a9ad60d3677",
+    "local-http-after-restart.json": "e4709e64567331635f95a2d410ed30d216cab58e909c157d8d1141b2553c56d8",
+    "local-http-before-restart.json": "eade64e1a98646e32d42adc832ccf1f6b061126fec4ce807117764245bdda5f9",
+    "local-prepare.log": "4eb9801fee16ca36d320926b4c6a4e637598f4ad1c72e165778d2239375eed99",
+    "local-restart.json": "d7174ad9c8337131a3f6138965c976ac2f924276f114340d31534f1fa4c9a750",
+    "local-stop-db.log": "cf3dd9a119e813ce4d8f7736112c269fb68b14d9b6b67a786d4fb58353b26cda"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-12-11T03:54:55.848Z",
+  "timezone": "Asia/Saigon",
+  "tests": [
+    {
+      "command": "npm run test:ai",
+      "passed": 26,
+      "failed": 0
+    },
+    {
+      "command": "npm run build -w @fithub/api",
+      "exitCode": 0
+    },
+    {
+      "command": "node scripts/test-database.mjs test/uc12-uc14-uc18-uc19.test.ts",
+      "database": "loopback fithub_test:54329",
+      "provider": "FAKE in isolated integration suite",
+      "passed": 13,
+      "failed": 0
+    },
+    {
+      "command": "node src/.local/verify-plan-fix.mjs",
+      "provider": "GEMINI",
+      "successfulPreviews": 2,
+      "replaysSameDraft": 2,
+      "currentPlanUnchanged": true,
+      "applied": false
+    }
+  ],
+  "providerAttempts": [
+    {
+      "requestId": "c1d7bd73-1e25-4ec2-942d-927020b408b7",
+      "statuses": [
+        503,
+        200
+      ]
+    },
+    {
+      "requestId": "872107fe-9273-4f9b-b21d-7af270da462a",
+      "statuses": [
+        200
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "checkedAt": "2026-12-11T03:54:55.861Z",
+  "baseCommit": "5d28947d3a92561a75dfeaee12c4a97648983b6c",
+  "testedCommit": null,
+  "dirtyWorkingTree": true,
+  "deployed": false,
+  "secretScan": "PASS",
+  "files": [
+    {
+      "file": "src/backend/src/modules/ai/gemini-ai.adapter.ts",
+      "sha256": "01e214846c6c2697b99d2043349a69a2c88d27536ae9d889f1334ae76c05b57b"
+    },
+    {
+      "file": "src/backend/src/modules/ai/training-plans/training-plan-output.ts",
+      "sha256": "3bc50e002b1bf9015ff7178780968c9e08abcabe4fc2747c99b7e9011379280f"
+    },
+    {
+      "file": "src/backend/test/gemini-ai.adapter.test.ts",
+      "sha256": "f0bf09a029afce30418787beed8122a212e58e8a1e3a388a07a1d96f50bb3925"
+    },
+    {
+      "file": "src/scripts/test-database.mjs",
+      "sha256": "bd495dd6a30aac89ad00875b25fda3d9b630301fc21012b991b01d0604c0d3d9"
+    },
+    {
+      "file": "src/package.json",
+      "sha256": "1304800a8ec002edc29eb5f5eb9729dc3ec021d6012ac7cf967c670f0f04aabc"
+    },
+    {
+      "file": "docs/test/SCRUM-134-AI-PLAN-FIX-2026-12-11.md",
+      "sha256": "acdec74bfe5d9879b34b244db3e70642215706a9214c32a61fec32548f2f5bf4"
+    },
+    {
+      "file": "evidence/SCRUM-134/2026-12-11/plan-fix/real-gemini-http.json",
+      "sha256": "1123a80a4dd93054664c981c1ac7f65351e0c3b3688604ce8bbafe067b47c3c1"
+    },
+    {
+      "file": "evidence/SCRUM-134/2026-12-11/plan-fix/verification.json",
+      "sha256": "8c3f0ff1b150a66d1254fa8a5f2a23e0f842c879be101c7ec83cb303e4e4e2fe"
+    }
+  ]
+}

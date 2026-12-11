@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-12-11T03:33:29.170Z",
+  "timezone": "Asia/Saigon",
+  "baseCommit": "5d28947d3a92561a75dfeaee12c4a97648983b6c",
+  "testedCommit": null,
+  "deployedCommit": null,
+  "previousEvidenceUnchanged": true,
+  "files": [
+    {
+      "file": "docs/test/SCRUM-134-ERROR-DIAGNOSIS-2026-12-11.md",
+      "sha256": "7cd78a4645dc3d905143efa80fcaf9fbdcdef003c9d75e1459040856f91f1f4a"
+    },
+    {
+      "file": "evidence/SCRUM-134/2026-12-11/diagnosis/assistant-restored.png",
+      "sha256": "de425e66f5924647a2c5beba844269003055d24e5069d6b9cc8cf32126f6fe2c"
+    },
+    {
+      "file": "evidence/SCRUM-134/2026-12-11/diagnosis/deploy-api.json",
+      "sha256": "4c33ba2c043047a290271978e311501e7f38a5a6155d0373a9153ab4acd1bc28"
+    },
+    {
+      "file": "evidence/SCRUM-134/2026-12-11/diagnosis/deploy-data.json",
+      "sha256": "0a925318f6957e6627a7927b3a3ccc6b4a1d62bfaedb31fe0da362d6a44467a3"
+    },
+    {
+      "file": "evidence/SCRUM-134/2026-12-11/diagnosis/reps-reproduction.json",
+      "sha256": "5a5628ec8fdd7e7eefc3d6395aac3f04db79c380d130222c3d5761d49406dd14"
+    }
+  ],
+  "secretScan": "PASS"
+}

@@ -1,0 +1,5 @@
+
+> fithub@0.1.0 demo:stop-db
+> node scripts/demo-local.mjs stop-db
+
+PASS workspace PostgreSQL stopped; data and ASCII alias are preserved for restart.

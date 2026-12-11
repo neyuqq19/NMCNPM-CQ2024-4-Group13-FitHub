@@ -1,0 +1,15 @@
+
+> fithub@0.1.0 demo:check
+> node scripts/demo-check.mjs
+
+PASS DATABASE_URL: DATABASE_URL: configured for selected profile.
+PASS DIRECT_URL: DIRECT_URL: configured for selected profile.
+PASS SESSION_SECRET: SESSION_SECRET: explicit stable value configured.
+PASS CHECKIN_SIGNING_SECRET: CHECKIN_SIGNING_SECRET: explicit stable value configured.
+PASS PT_COMPLETION_SECRET: PT_COMPLETION_SECRET: explicit stable value configured.
+PASS commission: PT commission must be an integer from 0 to 2147483647 VND.
+WARN ai: Real AI is not configured; AI demo remains pending (not accepted as real AI).
+PASS provider-modes: Provider modes must be explicit supported values.
+PASS vnpay: Simulated VNPay requires a non-production demo environment.
+WARN push: Push is SIMULATED; do not claim handset delivery.
+Configuration PASS; this is not deployment or device acceptance.
