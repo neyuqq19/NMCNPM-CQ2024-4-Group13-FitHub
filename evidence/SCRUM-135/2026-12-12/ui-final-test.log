@@ -1,0 +1,26 @@
+
+> fithub@0.1.0 test:demo-ui
+> node scripts/test-demo-ui.mjs
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "localhost:54329"
+
+33 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+[WebServer] (node:23128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22952) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:28200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:18364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 demo-tests\scrum135.spec.ts:18:1 › SCRUM135 full UI: Web PT issues code, Mobile confirms, Admin resolves incident and verifies report (10.0s)
+
+  1 passed (23.3s)

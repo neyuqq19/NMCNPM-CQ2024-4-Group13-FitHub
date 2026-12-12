@@ -1,0 +1,113 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 1.56kB 0.9s done
+#1 DONE 1.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 6.0s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/node:22-slim
+#4 DONE 2.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 626B 0.1s
+#5 transferring context: 628B 0.2s done
+#5 DONE 0.2s
+
+#6 [builder  1/11] FROM docker.io/library/node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+#6 resolve docker.io/library/node:22-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 0.1s done
+#6 DONE 0.1s
+
+#7 [internal] load build context
+#7 transferring context: 17.35kB 0.4s done
+#7 DONE 0.6s
+
+#8 [builder  6/11] COPY src/backend/package.json ./backend/
+#8 CACHED
+
+#9 [builder  9/11] RUN npm ci --ignore-scripts --workspace=@fithub/contracts --workspace=@fithub/api --include-workspace-root=true
+#9 CACHED
+
+#10 [builder  3/11] WORKDIR /app/src
+#10 CACHED
+
+#11 [builder  4/11] COPY src/package.json src/package-lock.json ./
+#11 CACHED
+
+#12 [builder  7/11] COPY src/web-client/package.json ./web-client/
+#12 CACHED
+
+#13 [builder  8/11] COPY src/mobile-client/package.json ./mobile-client/
+#13 CACHED
+
+#14 [builder  2/11] RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+#14 CACHED
+
+#15 [builder  5/11] COPY src/shared ./shared
+#15 CACHED
+
+#16 [builder 10/11] COPY src/backend ./backend
+#16 CACHED
+
+#17 [builder 11/11] RUN npx prisma generate --schema=backend/prisma/schema.prisma   && npm run build -w @fithub/contracts   && npm run build -w @fithub/api   && node -e "const fs=require('fs'),p='shared/package.json',j=JSON.parse(fs.readFileSync(p,'utf8'));delete j.scripts.prepare;fs.writeFileSync(p,JSON.stringify(j,null,2));"   && cp -a node_modules/.prisma /tmp/.prisma   && npm prune --omit=dev --ignore-scripts --workspace=@fithub/contracts --workspace=@fithub/api --include-workspace-root=true   && rm -rf node_modules/.prisma   && mv /tmp/.prisma node_modules/.prisma   && rm -rf shared/src shared/tsconfig.json backend/src backend/test backend/tsconfig.json
+#17 15.47 Prisma schema loaded from backend/prisma/schema.prisma
+#17 17.59 
+#17 17.59 ✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 1.06s
+#17 17.59 
+#17 17.59 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#17 17.59 
+#17 17.59 Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+#17 17.59 
+#17 18.27 
+#17 18.27 > @fithub/contracts@0.1.0 build
+#17 18.27 > tsc
+#17 18.27 
+#17 26.97 
+#17 26.97 > @fithub/api@0.1.0 build
+#17 26.97 > tsc -p tsconfig.json
+#17 26.97 
+#17 59.51 
+#17 59.51 up to date, audited 286 packages in 8s
+#17 59.51 
+#17 59.51 72 packages are looking for funding
+#17 59.51   run `npm fund` for details
+#17 59.76 
+#17 59.76 6 high severity vulnerabilities
+#17 59.76 
+#17 59.76 To address issues that do not require attention, run:
+#17 59.76   npm audit fix
+#17 59.76 
+#17 59.76 To address all issues (including breaking changes), run:
+#17 59.76   npm audit fix --force
+#17 59.76 
+#17 59.76 Run `npm audit` for details.
+#17 DONE 60.0s
+
+#10 [builder  3/11] WORKDIR /app/src
+#10 CACHED
+
+#18 [runner 4/5] COPY --from=builder /app/src ./
+#18 DONE 5.9s
+
+#19 [runner 5/5] WORKDIR /app/src/backend
+#19 DONE 0.3s
+
+#20 exporting to image
+#20 exporting layers
+#20 exporting layers 33.2s done
+#20 exporting manifest sha256:cb6a6ae19875b5ea2ec045c06af147ba5d0914c51e7cdc96bf6ee634d23a37b7 0.0s done
+#20 exporting config sha256:6f9ed306b746f1caac7c6f35ff4e55200996ef849ecb027d1791bf6198f03745 0.0s done
+#20 exporting attestation manifest sha256:282a464f2254cbbb43a80624fad62adf4bda12622915d477a076decb4ac19326
+#20 exporting attestation manifest sha256:282a464f2254cbbb43a80624fad62adf4bda12622915d477a076decb4ac19326 0.1s done
+#20 exporting manifest list sha256:d1f463f7f76c07fa52d244adaba0fc84b20db9098fc4fdb856cce7d6c14765dc 0.0s done
+#20 naming to docker.io/library/fithub-demo:scrum134
+#20 naming to docker.io/library/fithub-demo:scrum134 done
+#20 unpacking to docker.io/library/fithub-demo:scrum134
+#20 unpacking to docker.io/library/fithub-demo:scrum134 15.7s done
+#20 DONE 49.3s

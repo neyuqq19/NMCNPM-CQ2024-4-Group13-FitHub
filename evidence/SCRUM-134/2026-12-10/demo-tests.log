@@ -1,0 +1,29 @@
+
+> fithub@0.1.0 test:demo
+> node --test scripts/test/demo-config.test.mjs && tsx --tsconfig backend/tsconfig.json --test backend/test/demo-env.test.ts
+
+✔ demo config: local core can pass while missing real AI/push remains explicit (15.4237ms)
+✔ local commands reject remote URLs, another database, port, or mismatched migration target (5.3783ms)
+✔ deploy preflight requires real HTTPS targets and stable private secrets even in staging (6.2451ms)
+✔ invalid credentials and provider settings never leak into preflight reports (10.282ms)
+✔ production fake AI and whitespace-only secrets cannot pass deploy readiness (5.8029ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3345.0002
+✔ demo: no Firebase credential explicitly selects simulated push (8.8888ms)
+✔ demo: malformed Firebase JSON fails without exposing its contents or silently simulating (7.923ms)
+✔ demo: Firebase JSON works without a mounted credential file and takes precedence (631.0738ms)
+✔ demo: health verifies database access and reports provider-neutral status (12.5142ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29020.1462

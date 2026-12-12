@@ -10,5 +10,5 @@
     "outDir": "dist",
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "prisma/seed.ts", "prisma/seed-pa5.ts"]
+  "include": ["src/**/*.ts", "prisma/seed.ts", "prisma/seed-pa5.ts", "prisma/demo-fixtures.ts", "prisma/demo-fixtures.cli.ts"]
 }

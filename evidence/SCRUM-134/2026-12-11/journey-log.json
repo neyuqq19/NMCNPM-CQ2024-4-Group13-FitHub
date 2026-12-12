@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-11",
+  "timezone": "Asia/Saigon",
+  "device": "Pixel_8 emulator-5554",
+  "driver": "ADB uiautomator XML, label lookup then observed bounds center tap",
+  "commandTemplate": "node src/.local/mobile-ui.mjs <action> [label]",
+  "steps": [
+    {
+      "step": 1,
+      "journey": "home",
+      "action": "tap",
+      "label": "Trang chủ"
+    },
+    {
+      "step": 2,
+      "journey": "assistant",
+      "action": "tap",
+      "label": "Hỏi Trợ lý tập luyện AI"
+    },
+    {
+      "step": 3,
+      "journey": "assistant",
+      "action": "tap",
+      "label": "“Nên nghỉ bao lâu giữa các hiệp tạ nặng?”"
+    },
+    {
+      "step": 4,
+      "journey": "assistant",
+      "action": "tap",
+      "label": "Gửi câu hỏi"
+    },
+    {
+      "step": 5,
+      "journey": "assistant",
+      "action": "dump"
+    },
+    {
+      "step": 6,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Về trang chủ"
+    },
+    {
+      "step": 7,
+      "journey": "plan",
+      "action": "swipe"
+    },
+    {
+      "step": 8,
+      "journey": "plan",
+      "action": "swipe"
+    },
+    {
+      "step": 9,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Kế hoạch tập bằng AI"
+    },
+    {
+      "step": 10,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Tạo kế hoạch mới"
+    },
+    {
+      "step": 11,
+      "journey": "plan",
+      "action": "swipe"
+    },
+    {
+      "step": 12,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Rà soát câu trả lời"
+    },
+    {
+      "step": 13,
+      "journey": "plan",
+      "action": "swipe-down"
+    },
+    {
+      "step": 14,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Tăng thể lực"
+    },
+    {
+      "step": 15,
+      "journey": "plan",
+      "action": "tap",
+      "label": "2 buổi"
+    },
+    {
+      "step": 16,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Thứ 2"
+    },
+    {
+      "step": 17,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Thứ 4"
+    },
+    {
+      "step": 18,
+      "journey": "plan",
+      "action": "tap",
+      "label": "45 phút"
+    },
+    {
+      "step": 19,
+      "journey": "plan",
+      "action": "swipe"
+    },
+    {
+      "step": 20,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Trọng lượng cơ thể"
+    },
+    {
+      "step": 21,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Tạ đơn (Dumbbell)"
+    },
+    {
+      "step": 22,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Ghế tập"
+    },
+    {
+      "step": 23,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Không có hạn chế đã biết"
+    },
+    {
+      "step": 24,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Rà soát câu trả lời"
+    },
+    {
+      "step": 25,
+      "journey": "plan",
+      "action": "tap",
+      "label": "Tạo bản nháp"
+    },
+    {
+      "step": 26,
+      "journey": "plan",
+      "action": "dump"
+    },
+    {
+      "step": 27,
+      "journey": "qr",
+      "action": "tap",
+      "label": "Về trang chủ"
+    },
+    {
+      "step": 28,
+      "journey": "qr",
+      "action": "tap",
+      "label": "Mã QR"
+    },
+    {
+      "step": 29,
+      "journey": "pt",
+      "action": "tap",
+      "label": "Trang chủ"
+    },
+    {
+      "step": 30,
+      "journey": "pt",
+      "action": "tap",
+      "label": "Tìm huấn luyện viên"
+    },
+    {
+      "step": 31,
+      "journey": "pt",
+      "action": "tap",
+      "label": "Xem hồ sơ & đặt lịch · Huấn luyện viên mẫu"
+    },
+    {
+      "step": 32,
+      "journey": "library",
+      "action": "tap",
+      "label": "Đóng hồ sơ"
+    },
+    {
+      "step": 33,
+      "journey": "library",
+      "action": "tap",
+      "label": "Về trang chủ"
+    },
+    {
+      "step": 34,
+      "journey": "library",
+      "action": "tap",
+      "label": "Thư viện bài tập"
+    }
+  ],
+  "results": {
+    "assistant": "FAIL; no retry; subsequent assistant steps skipped",
+    "plan": "FAIL generation; apply/start skipped",
+    "qr": "PASS ineligible package state only",
+    "pt": "PASS list/profile; booking BLOCKED no slot today",
+    "library": "PASS list loaded"
+  },
+  "containsCredentials": false
+}

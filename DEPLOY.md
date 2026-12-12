@@ -1,5 +1,7 @@
 # Hướng dẫn Deploy FitHub lên Production / Demo (Supabase + Railway + Vercel + Expo EAS)
 
+> SCRUM-134: URL Demo hiện có và các lệnh kiểm tra/chạy lại Local nằm trong [Runbook Demo](src/docs/SCRUM-134-DEMO.md). Web dùng HashRouter: trang đăng nhập là `/#/login`. Số migration trong repo không chứng minh database deploy đã áp dụng đủ; cần đối chiếu trạng thái thực tế.
+
 ## 1. Kiến trúc triển khai & File cấu hình
 
 | Thành phần | Nền tảng | File cấu hình đã chuẩn bị |

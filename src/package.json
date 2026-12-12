@@ -29,7 +29,17 @@
     "db:local": "node scripts/local-postgres.mjs",
     "test": "npm run build -w @fithub/contracts && npm run test -w @fithub/api",
     "test:e2e": "node scripts/test-e2e.mjs",
-    "test:mobile": "node scripts/test-mobile.mjs"
+    "test:mobile": "node scripts/test-mobile.mjs",
+    "demo:check": "node scripts/demo-check.mjs",
+    "demo:fixtures": "node scripts/demo-fixtures.mjs",
+    "test:demo-fixtures": "node scripts/test-demo-fixtures.mjs",
+    "test:demo-ui": "node scripts/test-demo-ui.mjs",
+    "demo:prepare": "node scripts/demo-local.mjs prepare",
+    "demo:local": "node scripts/demo-local.mjs start",
+    "demo:stop-db": "node scripts/demo-local.mjs stop-db",
+    "demo:smoke": "node scripts/demo-smoke.mjs",
+    "test:demo": "node --test scripts/test/demo-config.test.mjs && tsx --tsconfig backend/tsconfig.json --test backend/test/demo-env.test.ts",
+    "test:ai": "tsx --tsconfig backend/tsconfig.json --test backend/test/gemini-ai.adapter.test.ts backend/test/uc12-uc14-uc18-uc19-rules.test.ts"
   },
   "devDependencies": {
     "embedded-postgres": "18.6.0-beta.19",

@@ -22,7 +22,7 @@ export class AppController {
     const userCount = await this.prisma.user.count();
     return {
       status: 'ok',
-      database: 'supabase-connected',
+      database: 'connected',
       usersInDb: userCount,
       timestamp: new Date().toISOString(),
     };
