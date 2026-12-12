@@ -1,2 +1,3 @@
 # Preserve original evidence bytes so SHA-256 manifests survive checkout on Windows.
 /evidence/SCRUM-134/** -text -whitespace
+/evidence/SCRUM-135/** -text -whitespace

@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-12-12T03:22:47.291Z",
+  "environment": "http://127.0.0.1:3000",
+  "runId": "hop-1212-a",
+  "usesActualClock": true,
+  "consumedAppointment": false,
+  "issuedCompletionChallenge": false,
+  "checks": [
+    {
+      "name": "API health",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "name": "admin login",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "name": "trainer login",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "name": "member login",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "name": "Member gym QR eligible (payload not saved)",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "name": "PT fixture OPEN slot visible",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "name": "Invoice ISSUED",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "name": "Admin operations report",
+      "status": 200,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

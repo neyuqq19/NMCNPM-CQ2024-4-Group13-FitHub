@@ -2,10 +2,10 @@ import "dotenv/config";
 import { createHash, randomUUID } from "node:crypto";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { hashPassword } from "../src/modules/auth/password";
+import { assertLocalFixtureDatabase, fixtureUuid } from "./demo-fixture-common";
 
 function deterministicUuid(tag: string): string {
-  const hex = createHash("sha256").update(`fithub-pa5:${tag}`).digest("hex");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+  return fixtureUuid("fithub-pa5", tag);
 }
 
 function vnDateDaysAgo(daysAgo: number): string {
@@ -249,14 +249,7 @@ async function seedOperationsReportDemo(
 }
 
 // Explicit opt-in demo fixture only. Never write fixture accounts into shared Supabase.
-for (const value of [process.env.DATABASE_URL, process.env.DIRECT_URL]) {
-  const url = new URL(value || "postgresql://invalid/invalid");
-  if (
-    !["127.0.0.1", "localhost"].includes(url.hostname) ||
-    !["/fithub", "/fithub_test"].includes(url.pathname)
-  )
-    throw Error("PA5 demo seed requires local fithub or fithub_test.");
-}
+assertLocalFixtureDatabase(process.env);
 const password = process.env.SEED_PASSWORD;
 if (!password || password.length < 12)
   throw Error(
