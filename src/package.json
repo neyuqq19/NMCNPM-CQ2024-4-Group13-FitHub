@@ -20,6 +20,8 @@
     "db:generate": "npm run db:generate -w @fithub/api",
     "db:migrate": "npm run db:migrate -w @fithub/api",
     "db:seed": "npm run db:seed -w @fithub/api",
+    "db:seed:demo": "npm run db:seed:demo -w @fithub/api --",
+    "demo:smoke": "node scripts/demo-smoke.mjs",
     "db:prepare": "npm run db:generate && npm run db:migrate && npm run db:seed",
     "db:status": "npm run db:status -w @fithub/api",
     "db:studio": "npm run db:studio -w @fithub/api",
