@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-12-12T03:23:41.236Z",
+  "runId": "ui135-ca65f768-de1",
+  "environment": "isolated Local fithub_test",
+  "testClock": "2026-12-12T12:00:00+07:00",
+  "platforms": [
+    "Web Admin",
+    "Web PT",
+    "Mobile client on Web"
+  ],
+  "pass": true,
+  "appointment": "COMPLETED",
+  "incident": "RESOLVED",
+  "equipment": "OPERATIONAL",
+  "commissionVnd": 50000,
+  "uiStepsElapsedMs": 1439,
+  "physicalPhone": false,
+  "humanJointRehearsal": false
+}

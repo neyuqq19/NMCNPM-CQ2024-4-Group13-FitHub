@@ -1,0 +1,212 @@
+{
+  "recordedAt": "2026-12-12T03:24:59.586Z",
+  "timezone": "Asia/Saigon",
+  "branch": "feature/hop-scrum135-demo-data",
+  "baseCommit": "cc55eae46eea7426fd5b0a2eba657d9871c5301f",
+  "testedCommit": null,
+  "workingTree": true,
+  "backendTests": {
+    "passed": 21,
+    "failed": 0
+  },
+  "apiBuild": "PASS",
+  "ui": {
+    "passed": 1,
+    "failed": 0,
+    "finalRun": "ui135-ca65f768-de1",
+    "platforms": [
+      "Web Admin",
+      "Web PT",
+      "Mobile client on Web"
+    ],
+    "physicalPhone": false,
+    "humanJointRehearsal": false
+  },
+  "localLivePreflight": {
+    "passed": 8,
+    "failed": 0,
+    "runId": "hop-1212-a",
+    "usesActualClock": true
+  },
+  "deployed": false,
+  "secretScan": "PASS",
+  "historicalEvidenceHashesVerified": 13,
+  "files": [
+    {
+      "file": ".gitattributes",
+      "sha256": "7343d3da023a46fdd5737261a8813027216ffaff2a884015e6a91a5654185f70"
+    },
+    {
+      "file": "docs/management/KE_HOACH_SCRUM_135.md",
+      "sha256": "b58b9ee967047dc1bd7d944c3d385f520f85437b268f5239beedf6870f1448f0"
+    },
+    {
+      "file": "docs/test/SCRUM-135-ACCEPTANCE-2026-12-12.md",
+      "sha256": "355992e2dc69315719631610ce8264a6114647ae15e86e5e2b43bc608e5e54b4"
+    },
+    {
+      "file": "docs/test/SCRUM-135-IMPLEMENTATION-REPORT.md",
+      "sha256": "c62edf2f4af111d9de838c90d2748c8b1aeb4b4957601bfe971781d4f9af3317"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/backend-tests.log",
+      "sha256": "86e89c60cd212cde30757202d6e93fecf0becbe01b91b4b127de23062c8108d3"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/build-api.log",
+      "sha256": "2859950a2914d48e34753d3ab04bc41384f4dd703cc1bc82ea46a689b297f5e9"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/hop-1212-a/apply.json",
+      "sha256": "2798585ab64bfaf3c952d8d94e3f069fccca82d0af31ad5356575fd658eb615c"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/hop-1212-a/check.json",
+      "sha256": "2529c244df42a878355eaeb26140c32f13255824fd3492aa941003f4edc52ec4"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/hop-1212-a/live-api-preflight.json",
+      "sha256": "4dc22207a325c3b54c77c1d2d832e1df895c380abb019b6613a11095bc05ea30"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/hop-1212-a/plan.json",
+      "sha256": "ef0ce1cecc5da4b10748215c7e9878cd20fe80d99c2abeafeeb8ba85c0d69411"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/hop-1212-a/reapply.json",
+      "sha256": "4a18c3a739ff9f7291f0211308b30e494522b129c94a487ceb0af2103fe4ec7b"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui-final-test.log",
+      "sha256": "e7aabaa21a4147cf652c63a325e3bc42acec047c9c85ae208779647c82c5a580"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui-test.log",
+      "sha256": "8474f765084dce0777ed6ee5f3e1f7c62581b99906579a94357e63269984b32e"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui135-6b6f84fe-b16/admin-resolved.png",
+      "sha256": "b784dd63663fb887b8acc60e6e2d76f6ab23aa310fe297f2e3aa31f88f5e87f5"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui135-6b6f84fe-b16/member-completed.png",
+      "sha256": "bcf3806add3c30d46b3a1b3adb28a1af6a45848c19b9b24527a57e5753d93ee9"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui135-6b6f84fe-b16/operations-report.png",
+      "sha256": "61c686ac55e5963ab0ae95046f1011c18eaa7f637bb007ea5b80a51fd63fe401"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui135-6b6f84fe-b16/result.json",
+      "sha256": "27de65dd9c2caea702d3b00acad1f5d5595924792108a2431f8a188c417480d5"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui135-6b6f84fe-b16/trainer-completed.png",
+      "sha256": "6d4f16675e999690b2455a7e5a7650256cb76468f75d5182a01b77361401f0ff"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui135-ca65f768-de1/admin-resolved.png",
+      "sha256": "2647376ed1ef75bd60acd524cf7aa66c34bf276ce0163e1202a77b37647fd0a7"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui135-ca65f768-de1/member-completed.png",
+      "sha256": "4ac62545a3473a8840d3b8c56e31d99dbd4142e1c7e63d1c747b34233445b543"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui135-ca65f768-de1/operations-report.png",
+      "sha256": "6338cd0076750d336da2787c8bd245b2522ff3b74947bd5dec25ae6a54857157"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui135-ca65f768-de1/result.json",
+      "sha256": "6b8a67ba4f944645778f08c711ed97802d142c685e68a70e2e71a0497bb53b10"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-12/ui135-ca65f768-de1/trainer-completed.png",
+      "sha256": "1344518a91b7119d31d8ee180071adb892e3ddc4829d7f207c72190f3a2377ec"
+    },
+    {
+      "file": "src/backend/prisma/demo-fixture-common.ts",
+      "sha256": "b070a3c15197719c18d3d382c7ff8995f0f4b1e3154925cb9c67727371af6c9b"
+    },
+    {
+      "file": "src/backend/prisma/demo-fixtures.cli.ts",
+      "sha256": "a5dd9ff5c1752198c29e4d91b63d9572b9a3d4a96b3fabfc7f6ec485997bcccf"
+    },
+    {
+      "file": "src/backend/prisma/demo-fixtures.ts",
+      "sha256": "505ec19c42efd04ff9caece7087385b9a2362733699b2dc895ca3a1bddf09638"
+    },
+    {
+      "file": "src/backend/prisma/seed-pa5.ts",
+      "sha256": "938ecdefb0f6bde2f9d28ef265e6c766f943f4cf523b853253bdb202b9b87bcc"
+    },
+    {
+      "file": "src/backend/src/database/transaction.ts",
+      "sha256": "fec1dae136c6c7b296b72b09c7596d18fd7066d0761576226e8a6156db46cccc"
+    },
+    {
+      "file": "src/backend/src/modules/equipments/equipments.service.ts",
+      "sha256": "6c6c34b4409aa671a45da279b455222a14bae1c6a798ef5ac3b9559dc0e798f9"
+    },
+    {
+      "file": "src/backend/src/modules/pa5/incidents.service.ts",
+      "sha256": "ff7c186d80d29645407548619762fdf4967d24485a954b7652ebd4fdf837ef8d"
+    },
+    {
+      "file": "src/backend/test/demo-fixtures-rules.test.ts",
+      "sha256": "007f487beaaf1ac4653f757541fae1279c046ddc6e52df148e4b56103176c7af"
+    },
+    {
+      "file": "src/backend/test/demo-fixtures.test.ts",
+      "sha256": "e983d4788938736ef901a088763944dee88786b19c036af6bdd7209aa48a2afc"
+    },
+    {
+      "file": "src/backend/test/demo-ui-server.ts",
+      "sha256": "16061dc3363428083a6fe033b18c062fa3e32de3f76439320ad222fce39fe307"
+    },
+    {
+      "file": "src/backend/test/transaction.test.ts",
+      "sha256": "2c5d365f638d1343b3a52b55a13a9bfb3c34d9a2a45e6d751ae5f27cc8a9948c"
+    },
+    {
+      "file": "src/backend/tsconfig.json",
+      "sha256": "8b9b2198b6f31a82d0a9a30aef6bf3bccc1bb526e9562e5b2db8268e7f428fe5"
+    },
+    {
+      "file": "src/demo-tests/scrum135.spec.ts",
+      "sha256": "5c82d8cb3663439627da9bf8d3f14089a84874be183a8049349efdf477668e17"
+    },
+    {
+      "file": "src/docs/SCRUM-135-DEMO-RUNBOOK.md",
+      "sha256": "0ff5906ae74d30f30ac778ee7c9647339a7dfc57070ac75a33972895f753bdff"
+    },
+    {
+      "file": "src/docs/api-contracts/UC11-equipment-incident.md",
+      "sha256": "99e98aedd74bf8fdc4c40307fb3cabd0d338f0cfecaabd5aa9435d5363d91364"
+    },
+    {
+      "file": "src/package.json",
+      "sha256": "8592638b3171343ebe4af7bfe3541d443ef81562572882f1f2f23c85fd340c0a"
+    },
+    {
+      "file": "src/playwright.demo.config.ts",
+      "sha256": "1690835f136336b6ad0645c47a8095bd6f74f4c1c98d1472f7f9613264b7f5a7"
+    },
+    {
+      "file": "src/scripts/demo-fixtures.mjs",
+      "sha256": "86136c10eaadd2623b4bbd68f4abed7800255fbb1f0df0b0a840760a61000e6a"
+    },
+    {
+      "file": "src/scripts/test-database.mjs",
+      "sha256": "b352a3c6cec60f63e222d81c52044ade6520e9277ed93dbbd80461ab49511ccc"
+    },
+    {
+      "file": "src/scripts/test-demo-fixtures.mjs",
+      "sha256": "a7862e2fa15d40fe413ce3c551270225e5f8b5e1da01e9580353d3aa5317c839"
+    },
+    {
+      "file": "src/scripts/test-demo-ui.mjs",
+      "sha256": "75859a55d402d6747b7fb4747c298dd74c724e33fd775245d07b79dacd84623c"
+    }
+  ]
+}

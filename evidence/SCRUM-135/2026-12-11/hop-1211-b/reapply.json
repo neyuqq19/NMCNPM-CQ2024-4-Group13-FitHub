@@ -1,0 +1,121 @@
+{
+  "mode": "APPLY_LOCAL",
+  "created": false,
+  "runId": "hop-1211-b",
+  "demoAt": "2026-12-11T12:13:00+07:00",
+  "checkedAt": "2026-12-11T05:09:20.667Z",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "environment": "LOCAL_FIXTURE",
+  "fixtureData": true,
+  "accounts": {
+    "admin": "demo135.hop-1211-b.admin@example.com",
+    "member": "demo135.hop-1211-b.member@example.com",
+    "trainer": "demo135.hop-1211-b.trainer@example.com"
+  },
+  "ids": {
+    "run": "3eb3eaaf-57e5-436b-8030-e08b7aabf826",
+    "admin": "af67396c-19db-4feb-8ae8-2fe5236c3376",
+    "member": "83cb14ec-316b-4b0b-8f11-7461517d840e",
+    "trainer": "6438454c-15db-401e-8493-585bf745867e",
+    "package": "74a8bef5-6685-44fe-83ee-da62517440d4",
+    "membership": "7a69a125-33a8-43c9-8163-cac08d4cb649",
+    "payment": "a4e1baec-66e4-4553-845b-e184304e3779",
+    "invoice": "93726dce-e284-4bc4-8a64-206b813c1eeb",
+    "completedSlot": "8a944c17-8d28-4427-82c5-f83b25edce3d",
+    "openSlot": "9dc8ebd3-54f1-4dc1-8f3c-d51ab2624d50",
+    "appointment": "e0d39503-fcb2-4d29-8c46-545b0e9ff8f4",
+    "equipmentReady": "84ef2c21-8b72-4c9d-8a0a-c0d9b92cf2ff",
+    "equipmentBroken": "914370c4-e9a0-4a6f-814b-d4f2230a325f",
+    "incident": "f4ecafc0-6206-44a5-8e22-24bb66155589",
+    "scannerSession": "5fd74e6a-e034-4920-88d8-a138ca719e3b",
+    "scanner": "236a4026-bf24-4898-8934-8c76558b5d48",
+    "checkinTx": "c30b5571-f02c-49e2-8198-2d6e0e06822f",
+    "checkin": "7af561b3-7407-492a-8c34-1d4306decbf2"
+  },
+  "profiles": {
+    "memberId": "636a418c-6504-472e-b8e9-7740fa9844c2",
+    "trainerId": "91341592-ecb2-40cd-b5dd-062c23b44604"
+  },
+  "codes": {
+    "invoice": "INV-20261211-9135696298714316895785642596",
+    "membership": "DK-D135-hop-1211-b",
+    "appointment": "LH-D135-hop-1211-b",
+    "equipmentReady": "EQ-FUNCTIONAL-004",
+    "equipmentBroken": "EQ-FUNCTIONAL-005"
+  },
+  "slots": {
+    "completion": {
+      "start": "2026-12-11T03:58:00.000Z",
+      "end": "2026-12-11T04:58:00.000Z",
+      "status": "BOOKED"
+    },
+    "booking": {
+      "start": "2026-12-11T05:28:00.000Z",
+      "end": "2026-12-11T06:28:00.000Z",
+      "status": "OPEN"
+    }
+  },
+  "readyNow": true,
+  "checks": [
+    {
+      "name": "run exists",
+      "pass": true
+    },
+    {
+      "name": "accounts active with correct roles",
+      "pass": true
+    },
+    {
+      "name": "paid membership covers demo date",
+      "pass": true
+    },
+    {
+      "name": "gym access eligible now",
+      "pass": true
+    },
+    {
+      "name": "trainer working profile active",
+      "pass": true
+    },
+    {
+      "name": "remaining PT available",
+      "pass": true
+    },
+    {
+      "name": "future booking slot",
+      "pass": true
+    },
+    {
+      "name": "completion appointment ready now",
+      "pass": true
+    },
+    {
+      "name": "report invoice and checkin exist",
+      "pass": true
+    },
+    {
+      "name": "equipment ready for new incident",
+      "pass": true
+    },
+    {
+      "name": "open incident and equipment consistent",
+      "pass": true
+    }
+  ],
+  "state": {
+    "appointment": "CONFIRMED",
+    "ptRemaining": 3,
+    "incident": "OPEN",
+    "commissionVnd": null,
+    "collectedVnd": "200000"
+  },
+  "reportPeriod": {
+    "from": "2026-11-01",
+    "to": "2026-12-11"
+  },
+  "databaseTarget": {
+    "host": "localhost",
+    "port": "54329",
+    "name": "fithub"
+  }
+}

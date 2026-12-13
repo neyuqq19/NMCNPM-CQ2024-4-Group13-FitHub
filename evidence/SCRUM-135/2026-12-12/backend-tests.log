@@ -1,0 +1,41 @@
+
+> fithub@0.1.0 test:demo-fixtures
+> node scripts/test-demo-fixtures.mjs
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "localhost:54329"
+
+33 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+✔ 135 plan: VN month boundary, 60-minute completed/future slots and stable IDs (2.4357ms)
+✔ 135 plan: invalid dates, timezone, gym window, path-like IDs rejected (0.5607ms)
+✔ 135 guard: remote databases, production, alternate schemas and mismatched URLs rejected without secrets (0.527ms)
+✔ 135 identity: shared UUID helper preserves legacy PA5 identities byte for byte (0.1233ms)
+✔ 135 CLI: default plan needs neither a password nor a database connection; rejects unknown/mixed flags (1196.0383ms)
+✔ 135 apply: concurrent same run creates once, read-only check and rerun preserve counts, identities and password (9247.7884ms)
+✔ 135 apply: email collisions roll back all writes; missing/late/far-future plans and remote env rejected (188.6965ms)
+✔ 135 rehearsal: two independent runs complete QR, booking, UC09/commission, incident and report via HTTP (890.819ms)
+✔ Acceptance HTTP: every PA5 read/write route enforces session and report capability (4850.6377ms)
+✔ Acceptance HTTP: real trainer/member completion, durable replay and revoked login (231.348ms)
+✔ Acceptance HTTP: incident lifecycle, binary owner-only upload and sanitized input (153.6877ms)
+✔ Acceptance HTTP: month/year boundaries, Decimal money and zero versus unavailable (50.5484ms)
+✔ Acceptance worker: each event gets a fresh 60s lease after a slow previous delivery (81.0307ms)
+✔ SCRUM-120 acceptance HTTP: server capabilities, commissions isolation and strict queries (50.8872ms)
+✔ SCRUM-120 acceptance HTTP: reject versus resolve has one winner and complete audit (2146.0231ms)
+✔ SCRUM-120 acceptance worker: failed device must not starve other Admin devices (0.5945ms)
+✔ transaction: retry acquisition once and execute business callback exactly once (61.8111ms)
+✔ transaction: two acquisition failures return a safe 503 without running writes (63.5983ms)
+✔ transaction: never retry once the callback started, even for the same P2028 signature (0.2401ms)
+✔ transaction: execution/commit failures and domain conflicts are not replayed (0.333ms)
+✔ transaction: unrelated connection errors before callback are not blindly retried (0.3048ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25219.8157

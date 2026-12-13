@@ -1,0 +1,28 @@
+
+> fithub@0.1.0 test:demo-fixtures
+> node scripts/test-demo-fixtures.mjs
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "localhost:54329"
+
+33 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+✔ 135 plan: VN month boundary, 60-minute completed/future slots and stable IDs (6.3637ms)
+✔ 135 plan: invalid dates, timezone, gym window, path-like IDs rejected (1.2669ms)
+✔ 135 guard: remote databases, production, alternate schemas and mismatched URLs rejected without secrets (1.4483ms)
+✔ 135 identity: shared UUID helper preserves legacy PA5 identities byte for byte (0.3883ms)
+✔ 135 CLI: default plan needs neither a password nor a database connection; rejects unknown/mixed flags (3555.1232ms)
+✔ 135 apply: concurrent same run creates once, read-only check and rerun preserve counts, identities and password (12733.5907ms)
+✔ 135 apply: email collisions roll back all writes; missing/late/far-future plans and remote env rejected (1104.9836ms)
+✔ 135 rehearsal: two independent runs complete QR, booking, UC09/commission, incident and report via HTTP (4239.9434ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26997.4726
