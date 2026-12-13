@@ -1,5 +1,8 @@
 .git
 .scratch
+.review
+**/*firebase-adminsdk*.json
+**/google-services.json
 docs
 evidence
 pa

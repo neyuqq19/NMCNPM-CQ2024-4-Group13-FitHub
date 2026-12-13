@@ -48,6 +48,7 @@ const testFiles = [
   "test/pa5-backend.test.ts",
   "test/pa5-acceptance.test.ts",
   "test/uc12-uc14-uc18-uc19-rules.test.ts",
+  "test/gemini-ai.adapter.test.ts",
   "test/uc12-uc14-uc18-uc19.test.ts",
 ];
 if (selected.some((name) => !testFiles.includes(name)))

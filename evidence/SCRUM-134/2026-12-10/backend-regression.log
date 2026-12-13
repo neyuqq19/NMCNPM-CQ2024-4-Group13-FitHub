@@ -1,0 +1,57 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "localhost:54329"
+
+33 migrations found in prisma/migrations
+
+Applying migration `202612050001_uc03_manual_checkin_code`
+Applying migration `202612050001_uc19_ai_messages`
+Applying migration `202612070001_uc09_completion_manual_code`
+Applying migration `202612080001_drop_email_verification`
+Applying migration `202612080002_postgres_query_index_optimizations`
+Applying migration `202612080003_security_hardening_functions`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202612050001_uc03_manual_checkin_code/
+    └─ migration.sql
+  └─ 202612050001_uc19_ai_messages/
+    └─ migration.sql
+  └─ 202612070001_uc09_completion_manual_code/
+    └─ migration.sql
+  └─ 202612080001_drop_email_verification/
+    └─ migration.sql
+  └─ 202612080002_postgres_query_index_optimizations/
+    └─ migration.sql
+  └─ 202612080003_security_hardening_functions/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+✔ NTF-01/02: inbox is private, newest first, filterable, and marking read lowers the badge (9649.5149ms)
+✔ NTF-03: appointment reminders go to member and PT, once, and only for future moments (797.0373ms)
+✔ NTF-04: due reminders become inbox rows exactly once (BR04) and a cancelled source is never sent (BR03) (2211.6485ms)
+✔ NTF-05 + E1: the inbox row survives a push failure, and every attempt is recorded (1506.2203ms)
+✔ NTF-05: device registration is validated and not open to admins (634.9055ms)
+✔ NTF-04: only an admin can run the dispatcher, and `now` is validated (444.5253ms)
+✔ BR02/BR03/A1/A2: package expiry reminders follow the membership (978.3239ms)
+✔ pauseRemindersOnFreeze shifts pending reminders to the new end date (507.6196ms)
+✔ FCM adapter stays in simulated fallback without credentials and safely tolerates bad JSON (13.7787ms)
+✔ Scheduler config: off by default, interval has a sane floor (5.9593ms)
+✔ Scheduler (SCRUM-122): activated membership gets 7d/3d reminders on its own, a freeze moves them, the due one goes out once (7520.5751ms)
+✔ Acceptance HTTP: every PA5 read/write route enforces session and report capability (17951.1744ms)
+✔ Acceptance HTTP: real trainer/member completion, durable replay and revoked login (4512.9052ms)
+✔ Acceptance HTTP: incident lifecycle, binary owner-only upload and sanitized input (2429.0621ms)
+✔ Acceptance HTTP: month/year boundaries, Decimal money and zero versus unavailable (511.2794ms)
+✔ Acceptance worker: each event gets a fresh 60s lease after a slow previous delivery (1009.2402ms)
+✔ SCRUM-120 acceptance HTTP: server capabilities, commissions isolation and strict queries (527.6872ms)
+✔ SCRUM-120 acceptance HTTP: reject versus resolve has one winner and complete audit (3319.7006ms)
+✔ SCRUM-120 acceptance worker: failed device must not starve other Admin devices (8.7651ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143486.0223

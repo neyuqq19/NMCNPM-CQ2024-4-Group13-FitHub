@@ -80,7 +80,7 @@ try {
   );
   setInterval(() => {}, 60_000);
 } catch (error) {
-  console.error("Could not start local PostgreSQL:", error.message);
+  console.error("Could not start local PostgreSQL:", error?.message || "PostgreSQL exited before becoming ready. Check the port and Windows ASCII-path instructions in docs/SCRUM-134-DEMO.md.");
   if (started) await pg.stop();
   process.exit(1);
 }

@@ -19,7 +19,7 @@ RUN npx prisma generate --schema=backend/prisma/schema.prisma \
   && npm run build -w @fithub/api \
   && node -e "const fs=require('fs'),p='shared/package.json',j=JSON.parse(fs.readFileSync(p,'utf8'));delete j.scripts.prepare;fs.writeFileSync(p,JSON.stringify(j,null,2));" \
   && cp -a node_modules/.prisma /tmp/.prisma \
-  && npm prune --omit=dev --ignore-scripts \
+  && npm prune --omit=dev --ignore-scripts --workspace=@fithub/contracts --workspace=@fithub/api --include-workspace-root=true \
   && rm -rf node_modules/.prisma \
   && mv /tmp/.prisma node_modules/.prisma \
   && rm -rf shared/src shared/tsconfig.json backend/src backend/test backend/tsconfig.json

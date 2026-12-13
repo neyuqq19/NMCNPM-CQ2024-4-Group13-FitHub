@@ -1,0 +1,47 @@
+{
+  "checkedAt": "2026-12-11T03:29:45.641Z",
+  "timezone": "Asia/Saigon",
+  "checks": [
+    {
+      "name": "correct health endpoint",
+      "status": 200,
+      "state": "ok"
+    },
+    {
+      "name": "demo membership data",
+      "status": 200,
+      "memberCode": "HV001028",
+      "membershipCount": 0
+    },
+    {
+      "name": "registered PT schedule",
+      "status": 200,
+      "trainerName": "Huấn luyện viên mẫu",
+      "from": "2026-12-11",
+      "to": "2026-12-17",
+      "slotCount": 0,
+      "statusCounts": {},
+      "futureOpenCount": 0
+    },
+    {
+      "name": "registered PT schedule",
+      "status": 200,
+      "trainerName": "Trần Minh Khôi",
+      "from": "2026-12-11",
+      "to": "2026-12-17",
+      "slotCount": 0,
+      "statusCounts": {},
+      "futureOpenCount": 0
+    },
+    {
+      "name": "registered PT schedule",
+      "status": 200,
+      "trainerName": "Lê Thảo My",
+      "from": "2026-12-11",
+      "to": "2026-12-17",
+      "slotCount": 0,
+      "statusCounts": {},
+      "futureOpenCount": 0
+    }
+  ]
+}

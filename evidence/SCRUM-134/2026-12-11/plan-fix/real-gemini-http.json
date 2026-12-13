@@ -1,0 +1,259 @@
+{
+  "checkedAt": "2026-12-11T03:53:14.884Z",
+  "environment": "http://127.0.0.1:3000",
+  "model": "gemini-3.5-flash-lite",
+  "provider": "real Gemini",
+  "applied": false,
+  "checks": [
+    {
+      "health": "ANSWERED_NONE",
+      "status": 201,
+      "durationMs": 4685,
+      "valid": true,
+      "errorCode": null,
+      "draft": {
+        "draftId": "e9b59eda-69a5-47f8-9c02-0e44e17a4963",
+        "version": 1,
+        "status": "READY",
+        "goal": "FITNESS",
+        "daysPerWeek": 2,
+        "availableDays": [
+          "MON",
+          "WED"
+        ],
+        "sessionMinutes": 45,
+        "equipmentCodes": [
+          "BODYWEIGHT",
+          "DUMBBELL",
+          "BENCH"
+        ],
+        "healthDisclosure": {
+          "status": "ANSWERED_NONE",
+          "limitationCodes": []
+        },
+        "days": [
+          {
+            "focus": "Upper Body Strength",
+            "dayOfWeek": "MON",
+            "exercises": [
+              {
+                "reps": "8-12",
+                "sets": 3,
+                "notes": "Keep core tight.",
+                "exerciseId": "11111111-1111-4111-8111-111111111102",
+                "restSeconds": 60,
+                "exerciseName": "Dumbbell Chest Press",
+                "equipmentCode": "DUMBBELL",
+                "primaryMuscle": "CHEST"
+              },
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Controlled movement.",
+                "exerciseId": "11111111-1111-4111-8111-111111111114",
+                "restSeconds": 45,
+                "exerciseName": "Dumbbell Bicep Curl",
+                "equipmentCode": "DUMBBELL",
+                "primaryMuscle": "BICEPS"
+              },
+              {
+                "reps": "12",
+                "sets": 3,
+                "notes": "Light weight.",
+                "exerciseId": "11111111-1111-4111-8111-111111111129",
+                "restSeconds": 45,
+                "exerciseName": "Dumbbell Lateral Raise",
+                "equipmentCode": "DUMBBELL",
+                "primaryMuscle": "SHOULDERS"
+              },
+              {
+                "reps": "45s",
+                "sets": 3,
+                "notes": "Hold plank position firmly.",
+                "exerciseId": "11111111-1111-4111-8111-111111111110",
+                "restSeconds": 30,
+                "exerciseName": "Plank",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CORE"
+              }
+            ],
+            "estimatedMinutes": 40
+          },
+          {
+            "focus": "Lower Body and Core",
+            "dayOfWeek": "WED",
+            "exercises": [
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Goblet squat with dumbbell.",
+                "exerciseId": "11111111-1111-4111-8111-111111111109",
+                "restSeconds": 60,
+                "exerciseName": "Goblet Squat",
+                "equipmentCode": "DUMBBELL",
+                "primaryMuscle": "QUADS"
+              },
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Hinge at the hips.",
+                "exerciseId": "11111111-1111-4111-8111-111111111130",
+                "restSeconds": 60,
+                "exerciseName": "Dumbbell Romanian Deadlift",
+                "equipmentCode": "DUMBBELL",
+                "primaryMuscle": "HAMSTRINGS"
+              },
+              {
+                "reps": "15",
+                "sets": 3,
+                "notes": "Squeeze glutes at top.",
+                "exerciseId": "11111111-1111-4111-8111-111111111138",
+                "restSeconds": 45,
+                "exerciseName": "Glute Bridge",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "GLUTES"
+              },
+              {
+                "reps": "15",
+                "sets": 3,
+                "notes": "Standing calf raise.",
+                "exerciseId": "11111111-1111-4111-8111-111111111118",
+                "restSeconds": 30,
+                "exerciseName": "Standing Calf Raise",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CALVES"
+              }
+            ],
+            "estimatedMinutes": 40
+          }
+        ],
+        "validationWarnings": [],
+        "generatedAt": "2026-12-11T03:53:19.535Z",
+        "expiresAt": "2026-12-12T03:53:19.535Z"
+      }
+    },
+    {
+      "name": "same request replay",
+      "health": "ANSWERED_NONE",
+      "status": 201,
+      "sameDraft": true
+    },
+    {
+      "health": "NOT_ANSWERED",
+      "status": 201,
+      "durationMs": 2304,
+      "valid": true,
+      "errorCode": null,
+      "draft": {
+        "draftId": "0bd15957-a742-4af8-9159-e9e5434a6018",
+        "version": 2,
+        "status": "READY",
+        "goal": "FITNESS",
+        "daysPerWeek": 2,
+        "availableDays": [
+          "MON",
+          "WED"
+        ],
+        "sessionMinutes": 45,
+        "equipmentCodes": [
+          "BODYWEIGHT",
+          "DUMBBELL",
+          "BENCH"
+        ],
+        "healthDisclosure": {
+          "status": "NOT_ANSWERED",
+          "limitationCodes": []
+        },
+        "days": [
+          {
+            "focus": "Upper Body Strength",
+            "dayOfWeek": "MON",
+            "exercises": [
+              {
+                "reps": "8-12",
+                "sets": 3,
+                "notes": "Keep core tight.",
+                "exerciseId": "11111111-1111-4111-8111-111111111102",
+                "restSeconds": 90,
+                "exerciseName": "Dumbbell Chest Press",
+                "equipmentCode": "DUMBBELL",
+                "primaryMuscle": "CHEST"
+              },
+              {
+                "reps": "10",
+                "sets": 3,
+                "notes": "Controlled movement.",
+                "exerciseId": "11111111-1111-4111-8111-111111111114",
+                "restSeconds": 60,
+                "exerciseName": "Dumbbell Bicep Curl",
+                "equipmentCode": "DUMBBELL",
+                "primaryMuscle": "BICEPS"
+              },
+              {
+                "reps": "45s",
+                "sets": 3,
+                "notes": "Hold steady position.",
+                "exerciseId": "11111111-1111-4111-8111-111111111110",
+                "restSeconds": 45,
+                "exerciseName": "Plank",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CORE"
+              }
+            ],
+            "estimatedMinutes": 40
+          },
+          {
+            "focus": "Lower Body and Core",
+            "dayOfWeek": "WED",
+            "exercises": [
+              {
+                "reps": "8-12",
+                "sets": 3,
+                "notes": "Maintain neutral spine.",
+                "exerciseId": "11111111-1111-4111-8111-111111111130",
+                "restSeconds": 90,
+                "exerciseName": "Dumbbell Romanian Deadlift",
+                "equipmentCode": "DUMBBELL",
+                "primaryMuscle": "HAMSTRINGS"
+              },
+              {
+                "reps": "15",
+                "sets": 3,
+                "notes": "Squeeze glutes at the top.",
+                "exerciseId": "11111111-1111-4111-8111-111111111138",
+                "restSeconds": 60,
+                "exerciseName": "Glute Bridge",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "GLUTES"
+              },
+              {
+                "reps": "30s",
+                "sets": 3,
+                "notes": "Keep pace steady.",
+                "exerciseId": "11111111-1111-4111-8111-111111111140",
+                "restSeconds": 45,
+                "exerciseName": "Mountain Climber",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CORE"
+              }
+            ],
+            "estimatedMinutes": 40
+          }
+        ],
+        "validationWarnings": [
+          "Bạn chưa hoàn tất khai báo sức khỏe; hệ thống đã áp dụng mức cường độ bảo thủ. Hãy tham khảo HLV nếu có chấn thương.",
+          "Health disclosure status is not answered. Please consult a physician before starting any new routine."
+        ],
+        "generatedAt": "2026-12-11T03:53:21.889Z",
+        "expiresAt": "2026-12-12T03:53:21.889Z"
+      }
+    },
+    {
+      "name": "same request replay",
+      "health": "NOT_ANSWERED",
+      "status": 201,
+      "sameDraft": true
+    }
+  ],
+  "currentPlanUnchanged": true
+}

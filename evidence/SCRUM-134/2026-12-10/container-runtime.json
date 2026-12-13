@@ -1,0 +1,31 @@
+{
+  "checks": [
+    {
+      "id": "isolated PostgreSQL ready",
+      "pass": true
+    },
+    {
+      "id": "33 migrations deploy to empty container DB",
+      "pass": true
+    },
+    {
+      "id": "pruned runtime boots and queries DB",
+      "pass": true
+    },
+    {
+      "id": "container real Admin login",
+      "pass": true
+    },
+    {
+      "id": "session survives container restart",
+      "pass": true
+    },
+    {
+      "id": "data survives container restart",
+      "pass": true
+    }
+  ],
+  "image": "sha256:d1f463f7f76c07fa52d244adaba0fc84b20db9098fc4fdb856cce7d6c14765dc",
+  "isolatedDatabase": true,
+  "ready": true
+}

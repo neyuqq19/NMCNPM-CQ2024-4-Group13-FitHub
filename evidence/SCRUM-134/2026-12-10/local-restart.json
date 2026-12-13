@@ -1,0 +1,21 @@
+{
+  "before": {
+    "users": 9,
+    "equipments": 6,
+    "payments": 2,
+    "memberships": 2,
+    "appointments": 3,
+    "commissions": 0
+  },
+  "after": {
+    "users": 9,
+    "equipments": 6,
+    "payments": 2,
+    "memberships": 2,
+    "appointments": 3,
+    "commissions": 0
+  },
+  "dataPreserved": true,
+  "databaseRestarted": true,
+  "postRestartHttpReport": "local-http-after-restart.json"
+}
