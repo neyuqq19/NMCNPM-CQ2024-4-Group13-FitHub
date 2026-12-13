@@ -303,7 +303,12 @@ export function validateAndSanitizeAiPlan(
         reject("Số hiệp (sets) nằm ngoài ngưỡng an toàn 1..8.");
       }
 
-      const reps = typeof ex.reps === "string" ? ex.reps.trim() : "";
+      const reps =
+        typeof ex.reps === "number" && Number.isInteger(ex.reps)
+          ? String(ex.reps)
+          : typeof ex.reps === "string"
+            ? ex.reps.trim()
+            : "";
       if (!REPS_RE.test(reps)) {
         reject("Định dạng reps không hợp lệ.");
       }

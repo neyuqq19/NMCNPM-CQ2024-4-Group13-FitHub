@@ -193,6 +193,7 @@ export class GeminiAiAdapter implements AiProvider, OnModuleInit {
       "Return ONLY valid JSON matching { days: [{ dayOfWeek, focus, estimatedMinutes, exercises: [{ exerciseId, sets, reps, restSeconds, notes }] }], warnings?: string[] }.",
       "CRITICAL: Use ONLY exerciseId values present in allowedExercises. Never invent IDs, HTML, or URLs.",
       "Respect healthDisclosureStatus and limitationCodes conservatively.",
+      "reps MUST be a string like '8-12', '10', or '30s' (never a number, never append 'reps', 'seconds', or 'lần').",
     ].join(" ");
 
     return this.callGeminiJson<RawAiTrainingPlanOutput>(
