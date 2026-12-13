@@ -1,8 +1,8 @@
 # Runbook Demo Mobile + AI (UC03, 09, 12, 14, 18, 19) — Quang
 
-Tài liệu này đi kèm [03-Quang-Slide-Kien-truc-va-Demo-Mobile-AI.md](./03-Quang-Slide-Kien-truc-va-Demo-Mobile-AI.md). Nó biến phần "chuẩn bị dữ liệu mẫu sạch và kịch bản demo" thành các lệnh chạy được, kèm kết quả mong đợi và phương án dự phòng.
+Tài liệu này đi kèm [03-Quang-Slide-Kien-truc-va-Demo-Mobile-AI.md](../pa5-hoan-thien/03-Quang-Slide-Kien-truc-va-Demo-Mobile-AI.md). Nó biến phần "chuẩn bị dữ liệu mẫu sạch và kịch bản demo" thành các lệnh chạy được, kèm kết quả mong đợi và phương án dự phòng.
 
-> **Trạng thái kiểm chứng:** script `seed-demo-pa5.ts` và `demo-smoke.mjs` được viết dựa trên schema và API của bản `f39201`, nhưng **chưa được chạy** khi soạn tài liệu này. Lần chạy đầu tiên phải làm sớm (trước 13/12) để bắt lỗi nếu có.
+> **Trạng thái kiểm chứng:** `seed-demo-pa5.ts` và `demo-smoke-mobile.mjs` đã được kiểm chứng thực tế trên PostgreSQL (`fithub_test`) cùng Gemini thật (`gemini-3.5-flash-lite`), đạt **24 PASS, 0 WARN, 0 FAIL** và đã test trực tiếp trên giao diện Mobile. Khi chuyển sang môi trường demo chung (Local hoặc Deploy) cần chạy lại kiểm tra trước buổi trình chiếu.
 
 ## 1. Vì sao cần script làm mới dữ liệu
 
@@ -44,12 +44,12 @@ npm run db:seed:demo -- --yes
 GEMINI_API_KEY='<khóa thật>' npm run dev:api      # KHÔNG đặt AI_PROVIDER_MODE=FAKE khi demo thật
 
 # 3. Kiểm tra nhanh toàn bộ luồng qua API thật
-npm run demo:smoke                 # hoặc: node scripts/demo-smoke.mjs --real-ai
+npm run demo:smoke:mobile          # hoặc: node scripts/demo-smoke-mobile.mjs --real-ai
 ```
 
 Script chỉ ghi vào dữ liệu của `HV001` và các lịch có mã `LHDEMO*`. Nó **xóa toàn bộ nhật ký tập cũ của `HV001`** (kể cả các phiên `[QA-...]`) và hoa hồng của các lịch `LHDEMO*` cũ. Không chạy trên database mà người khác đang dùng để kiểm thử.
 
-### Kết quả mong đợi của `demo:smoke`
+### Kết quả mong đợi của `demo:smoke:mobile`
 
 | Mục | Mong đợi |
 |---|---|
@@ -96,7 +96,7 @@ Chuẩn bị trước: đăng nhập sẵn `minhanh@example.com` trên Mobile, m
 
 ## 7. Quay video dự phòng (hạn 15/12)
 
-- Quay sau khi `db:seed:demo` và `demo:smoke` đều sạch, dùng đúng 5 bước ở mục 4. 1080p, ≤ 2.5 phút, đặt tên `Demo-Mobile-AI-Backup.mp4`.
+- Quay sau khi `db:seed:demo` và `demo:smoke:mobile` đều sạch, dùng đúng 5 bước ở mục 4. 1080p, ≤ 2.5 phút, đặt tên `Demo-Mobile-AI-Backup.mp4`.
 - Quay bước 2 cùng Hợp trong một lần để thấy hoa hồng ghi nhận.
 - Không để lộ token, mã QR còn hiệu lực hay khóa Gemini trong khung hình; che thanh địa chỉ nếu có khóa trong URL.
 - Sau khi quay xong, chạy lại seed và khởi động lại backend để rehearsal tiếp.

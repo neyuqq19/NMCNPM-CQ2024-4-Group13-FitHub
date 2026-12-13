@@ -1,0 +1,139 @@
+{
+  "recordedAt": "2026-12-11T05:12:22.456Z",
+  "timezone": "Asia/Saigon",
+  "branch": "feature/hop-scrum135-demo-data",
+  "baseCommit": "cc55eae46eea7426fd5b0a2eba657d9871c5301f",
+  "testedCommit": null,
+  "workingTree": true,
+  "fixtureSuite": {
+    "passed": 8,
+    "failed": 0
+  },
+  "localLivePreflight": {
+    "passed": 8,
+    "failed": 0
+  },
+  "broaderRegression": {
+    "passed": 15,
+    "failed": 1,
+    "remainingIssue": "PA5 reject/resolve concurrent: P2028 transaction start timeout"
+  },
+  "apiBuild": "PASS",
+  "deployed": false,
+  "uiJointRehearsal": "PENDING",
+  "secretScan": "PASS",
+  "files": [
+    {
+      "file": ".gitattributes",
+      "sha256": "7343d3da023a46fdd5737261a8813027216ffaff2a884015e6a91a5654185f70"
+    },
+    {
+      "file": "src/backend/prisma/demo-fixture-common.ts",
+      "sha256": "b070a3c15197719c18d3d382c7ff8995f0f4b1e3154925cb9c67727371af6c9b"
+    },
+    {
+      "file": "src/backend/prisma/demo-fixtures.ts",
+      "sha256": "505ec19c42efd04ff9caece7087385b9a2362733699b2dc895ca3a1bddf09638"
+    },
+    {
+      "file": "src/backend/prisma/demo-fixtures.cli.ts",
+      "sha256": "a5dd9ff5c1752198c29e4d91b63d9572b9a3d4a96b3fabfc7f6ec485997bcccf"
+    },
+    {
+      "file": "src/backend/prisma/seed-pa5.ts",
+      "sha256": "938ecdefb0f6bde2f9d28ef265e6c766f943f4cf523b853253bdb202b9b87bcc"
+    },
+    {
+      "file": "src/backend/tsconfig.json",
+      "sha256": "8b9b2198b6f31a82d0a9a30aef6bf3bccc1bb526e9562e5b2db8268e7f428fe5"
+    },
+    {
+      "file": "src/backend/test/demo-fixtures-rules.test.ts",
+      "sha256": "007f487beaaf1ac4653f757541fae1279c046ddc6e52df148e4b56103176c7af"
+    },
+    {
+      "file": "src/backend/test/demo-fixtures.test.ts",
+      "sha256": "e983d4788938736ef901a088763944dee88786b19c036af6bdd7209aa48a2afc"
+    },
+    {
+      "file": "src/scripts/demo-fixtures.mjs",
+      "sha256": "86136c10eaadd2623b4bbd68f4abed7800255fbb1f0df0b0a840760a61000e6a"
+    },
+    {
+      "file": "src/scripts/test-demo-fixtures.mjs",
+      "sha256": "399616c335c5902f168b68c6bd4091d81916aa9aedf996277bf6b9201d8bb478"
+    },
+    {
+      "file": "src/scripts/test-database.mjs",
+      "sha256": "551b31feec7fef86386e843dca4e7254cf21bdf6415d6ee32331e6623c3d8908"
+    },
+    {
+      "file": "src/package.json",
+      "sha256": "87026f01951d41952a13185eb5c3baa639c7bd2c6f46a6652fa096cc54cf7f51"
+    },
+    {
+      "file": "src/docs/SCRUM-135-DEMO-RUNBOOK.md",
+      "sha256": "cf210bd9443f0c3aa2c27a08b0b4183c292d6436304e52615737b63dfe76c30c"
+    },
+    {
+      "file": "docs/test/SCRUM-135-IMPLEMENTATION-REPORT.md",
+      "sha256": "c62edf2f4af111d9de838c90d2748c8b1aeb4b4957601bfe971781d4f9af3317"
+    },
+    {
+      "file": "docs/management/KE_HOACH_SCRUM_135.md",
+      "sha256": "6ff75d02f6157de0c4bfc9a58c5929a0c642f8b1fc51212ca9127ed008f7cef4"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/fixture-code-repair.json",
+      "sha256": "f1ec97f483fc4a0e87d307a717bb60532d7e01efc75e5045185594585d859806"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/fixture-tests.log",
+      "sha256": "a4a0cc3f8a0c7ab04fcdbef34d38b3a622e5399325cc7757b89c41c144b1e71f"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/pa5-regression.log",
+      "sha256": "db5b990724bbf8f39e0eaf4ac0b264c2ee65b9a56929e36bbf05ab35411c1231"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/hop-1211-a/after-code-repair-check.json",
+      "sha256": "7f39e6e5d6bf8b114a1aefd28e2d7e163c68571dc178d0bcdea0bf588f18a347"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/hop-1211-a/apply.json",
+      "sha256": "f7c16865a9024fc926c1737a6ec8ce1c7bc00ecf573680ebb5eb6f1f51df1206"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/hop-1211-a/check.json",
+      "sha256": "ca37e69b31a9950ffccc16d2524c5a2cb3ed089df189d77ab24773c45297905f"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/hop-1211-a/plan.json",
+      "sha256": "e1d8bf3d33b732534ce53f8a0b927541cff0e4e71b1ced2b403a8039a7ba839a"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/hop-1211-a/reapply.json",
+      "sha256": "6af532bfca51e6dcc5b5cbdfa61330e2cffbed9d61875b0ea0c9a431b2f3300b"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/hop-1211-b/apply.json",
+      "sha256": "22c1ce2e1393629e29d88d0eefd0ce55bf5509f23b31a0136c7ece604525c0bf"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/hop-1211-b/check.json",
+      "sha256": "04cdde5589325157781dcdc2ce03f18ac355d5899c0561b182cb7fc3fd728349"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/hop-1211-b/live-api-preflight.json",
+      "sha256": "dd0bb4105325aafe5f301435508a5c7c41a4e783e11daecbe01308b230f82563"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/hop-1211-b/plan.json",
+      "sha256": "17fd7560daabf896dddbf06c0f66f3eec169ba6b5883b7407c5771fbca0c8b9d"
+    },
+    {
+      "file": "evidence/SCRUM-135/2026-12-11/hop-1211-b/reapply.json",
+      "sha256": "fcf0c3d438f01c5d1672256eccbf490f9d0874a4cd1f2426d9516eefa3c20f3a"
+    }
+  ]
+}

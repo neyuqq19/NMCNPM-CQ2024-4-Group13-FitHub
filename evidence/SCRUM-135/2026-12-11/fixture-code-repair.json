@@ -1,0 +1,188 @@
+{
+  "repairedAt": "2026-12-11T05:00:47.033Z",
+  "scope": "Only own SCRUM-135 development fixtures; preserve IDs, states and related rows; no live database",
+  "changes": [
+    {
+      "database": "fithub_test",
+      "runId": "t135-70ca8995-2e8",
+      "equipmentId": "09dda57c-196c-4456-8962-909854366d97",
+      "beforeCode": "EQ-FUNCTIONAL-913546589953219985466112354",
+      "afterCode": "EQ-FUNCTIONAL-1000000017",
+      "preserved": {
+        "status": "OPERATIONAL",
+        "incidents": 0,
+        "history": 1,
+        "notices": 0
+      }
+    },
+    {
+      "database": "fithub_test",
+      "runId": "t135-70ca8995-2e8",
+      "equipmentId": "8aab0c2b-5929-4907-8248-ac3e6fcd1bd6",
+      "beforeCode": "EQ-FUNCTIONAL-9135654841844765203290911304",
+      "afterCode": "EQ-FUNCTIONAL-1000000018",
+      "preserved": {
+        "status": "OUT_OF_ORDER",
+        "incidents": 1,
+        "history": 1,
+        "notices": 0
+      }
+    },
+    {
+      "database": "fithub_test",
+      "runId": "t135-e3964932-571",
+      "equipmentId": "1bd87e69-658e-41ef-8826-80edd3510df9",
+      "beforeCode": "EQ-FUNCTIONAL-9135131497500680785488771110",
+      "afterCode": "EQ-FUNCTIONAL-1000000019",
+      "preserved": {
+        "status": "OUT_OF_ORDER",
+        "incidents": 1,
+        "history": 2,
+        "notices": 1
+      }
+    },
+    {
+      "database": "fithub_test",
+      "runId": "t135-e3964932-571",
+      "equipmentId": "d0e9a9be-006b-46f6-8b5e-fcbb018cf170",
+      "beforeCode": "EQ-FUNCTIONAL-9135986562551020159803743070",
+      "afterCode": "EQ-FUNCTIONAL-1000000020",
+      "preserved": {
+        "status": "OPERATIONAL",
+        "incidents": 1,
+        "history": 2,
+        "notices": 0
+      }
+    },
+    {
+      "database": "fithub_test",
+      "runId": "t135-612fac96-356",
+      "equipmentId": "a557db80-b6e1-4c63-84bb-23f7b9ba87e2",
+      "beforeCode": "EQ-FUNCTIONAL-9135780811153250875624101051",
+      "afterCode": "EQ-FUNCTIONAL-1000000021",
+      "preserved": {
+        "status": "OPERATIONAL",
+        "incidents": 1,
+        "history": 2,
+        "notices": 0
+      }
+    },
+    {
+      "database": "fithub_test",
+      "runId": "t135-612fac96-356",
+      "equipmentId": "5006d325-c54b-403e-89c9-06f8dc0ec27f",
+      "beforeCode": "EQ-FUNCTIONAL-9135377915213877857006582217",
+      "afterCode": "EQ-FUNCTIONAL-1000000022",
+      "preserved": {
+        "status": "OUT_OF_ORDER",
+        "incidents": 1,
+        "history": 2,
+        "notices": 1
+      }
+    },
+    {
+      "database": "fithub_test",
+      "runId": "t135-0217ff03-896",
+      "equipmentId": "e957febc-05bb-4a27-80ee-0b0c47f86742",
+      "beforeCode": "EQ-FUNCTIONAL-91351101934612795523550671086",
+      "afterCode": "EQ-FUNCTIONAL-1000000023",
+      "preserved": {
+        "status": "OPERATIONAL",
+        "incidents": 0,
+        "history": 1,
+        "notices": 0
+      }
+    },
+    {
+      "database": "fithub_test",
+      "runId": "t135-0217ff03-896",
+      "equipmentId": "a7f7902b-90dd-4758-81ea-871911a882a4",
+      "beforeCode": "EQ-FUNCTIONAL-9135793201936981684676735466",
+      "afterCode": "EQ-FUNCTIONAL-1000000024",
+      "preserved": {
+        "status": "OUT_OF_ORDER",
+        "incidents": 1,
+        "history": 1,
+        "notices": 0
+      }
+    },
+    {
+      "database": "fithub_test",
+      "runId": "t135-132521c0-efe",
+      "equipmentId": "8642b323-067d-4f70-86ce-ed2224dcfba2",
+      "beforeCode": "EQ-FUNCTIONAL-9135634027501981489536476878",
+      "afterCode": "EQ-FUNCTIONAL-1000000025",
+      "preserved": {
+        "status": "OUT_OF_ORDER",
+        "incidents": 1,
+        "history": 2,
+        "notices": 1
+      }
+    },
+    {
+      "database": "fithub_test",
+      "runId": "t135-132521c0-efe",
+      "equipmentId": "946e8d6a-b0ef-4740-86d0-321bbebee802",
+      "beforeCode": "EQ-FUNCTIONAL-9135700949571464466308019920",
+      "afterCode": "EQ-FUNCTIONAL-1000000026",
+      "preserved": {
+        "status": "OPERATIONAL",
+        "incidents": 1,
+        "history": 2,
+        "notices": 0
+      }
+    },
+    {
+      "database": "fithub_test",
+      "runId": "t135-40af8282-2ca",
+      "equipmentId": "c8815323-f4da-4ab6-86c2-60b8bd1da491",
+      "beforeCode": "EQ-FUNCTIONAL-9135946858917460585838171842",
+      "afterCode": "EQ-FUNCTIONAL-1000000027",
+      "preserved": {
+        "status": "OUT_OF_ORDER",
+        "incidents": 1,
+        "history": 2,
+        "notices": 1
+      }
+    },
+    {
+      "database": "fithub_test",
+      "runId": "t135-40af8282-2ca",
+      "equipmentId": "129b6c6a-53f1-46d9-805b-fafe5e2882b5",
+      "beforeCode": "EQ-FUNCTIONAL-913587869654171877157494875",
+      "afterCode": "EQ-FUNCTIONAL-1000000028",
+      "preserved": {
+        "status": "OPERATIONAL",
+        "incidents": 1,
+        "history": 2,
+        "notices": 0
+      }
+    },
+    {
+      "database": "fithub",
+      "runId": "hop-1211-a",
+      "equipmentId": "b5077ae2-bf68-4238-8236-bd10eb4b4d5b",
+      "beforeCode": "EQ-FUNCTIONAL-9135854886315458192817562166",
+      "afterCode": "EQ-FUNCTIONAL-002",
+      "preserved": {
+        "status": "OPERATIONAL",
+        "incidents": 0,
+        "history": 1,
+        "notices": 0
+      }
+    },
+    {
+      "database": "fithub",
+      "runId": "hop-1211-a",
+      "equipmentId": "3f41e30d-0d3b-4971-839b-82d98b142a8d",
+      "beforeCode": "EQ-FUNCTIONAL-9135298724487533150778549147",
+      "afterCode": "EQ-FUNCTIONAL-003",
+      "preserved": {
+        "status": "OUT_OF_ORDER",
+        "incidents": 1,
+        "history": 1,
+        "notices": 0
+      }
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { pageQuery } from "../pa5/pa5.common";
+import { transactionWithStartRetry } from "../../database/transaction";
 import {
   BadRequestException,
   ConflictException,
@@ -660,7 +661,7 @@ export class EquipmentsService {
     const nextStatus: "OPERATIONAL" | "RETIRED" =
       body?.nextStatus === "RETIRED" ? "RETIRED" : "OPERATIONAL";
 
-    await this.prisma.$transaction(async (tx) => {
+    await transactionWithStartRetry(this.prisma, async (tx) => {
       const rows = await tx.$queryRaw<
         { id: string; status: EquipmentStatus }[]
       >`SELECT "id", "status" FROM "Equipment" WHERE "id" = ${id}::uuid FOR UPDATE`;

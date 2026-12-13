@@ -1,0 +1,80 @@
+{
+  "checkedAt": "2026-12-11T03:27:28.880Z",
+  "timezone": "Asia/Saigon",
+  "environment": "https://fithub-api-production-ade31245.up.railway.app",
+  "deployedCommit": null,
+  "checks": [
+    {
+      "name": "health",
+      "status": 404,
+      "durationMs": 609,
+      "code": "INTERNAL_ERROR",
+      "message": "Cannot GET /health"
+    },
+    {
+      "name": "demo Member login",
+      "status": 200,
+      "durationMs": 911,
+      "role": "MEMBER"
+    },
+    {
+      "name": "assistant",
+      "status": 201,
+      "durationMs": 2827,
+      "answerPresent": true
+    },
+    {
+      "name": "plan preview, not applied",
+      "status": 422,
+      "durationMs": 2703,
+      "code": "AI_OUTPUT_REJECTED",
+      "message": "Kế hoạch do AI đề xuất không vượt qua kiểm định an toàn/danh mục: Định dạng reps không hợp lệ.",
+      "draftPresent": false
+    },
+    {
+      "name": "membership summary",
+      "status": 200,
+      "durationMs": 157,
+      "membershipPresent": false,
+      "keys": [
+        "serverTime",
+        "sessionsThisMonth",
+        "week"
+      ]
+    },
+    {
+      "name": "QR eligibility",
+      "status": 409,
+      "durationMs": 172,
+      "code": "NO_MEMBERSHIP",
+      "message": "Bạn chưa có gói tập đủ điều kiện. Vui lòng liên hệ quầy lễ tân."
+    },
+    {
+      "name": "trainer list",
+      "status": 200,
+      "durationMs": 184,
+      "count": 3
+    },
+    {
+      "name": "selected PT available slots 2026-12-11",
+      "status": 200,
+      "durationMs": 149,
+      "count": 0,
+      "trainerName": null
+    },
+    {
+      "name": "selected PT available slots 2026-12-12",
+      "status": 200,
+      "durationMs": 141,
+      "count": 0,
+      "trainerName": null
+    },
+    {
+      "name": "selected PT available slots 2026-12-14",
+      "status": 200,
+      "durationMs": 137,
+      "count": 0,
+      "trainerName": null
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "mode": "PLAN_ONLY_NO_DATABASE_CONNECTION",
+  "version": 1,
+  "runId": "hop-1211-b",
+  "demoAt": "2026-12-11T12:13:00+07:00",
+  "namespace": "fithub-scrum135:hop-1211-b",
+  "code": "D135-hop-1211-b",
+  "codes": {
+    "invoice": "INV-20261211-9135696298714316895785642596"
+  },
+  "ids": {
+    "run": "3eb3eaaf-57e5-436b-8030-e08b7aabf826",
+    "admin": "af67396c-19db-4feb-8ae8-2fe5236c3376",
+    "member": "83cb14ec-316b-4b0b-8f11-7461517d840e",
+    "trainer": "6438454c-15db-401e-8493-585bf745867e",
+    "package": "74a8bef5-6685-44fe-83ee-da62517440d4",
+    "membership": "7a69a125-33a8-43c9-8163-cac08d4cb649",
+    "payment": "a4e1baec-66e4-4553-845b-e184304e3779",
+    "invoice": "93726dce-e284-4bc4-8a64-206b813c1eeb",
+    "completedSlot": "8a944c17-8d28-4427-82c5-f83b25edce3d",
+    "openSlot": "9dc8ebd3-54f1-4dc1-8f3c-d51ab2624d50",
+    "appointment": "e0d39503-fcb2-4d29-8c46-545b0e9ff8f4",
+    "equipmentReady": "84ef2c21-8b72-4c9d-8a0a-c0d9b92cf2ff",
+    "equipmentBroken": "914370c4-e9a0-4a6f-814b-d4f2230a325f",
+    "incident": "f4ecafc0-6206-44a5-8e22-24bb66155589",
+    "scannerSession": "5fd74e6a-e034-4920-88d8-a138ca719e3b",
+    "scanner": "236a4026-bf24-4898-8934-8c76558b5d48",
+    "checkinTx": "c30b5571-f02c-49e2-8198-2d6e0e06822f",
+    "checkin": "7af561b3-7407-492a-8c34-1d4306decbf2"
+  },
+  "accounts": {
+    "admin": "demo135.hop-1211-b.admin@example.com",
+    "member": "demo135.hop-1211-b.member@example.com",
+    "trainer": "demo135.hop-1211-b.trainer@example.com"
+  },
+  "membership": {
+    "startsOn": "2026-11-01",
+    "endsBefore": "2027-02-01",
+    "durationMonths": 3,
+    "amountVnd": 200000,
+    "ptIncluded": 4,
+    "ptRemaining": 3
+  },
+  "completionSlot": {
+    "start": "2026-12-11T03:58:00.000Z",
+    "end": "2026-12-11T04:58:00.000Z"
+  },
+  "bookingSlot": {
+    "start": "2026-12-11T05:28:00.000Z",
+    "end": "2026-12-11T06:28:00.000Z"
+  },
+  "reportPeriod": {
+    "from": "2026-11-01",
+    "to": "2026-12-11"
+  },
+  "databaseTarget": {
+    "host": "localhost",
+    "port": "54329",
+    "name": "fithub"
+  }
+}

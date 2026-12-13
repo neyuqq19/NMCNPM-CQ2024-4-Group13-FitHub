@@ -64,3 +64,9 @@ Mỗi create/supplement thành công tạo đúng một IncidentNotice trong tra
 - Gửi đến push devices enabled của các Admin ACTIVE. Adapter hiện mô phỏng; không coi SENT là FCM thật. Delivery ít nhất một lần: client dùng eventId dedupe nếu worker chết sau gửi nhưng trước lưu SENT. Row lock/replay không tạo trùng event DB, không thể hứa exactly-once trên nhà cung cấp push.
 
 Chưa có trạng thái đọc theo từng Admin trong queue này. Frontend UC11 cần tích hợp API mới; UI PA4 chưa tự có chức năng báo sự cố Member/PT.
+
+## Cập nhật 12/12/2026 — tranh chấp reject/resolve
+
+`POST /api/incidents/:id/reject` và `POST /api/equipments/:id/resolve-maintenance` thử lấy transaction lại tối đa một lần khi Prisma báo P2028 do chưa mở được transaction và callback nghiệp vụ chưa chạy. Không retry giao dịch đã bắt đầu, lỗi commit hoặc xung đột nghiệp vụ. Thứ tự khóa Equipment → Incident, audit và quy tắc trạng thái không đổi.
+
+Khi hai thao tác cùng xử lý một phiếu, một yêu cầu thành công, yêu cầu còn lại đọc trạng thái sau khóa và trả 409 theo quy tắc hiện có. Nếu cả hai lần lấy transaction đều thất bại trước callback, trả **503 TRANSACTION_BUSY**, không lộ lỗi Prisma/credential và không có ghi dữ liệu của yêu cầu đó. Client có thể thử lại; requestId của reject giữ nguyên để bảo toàn replay.

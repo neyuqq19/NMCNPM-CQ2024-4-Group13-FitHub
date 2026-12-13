@@ -29,6 +29,7 @@ const MEMBER_CODE = "HV001";
 const TRAINER_CODE = option("trainer") ?? "PT001";
 const MEMBERSHIP_CODE = "DK-DEMO-HV001";
 const PAYMENT_CODE = "GD-DEMO-HV001";
+const INVOICE_CODE = "INV-DEMO-HV001";
 const APPT_PREFIX = "LHDEMO";
 const HOUR = 3_600_000;
 const MIN = 60_000;
@@ -372,7 +373,8 @@ async function main() {
             status: "ACTIVE",
           },
         });
-        await tx.payment.create({
+        const confirmedAt = new Date(startsOn.getTime() + 2 * HOUR);
+        const payment = await tx.payment.create({
           data: {
             code: PAYMENT_CODE,
             membershipId: membership.id,
@@ -380,11 +382,34 @@ async function main() {
             idempotencyKey: uuidFor("payment"),
             status: "CONFIRMED",
             confirmedById: admin.id,
-            confirmedAt: new Date(startsOn.getTime() + 2 * HOUR),
+            confirmedAt,
+          },
+        });
+        await tx.invoice.create({
+          data: {
+            code: INVOICE_CODE,
+            paymentId: payment.id,
+            status: "ISSUED",
+            issuedAt: confirmedAt,
           },
         });
       } else if (membership.status !== "ACTIVE") {
         throw new Error(`${MEMBERSHIP_CODE} đang ở trạng thái ${membership.status}; xử lý thủ công trước khi demo.`);
+      } else {
+        const payment = await tx.payment.findUnique({
+          where: { membershipId: membership.id },
+          include: { invoice: true },
+        });
+        if (payment && !payment.invoice) {
+          await tx.invoice.create({
+            data: {
+              code: INVOICE_CODE,
+              paymentId: payment.id,
+              status: "ISSUED",
+              issuedAt: payment.confirmedAt ?? now,
+            },
+          });
+        }
       }
 
       // 3) UC09 + PT list: one ended appointment (eligible for completion) and one upcoming.
@@ -443,7 +468,7 @@ Media thư viện     : ${media}
 Lịch demo cũ đã dọn: ${result.removed}
 
 Việc còn lại BẮT BUỘC: KHỞI ĐỘNG LẠI backend để xóa bộ đếm giới hạn tần suất AI trong bộ nhớ.
-Kiểm tra nhanh      : node scripts/demo-smoke.mjs
+Kiểm tra nhanh      : npm run demo:smoke:mobile
 `);
 }
 

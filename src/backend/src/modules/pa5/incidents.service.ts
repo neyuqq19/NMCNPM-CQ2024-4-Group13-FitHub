@@ -10,6 +10,7 @@ import type {
   EquipmentLookupDto,
 } from "@fithub/contracts";
 import { PrismaService } from "../../database/prisma.service";
+import { transactionWithStartRetry } from "../../database/transaction";
 import {
   conflict,
   hash,
@@ -428,7 +429,7 @@ export class IncidentsService {
   async reject(user: CurrentUser, rawId: string, body: RejectIncidentDto): Promise<ReportedIncidentDto> {
     requireRole(user, ["ADMIN"]);
     const id = uuid(rawId), requestId = uuid(body.requestId), reason = text(body.reason, 1000);
-    return this.db.$transaction(tx => mutation(tx, user, "INCIDENT_REJECT", requestId, { id, reason }, async () => {
+    return transactionWithStartRetry(this.db, tx => mutation(tx, user, "INCIDENT_REJECT", requestId, { id, reason }, async () => {
       const ref = await tx.equipmentIncident.findUnique({ where: { id }, select: { equipmentId: true } });
       if (!ref) throw missing("INCIDENT_NOT_FOUND");
       // Same lock order as report/resolve: Equipment first, then Incident.

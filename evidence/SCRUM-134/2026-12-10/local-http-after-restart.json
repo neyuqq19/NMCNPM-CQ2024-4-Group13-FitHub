@@ -1,0 +1,114 @@
+{
+  "recordedAt": "2026-12-10T16:18:54.540Z",
+  "scope": "HTTP readiness; not handset/camera/AI/payment acceptance",
+  "checks": [
+    {
+      "id": "web HTML",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "web entry asset",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "built Web API target",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "API database health",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "Web to API CORS",
+      "result": "PASS",
+      "httpStatus": 204
+    },
+    {
+      "id": "anonymous denied: /api/commissions",
+      "result": "PASS",
+      "httpStatus": 401
+    },
+    {
+      "id": "anonymous denied: /api/equipments",
+      "result": "PASS",
+      "httpStatus": 401
+    },
+    {
+      "id": "anonymous denied: /api/reports/operations",
+      "result": "PASS",
+      "httpStatus": 401
+    },
+    {
+      "id": "ADMIN login",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "ADMIN session identity",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "ADMIN read: /api/members",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "ADMIN read: /api/equipments",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "ADMIN read: /api/incidents",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "ADMIN read: /api/commissions",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "ADMIN read: /api/reports/operations",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "ADMIN logout",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "TRAINER login",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "TRAINER session identity",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "TRAINER read: /api/commissions/my",
+      "result": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "id": "TRAINER cannot read Admin report",
+      "result": "PASS",
+      "httpStatus": 403
+    },
+    {
+      "id": "TRAINER logout",
+      "result": "PASS",
+      "httpStatus": 200
+    }
+  ],
+  "api": "http://127.0.0.1:3000",
+  "web": "http://127.0.0.1:5173",
+  "ready": true
+}
