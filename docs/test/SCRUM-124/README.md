@@ -21,6 +21,8 @@ Test Suite `TS_PA5_FitHub_Web` chạy 2 lần ngày 14/12/2026 (01:00:28 và 01:
 - `HUONG-DAN-KATALON.md` — cách chạy và lỗi hay gặp.
 - `TestPlan-PA5-noi-dung-cap-nhat.md` — các đoạn đã cập nhật vào Test Plan (SCRUM-126).
 - `tools/` — `recorder_check.mjs`, `replay_check.mjs`: chạy lại đúng các bước 4 kịch bản bằng Playwright/Edge, không cần Katalon (chạy trong `src/web-client`, cần `QA_PASSWORD`). Ảnh của lần chạy này nằm trong `replay-evidence/`.
+- `tools/make_project.py` — script dựng project Katalon (không ghi đè project có sẵn nếu thiếu `--force`).
+- `tools/build_autoreport.js`, `tools/build_testplan.js` (+ `uc_list.json`) — tạo lại 2 file Word (`npm install` trong `tools/` rồi `node build_autoreport.js`). `Automated-Testing-Report-PA5.pdf` là bản PDF của báo cáo.
 
 Slide 11–14 phần kiểm thử (SCRUM-127) nằm ở `../SCRUM-127/`.
 

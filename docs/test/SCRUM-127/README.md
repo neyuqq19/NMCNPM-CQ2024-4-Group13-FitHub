@@ -8,3 +8,4 @@ Người thực hiện: Trí. Gửi Liệu ghép vào bộ slide chung trước 
   - Slide 13: Kiểm thử tự động Katalon (UC02, UC17 — 4 kịch bản, 4/4 Passed), chi tiết ở `../SCRUM-124/`.
   - Slide 14: 4 lỗi đã sửa và đóng, retest 22/22 Passed trên build `7f2ed1a`.
 - `Kich-ban-thuyet-trinh-Tri.md` — kịch bản nói (~3–3,5 phút) và câu hỏi Q&A dự kiến.
+- `tools/build_slides.js` + `tools/img/` — tạo lại file slide (`npm install` trong `tools/` rồi `node build_slides.js`).
