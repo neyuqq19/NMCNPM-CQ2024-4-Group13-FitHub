@@ -19,6 +19,10 @@ Test Suite `TS_PA5_FitHub_Web` chạy 2 lần ngày 14/12/2026 (01:00:28 và 01:
 - `FitHub-Group13-TestPlan-PA5.docx` — Test Plan PA5 đã đồng bộ số liệu.
 - `KatalonRecorder-FitHub-PA5.html` — bản dự phòng chạy bằng tiện ích Katalon Recorder.
 - `HUONG-DAN-KATALON.md` — cách chạy và lỗi hay gặp.
+- `TestPlan-PA5-noi-dung-cap-nhat.md` — các đoạn đã cập nhật vào Test Plan (SCRUM-126).
+- `tools/` — `recorder_check.mjs`, `replay_check.mjs`: chạy lại đúng các bước 4 kịch bản bằng Playwright/Edge, không cần Katalon (chạy trong `src/web-client`, cần `QA_PASSWORD`). Ảnh của lần chạy này nằm trong `replay-evidence/`.
+
+Slide 11–14 phần kiểm thử (SCRUM-127) nằm ở `../SCRUM-127/`.
 
 ## Chạy lại
 

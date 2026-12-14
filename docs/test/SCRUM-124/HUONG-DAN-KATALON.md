@@ -20,7 +20,7 @@
 ## Kiểm tra lại không cần Katalon
 
 ```powershell
-cd D:\Project\NMCNPM-CQ2024-4-Group13-FitHub\src\web-client; $env:QA_PASSWORD='<mật khẩu demo>'; node D:\Project\PA5-Kiem-thu\katalon\recorder_check.mjs
+cd src\web-client; $env:QA_PASSWORD='<mật khẩu demo>'; node ..\..\docs\test\SCRUM-124\tools\recorder_check.mjs
 ```
 
 ## Lỗi hay gặp
