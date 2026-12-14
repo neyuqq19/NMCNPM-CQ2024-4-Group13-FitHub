@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>UC17 — Xem báo cáo vận hành với khoảng ngày hợp lệ</description>
+   <name>TC_AUTO_UC17_01</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>61530a7f-5fb0-4ea8-8c0a-4339848b4c7a</testCaseGuid>
+</TestCaseEntity>

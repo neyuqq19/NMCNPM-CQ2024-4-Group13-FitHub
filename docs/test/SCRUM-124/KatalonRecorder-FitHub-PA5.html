@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<meta content="text/html; charset=UTF-8" http-equiv="content-type" />
+<title>TS_PA5_FitHub_Web</title>
+</head>
+<body>
+<table cellpadding="1" cellspacing="1" border="1">
+<thead><tr><td rowspan="1" colspan="3">TC_AUTO_UC02_01</td></tr></thead>
+<tbody>
+<tr><td>store</td><td>NHAP_MAT_KHAU_DEMO</td><td>ADMIN_PASSWORD</td></tr>
+<tr><td>open</td><td>http://127.0.0.1:5173/#/login</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=#admin-identifier</td><td></td></tr>
+<tr><td>type</td><td>css=#admin-identifier</td><td>admin@fithub.vn</td></tr>
+<tr><td>type</td><td>css=#admin-password</td><td>${ADMIN_PASSWORD}</td></tr>
+<tr><td>click</td><td>css=button[type="submit"]</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=button.logout</td><td></td></tr>
+<tr><td>assertElementPresent</td><td>xpath=//*[contains(text(),'Nguyễn Hữu Quyền')]</td><td></td></tr>
+<tr><td>assertElementPresent</td><td>css=a[href="#/reports/operations"]</td><td></td></tr>
+<tr><td>assertText</td><td>css=button.logout</td><td>Đăng xuất</td></tr>
+<tr><td>captureEntirePageScreenshot</td><td>TC_AUTO_UC02_01</td><td></td></tr>
+<tr><td>click</td><td>css=button.logout</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=#admin-identifier</td><td></td></tr>
+</tbody></table>
+<table cellpadding="1" cellspacing="1" border="1">
+<thead><tr><td rowspan="1" colspan="3">TC_AUTO_UC02_02</td></tr></thead>
+<tbody>
+<tr><td>open</td><td>http://127.0.0.1:5173/#/login</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=#admin-identifier</td><td></td></tr>
+<tr><td>type</td><td>css=#admin-identifier</td><td>khongtontai.qa@example.com</td></tr>
+<tr><td>type</td><td>css=#admin-password</td><td>SaiMatKhau!123</td></tr>
+<tr><td>click</td><td>css=button[type="submit"]</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=#login-error</td><td></td></tr>
+<tr><td>assertText</td><td>css=#login-error</td><td>Thông tin đăng nhập hoặc mật khẩu không chính xác.</td></tr>
+<tr><td>assertElementNotPresent</td><td>css=button.logout</td><td></td></tr>
+<tr><td>assertElementPresent</td><td>css=#admin-identifier</td><td></td></tr>
+<tr><td>captureEntirePageScreenshot</td><td>TC_AUTO_UC02_02</td><td></td></tr>
+</tbody></table>
+<table cellpadding="1" cellspacing="1" border="1">
+<thead><tr><td rowspan="1" colspan="3">TC_AUTO_UC17_01</td></tr></thead>
+<tbody>
+<tr><td>store</td><td>NHAP_MAT_KHAU_DEMO</td><td>ADMIN_PASSWORD</td></tr>
+<tr><td>open</td><td>http://127.0.0.1:5173/#/login</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=#admin-identifier</td><td></td></tr>
+<tr><td>type</td><td>css=#admin-identifier</td><td>admin@fithub.vn</td></tr>
+<tr><td>type</td><td>css=#admin-password</td><td>${ADMIN_PASSWORD}</td></tr>
+<tr><td>click</td><td>css=button[type="submit"]</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=a[href="#/reports/operations"]</td><td></td></tr>
+<tr><td>click</td><td>css=a[href="#/reports/operations"]</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>xpath=//h1[normalize-space()='Báo cáo vận hành']</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>xpath=//section[contains(@class,'report-filters')]//button[normalize-space()='Áp dụng']</td><td></td></tr>
+<tr><td>runScript</td><td>var e=document.querySelectorAll('.report-filters input[type=date]'),s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;[['2026-12-01',0],['2026-12-10',1]].forEach(function(p){s.call(e[p[1]],p[0]);e[p[1]].dispatchEvent(new Event('input',{bubbles:true}));e[p[1]].dispatchEvent(new Event('change',{bubbles:true}));});</td><td></td></tr>
+<tr><td>select</td><td>css=.report-filters select</td><td>value=DAY</td></tr>
+<tr><td>click</td><td>xpath=//section[contains(@class,'report-filters')]//button[normalize-space()='Áp dụng']</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>xpath=//h2[normalize-space()='Thu tiền và hoạt động theo kỳ']</td><td></td></tr>
+<tr><td>assertElementPresent</td><td>xpath=//h2[normalize-space()='Giờ cao điểm check-in']</td><td></td></tr>
+<tr><td>assertElementNotPresent</td><td>css=.report-filters .report-error</td><td></td></tr>
+<tr><td>captureEntirePageScreenshot</td><td>TC_AUTO_UC17_01</td><td></td></tr>
+<tr><td>click</td><td>css=button.logout</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=#admin-identifier</td><td></td></tr>
+</tbody></table>
+<table cellpadding="1" cellspacing="1" border="1">
+<thead><tr><td rowspan="1" colspan="3">TC_AUTO_UC17_02</td></tr></thead>
+<tbody>
+<tr><td>store</td><td>NHAP_MAT_KHAU_DEMO</td><td>ADMIN_PASSWORD</td></tr>
+<tr><td>open</td><td>http://127.0.0.1:5173/#/login</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=#admin-identifier</td><td></td></tr>
+<tr><td>type</td><td>css=#admin-identifier</td><td>admin@fithub.vn</td></tr>
+<tr><td>type</td><td>css=#admin-password</td><td>${ADMIN_PASSWORD}</td></tr>
+<tr><td>click</td><td>css=button[type="submit"]</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=a[href="#/reports/operations"]</td><td></td></tr>
+<tr><td>click</td><td>css=a[href="#/reports/operations"]</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>xpath=//section[contains(@class,'report-filters')]//button[normalize-space()='Áp dụng']</td><td></td></tr>
+<tr><td>runScript</td><td>var e=document.querySelectorAll('.report-filters input[type=date]'),s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;[['2026-12-10',0],['2026-12-01',1]].forEach(function(p){s.call(e[p[1]],p[0]);e[p[1]].dispatchEvent(new Event('input',{bubbles:true}));e[p[1]].dispatchEvent(new Event('change',{bubbles:true}));});</td><td></td></tr>
+<tr><td>click</td><td>xpath=//section[contains(@class,'report-filters')]//button[normalize-space()='Áp dụng']</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=.report-filters .report-error</td><td></td></tr>
+<tr><td>assertText</td><td>css=.report-filters .report-error</td><td>Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.</td></tr>
+<tr><td>assertElementPresent</td><td>xpath=//h1[normalize-space()='Báo cáo vận hành']</td><td></td></tr>
+<tr><td>captureEntirePageScreenshot</td><td>TC_AUTO_UC17_02</td><td></td></tr>
+<tr><td>click</td><td>css=button.logout</td><td></td></tr>
+<tr><td>waitForElementVisible</td><td>css=#admin-identifier</td><td></td></tr>
+</tbody></table>
+</body>
+</html>
