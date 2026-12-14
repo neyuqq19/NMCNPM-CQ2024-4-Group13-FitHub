@@ -108,6 +108,7 @@ export interface UpdateMyProfileRequest {
 }
 export interface UpdateMemberRequest extends MemberProfileInput {
   version: number;
+  phone?: string | null;
 }
 export interface DeactivateMemberRequest {
   version: number;

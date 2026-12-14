@@ -1,0 +1,13 @@
+{
+  "recordedAt": "2026-12-14T04:57:42.466Z",
+  "environment": "isolated Local fithub_test",
+  "baseCommit": "33a498fabceb597c2cb263f5f719d8c3f7cf07b4",
+  "label": "mobile",
+  "workingTree": true,
+  "testedCommit": null,
+  "exitCode": 0,
+  "signal": null,
+  "pass": true,
+  "realAi": false,
+  "physicalPhone": false
+}

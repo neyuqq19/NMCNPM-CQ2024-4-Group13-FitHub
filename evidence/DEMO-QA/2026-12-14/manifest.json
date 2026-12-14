@@ -1,0 +1,174 @@
+{
+  "recordedAt": "2026-12-14T03:26:45.897Z",
+  "timezone": "Asia/Saigon",
+  "commit": "33a498fabceb597c2cb263f5f719d8c3f7cf07b4",
+  "environment": "isolated Local fithub_test",
+  "backend": {
+    "tests": 223,
+    "passed": 215,
+    "failed": 8
+  },
+  "failedBackendRecheck": {
+    "tests": 8,
+    "passed": 1,
+    "failed": 7,
+    "diagnosis": "7 reproduced Prisma P2028 transaction acquisition failures; sales order creation case passed on recheck"
+  },
+  "webInitial": {
+    "tests": 13,
+    "passed": 11,
+    "failed": 2
+  },
+  "webIncidentRecheck": "PASS",
+  "webLegacyTrainerFixture": "NO_SHOW; old fixture not reset; fresh fixture checked separately",
+  "mobileInitial": {
+    "tests": 23,
+    "passed": 22,
+    "failed": 1
+  },
+  "mobileIncidentRecheck": "PASS using ignored copy with two current UI selectors",
+  "crossUi": {
+    "tests": 1,
+    "passed": 1,
+    "runId": "ui135-408ed7cb-8bc"
+  },
+  "realAi": false,
+  "physicalPhone": false,
+  "deploymentAcceptance": false,
+  "userDemoAccountModified": false,
+  "applicationSourceModified": false,
+  "secretScan": "PASS",
+  "historicalEvidenceHashesVerified": 13,
+  "files": [
+    {
+      "file": "docs/test/DEMO-REHEARSAL-2026-12-14.md",
+      "sha256": "d77437e9c137b46b7ae0811b2e1611a5d257a634010fb79c19c6c03b0ffab3fb"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/api-build.json",
+      "sha256": "fa6f5b9c7b2baf92d74e73e81736668e1d8dce8e54b111827dc2d2ed69b7a0be"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/api-build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/backend.json",
+      "sha256": "89600bd5a87c037815f30cb717e8804e2dca70eb58734d4ee03477f551549024"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/backend.log",
+      "sha256": "26003a67279cf1b5b6598aea9d05b7e242245eb8179fb8ecb399a1c0bc28bedd"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/concurrency-recheck.json",
+      "sha256": "38a56e7d1b6bb09ea317ccf3e9626f0e28178f443ff04f725b73441c1590b1dd"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/concurrency-recheck.log",
+      "sha256": "b5e05406d019f8520b87cf7ec8d2734fd03ea8ab9f41a352f24067de2fb8b697"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/concurrency-recheckv2.json",
+      "sha256": "1b2644aa2ea4730e93e62ee7b8f3b75a6cce0ed7dcb30289eec58424dfe2815d"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/concurrency-recheckv2.log",
+      "sha256": "9ef8608720900095d263aa5dcc6a4b7cfa49237bd211596db416169ba98d8f47"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/contracts-build.json",
+      "sha256": "a6bf1422837a60b8061d1bfe8f0c7f53e59fe620cc7f876fee6313f0cbf4145d"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/contracts-build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/cross-ui.json",
+      "sha256": "8ef422f523a8bdc3900510a0a4c6255cc7a8b63a8bef9960574dc33c9efca182"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/cross-ui.log",
+      "sha256": "de73a12dfff0947f1999ed2576d10435fa1245663754a53e53e268c62f94cb19"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/mobile-incident-recheck.json",
+      "sha256": "459f2bae4b384d33263a420e38d344371b3bfe887dce538c538c813cd061ce5b"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/mobile-incident-recheck.log",
+      "sha256": "8a8886d6e33f543aa0def4c0658e9af79eeef88f9283d925e8d99102faa260a6"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/mobile-incident-recheckv2.json",
+      "sha256": "a0e7acde39b90a88391b93f8026c2c9404ca7fd459a9a1ec40f10bbb039fddc5"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/mobile-incident-recheckv2.log",
+      "sha256": "338bd855aeee84ac4ba151351ff338b58cdccfca7511dfdc2865b6d7dbfd6aff"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/mobile-ui.json",
+      "sha256": "5d040e87f42d851a45425ad48903ab93c28e85b107105d968b80e3cf1c11006a"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/mobile-ui.log",
+      "sha256": "393c3538c4e3bc32c360e33c8c1478e74c9549fd900fa748858ed8b343a088a6"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/ui135-408ed7cb-8bc/admin-resolved.png",
+      "sha256": "715e4110a9dc6bfa4c141d1425755faf9d5bfae45cb1818162bbf36786963432"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/ui135-408ed7cb-8bc/member-completed.png",
+      "sha256": "eac708b2e7184d8aa4b1193491975b254a4282ebf43189d3f06fabb87b087918"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/ui135-408ed7cb-8bc/operations-report.png",
+      "sha256": "477dc511867b6576e7a003e81afffa6a9955c0f9f339e5cc7afcb47663a2114c"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/ui135-408ed7cb-8bc/result.json",
+      "sha256": "500a02db81dabd7dfe509b8943f1974bdf0cfce6dc209b83d9323700c42b8aaf"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/ui135-408ed7cb-8bc/trainer-completed.png",
+      "sha256": "9a010f33392cda83c438b431dbdf0017175892590d90b9c48526b61ab7103405"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/web-ui-recheck.json",
+      "sha256": "63eaff5c41ee8d35ae0e6ee3afccf7cbcaf7a14d8694c5b073584a0c79db04c3"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/web-ui-recheck.log",
+      "sha256": "fb301d2008de9e3a86642f8ea91c38280e3edecc1e03248a0c313700b63d651e"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/web-ui.json",
+      "sha256": "d055fc501f52f71607600a0499692ac51435b89ea4daf03a01aeca9510bd2f9c"
+    },
+    {
+      "file": "evidence/DEMO-QA/2026-12-14/web-ui.log",
+      "sha256": "ade12fd32e8c82e4a66b98de639617b1fd45b526098ea29d390acc5b86e4877f"
+    }
+  ],
+  "testHarnessHashes": [
+    {
+      "file": "src/.local/demo-qa-1214.mjs",
+      "sha256": "6cab3d95b8c1cae4f3f9239ac0bdea67f00f3c1de1e6b0023b789c5957683f2b"
+    },
+    {
+      "file": "src/.local/qa-diagnostics-1214.mjs",
+      "sha256": "0051e30c915c7c6cd2a5bd0fd1e7756af2f908c48d9e124c68c47cb72e172501"
+    },
+    {
+      "file": "src/.local/qa-mobile.config.ts",
+      "sha256": "831a8d777e67efd7fe5591d956d226b0e4eb581ef4dfdbb87d4c67d2f16a6684"
+    },
+    {
+      "file": "src/.local/qa-mobile-tests/member-incidents.spec.ts",
+      "sha256": "e5327ebd0976c87e5490db5bc842b81ed0d7487d2eec855446682e595c5adcc9"
+    }
+  ]
+}

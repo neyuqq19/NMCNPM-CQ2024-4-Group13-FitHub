@@ -1,0 +1,96 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "localhost:54329"
+
+33 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+Demo seed complete. Existing records and passwords were preserved.
+{
+  users: 1027,
+  members: 660,
+  packages: 218,
+  memberships: 635,
+  payments: 630,
+  equipments: 276,
+  workoutSessions: 51,
+  personalRecords: 41
+}
+[WebServer] (node:27604) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 23 tests using 1 worker
+
+(node:26600) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\assistant.spec.ts:12:1 › UC19 chat keeps a safety block mandatory and renders server advice without saving locally (41.4s)
+  ok  2 tests\assistant.spec.ts:45:1 › UC19 chat reports AI_UNAVAILABLE and keeps the failed question retryable (12.8s)
+  ok  3 tests\assistant.spec.ts:62:1 › UC19 CONVERSATION_EXPIRED clears conversationId on retry and reports AI_RATE_LIMITED (8.4s)
+  ok  4 tests\assistant.spec.ts:103:1 › UC19 live integration: AI assistant responds from local backend (FAKE mode) (7.0s)
+  ok  5 tests\assistant.spec.ts:112:1 › UC19 reloads recent conversation history and keeps conversationId on next turn (5.0s)
+  ok  6 tests\check-in.spec.ts:15:1 › UC03 mobile: real QR cannot be tapped to succeed; server scan drives success and reload retains cooldown (9.7s)
+  ok  7 tests\check-in.spec.ts:70:1 › UC03 mobile: no package and disconnected API show errors without sample QR (4.6s)
+  ok  8 tests\check-in.spec.ts:89:1 › UC03 mobile: QR rotates automatically; background hides QR and stops polling until resume (13.3s)
+  x   9 tests\member-incidents.spec.ts:4:1 › UC11 member reports with a photo, retries a lost response and supplements the same open incident (1.0m)
+(node:2760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 10 tests\package-status.spec.ts:14:3 › Package information: ACTIVE (6.7s)
+  ok 11 tests\package-status.spec.ts:14:3 › Package information: PENDING_PAYMENT (4.7s)
+  ok 12 tests\package-status.spec.ts:14:3 › Package information: SCHEDULED (4.8s)
+  ok 13 tests\package-status.spec.ts:14:3 › Package information: FROZEN (4.8s)
+  ok 14 tests\package-status.spec.ts:14:3 › Package information: CANCELLED (4.6s)
+  ok 15 tests\package-status.spec.ts:14:3 › Package information: EXPIRED (6.8s)
+  ok 16 tests\package-status.spec.ts:14:3 › Package information: NONE (4.7s)
+  ok 17 tests\pt-completion.spec.ts:7:1 › member reviews PT session, replays a lost confirmation, and receives one receipt (8.4s)
+  ok 18 tests\purchase.spec.ts:56:1 › Mobile purchase: confirm, failed payment retry, backend activation and invoice (10.8s)
+  ok 19 tests\purchase.spec.ts:139:1 › Mobile purchase: lost creation response is recoverable via own history and cancellation (11.6s)
+  ok 20 tests\purchase.spec.ts:188:1 › Mobile renewal: starts after current paid term and becomes scheduled (9.0s)
+  ok 21 tests\trainers.spec.ts:45:1 › PT cards, search, confirmation, appointment groups and responsive layout (6.6s)
+  ok 22 tests\training-plan.spec.ts:46:1 › UC18 validates the survey, keeps a preview inactive, recovers from a stale version and applies the reviewed plan (16.7s)
+  ok 23 tests\training-plan.spec.ts:181:1 › UC18 safety gate explains a post-surgery referral and leaves the current plan empty (9.4s)
+
+
+  1) tests\member-incidents.spec.ts:4:1 › UC11 member reports with a photo, retries a lost response and supplements the same open incident 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: page.waitForEvent: Test timeout of 60000ms exceeded.
+    =========================== logs ===========================
+    waiting for event "filechooser"
+    ============================================================
+
+      55 |   ).toBeVisible();
+      56 |   await page.getByLabel("Mô tả sự cố").fill("Dây cáp trượt khi tập.");
+    > 57 |   const chooser = page.waitForEvent("filechooser");
+         |                        ^
+      58 |   await button("Chọn ảnh từ thư viện").click();
+      59 |   await (
+      60 |     await chooser
+        at D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\mobile-client\tests\member-incidents.spec.ts:57:24
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Chọn ảnh từ thư viện', exact: true })
+
+
+      56 |   await page.getByLabel("Mô tả sự cố").fill("Dây cáp trượt khi tập.");
+      57 |   const chooser = page.waitForEvent("filechooser");
+    > 58 |   await button("Chọn ảnh từ thư viện").click();
+         |                                        ^
+      59 |   await (
+      60 |     await chooser
+      61 |   ).setFiles({
+        at D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\mobile-client\tests\member-incidents.spec.ts:58:40
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\.local\qa-1214-mobile\member-incidents-UC11-memb-fc61c-ents-the-same-open-incident\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\.local\qa-1214-mobile\member-incidents-UC11-memb-fc61c-ents-the-same-open-incident\error-context.md
+
+  1 failed
+    tests\member-incidents.spec.ts:4:1 › UC11 member reports with a photo, retries a lost response and supplements the same open incident 
+  22 passed (5.6m)

@@ -1,0 +1,111 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "localhost:54329"
+
+33 migrations found in prisma/migrations
+
+
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.19.3 -> 8.0.0-rc.43                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+No pending migrations to apply.
+Demo seed complete. Existing records and passwords were preserved.
+{
+  users: 1011,
+  members: 646,
+  packages: 214,
+  memberships: 619,
+  payments: 614,
+  equipments: 276,
+  workoutSessions: 51,
+  personalRecords: 41
+}
+[WebServer] (node:29276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:21768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 13 tests using 1 worker
+
+(node:16372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   1 tests\incident-actions.spec.ts:3:1 › UC11 uses inline equipment without detail requests and dispatches notices (30.7s)
+(node:6456) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 tests\operations-report.spec.ts:36:1 › UC17 report filters, preserves 0 vs INSUFFICIENT_HISTORY, provisional notice and accessible tables (8.9s)
+  ok  3 tests\operations-report.spec.ts:69:1 › UC17 report clears its prior state after REPORT_FORBIDDEN (5.6s)
+  ok  4 tests\operations-report.spec.ts:79:1 › UC17 report ignores an older response after filters change (4.3s)
+  ok  5 tests\operations-report.spec.ts:119:1 › UC17 report keeps 0% PT utilization distinct from INSUFFICIENT_HISTORY (4.1s)
+  ok  6 tests\operations-report.spec.ts:140:1 › UC17 live integration against real backend and PostgreSQL (4.0s)
+(node:16608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   7 tests\pa5-trainer-qr.spec.ts:5:1 › UC09 trainer issues, expires and renews a QR for an eligible appointment (30.3s)
+(node:18756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  8 tests\pt-bookings-ui.spec.ts:40:1 › UC08: cancellation warning changes across 6h without user interaction (4.0s)
+  ok  9 tests\pt-bookings-ui.spec.ts:60:1 › UC08: cancellation errors stay inside the dialog and clear on reopening (3.6s)
+  ok 10 tests\pt-bookings-ui.spec.ts:94:1 › UC08: an open cancellation dialog stops allowing cancellation when the session starts (2.4s)
+  ok 11 tests\pt-bookings-ui.spec.ts:112:1 › PtBookings: table centering, equal font size for cancel reason, compensation note kept, and 390px mobile UI (2.4s)
+  ok 12 tests\sales.spec.ts:31:1 › DB sales web: real package/order/payment survives response loss, reload and cleared local business storage (8.1s)
+  ok 13 tests\sales.spec.ts:107:1 › DB sales web: cancel pending order persists without entitlement; history filters, retry and mobile width (6.8s)
+
+
+  1) tests\incident-actions.spec.ts:3:1 › UC11 uses inline equipment without detail requests and dispatches notices 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: page.goto: Test timeout of 30000ms exceeded.
+    Call log:
+      - navigating to "http://127.0.0.1:5174/#/equipments/incidents", waiting until "load"
+
+
+      68 |     return r.fulfill({ json: { processed: 2, pushMode: "SIMULATED" } });
+      69 |   });
+    > 70 |   await page.goto("/#/equipments/incidents");
+         |              ^
+      71 |   await expect(
+      72 |     page.getByText("Máy chạy", { exact: false }).first(),
+      73 |   ).toBeVisible();
+        at D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\web-client\tests\incident-actions.spec.ts:70:14
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\.local\qa-1214-web\incident-actions-UC11-uses-10dd3-ests-and-dispatches-notices\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\.local\qa-1214-web\incident-actions-UC11-uses-10dd3-ests-and-dispatches-notices\error-context.md
+
+  2) tests\pa5-trainer-qr.spec.ts:5:1 › UC09 trainer issues, expires and renews a QR for an eligible appointment 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('row').filter({ hasText: 'LH-PA5-DEMO' }).getByRole('button', { name: 'Tạo QR xác nhận' })
+
+
+      21 |   await expect(row.getByText(/Đủ điều kiện phát QR/)).toHaveCount(0);
+      22 |   await page.clock.install();
+    > 23 |   await row.getByRole("button", { name: "Tạo QR xác nhận" }).click();
+         |                                                              ^
+      24 |   const dialog = page.getByRole("dialog");
+      25 |   await expect(dialog).toBeVisible();
+      26 |   const qr = dialog.getByRole("img", { name: "Mã xác nhận lịch LH-PA5-DEMO" });
+        at D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\web-client\tests\pa5-trainer-qr.spec.ts:23:62
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\.local\qa-1214-web\pa5-trainer-qr-UC09-traine-22af0-for-an-eligible-appointment\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\.local\qa-1214-web\pa5-trainer-qr-UC09-traine-22af0-for-an-eligible-appointment\error-context.md
+
+  2 failed
+    tests\incident-actions.spec.ts:3:1 › UC11 uses inline equipment without detail requests and dispatches notices 
+    tests\pa5-trainer-qr.spec.ts:5:1 › UC09 trainer issues, expires and renews a QR for an eligible appointment 
+  11 passed (3.6m)

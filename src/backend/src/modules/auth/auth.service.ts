@@ -11,6 +11,7 @@ import { PrismaService } from "../../database/prisma.service";
 import { LoginDto, normalizeIdentifier } from "./dto/login.dto";
 import { eligibleMembership, gymClock } from "../check-ins/eligibility";
 import { verifyPassword } from "./password";
+import { transactionWithStartRetry } from "../../database/transaction";
 
 const processTokenSecret = randomBytes(32).toString("hex");
 function sha256Hex(input: string): string {
@@ -97,7 +98,7 @@ export class AuthService {
 
     const validPwd = await verifyPassword(dto.password, user.passwordHash);
     if (!validPwd) {
-      await this.prisma.$transaction(async (tx) => {
+      await transactionWithStartRetry(this.prisma, async (tx) => {
         await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${user.id}::uuid FOR UPDATE`;
         const current = await tx.user.findUniqueOrThrow({
           where: { id: user.id },
@@ -163,7 +164,7 @@ export class AuthService {
     const tokenHash = sha256Hex(rawToken);
     let expiresAt = new Date(now.getTime() + 7 * 24 * 3600 * 1000);
 
-    await this.prisma.$transaction(async (tx) => {
+    await transactionWithStartRetry(this.prisma, async (tx) => {
       // Serialize session replacement for the same account, including concurrent devices.
       await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${user.id}::uuid FOR UPDATE`;
       const current = await tx.user.findUniqueOrThrow({

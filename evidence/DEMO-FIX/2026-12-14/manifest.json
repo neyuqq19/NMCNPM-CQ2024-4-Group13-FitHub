@@ -1,0 +1,156 @@
+{
+  "recordedAt": "2026-12-14T03:52:37.260Z",
+  "timezone": "Asia/Saigon",
+  "branch": "fix/hop-demo-concurrency",
+  "baseCommit": "33a498fabceb597c2cb263f5f719d8c3f7cf07b4",
+  "testedCommit": null,
+  "workingTree": true,
+  "hashBasis": "working-tree file bytes",
+  "environment": "isolated Local fithub_test",
+  "backend": {
+    "passed": 224,
+    "failed": 0
+  },
+  "previousFailures": {
+    "passed": 8,
+    "failed": 0
+  },
+  "transactionUnit": {
+    "passed": 6,
+    "failed": 0
+  },
+  "web": {
+    "passed": 13,
+    "failed": 0
+  },
+  "mobileWeb": {
+    "passed": 23,
+    "failed": 0
+  },
+  "apiBuild": "PASS",
+  "fixtureTypecheck": "PASS",
+  "realAi": false,
+  "physicalPhone": false,
+  "deployed": false,
+  "userDemoAccountModified": false,
+  "previousEvidenceHashesVerified": 41,
+  "secretScan": "PASS",
+  "files": [
+    {
+      "file": ".gitattributes",
+      "sha256": "b0975b595dbda4ae57db26b45316ee4940f26176bc552098eda24d81944ef69b"
+    },
+    {
+      "file": "docs/test/DEMO-CONCURRENCY-FIX-2026-12-14.md",
+      "sha256": "60683aaadf845433832af56587c1baabb7cfab0d87b46243351c3a25db8a6918"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/api-build.log",
+      "sha256": "2859950a2914d48e34753d3ab04bc41384f4dd703cc1bc82ea46a689b297f5e9"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/backend.json",
+      "sha256": "244b7a3d126fec6ab305615432220c8b3cd5f75e6ce04a8089a839bcce0949b1"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/backend.log",
+      "sha256": "440d834dd196100501e76582f9019fba68fb4f8d180e3015065ac71b0b1144ce"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/concurrency-recheck.json",
+      "sha256": "6b45572492803ab459508d51b3c6ff5052fcc922b8db99a90aec9d22f40b42eb"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/concurrency-recheck.log",
+      "sha256": "3f1f65f2309464518f45e5a968def3e5b83a48ddcf524e46a8b3020cbcbaa385"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/fixture-typecheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/mobile-ui.json",
+      "sha256": "acdf6c73264f67933cbfe08a140c2a288133f104bb64db68a7f34daf6b7deb30"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/mobile-ui.log",
+      "sha256": "18b35c7f51e11d1db880b0b02b9d68a289139dce6aff50113a2e543d7f6ebd95"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/transaction-tests.log",
+      "sha256": "ce94e3700135a6c9003c135a93ca3b1dbf9a9d997ce1d6f0973b45208626cc3b"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/web-final.json",
+      "sha256": "bcfa9bbabe6b517e795c76cb63e66428f08bc5db2e37b0871d595ed15dcf0fe6"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/web-final.log",
+      "sha256": "4d74c8ec7e92a2568037ff44cb6bd6295a005b10de57affd4f9c4fa0d796f6ca"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/web-qr.json",
+      "sha256": "2b9de23477ad72e615860e81c1f10fcbf0e309c764ff3e908b07d7e78ec7ddda"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/web-qr.log",
+      "sha256": "ce6d7e401bba67ae255e7e6df01319ed414f535c84b7de449b7672e44ffc49c7"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/web-ui.json",
+      "sha256": "deadd0e9e84cf0ca747a9c4fb1eaea2ee2836520ba5df89f816a052507ac106b"
+    },
+    {
+      "file": "evidence/DEMO-FIX/2026-12-14/web-ui.log",
+      "sha256": "784d6bfda2ae1deb1f1a9c392c8e0791047e3f2c4e66b453d3a36bff1e7417a1"
+    },
+    {
+      "file": "src/backend/src/database/transaction.ts",
+      "sha256": "77d0a26b61210fe2fc89ea1c0c7528d45d2f611b623c66eb61ce15a67f5c1ca4"
+    },
+    {
+      "file": "src/backend/src/modules/auth/auth.service.ts",
+      "sha256": "c7d1143feef7c5d47e506178bf44b8308e886f0f4842c5679d6211ca96dc60d2"
+    },
+    {
+      "file": "src/backend/src/modules/auth/registration.service.ts",
+      "sha256": "479386dc2b064e3ea20c154dc9550d852bf2d528b772fd1499a341d93b69ee97"
+    },
+    {
+      "file": "src/backend/src/modules/check-ins/check-ins.service.ts",
+      "sha256": "64d17f72b02d2ffe1aefd624767438f6fb397c427af1ff71e64534cde11f35ec"
+    },
+    {
+      "file": "src/backend/src/modules/members/members.service.ts",
+      "sha256": "92de09ae247409d2a5856510fdae90fce474b17abacc82e9db2c9c5bd73a6ac9"
+    },
+    {
+      "file": "src/backend/src/modules/sales/sales.service.ts",
+      "sha256": "c9ab651d5080411ebe1e0c9ea1790f5fc97a08e4cefbc322fcdae4fdbe910af4"
+    },
+    {
+      "file": "src/backend/test/pt-completion-fixture.ts",
+      "sha256": "0c1aac1d23df579fab64b073617c2ad5a26845572aafb3594afe1aacbc1f7342"
+    },
+    {
+      "file": "src/backend/test/transaction.test.ts",
+      "sha256": "25d8b845a4422721e15519e3ff1f2107adbb804019e4df6d5f521e12b5622a03"
+    },
+    {
+      "file": "src/docs/api-contracts/UC11-equipment-incident.md",
+      "sha256": "fd377f097659a2eb722c9c32bdf19abd15bd4667fafdeaafdcda51f36f7d0419"
+    },
+    {
+      "file": "src/mobile-client/tests/member-incidents.spec.ts",
+      "sha256": "d7503b8135031565ff41b6aa7450d2cee4d22d1954e8f5a0787897853dfae05c"
+    },
+    {
+      "file": "src/web-client/playwright.config.ts",
+      "sha256": "9db70cc09c31166d7689387321ceee42e8fad1906adc687140e4a30996a3879e"
+    },
+    {
+      "file": "src/web-client/tests/pa5-trainer-qr.spec.ts",
+      "sha256": "6e66b1beed30a4b7f041ae522fc865464d11902d4b6db37c0196f6d8eeaacb08"
+    }
+  ]
+}

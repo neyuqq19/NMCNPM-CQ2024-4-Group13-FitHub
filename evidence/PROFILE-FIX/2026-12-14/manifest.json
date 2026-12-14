@@ -1,0 +1,150 @@
+{
+  "recordedAt": "2026-12-14T05:01:41.618Z",
+  "timezone": "Asia/Saigon",
+  "branch": "fix/hop-demo-concurrency",
+  "baseCommit": "33a498fabceb597c2cb263f5f719d8c3f7cf07b4",
+  "testedCommit": null,
+  "workingTree": true,
+  "hashBasis": "working-tree file bytes",
+  "environment": "isolated Local fithub_test",
+  "backend": {
+    "passed": 61,
+    "failed": 0
+  },
+  "web": {
+    "passed": 3,
+    "failed": 0
+  },
+  "mobileWeb": {
+    "passed": 19,
+    "failed": 0
+  },
+  "typecheck": "PASS",
+  "secretScan": "PASS",
+  "priorEvidenceHashesVerified": 57,
+  "deployed": false,
+  "nativeApk": false,
+  "userDemoAccountModified": false,
+  "files": [
+    {
+      "file": ".gitattributes",
+      "sha256": "303076904f62f5d7d9d7e030dbd3a7b781fe3489dcfef3801e62186a75764cb5"
+    },
+    {
+      "file": "docs/test/PROFILE-MEMBERSHIP-PHONE-FIX-2026-12-14.md",
+      "sha256": "1eddeaf5188d4b40f18c0396b67ccd04026e7c52149c6dc85f2954f25cd69ca7"
+    },
+    {
+      "file": "evidence/PROFILE-FIX/2026-12-14/backend.json",
+      "sha256": "512f7ff0a6d702b7e825cd232dfb4d3fa68c839d8a5d91c002c3886098fe665d"
+    },
+    {
+      "file": "evidence/PROFILE-FIX/2026-12-14/backend.log",
+      "sha256": "f5b8ec8e44042e2129b63c72ff9faaa8acb2fee72c112514f8f3f0d864b6d4a9"
+    },
+    {
+      "file": "evidence/PROFILE-FIX/2026-12-14/mobile.json",
+      "sha256": "b78b263f95d7823d71fad80632b53fbfd9e82310b483d836363563fb2e61cd3f"
+    },
+    {
+      "file": "evidence/PROFILE-FIX/2026-12-14/mobile.log",
+      "sha256": "ab7e554adad70bc9e938ed999e0db08f06aebf39783d74628f9e411a3008547f"
+    },
+    {
+      "file": "evidence/PROFILE-FIX/2026-12-14/typecheck-final.log",
+      "sha256": "f3b86967ee03b3aef9b51b081bdf421a4fdcca14a474d5f0f6500cd1e2fd56ba"
+    },
+    {
+      "file": "evidence/PROFILE-FIX/2026-12-14/web.json",
+      "sha256": "a30cea43cb8b5fddead87bb1cf5d4eab7b3006fe626a64b1aeef6c695bb8b571"
+    },
+    {
+      "file": "evidence/PROFILE-FIX/2026-12-14/web.log",
+      "sha256": "c12f3cfb2da2726ffd3115461de139df6f23353e66845982bc59f5b28c53bb76"
+    },
+    {
+      "file": "src/backend/src/database/transaction.ts",
+      "sha256": "77d0a26b61210fe2fc89ea1c0c7528d45d2f611b623c66eb61ce15a67f5c1ca4"
+    },
+    {
+      "file": "src/backend/src/modules/auth/auth.service.ts",
+      "sha256": "c7d1143feef7c5d47e506178bf44b8308e886f0f4842c5679d6211ca96dc60d2"
+    },
+    {
+      "file": "src/backend/src/modules/auth/registration.service.ts",
+      "sha256": "479386dc2b064e3ea20c154dc9550d852bf2d528b772fd1499a341d93b69ee97"
+    },
+    {
+      "file": "src/backend/src/modules/check-ins/check-ins.service.ts",
+      "sha256": "64d17f72b02d2ffe1aefd624767438f6fb397c427af1ff71e64534cde11f35ec"
+    },
+    {
+      "file": "src/backend/src/modules/members/members.service.ts",
+      "sha256": "a036487ba4717a79b96e6ea0945a10480750b09073caa981e8e77179d5d96491"
+    },
+    {
+      "file": "src/backend/src/modules/members/members.validation.ts",
+      "sha256": "8cd2aa94670548f97e0d0e9381b7c99531b5d0181a5d7f24bb9f387c52abc38b"
+    },
+    {
+      "file": "src/backend/src/modules/sales/sales.service.ts",
+      "sha256": "c9ab651d5080411ebe1e0c9ea1790f5fc97a08e4cefbc322fcdae4fdbe910af4"
+    },
+    {
+      "file": "src/backend/test/members.test.ts",
+      "sha256": "db7b5624b834eafd4d81276cf5086b1d56e4950de5e98b3a429ece3660475dca"
+    },
+    {
+      "file": "src/backend/test/pt-completion-fixture.ts",
+      "sha256": "0c1aac1d23df579fab64b073617c2ad5a26845572aafb3594afe1aacbc1f7342"
+    },
+    {
+      "file": "src/backend/test/transaction.test.ts",
+      "sha256": "25d8b845a4422721e15519e3ff1f2107adbb804019e4df6d5f521e12b5622a03"
+    },
+    {
+      "file": "src/docs/api-contracts/UC04-profile-contact.md",
+      "sha256": "7773eb09209c7c89f0f94163972ab85fefef711523b578d89198975789af9bd4"
+    },
+    {
+      "file": "src/docs/api-contracts/UC11-equipment-incident.md",
+      "sha256": "fd377f097659a2eb722c9c32bdf19abd15bd4667fafdeaafdcda51f36f7d0419"
+    },
+    {
+      "file": "src/mobile-client/App.tsx",
+      "sha256": "81c1886e74a0306870fbd3e48aadbb9bfa9ef825bc72efc92e5dbd6ad28e1053"
+    },
+    {
+      "file": "src/mobile-client/src/HomePanel.tsx",
+      "sha256": "73fbac65a3970c4a19fbef07ad370cd97d5027faeb4291de440c3d03c25691ec"
+    },
+    {
+      "file": "src/mobile-client/tests/member-incidents.spec.ts",
+      "sha256": "d7503b8135031565ff41b6aa7450d2cee4d22d1954e8f5a0787897853dfae05c"
+    },
+    {
+      "file": "src/mobile-client/tests/profile-refresh.spec.ts",
+      "sha256": "f5fd4cde4a682c2a920ecc0e039baf4ba74ebd67eeee82b0e49a6b17486c30df"
+    },
+    {
+      "file": "src/shared/src/index.ts",
+      "sha256": "49268db14c8d685504aa3028f5e7d073fa05283d6ddf8a7b72d85d26bb350936"
+    },
+    {
+      "file": "src/web-client/playwright.config.ts",
+      "sha256": "9db70cc09c31166d7689387321ceee42e8fad1906adc687140e4a30996a3879e"
+    },
+    {
+      "file": "src/web-client/src/pages/Members.tsx",
+      "sha256": "f8cecfb7c088222c85597ab72f430d6df3fe9c4088a830154702a5a0c4f364df"
+    },
+    {
+      "file": "src/web-client/tests/member-phone.spec.ts",
+      "sha256": "974fa1413790a47ecd5e38f0a8dcbdb0ad25c1ecee5f1059dabfa42d9db513c9"
+    },
+    {
+      "file": "src/web-client/tests/pa5-trainer-qr.spec.ts",
+      "sha256": "6e66b1beed30a4b7f041ae522fc865464d11902d4b6db37c0196f6d8eeaacb08"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+[WebServer] (node:20944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3004) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:15044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 .local\qa-mobile-tests\member-incidents.spec.ts:4:1 › UC11 member reports with a photo, retries a lost response and supplements the same open incident (48.8s)
+
+
+  1) .local\qa-mobile-tests\member-incidents.spec.ts:4:1 › UC11 member reports with a photo, retries a lost response and supplements the same open incident 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Đã tải ảnh 1', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Đã tải ảnh 1', { exact: true }) with timeout 5000ms
+      - waiting for getByText('Đã tải ảnh 1', { exact: true })
+
+
+      67 |     ),
+      68 |   });
+    > 69 |   await expect(page.getByText("Đã tải ảnh 1", { exact: true })).toBeVisible();
+         |                                                                 ^
+      70 |   await button("Xem lại thông tin").click();
+      71 |   let requestId = "";
+      72 |   await page.route(
+        at D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\.local\qa-mobile-tests\member-incidents.spec.ts:69:65
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .local\.local\qa-1214-mobile-recheck\member-incidents-UC11-memb-fc61c-ents-the-same-open-incident\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .local\.local\qa-1214-mobile-recheck\member-incidents-UC11-memb-fc61c-ents-the-same-open-incident\error-context.md
+
+  1 failed
+    .local\qa-mobile-tests\member-incidents.spec.ts:4:1 › UC11 member reports with a photo, retries a lost response and supplements the same open incident 

@@ -1210,6 +1210,7 @@ function MemberEditor({
         ? await apiService.updateMember(member.id, {
             ...profile,
             version: member.version,
+            ...(fields.phone !== (member.phone || "") ? { phone: fields.phone || null } : {}),
           })
         : await apiService.createMember({
             ...profile,
@@ -1254,7 +1255,7 @@ function MemberEditor({
           id={`member-${key}`}
           type={type}
           value={fields[key]}
-          readOnly={!!member && contact}
+          readOnly={!!member && key === "email"}
           aria-invalid={!!message}
           aria-describedby={message ? `${key}-error` : undefined}
           onChange={(e) => change(key, e.target.value)}

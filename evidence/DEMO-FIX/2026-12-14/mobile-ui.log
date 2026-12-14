@@ -1,0 +1,53 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "localhost:54329"
+
+33 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+Demo seed complete. Existing records and passwords were preserved.
+{
+  users: 1237,
+  members: 810,
+  packages: 263,
+  memberships: 757,
+  payments: 751,
+  equipments: 314,
+  workoutSessions: 63,
+  personalRecords: 53
+}
+[WebServer] (node:29656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:31140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 23 tests using 1 worker
+
+(node:10588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\assistant.spec.ts:12:1 › UC19 chat keeps a safety block mandatory and renders server advice without saving locally (33.6s)
+  ok  2 tests\assistant.spec.ts:45:1 › UC19 chat reports AI_UNAVAILABLE and keeps the failed question retryable (4.8s)
+  ok  3 tests\assistant.spec.ts:62:1 › UC19 CONVERSATION_EXPIRED clears conversationId on retry and reports AI_RATE_LIMITED (5.4s)
+  ok  4 tests\assistant.spec.ts:103:1 › UC19 live integration: AI assistant responds from local backend (FAKE mode) (5.3s)
+  ok  5 tests\assistant.spec.ts:112:1 › UC19 reloads recent conversation history and keeps conversationId on next turn (5.7s)
+  ok  6 tests\check-in.spec.ts:15:1 › UC03 mobile: real QR cannot be tapped to succeed; server scan drives success and reload retains cooldown (7.9s)
+  ok  7 tests\check-in.spec.ts:70:1 › UC03 mobile: no package and disconnected API show errors without sample QR (4.9s)
+  ok  8 tests\check-in.spec.ts:89:1 › UC03 mobile: QR rotates automatically; background hides QR and stops polling until resume (26.9s)
+  ok  9 tests\member-incidents.spec.ts:4:1 › UC11 member reports with a photo, retries a lost response and supplements the same open incident (8.6s)
+  ok 10 tests\package-status.spec.ts:14:3 › Package information: ACTIVE (6.0s)
+  ok 11 tests\package-status.spec.ts:14:3 › Package information: PENDING_PAYMENT (10.8s)
+  ok 12 tests\package-status.spec.ts:14:3 › Package information: SCHEDULED (9.0s)
+  ok 13 tests\package-status.spec.ts:14:3 › Package information: FROZEN (9.1s)
+  ok 14 tests\package-status.spec.ts:14:3 › Package information: CANCELLED (5.6s)
+  ok 15 tests\package-status.spec.ts:14:3 › Package information: EXPIRED (5.9s)
+  ok 16 tests\package-status.spec.ts:14:3 › Package information: NONE (7.1s)
+  ok 17 tests\pt-completion.spec.ts:7:1 › member reviews PT session, replays a lost confirmation, and receives one receipt (12.0s)
+  ok 18 tests\purchase.spec.ts:56:1 › Mobile purchase: confirm, failed payment retry, backend activation and invoice (18.1s)
+  ok 19 tests\purchase.spec.ts:139:1 › Mobile purchase: lost creation response is recoverable via own history and cancellation (16.7s)
+  ok 20 tests\purchase.spec.ts:188:1 › Mobile renewal: starts after current paid term and becomes scheduled (9.5s)
+  ok 21 tests\trainers.spec.ts:45:1 › PT cards, search, confirmation, appointment groups and responsive layout (7.4s)
+  ok 22 tests\training-plan.spec.ts:46:1 › UC18 validates the survey, keeps a preview inactive, recovers from a stale version and applies the reviewed plan (13.4s)
+  ok 23 tests\training-plan.spec.ts:181:1 › UC18 safety gate explains a post-surgery referral and leaves the current plan empty (5.4s)
+
+  23 passed (4.7m)

@@ -24,6 +24,7 @@ import type {
 } from "@fithub/contracts";
 import { PrismaService } from "../../database/prisma.service";
 import { COOLDOWN_MS, eligibleMembership } from "./eligibility";
+import { transactionWithStartRetry } from "../../database/transaction";
 
 // A configured secret survives API restarts. Ephemeral fallback is limited to development.
 const developmentSecret = randomBytes(32).toString("hex");
@@ -187,7 +188,7 @@ export class CheckInsService {
     };
   }
   async issue(header?: string): Promise<CheckInQrDto> {
-    return this.db.$transaction(async (tx) => {
+    return transactionWithStartRetry(this.db, async (tx) => {
       const initial = await this.session(tx, header, "MEMBER");
       await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${initial.userId}::uuid FOR UPDATE`;
       const session = await this.session(tx, header, "MEMBER");
@@ -312,7 +313,7 @@ export class CheckInsService {
     header: string | undefined,
     body: ScanCheckInRequest,
   ): Promise<CheckInResult> {
-    return this.db.$transaction(
+    return transactionWithStartRetry(this.db,
       async (tx) => {
         // Serialize retries before checking existing results, including requests arriving on different scanners.
         await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${body.requestId}, 0))::text`;

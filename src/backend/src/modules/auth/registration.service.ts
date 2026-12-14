@@ -15,6 +15,7 @@ import {
 import { PrismaService } from "../../database/prisma.service";
 import { hashPassword } from "./password";
 import { RegisterDto } from "./dto/register.dto";
+import { transactionWithStartRetry } from "../../database/transaction";
 function bad(code: string, message: string) {
   return new BadRequestException({ code, message });
 }
@@ -75,7 +76,7 @@ export class RegistrationService {
       ...(email ? [`email:${email}`] : []),
     ].sort();
 
-    const created = await this.db.$transaction(
+    const created = await transactionWithStartRetry(this.db,
       async (tx) => {
         for (const key of lockKeys) {
           await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;

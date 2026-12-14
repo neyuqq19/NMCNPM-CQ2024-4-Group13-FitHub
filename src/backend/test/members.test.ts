@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe } from "@nestjs/common";
 import request from "supertest";
@@ -209,7 +209,7 @@ test("UC04-04: attach an existing member only after explicit confirmation", asyn
   assert.equal(conflict.status, 409);
   assert.equal(conflict.body.code, "CONTACT_CONFLICT");
 });
-test("UC04-05: update, field validation, contact immutability and optimistic concurrency", async () => {
+test("UC04-05: update, field validation, email immutability and optimistic concurrency", async () => {
   const created = await api
     .post("/api/members")
     .set("Authorization", auth())
@@ -255,6 +255,56 @@ test("UC04-05: update, field validation, contact immutability and optimistic con
   );
   assert.deepEqual(simultaneous.map((r) => r.status).sort(), [200, 409]);
 });
+test("UC04 phone: Admin adds and changes normalized phone; Mobile reads fresh contact and login alias", async () => {
+  const created = await api.post('/api/members').set('Authorization',auth())
+    .send({displayName:'Phone profile',email:uniqueEmail()});
+  assert.equal(created.status,201);
+  const profile=await db.memberProfile.findUniqueOrThrow({where:{id:created.body.id}});
+  await db.user.update({where:{id:profile.userId},data:{status:'ACTIVE',verifiedAt:new Date(),passwordHash:await hashPassword(password)}});
+  const phone='09'+randomInt(10000000,100000000);
+  const updated=await api.patch('/api/members/'+profile.id).set('Authorization',auth())
+    .send({displayName:'Phone profile',phone:'+84 '+phone.slice(1),version:0});
+  assert.equal(updated.status,200);assert.equal(updated.body.phone,phone);assert.equal(updated.body.version,1);
+  const mobile=await login(phone,'MOBILE');assert.equal(mobile.status,200);
+  const contact=await api.get('/api/members/me').set('Authorization','Bearer '+mobile.body.accessToken);
+  assert.equal(contact.body.phone,phone);
+  const otherPhone='08'+randomInt(10000000,100000000);
+  const changed=await api.patch('/api/members/'+profile.id).set('Authorization',auth())
+    .send({displayName:'Phone profile',phone:otherPhone,version:1});
+  assert.equal(changed.status,200);assert.equal(changed.body.version,2);
+  const fresh=await api.get('/api/members/me').set('Authorization','Bearer '+mobile.body.accessToken);
+  assert.equal(fresh.body.phone,otherPhone);
+  const audit=await db.auditLog.findFirstOrThrow({where:{entityId:profile.id,action:'MEMBER_UPDATE'},orderBy:{createdAt:'desc'}});
+  assert.ok(audit.changedFields.includes('phone'));
+  const self=await api.patch('/api/members/me').set('Authorization','Bearer '+mobile.body.accessToken)
+    .send({displayName:'Phone profile',phone,version:2});
+  assert.equal(self.status,400);
+  const invalid=await api.patch('/api/members/'+profile.id).set('Authorization',auth())
+    .send({displayName:'Phone profile',phone:'12345',version:2});
+  assert.equal(invalid.status,400);assert.ok(invalid.body.fieldErrors.phone);
+});
+
+test("UC04 phone: competing Admin updates cannot take the same phone or remove the only login contact", async () => {
+  const created=await Promise.all([0,1].map(i=>api.post('/api/members').set('Authorization',auth())
+    .send({displayName:'Phone race '+i,email:uniqueEmail()})));
+  assert.ok(created.every(r=>r.status===201));
+  const phone='09'+randomInt(10000000,100000000);
+  const updates=await Promise.all(created.map(r=>api.patch('/api/members/'+r.body.id).set('Authorization',auth())
+    .send({displayName:'Changed',phone,version:0})));
+  assert.deepEqual(updates.map(r=>r.status).sort(),[200,409]);
+  assert.equal(updates.find(r=>r.status===409)!.body.code,'CONTACT_CONFLICT');
+  assert.equal(await db.user.count({where:{phone}}),1);
+  const loser=created[updates.findIndex(r=>r.status===409)].body.id;
+  const untouched=await db.memberProfile.findUniqueOrThrow({where:{id:loser},include:{user:true}});
+  assert.equal(untouched.version,0);assert.equal(untouched.user.phone,null);
+  const only=await api.post('/api/members').set('Authorization',auth())
+    .send({displayName:'Phone only',phone:'08'+randomInt(10000000,100000000)});
+  assert.equal(only.status,201);
+  const clear=await api.patch('/api/members/'+only.body.id).set('Authorization',auth())
+    .send({displayName:'Phone only',phone:null,version:0});
+  assert.equal(clear.status,400);assert.ok(clear.body.fieldErrors.phone);
+});
+
 test("UC04-06: deactivate revokes sessions, preserves package/payment, blocks writes and login", async () => {
   const memberEmail = uniqueEmail();
   const created = await api

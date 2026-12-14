@@ -15,6 +15,7 @@ import type {
   UpdateMyProfileRequest,
 } from "@fithub/contracts";
 import { PrismaService } from "../../database/prisma.service";
+import { transactionWithStartRetry } from "../../database/transaction";
 import { hashPassword } from "../auth/password";
 import { effectiveMembershipStatus } from "../check-ins/eligibility";
 import { invalid } from "./members.validation";
@@ -292,7 +293,7 @@ export class MembersService {
   }
   async createMember(actorId: string, input: CreateMemberRequest) {
     try {
-      return await this.prisma.$transaction(async (tx) => {
+      return await transactionWithStartRetry(this.prisma, async (tx) => {
         const contacts: Prisma.UserWhereInput[] = [];
         if (input.email) contacts.push({ email: input.email });
         if (input.phone) contacts.push({ phone: input.phone });
@@ -397,7 +398,8 @@ export class MembersService {
     }
   }
   async updateMember(actorId: string, id: string, input: UpdateMemberRequest) {
-    return this.prisma.$transaction(async (tx) => {
+    try {
+    return await transactionWithStartRetry(this.prisma, async (tx) => {
       const p = await tx.memberProfile.findUnique({
         where: { id },
         include: { user: true },
@@ -408,11 +410,21 @@ export class MembersService {
           message: "Không tìm thấy hồ sơ.",
         });
       await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${p.userId}::uuid FOR UPDATE`;
-      if (p.user.status === "DEACTIVATED")
+      const currentUser = await tx.user.findUniqueOrThrow({ where: { id: p.userId } });
+      if (currentUser.status === "DEACTIVATED")
         conflict(
           "ACCOUNT_DEACTIVATED",
           "Hồ sơ đã ngừng sử dụng, chỉ được xem.",
         );
+      const phoneChanged = "phone" in input && input.phone !== currentUser.phone;
+      if (phoneChanged) {
+        if (!input.phone && !currentUser.email)
+          invalid({ phone: "Không thể xóa số điện thoại khi tài khoản chưa có email đăng nhập." });
+        if (input.phone && await tx.user.findFirst({ where: { phone: input.phone, id: { not: p.userId } } }))
+          conflict("CONTACT_CONFLICT", "Số điện thoại đã được sử dụng.", {
+            fieldErrors: { phone: "Số điện thoại thuộc tài khoản khác." },
+          });
+      }
       const changed = await tx.memberProfile.updateMany({
         where: { id, version: input.version },
         data: { ...profileData(input), version: { increment: 1 } },
@@ -424,7 +436,7 @@ export class MembersService {
         );
       await tx.user.update({
         where: { id: p.userId },
-        data: { displayName: input.displayName },
+        data: { displayName: input.displayName, ...(phoneChanged ? { phone: input.phone } : {}) },
       });
       await tx.auditLog.create({
         data: {
@@ -432,7 +444,7 @@ export class MembersService {
           action: "MEMBER_UPDATE",
           entityType: "MemberProfile",
           entityId: id,
-          changedFields: ["displayName", ...Object.keys(profileData(input))],
+          changedFields: ["displayName", ...Object.keys(profileData(input)), ...(phoneChanged ? ["phone"] : [])],
         },
       });
       return detail(
@@ -442,6 +454,13 @@ export class MembersService {
         }),
       );
     });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")
+        conflict("CONTACT_CONFLICT", "Số điện thoại đã được sử dụng.", {
+          fieldErrors: { phone: "Số điện thoại thuộc tài khoản khác." },
+        });
+      throw error;
+    }
   }
   async deactivateMember(
     actorId: string,

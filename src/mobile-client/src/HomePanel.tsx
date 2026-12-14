@@ -36,6 +36,7 @@ export function HomePanel({
   onNavigate,
   onOpenProgress,
   onOpenAssistant,
+  onMembershipChanged,
 }: {
   session: MobileSession;
   baseUrl: string;
@@ -43,6 +44,7 @@ export function HomePanel({
   onNavigate: (screen: ScreenId) => void;
   onOpenProgress: () => void;
   onOpenAssistant: () => void;
+  onMembershipChanged?: (membership: MyMembershipSummary) => void;
 }) {
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const progressY = useRef(0);
@@ -64,7 +66,10 @@ export function HomePanel({
     await Promise.allSettled([
       refreshMyMembership(baseUrl, session)
         .then((v) => {
-          if (generation.current === id) setMembership(v);
+          if (generation.current === id) {
+            setMembership(v);
+            onMembershipChanged?.(v);
+          }
         })
         .catch((e) => {
           if (generation.current === id)
