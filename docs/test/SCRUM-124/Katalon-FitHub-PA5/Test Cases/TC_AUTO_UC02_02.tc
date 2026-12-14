@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>UC02 — Đăng nhập sai mật khẩu bị từ chối (dùng tài khoản không tồn tại để không cộng dồn lần sai, chạy lại bao nhiêu lần cũng được)</description>
+   <name>TC_AUTO_UC02_02</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>da591690-e016-468c-b7f2-1cc8b7ba3441</testCaseGuid>
+</TestCaseEntity>

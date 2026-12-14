@@ -1,0 +1,174 @@
+[0.010s][warning][cds] Archived non-system classes are disabled because the java.system.class.loader property is specified (value = "groovy.lang.GroovyClassLoader"). To use archived non-system classes, this property must not be set
+2026-12-14 01:00:30.626 INFO  c.k.k.c.l.logback.LogbackConfigurator    - Logback default configuration initialized from: D:\Tools\Katalon\Katalon_Studio_Windows_64-11.8.0\configuration\org.eclipse.osgi\174\0\.cp\resources\logback\logback-execution.xml
+2026-12-14 01:00:30.629 INFO  c.k.k.c.l.logback.LogbackConfigurator    - Logback custom configuration initialized
+2026-12-14 01:00:31.084 INFO  c.k.katalon.core.main.TestSuiteExecutor  - START Test Suites/TS_PA5_FitHub_Web
+2026-12-14 01:00:31.135 INFO  c.k.katalon.core.main.TestSuiteExecutor  - userFullName = Nguyễn Hữu Quyền
+2026-12-14 01:00:31.136 INFO  c.k.katalon.core.main.TestSuiteExecutor  - projectName = Katalon-FitHub-PA5
+2026-12-14 01:00:31.137 INFO  c.k.katalon.core.main.TestSuiteExecutor  - hostName = tring - trisws.tail0ceb0c.ts.net.
+2026-12-14 01:00:31.137 INFO  c.k.katalon.core.main.TestSuiteExecutor  - os = Windows 11 64bit
+2026-12-14 01:00:31.137 INFO  c.k.katalon.core.main.TestSuiteExecutor  - hostAddress = 100.119.214.127
+2026-12-14 01:00:31.138 INFO  c.k.katalon.core.main.TestSuiteExecutor  - katalonVersion = 11.8.0
+2026-12-14 01:00:31.220 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-12-14 01:00:31.220 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC_AUTO_UC02_01
+2026-12-14 01:00:31.532 DEBUG testcase.TC_AUTO_UC02_01                 - 1: readQaPassword = { -> ... }
+2026-12-14 01:00:31.538 DEBUG testcase.TC_AUTO_UC02_01                 - 2: css = { java.lang.String name, java.lang.String selector -> ... }
+2026-12-14 01:00:31.541 DEBUG testcase.TC_AUTO_UC02_01                 - 3: xpath = { java.lang.String name, java.lang.String selector -> ... }
+2026-12-14 01:00:31.543 DEBUG testcase.TC_AUTO_UC02_01                 - 4: inputIdentifier = css.call("input_identifier", "#admin-identifier")
+2026-12-14 01:00:31.565 DEBUG testcase.TC_AUTO_UC02_01                 - 5: inputPassword = css.call("input_password", "#admin-password")
+2026-12-14 01:00:31.568 DEBUG testcase.TC_AUTO_UC02_01                 - 6: btnLogin = css.call("btn_login", "button[type=\"submit\"]")
+2026-12-14 01:00:31.573 DEBUG testcase.TC_AUTO_UC02_01                 - 7: btnLogout = css.call("btn_logout", "button.logout")
+2026-12-14 01:00:31.577 DEBUG testcase.TC_AUTO_UC02_01                 - 8: openBrowser("")
+2026-12-14 01:00:31.747 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Edge Chromium' driver
+2026-12-14 01:00:31.763 WARN  c.k.k.core.webui.driver.DriverFactory    - The "Wait for network requests to finish" option is deprecated and can slow down execution. Smart Wait already waits for the target element to be ready.
+2026-12-14 01:00:31.791 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-12-14 01:00:34.175 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 81377e186cd599eca195cd2e70552f23
+2026-12-14 01:00:34.176 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Edge Chromium 159.0.4402.55
+2026-12-14 01:00:34.176 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-12-14 01:00:34.176 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-12-14 01:00:34.181 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-12-14 01:00:34.212 DEBUG testcase.TC_AUTO_UC02_01                 - 9: maximizeWindow()
+2026-12-14 01:00:34.287 DEBUG testcase.TC_AUTO_UC02_01                 - 10: navigateToUrl(BASE_URL + "/#/login")
+2026-12-14 01:00:34.779 DEBUG testcase.TC_AUTO_UC02_01                 - 11: waitForElementVisible(inputIdentifier, 15)
+2026-12-14 01:00:35.279 DEBUG testcase.TC_AUTO_UC02_01                 - 12: setText(inputIdentifier, ADMIN_EMAIL)
+2026-12-14 01:00:36.018 DEBUG testcase.TC_AUTO_UC02_01                 - 13: setText(inputPassword, readQaPassword.call())
+2026-12-14 01:00:36.724 DEBUG testcase.TC_AUTO_UC02_01                 - 14: click(btnLogin)
+2026-12-14 01:00:37.068 DEBUG testcase.TC_AUTO_UC02_01                 - 15: waitForElementVisible(btnLogout, 15)
+2026-12-14 01:00:37.962 DEBUG testcase.TC_AUTO_UC02_01                 - 16: linkReport = css.call("link_report", "a[href=\"#/reports/operations\"]")
+2026-12-14 01:00:37.968 DEBUG testcase.TC_AUTO_UC02_01                 - 17: verifyElementVisible(btnLogout)
+2026-12-14 01:00:38.224 DEBUG testcase.TC_AUTO_UC02_01                 - 18: verifyTextPresent("Nguyễn Hữu Quyền", false)
+2026-12-14 01:00:38.628 DEBUG testcase.TC_AUTO_UC02_01                 - 19: verifyElementPresent(linkReport, 10)
+2026-12-14 01:00:38.866 DEBUG testcase.TC_AUTO_UC02_01                 - 20: verifyNotMatch(getUrl(), ".*#/login.*", true)
+2026-12-14 01:00:38.907 DEBUG testcase.TC_AUTO_UC02_01                 - 21: takeScreenshot()
+2026-12-14 01:00:39.331 DEBUG testcase.TC_AUTO_UC02_01                 - 22: click(btnLogout)
+2026-12-14 01:00:39.621 DEBUG testcase.TC_AUTO_UC02_01                 - 23: waitForElementVisible(inputIdentifier, 10)
+2026-12-14 01:00:40.091 DEBUG testcase.TC_AUTO_UC02_01                 - 24: closeBrowser()
+2026-12-14 01:00:40.273 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC_AUTO_UC02_01
+2026-12-14 01:00:40.277 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-12-14 01:00:40.277 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC_AUTO_UC02_02
+2026-12-14 01:00:40.338 DEBUG testcase.TC_AUTO_UC02_02                 - 1: css = { java.lang.String name, java.lang.String selector -> ... }
+2026-12-14 01:00:40.342 DEBUG testcase.TC_AUTO_UC02_02                 - 2: xpath = { java.lang.String name, java.lang.String selector -> ... }
+2026-12-14 01:00:40.345 DEBUG testcase.TC_AUTO_UC02_02                 - 3: inputIdentifier = css.call("input_identifier", "#admin-identifier")
+2026-12-14 01:00:40.350 DEBUG testcase.TC_AUTO_UC02_02                 - 4: inputPassword = css.call("input_password", "#admin-password")
+2026-12-14 01:00:40.352 DEBUG testcase.TC_AUTO_UC02_02                 - 5: btnLogin = css.call("btn_login", "button[type=\"submit\"]")
+2026-12-14 01:00:40.355 DEBUG testcase.TC_AUTO_UC02_02                 - 6: btnLogout = css.call("btn_logout", "button.logout")
+2026-12-14 01:00:40.357 DEBUG testcase.TC_AUTO_UC02_02                 - 7: alertError = css.call("alert_login_error", "#login-error")
+2026-12-14 01:00:40.360 DEBUG testcase.TC_AUTO_UC02_02                 - 8: openBrowser("")
+2026-12-14 01:00:40.361 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Edge Chromium' driver
+2026-12-14 01:00:40.365 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-12-14 01:00:41.220 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 06efd53b1b861a892673bbd845e7cc88
+2026-12-14 01:00:41.220 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Edge Chromium 159.0.4402.55
+2026-12-14 01:00:41.221 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-12-14 01:00:41.221 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-12-14 01:00:41.221 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-12-14 01:00:41.238 DEBUG testcase.TC_AUTO_UC02_02                 - 9: maximizeWindow()
+2026-12-14 01:00:41.285 DEBUG testcase.TC_AUTO_UC02_02                 - 10: navigateToUrl(BASE_URL + "/#/login")
+2026-12-14 01:00:41.640 DEBUG testcase.TC_AUTO_UC02_02                 - 11: waitForElementVisible(inputIdentifier, 15)
+2026-12-14 01:00:42.157 DEBUG testcase.TC_AUTO_UC02_02                 - 12: setText(inputIdentifier, "khongtontai.qa@example.com")
+2026-12-14 01:00:42.816 DEBUG testcase.TC_AUTO_UC02_02                 - 13: setText(inputPassword, "SaiMatKhau!123")
+2026-12-14 01:00:43.429 DEBUG testcase.TC_AUTO_UC02_02                 - 14: click(btnLogin)
+2026-12-14 01:00:43.725 DEBUG testcase.TC_AUTO_UC02_02                 - 15: waitForElementVisible(alertError, 15)
+2026-12-14 01:00:44.180 DEBUG testcase.TC_AUTO_UC02_02                 - 16: verifyElementText(alertError, "Thông tin đăng nhập hoặc mật khẩu không chính xác.")
+2026-12-14 01:00:44.530 DEBUG testcase.TC_AUTO_UC02_02                 - 17: verifyMatch(getUrl(), ".*#/login.*", true)
+2026-12-14 01:00:44.563 DEBUG testcase.TC_AUTO_UC02_02                 - 18: verifyElementNotPresent(btnLogout, 3)
+2026-12-14 01:00:44.857 DEBUG testcase.TC_AUTO_UC02_02                 - 19: takeScreenshot()
+2026-12-14 01:00:45.307 DEBUG testcase.TC_AUTO_UC02_02                 - 20: closeBrowser()
+2026-12-14 01:00:45.470 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC_AUTO_UC02_02
+2026-12-14 01:00:45.473 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-12-14 01:00:45.473 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC_AUTO_UC17_01
+2026-12-14 01:00:45.566 DEBUG testcase.TC_AUTO_UC17_01                 - 1: readQaPassword = { -> ... }
+2026-12-14 01:00:45.568 DEBUG testcase.TC_AUTO_UC17_01                 - 2: css = { java.lang.String name, java.lang.String selector -> ... }
+2026-12-14 01:00:45.570 DEBUG testcase.TC_AUTO_UC17_01                 - 3: xpath = { java.lang.String name, java.lang.String selector -> ... }
+2026-12-14 01:00:45.572 DEBUG testcase.TC_AUTO_UC17_01                 - 4: inputIdentifier = css.call("input_identifier", "#admin-identifier")
+2026-12-14 01:00:45.575 DEBUG testcase.TC_AUTO_UC17_01                 - 5: inputPassword = css.call("input_password", "#admin-password")
+2026-12-14 01:00:45.578 DEBUG testcase.TC_AUTO_UC17_01                 - 6: btnLogin = css.call("btn_login", "button[type=\"submit\"]")
+2026-12-14 01:00:45.581 DEBUG testcase.TC_AUTO_UC17_01                 - 7: btnLogout = css.call("btn_logout", "button.logout")
+2026-12-14 01:00:45.583 DEBUG testcase.TC_AUTO_UC17_01                 - 8: linkReport = css.call("link_report", "a[href=\"#/reports/operations\"]")
+2026-12-14 01:00:45.587 DEBUG testcase.TC_AUTO_UC17_01                 - 9: inputFrom = css.call("input_from", ".report-filters label:nth-of-type(1) input[type=\"date\"]")
+2026-12-14 01:00:45.589 DEBUG testcase.TC_AUTO_UC17_01                 - 10: inputTo = css.call("input_to", ".report-filters label:nth-of-type(2) input[type=\"date\"]")
+2026-12-14 01:00:45.590 DEBUG testcase.TC_AUTO_UC17_01                 - 11: selectGroup = css.call("select_bucket", ".report-filters select")
+2026-12-14 01:00:45.593 DEBUG testcase.TC_AUTO_UC17_01                 - 12: btnApply = xpath.call("btn_apply", "//section[contains(@class,'report-filters')]//button[normalize-space()='Áp dụng']")
+2026-12-14 01:00:45.598 DEBUG testcase.TC_AUTO_UC17_01                 - 13: rangeError = css.call("report_range_error", ".report-filters .report-error")
+2026-12-14 01:00:45.602 DEBUG testcase.TC_AUTO_UC17_01                 - 14: titleReport = xpath.call("title_report", "//h1[normalize-space()='Báo cáo vận hành']")
+2026-12-14 01:00:45.603 DEBUG testcase.TC_AUTO_UC17_01                 - 15: setDate = { com.kms.katalon.core.testobject.TestObject field, java.lang.String value -> ... }
+2026-12-14 01:00:45.606 DEBUG testcase.TC_AUTO_UC17_01                 - 16: openBrowser("")
+2026-12-14 01:00:45.608 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Edge Chromium' driver
+2026-12-14 01:00:45.610 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-12-14 01:00:46.498 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 07b21d450eaf4bcce2161e105ec479e8
+2026-12-14 01:00:46.498 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Edge Chromium 159.0.4402.55
+2026-12-14 01:00:46.498 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-12-14 01:00:46.498 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-12-14 01:00:46.499 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-12-14 01:00:46.518 DEBUG testcase.TC_AUTO_UC17_01                 - 17: maximizeWindow()
+2026-12-14 01:00:46.562 DEBUG testcase.TC_AUTO_UC17_01                 - 18: navigateToUrl(BASE_URL + "/#/login")
+2026-12-14 01:00:46.830 DEBUG testcase.TC_AUTO_UC17_01                 - 19: waitForElementVisible(inputIdentifier, 15)
+2026-12-14 01:00:47.324 DEBUG testcase.TC_AUTO_UC17_01                 - 20: setText(inputIdentifier, ADMIN_EMAIL)
+2026-12-14 01:00:47.970 DEBUG testcase.TC_AUTO_UC17_01                 - 21: setText(inputPassword, readQaPassword.call())
+2026-12-14 01:00:48.646 DEBUG testcase.TC_AUTO_UC17_01                 - 22: click(btnLogin)
+2026-12-14 01:00:49.044 DEBUG testcase.TC_AUTO_UC17_01                 - 23: waitForElementVisible(btnLogout, 15)
+2026-12-14 01:00:49.643 DEBUG testcase.TC_AUTO_UC17_01                 - 24: click(linkReport)
+2026-12-14 01:00:50.005 DEBUG testcase.TC_AUTO_UC17_01                 - 25: waitForElementVisible(titleReport, 15)
+2026-12-14 01:00:50.484 DEBUG testcase.TC_AUTO_UC17_01                 - 26: waitForElementVisible(btnApply, 15)
+2026-12-14 01:00:50.729 DEBUG testcase.TC_AUTO_UC17_01                 - 27: setDate.call(inputFrom, "2026-12-01")
+2026-12-14 01:00:51.021 DEBUG testcase.TC_AUTO_UC17_01                 - 28: setDate.call(inputTo, "2026-12-10")
+2026-12-14 01:00:51.271 DEBUG testcase.TC_AUTO_UC17_01                 - 29: selectOptionByValue(selectGroup, "DAY", false)
+2026-12-14 01:00:51.803 DEBUG testcase.TC_AUTO_UC17_01                 - 30: click(btnApply)
+2026-12-14 01:00:52.112 DEBUG testcase.TC_AUTO_UC17_01                 - 31: waitForElementPresent(xpath.call("h2_period", "//h2[normalize-space()='Thu tiền và hoạt động theo kỳ']"), 15)
+2026-12-14 01:00:52.576 DEBUG testcase.TC_AUTO_UC17_01                 - 32: verifyTextPresent("Đã thu", false)
+2026-12-14 01:00:52.845 DEBUG testcase.TC_AUTO_UC17_01                 - 33: verifyTextPresent("Giờ cao điểm check-in", false)
+2026-12-14 01:00:53.093 DEBUG testcase.TC_AUTO_UC17_01                 - 34: verifyElementNotPresent(rangeError, 3)
+2026-12-14 01:00:53.334 DEBUG testcase.TC_AUTO_UC17_01                 - 35: verifyMatch(getUrl(), ".*#/reports/operations.*", true)
+2026-12-14 01:00:53.342 DEBUG testcase.TC_AUTO_UC17_01                 - 36: takeScreenshot()
+2026-12-14 01:00:53.717 DEBUG testcase.TC_AUTO_UC17_01                 - 37: click(btnLogout)
+2026-12-14 01:00:53.999 DEBUG testcase.TC_AUTO_UC17_01                 - 38: waitForElementVisible(inputIdentifier, 10)
+2026-12-14 01:00:54.464 DEBUG testcase.TC_AUTO_UC17_01                 - 39: closeBrowser()
+2026-12-14 01:00:54.628 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC_AUTO_UC17_01
+2026-12-14 01:00:54.630 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-12-14 01:00:54.631 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC_AUTO_UC17_02
+2026-12-14 01:00:54.698 DEBUG testcase.TC_AUTO_UC17_02                 - 1: readQaPassword = { -> ... }
+2026-12-14 01:00:54.700 DEBUG testcase.TC_AUTO_UC17_02                 - 2: css = { java.lang.String name, java.lang.String selector -> ... }
+2026-12-14 01:00:54.702 DEBUG testcase.TC_AUTO_UC17_02                 - 3: xpath = { java.lang.String name, java.lang.String selector -> ... }
+2026-12-14 01:00:54.703 DEBUG testcase.TC_AUTO_UC17_02                 - 4: inputIdentifier = css.call("input_identifier", "#admin-identifier")
+2026-12-14 01:00:54.706 DEBUG testcase.TC_AUTO_UC17_02                 - 5: inputPassword = css.call("input_password", "#admin-password")
+2026-12-14 01:00:54.708 DEBUG testcase.TC_AUTO_UC17_02                 - 6: btnLogin = css.call("btn_login", "button[type=\"submit\"]")
+2026-12-14 01:00:54.709 DEBUG testcase.TC_AUTO_UC17_02                 - 7: btnLogout = css.call("btn_logout", "button.logout")
+2026-12-14 01:00:54.710 DEBUG testcase.TC_AUTO_UC17_02                 - 8: linkReport = css.call("link_report", "a[href=\"#/reports/operations\"]")
+2026-12-14 01:00:54.711 DEBUG testcase.TC_AUTO_UC17_02                 - 9: inputFrom = css.call("input_from", ".report-filters label:nth-of-type(1) input[type=\"date\"]")
+2026-12-14 01:00:54.712 DEBUG testcase.TC_AUTO_UC17_02                 - 10: inputTo = css.call("input_to", ".report-filters label:nth-of-type(2) input[type=\"date\"]")
+2026-12-14 01:00:54.713 DEBUG testcase.TC_AUTO_UC17_02                 - 11: selectGroup = css.call("select_bucket", ".report-filters select")
+2026-12-14 01:00:54.715 DEBUG testcase.TC_AUTO_UC17_02                 - 12: btnApply = xpath.call("btn_apply", "//section[contains(@class,'report-filters')]//button[normalize-space()='Áp dụng']")
+2026-12-14 01:00:54.717 DEBUG testcase.TC_AUTO_UC17_02                 - 13: rangeError = css.call("report_range_error", ".report-filters .report-error")
+2026-12-14 01:00:54.718 DEBUG testcase.TC_AUTO_UC17_02                 - 14: titleReport = xpath.call("title_report", "//h1[normalize-space()='Báo cáo vận hành']")
+2026-12-14 01:00:54.720 DEBUG testcase.TC_AUTO_UC17_02                 - 15: setDate = { com.kms.katalon.core.testobject.TestObject field, java.lang.String value -> ... }
+2026-12-14 01:00:54.721 DEBUG testcase.TC_AUTO_UC17_02                 - 16: openBrowser("")
+2026-12-14 01:00:54.722 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Edge Chromium' driver
+2026-12-14 01:00:54.725 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-12-14 01:00:55.553 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 401905bdca19cdc516b03a5be545517d
+2026-12-14 01:00:55.554 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Edge Chromium 159.0.4402.55
+2026-12-14 01:00:55.554 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-12-14 01:00:55.554 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-12-14 01:00:55.554 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-12-14 01:00:55.564 DEBUG testcase.TC_AUTO_UC17_02                 - 17: maximizeWindow()
+2026-12-14 01:00:55.613 DEBUG testcase.TC_AUTO_UC17_02                 - 18: navigateToUrl(BASE_URL + "/#/login")
+2026-12-14 01:00:55.913 DEBUG testcase.TC_AUTO_UC17_02                 - 19: waitForElementVisible(inputIdentifier, 15)
+2026-12-14 01:00:56.407 DEBUG testcase.TC_AUTO_UC17_02                 - 20: setText(inputIdentifier, ADMIN_EMAIL)
+2026-12-14 01:00:57.042 DEBUG testcase.TC_AUTO_UC17_02                 - 21: setText(inputPassword, readQaPassword.call())
+2026-12-14 01:00:57.721 DEBUG testcase.TC_AUTO_UC17_02                 - 22: click(btnLogin)
+2026-12-14 01:00:58.007 DEBUG testcase.TC_AUTO_UC17_02                 - 23: waitForElementVisible(btnLogout, 15)
+2026-12-14 01:00:58.573 DEBUG testcase.TC_AUTO_UC17_02                 - 24: click(linkReport)
+2026-12-14 01:00:58.934 DEBUG testcase.TC_AUTO_UC17_02                 - 25: waitForElementVisible(titleReport, 15)
+2026-12-14 01:00:59.390 DEBUG testcase.TC_AUTO_UC17_02                 - 26: waitForElementVisible(btnApply, 15)
+2026-12-14 01:00:59.620 DEBUG testcase.TC_AUTO_UC17_02                 - 27: setDate.call(inputFrom, "2026-12-10")
+2026-12-14 01:00:59.869 DEBUG testcase.TC_AUTO_UC17_02                 - 28: setDate.call(inputTo, "2026-12-01")
+2026-12-14 01:01:00.118 DEBUG testcase.TC_AUTO_UC17_02                 - 29: click(btnApply)
+2026-12-14 01:01:00.431 DEBUG testcase.TC_AUTO_UC17_02                 - 30: waitForElementVisible(rangeError, 10)
+2026-12-14 01:01:00.873 DEBUG testcase.TC_AUTO_UC17_02                 - 31: verifyElementText(rangeError, "Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.")
+2026-12-14 01:01:01.119 DEBUG testcase.TC_AUTO_UC17_02                 - 32: verifyElementVisible(titleReport)
+2026-12-14 01:01:01.349 DEBUG testcase.TC_AUTO_UC17_02                 - 33: verifyTextPresent("Thu tiền và hoạt động theo kỳ", false)
+2026-12-14 01:01:01.630 DEBUG testcase.TC_AUTO_UC17_02                 - 34: takeScreenshot()
+2026-12-14 01:01:02.031 DEBUG testcase.TC_AUTO_UC17_02                 - 35: click(btnLogout)
+2026-12-14 01:01:02.305 DEBUG testcase.TC_AUTO_UC17_02                 - 36: waitForElementVisible(inputIdentifier, 10)
+2026-12-14 01:01:02.756 DEBUG testcase.TC_AUTO_UC17_02                 - 37: closeBrowser()
+2026-12-14 01:01:02.915 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC_AUTO_UC17_02
+2026-12-14 01:01:02.935 INFO  c.k.katalon.core.main.TestSuiteExecutor  - --------------------
+2026-12-14 01:01:02.935 INFO  c.k.katalon.core.main.TestSuiteExecutor  - END Test Suites/TS_PA5_FitHub_Web
+2026-12-14 01:01:02.935 INFO  c.k.katalon.core.main.TestSuiteExecutor  - ====================

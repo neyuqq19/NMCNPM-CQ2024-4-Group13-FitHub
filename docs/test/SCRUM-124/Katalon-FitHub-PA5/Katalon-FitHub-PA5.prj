@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Project>
+   <description>Kiểm thử tự động PA5 — FitHub Nhóm 13 (UC02, UC17)</description>
+   <name>Katalon-FitHub-PA5</name>
+   <tag></tag>
+   <UUID>3010eaba-9ff9-4053-9696-30a734d7ef23</UUID>
+   <migratedVersion>5.9.0</migratedVersion>
+   <pageLoadTimeout>30</pageLoadTimeout>
+   <sourceContent>
+      <sourceDirs/>
+   </sourceContent>
+   <type>WEBUI</type>
+</Project>

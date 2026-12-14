@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>UC02 — Đăng nhập Admin hợp lệ trên Web Admin</description>
+   <name>TC_AUTO_UC02_01</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>fb95d75a-78d0-4d04-9b60-928fcd1cdc58</testCaseGuid>
+</TestCaseEntity>

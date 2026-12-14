@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalVariableEntities>
+   <description></description>
+   <name>default</name>
+   <tag></tag>
+   <defaultProfile>true</defaultProfile>
+   <GlobalVariableEntity>
+      <description>Địa chỉ Web Admin (dùng 127.0.0.1, không dùng localhost)</description>
+      <initValue>'http://127.0.0.1:5173'</initValue>
+      <name>BASE_URL</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Tài khoản Admin seed</description>
+      <initValue>'admin@fithub.vn'</initValue>
+      <name>ADMIN_EMAIL</name>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Mật khẩu demo của seed — nhập trong Katalon, không lưu vào repo</description>
+      <initValue>''</initValue>
+      <name>ADMIN_PASSWORD</name>
+   </GlobalVariableEntity>
+</GlobalVariableEntities>

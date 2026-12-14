@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>UC17 — Khoảng ngày ngược (Từ ngày &gt; Đến ngày) bị báo lỗi</description>
+   <name>TC_AUTO_UC17_02</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>82bb5687-aa2a-4890-9a8a-21108c12742e</testCaseGuid>
+</TestCaseEntity>
