@@ -1,0 +1,11 @@
+{
+  "recordedAt": "2026-12-14T03:14:03.910Z",
+  "environment": "isolated Local fithub_test",
+  "commit": "33a498fabceb597c2cb263f5f719d8c3f7cf07b4",
+  "label": "concurrency-recheckv2",
+  "exitCode": 1,
+  "signal": null,
+  "pass": false,
+  "realAi": false,
+  "physicalPhone": false
+}

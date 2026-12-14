@@ -1,0 +1,16 @@
+✔ UC01-03: duplicate phone and duplicate email are rejected atomically under concurrent requests (7085.253ms)
+✔ UC02: retry returns a usable session and concurrent devices leave one active session (4755.7588ms)
+✔ UC02: five simultaneous wrong passwords lock account and valid password cannot bypass lock (2426.7784ms)
+✔ UC03-02: two scanners racing admit once, cooldown across scanners and exact 10-minute boundary (7154.1569ms)
+✔ UC03-10: concurrent same request and uncertain response lookup do not duplicate admission (2203.2881ms)
+✔ UC03-12: concurrent QR requests reuse one period; purchased hour policy remains immutable (2195.5608ms)
+✔ UC04-03: duplicate create including concurrent requests makes one profile (7302.4173ms)
+✔ DB sales 02: pending order persisted once, cannot use QR; concurrent confirmation atomically activates once (7777.9171ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67288.8775

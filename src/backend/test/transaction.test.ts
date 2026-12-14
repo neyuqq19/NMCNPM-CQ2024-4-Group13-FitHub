@@ -18,11 +18,23 @@ test("transaction: retry acquisition once and execute business callback exactly 
   assert.equal(acquisitions,2); assert.equal(writes,1);
 });
 
-test("transaction: two acquisition failures return a safe 503 without running writes", async () => {
+test("transaction: persistent acquisition failures return a safe 503 after five attempts without writes", async () => {
   let acquisitions = 0, writes = 0;
   const db = client(async () => { acquisitions++; throw startError(); });
   await assert.rejects(transactionWithStartRetry(db, async () => { writes++; }), (e:any) => e.getStatus()===503 && e.getResponse().code==="TRANSACTION_BUSY");
-  assert.equal(acquisitions,2); assert.equal(writes,0);
+  assert.equal(acquisitions,5); assert.equal(writes,0);
+});
+
+test("transaction: four start failures still run the callback once and preserve transaction options", async () => {
+  let acquisitions=0, writes=0;
+  const options={timeout:15000,maxWait:2000,isolationLevel:Prisma.TransactionIsolationLevel.Serializable};
+  const db={$transaction:async (work:(tx:Prisma.TransactionClient)=>Promise<number>,actual:unknown)=>{
+    assert.equal(actual,options);
+    if(++acquisitions<5)throw startError();
+    return work({} as Prisma.TransactionClient);
+  }} as unknown as PrismaClient;
+  assert.equal(await transactionWithStartRetry(db,async()=>{writes++;return 42;},options),42);
+  assert.equal(acquisitions,5);assert.equal(writes,1);
 });
 
 test("transaction: never retry once the callback started, even for the same P2028 signature", async () => {

@@ -25,6 +25,7 @@ import {
 } from "../payments/grant-paid-order";
 import { includePayment, toPaymentDto } from "../payments/payment.mapper";
 import { NotificationsService } from "../notifications/notifications.service";
+import { transactionWithStartRetry } from "../../database/transaction";
 const dto = toPaymentDto;
 function conflict(code: string, message: string): never {
   throw new ConflictException({ code, message });
@@ -204,8 +205,7 @@ export class SalesService {
     body: RegisterMembershipRequest,
     self: boolean,
   ) {
-    return this.db
-      .$transaction(
+    return transactionWithStartRetry(this.db,
         async (tx) => {
           if (!self) await this.actor(tx, user);
           const p = await this.profile(tx, id, true);

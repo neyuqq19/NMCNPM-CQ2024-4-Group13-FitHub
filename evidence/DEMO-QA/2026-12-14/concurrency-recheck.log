@@ -1,0 +1,106 @@
+node:internal/modules/esm/load:195
+    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+          ^
+
+Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'd:'
+    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+    at defaultLoadSync (node:internal/modules/esm/load:142:3)
+    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:796:12)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at load (file:///D:/CNTT/N%C4%83m%203%20-%20HK1/Nh%E1%BA%ADp%20m%C3%B4n%20CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:5820)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at loadWithHooks (node:internal/modules/customization_hooks:374:18)
+    at #loadSync (node:internal/modules/esm/loader:813:14)
+    at ModuleLoader.load (node:internal/modules/esm/loader:781:26)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:526:31) {
+  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+}
+
+Node.js v24.14.1
+✖ D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\auth-registration.test.ts (617.4897ms)
+node:internal/modules/esm/load:195
+    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+          ^
+
+Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'd:'
+    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+    at defaultLoadSync (node:internal/modules/esm/load:142:3)
+    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:796:12)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at load (file:///D:/CNTT/N%C4%83m%203%20-%20HK1/Nh%E1%BA%ADp%20m%C3%B4n%20CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:5820)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at loadWithHooks (node:internal/modules/customization_hooks:374:18)
+    at #loadSync (node:internal/modules/esm/loader:813:14)
+    at ModuleLoader.load (node:internal/modules/esm/loader:781:26)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:526:31) {
+  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+}
+
+Node.js v24.14.1
+✖ D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\check-ins.test.ts (733.4719ms)
+node:internal/modules/esm/load:195
+    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+          ^
+
+Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'd:'
+    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+    at defaultLoadSync (node:internal/modules/esm/load:142:3)
+    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:796:12)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at load (file:///D:/CNTT/N%C4%83m%203%20-%20HK1/Nh%E1%BA%ADp%20m%C3%B4n%20CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:5820)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at loadWithHooks (node:internal/modules/customization_hooks:374:18)
+    at #loadSync (node:internal/modules/esm/loader:813:14)
+    at ModuleLoader.load (node:internal/modules/esm/loader:781:26)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:526:31) {
+  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+}
+
+Node.js v24.14.1
+✖ D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\members.test.ts (572.2771ms)
+node:internal/modules/esm/load:195
+    throw new ERR_UNSUPPORTED_ESM_URL_SCHEME(parsed, schemes);
+          ^
+
+Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'd:'
+    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:195:11)
+    at defaultLoadSync (node:internal/modules/esm/load:142:3)
+    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:796:12)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at load (file:///D:/CNTT/N%C4%83m%203%20-%20HK1/Nh%E1%BA%ADp%20m%C3%B4n%20CNPM/NMCNPM-CQ2024-4-Group13-FitHub/src/node_modules/tsx/dist/register-nyXW-TH3.mjs:2:5820)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at loadWithHooks (node:internal/modules/customization_hooks:374:18)
+    at #loadSync (node:internal/modules/esm/loader:813:14)
+    at ModuleLoader.load (node:internal/modules/esm/loader:781:26)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:526:31) {
+  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+}
+
+Node.js v24.14.1
+✖ D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\sales.test.ts (942.1918ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2926.3245
+
+✖ failing tests:
+
+test at backend\test\auth-registration.test.ts:1:1
+✖ D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\auth-registration.test.ts (617.4897ms)
+  'test failed'
+
+test at backend\test\check-ins.test.ts:1:1
+✖ D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\check-ins.test.ts (733.4719ms)
+  'test failed'
+
+test at backend\test\members.test.ts:1:1
+✖ D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\members.test.ts (572.2771ms)
+  'test failed'
+
+test at backend\test\sales.test.ts:1:1
+✖ D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\sales.test.ts (942.1918ms)
+  'test failed'

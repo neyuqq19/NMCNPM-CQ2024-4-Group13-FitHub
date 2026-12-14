@@ -1,0 +1,189 @@
+QA_DIAGNOSTIC {"method":"POST","route":"/api/auth/register","prismaCode":"P2028","transactionStartTimeout":true,"transactionClosed":false}
+✖ UC01-03: duplicate phone and duplicate email are rejected atomically under concurrent requests (4562.6727ms)
+QA_DIAGNOSTIC {"method":"POST","route":"/api/auth/login","prismaCode":"P2028","transactionStartTimeout":true,"transactionClosed":false}
+✖ UC02: retry returns a usable session and concurrent devices leave one active session (2639.0073ms)
+QA_DIAGNOSTIC {"method":"POST","route":"/api/auth/login","prismaCode":"P2028","transactionStartTimeout":true,"transactionClosed":false}
+QA_DIAGNOSTIC {"method":"POST","route":"/api/auth/login","prismaCode":"P2028","transactionStartTimeout":true,"transactionClosed":false}
+QA_DIAGNOSTIC {"method":"POST","route":"/api/auth/login","prismaCode":"P2028","transactionStartTimeout":true,"transactionClosed":false}
+✖ UC02: five simultaneous wrong passwords lock account and valid password cannot bypass lock (2266.7039ms)
+QA_DIAGNOSTIC {"method":"POST","route":"/api/check-ins/scan","prismaCode":"P2028","transactionStartTimeout":true,"transactionClosed":false}
+✖ UC03-02: two scanners racing admit once, cooldown across scanners and exact 10-minute boundary (7054.1506ms)
+QA_DIAGNOSTIC {"method":"POST","route":"/api/check-ins/scan","prismaCode":"P2028","transactionStartTimeout":true,"transactionClosed":false}
+✖ UC03-10: concurrent same request and uncertain response lookup do not duplicate admission (2110.0838ms)
+QA_DIAGNOSTIC {"method":"POST","route":"/api/check-ins/qr","prismaCode":"P2028","transactionStartTimeout":true,"transactionClosed":false}
+✖ UC03-12: concurrent QR requests reuse one period; purchased hour policy remains immutable (2054.3504ms)
+QA_DIAGNOSTIC {"method":"POST","route":"/api/members","prismaCode":"P2028","transactionStartTimeout":true,"transactionClosed":false}
+✖ UC04-03: duplicate create including concurrent requests makes one profile (7085.4647ms)
+✔ DB sales 02: pending order persisted once, cannot use QR; concurrent confirmation atomically activates once (7781.4636ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 1
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74186.1058
+
+✖ failing tests:
+
+test at backend\test\auth-registration.test.ts:2:6160
+✖ UC01-03: duplicate phone and duplicate email are rejected atomically under concurrent requests (4562.6727ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      201,
+  +   500
+  -   409
+    ]
+  
+      at TestContext.<anonymous> (D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\auth-registration.test.ts:194:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 201, 500 ],
+    expected: [ 201, 409 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at backend\test\auth-registration.test.ts:2:6995
+✖ UC02: retry returns a usable session and concurrent devices leave one active session (2639.0073ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(attempts.every((r) => r.status === 200))
+  
+      at TestContext.<anonymous> (D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\auth-registration.test.ts:230:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at backend\test\auth-registration.test.ts:2:8073
+✖ UC02: five simultaneous wrong passwords lock account and valid password cannot bypass lock (2266.7039ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(attempts.every((r) => r.status === 401 || r.status === 403))
+  
+      at TestContext.<anonymous> (D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\auth-registration.test.ts:260:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at backend\test\check-ins.test.ts:2:6736
+✖ UC03-02: two scanners racing admit once, cooldown across scanners and exact 10-minute boundary (7054.1506ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\check-ins.test.ts:214:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend\test\check-ins.test.ts:2:13874
+✖ UC03-10: concurrent same request and uncertain response lookup do not duplicate admission (2110.0838ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   accepted: true,
+  +   checkedInAt: '2026-12-14T03:00:00.000Z',
+  +   code: 'CHECKIN_ACCEPTED',
+  +   member: {
+  +     displayName: 'Hội viên UC03',
+  +     id: 'a09dc4ae-4970-452b-9131-f36b7f102c08',
+  +     memberCode: 'UC03-03a7bdc9-4b31-42ee-ab48-92f4e773540c'
+  +   },
+  +   membership: {
+  +     endsBefore: '2027-01-12',
+  +     id: '49a69afd-a760-4de0-9a3f-2d32a90974a9',
+  +     name: 'Gym UC03',
+  +     startsOn: '2026-12-13'
+  +   },
+  +   message: 'Được phép vào tập tại quầy.',
+  +   requestId: 'ffbf29c2-13da-4eca-814b-9035a4609e96',
+  +   retryAt: '2026-12-14T03:10:00.000Z',
+  +   serverNow: '2026-12-14T03:00:00.000Z'
+  -   code: 'INTERNAL_ERROR',
+  -   message: 'Lỗi hệ thống máy chủ nội bộ',
+  -   path: '/api/check-ins/scan',
+  -   statusCode: 500,
+  -   success: false,
+  -   timestamp: '2026-12-14T03:13:35.544Z'
+    }
+  
+      at TestContext.<anonymous> (D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\check-ins.test.ts:455:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { requestId: 'ffbf29c2-13da-4eca-814b-9035a4609e96', accepted: true, code: 'CHECKIN_ACCEPTED', message: 'Được phép vào tập tại quầy.', serverNow: '2026-12-14T03:00:00.000Z', member: { id: 'a09dc4ae-4970-452b-9131-f36b7f102c08', memberCode: 'UC03-03a7bdc9-4b31-42ee-ab48-92f4e773540c', displayName: 'Hội viên UC03' }, membership: { id: '49a69afd-a760-4de0-9a3f-2d32a90974a9', name: 'Gym UC03', startsOn: '2026-12-13', endsBefore: '2027-01-12' }, checkedInAt: '2026-12-14T03:00:00.000Z', retryAt: '2026-12-14T03:10:00.000Z' },
+    expected: { success: false, statusCode: 500, code: 'INTERNAL_ERROR', message: 'Lỗi hệ thống máy chủ nội bộ', timestamp: '2026-12-14T03:13:35.544Z', path: '/api/check-ins/scan' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at backend\test\check-ins.test.ts:2:15520
+✖ UC03-12: concurrent QR requests reuse one period; purchased hour policy remains immutable (2054.3504ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 200
+  
+      at TestContext.<anonymous> (D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\check-ins.test.ts:505:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at backend\test\members.test.ts:2:5913
+✖ UC04-03: duplicate create including concurrent requests makes one profile (7085.4647ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      201,
+  +   500
+  -   409
+    ]
+  
+      at TestContext.<anonymous> (D:\CNTT\Năm 3 - HK1\Nhập môn CNPM\NMCNPM-CQ2024-4-Group13-FitHub\src\backend\test\members.test.ts:165:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 201, 500 ],
+    expected: [ 201, 409 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

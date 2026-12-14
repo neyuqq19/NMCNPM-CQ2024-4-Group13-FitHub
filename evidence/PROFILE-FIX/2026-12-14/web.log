@@ -1,0 +1,33 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "localhost:54329"
+
+33 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+Demo seed complete. Existing records and passwords were preserved.
+{
+  users: 1314,
+  members: 883,
+  packages: 293,
+  memberships: 816,
+  payments: 809,
+  equipments: 315,
+  workoutSessions: 64,
+  personalRecords: 54
+}
+[WebServer] (node:13728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:15120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:3628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\member-phone.spec.ts:5:1 › Admin adds phone to an existing email-only member, persists it and sees validation (5.6s)
+  ok 2 tests\sales.spec.ts:31:1 › DB sales web: real package/order/payment survives response loss, reload and cleared local business storage (4.2s)
+  ok 3 tests\sales.spec.ts:107:1 › DB sales web: cancel pending order persists without entitlement; history filters, retry and mobile width (3.9s)
+
+  3 passed (22.6s)

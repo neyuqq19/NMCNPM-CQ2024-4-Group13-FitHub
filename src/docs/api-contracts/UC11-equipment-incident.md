@@ -67,6 +67,8 @@ Chưa có trạng thái đọc theo từng Admin trong queue này. Frontend UC11
 
 ## Cập nhật 12/12/2026 — tranh chấp reject/resolve
 
-`POST /api/incidents/:id/reject` và `POST /api/equipments/:id/resolve-maintenance` thử lấy transaction lại tối đa một lần khi Prisma báo P2028 do chưa mở được transaction và callback nghiệp vụ chưa chạy. Không retry giao dịch đã bắt đầu, lỗi commit hoặc xung đột nghiệp vụ. Thứ tự khóa Equipment → Incident, audit và quy tắc trạng thái không đổi.
+`POST /api/incidents/:id/reject` và `POST /api/equipments/:id/resolve-maintenance` dùng retry khi Prisma báo P2028 do chưa mở được transaction và callback nghiệp vụ chưa chạy. Không retry giao dịch đã bắt đầu, lỗi commit hoặc xung đột nghiệp vụ. Thứ tự khóa Equipment → Incident, audit và quy tắc trạng thái không đổi.
 
-Khi hai thao tác cùng xử lý một phiếu, một yêu cầu thành công, yêu cầu còn lại đọc trạng thái sau khóa và trả 409 theo quy tắc hiện có. Nếu cả hai lần lấy transaction đều thất bại trước callback, trả **503 TRANSACTION_BUSY**, không lộ lỗi Prisma/credential và không có ghi dữ liệu của yêu cầu đó. Client có thể thử lại; requestId của reject giữ nguyên để bảo toàn replay.
+Khi hai thao tác cùng xử lý một phiếu, một yêu cầu thành công, yêu cầu còn lại đọc trạng thái sau khóa và trả 409 theo quy tắc hiện có. Nếu hết số lần lấy transaction trước callback, trả **503 TRANSACTION_BUSY**, không lộ lỗi Prisma/credential và không có ghi dữ liệu của yêu cầu đó. Client có thể thử lại; requestId của reject giữ nguyên để bảo toàn replay.
+
+Từ 14/12/2026, helper dùng tối đa 5 lần lấy transaction (lần đầu và 4 lần thử lại), với backoff 50/100/150/200 ms. Giữ nguyên timeout, maxWait và isolationLevel của từng caller. Chính sách này cũng được dùng cho các luồng đăng ký/đăng nhập, tạo hội viên, cấp/quét QR và tạo đơn gói đã phát hiện lỗi lấy transaction khi có request đồng thời.

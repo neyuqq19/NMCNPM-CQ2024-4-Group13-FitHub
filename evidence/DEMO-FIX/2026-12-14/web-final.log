@@ -1,0 +1,43 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "localhost:54329"
+
+33 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+Demo seed complete. Existing records and passwords were preserved.
+{
+  users: 1245,
+  members: 818,
+  packages: 263,
+  memberships: 764,
+  payments: 758,
+  equipments: 314,
+  workoutSessions: 63,
+  personalRecords: 53
+}
+[WebServer] (node:12940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:20944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 13 tests using 1 worker
+
+(node:18976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\incident-actions.spec.ts:3:1 › UC11 uses inline equipment without detail requests and dispatches notices (8.4s)
+  ok  2 tests\operations-report.spec.ts:36:1 › UC17 report filters, preserves 0 vs INSUFFICIENT_HISTORY, provisional notice and accessible tables (5.8s)
+  ok  3 tests\operations-report.spec.ts:69:1 › UC17 report clears its prior state after REPORT_FORBIDDEN (5.9s)
+  ok  4 tests\operations-report.spec.ts:79:1 › UC17 report ignores an older response after filters change (5.3s)
+  ok  5 tests\operations-report.spec.ts:119:1 › UC17 report keeps 0% PT utilization distinct from INSUFFICIENT_HISTORY (6.5s)
+  ok  6 tests\operations-report.spec.ts:140:1 › UC17 live integration against real backend and PostgreSQL (4.5s)
+  ok  7 tests\pa5-trainer-qr.spec.ts:5:1 › UC09 trainer issues, expires and renews a QR for an eligible appointment (16.7s)
+  ok  8 tests\pt-bookings-ui.spec.ts:40:1 › UC08: cancellation warning changes across 6h without user interaction (4.1s)
+  ok  9 tests\pt-bookings-ui.spec.ts:60:1 › UC08: cancellation errors stay inside the dialog and clear on reopening (4.0s)
+  ok 10 tests\pt-bookings-ui.spec.ts:94:1 › UC08: an open cancellation dialog stops allowing cancellation when the session starts (4.2s)
+  ok 11 tests\pt-bookings-ui.spec.ts:112:1 › PtBookings: table centering, equal font size for cancel reason, compensation note kept, and 390px mobile UI (3.4s)
+  ok 12 tests\sales.spec.ts:31:1 › DB sales web: real package/order/payment survives response loss, reload and cleared local business storage (11.2s)
+  ok 13 tests\sales.spec.ts:107:1 › DB sales web: cancel pending order persists without entitlement; history filters, retry and mobile width (12.4s)
+
+  13 passed (2.4m)

@@ -1,0 +1,77 @@
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "fithub_test", schema "public" at "localhost:54329"
+
+33 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+✔ UC01-01: validates name, 10-digit VN phone, optional email, strong password and confirmPassword (4596.5085ms)
+✔ UC01-02: optional email is normalized and allows login by phone or email (124.818ms)
+✔ UC01-03: duplicate phone and duplicate email are rejected atomically under concurrent requests (2198.0949ms)
+✔ UC02: retry returns a usable session and concurrent devices leave one active session (4328.6442ms)
+✔ UC02: five simultaneous wrong passwords lock account and valid password cannot bypass lock (2187.0292ms)
+✔ UC02: blocks TRAINER on MOBILE platform and returns REPORTS_VIEW capability only for ADMIN (185.8096ms)
+✔ UC03-01: real signed QR, accepted record, mobile status and exact replay (4525.2261ms)
+✔ UC03-02: two scanners racing admit once, cooldown across scanners and exact 10-minute boundary (2150.8945ms)
+✔ UC03-03: expired/forged QR creates no admission, reissue rotates at 20 seconds (50.2607ms)
+✔ UC03-04: no package cannot issue a QR (8.2978ms)
+✔ UC03-04: pending payment cannot issue a QR (11.1542ms)
+✔ UC03-04: future package cannot issue a QR (12.0202ms)
+✔ UC03-04: expired package cannot issue a QR (12.0905ms)
+✔ UC03-04: frozen package cannot issue a QR (11.8394ms)
+✔ UC03-04: no gym access cannot issue a QR (11.0059ms)
+✔ UC03-05: scan rechecks newly frozen entitlement and retained history (40.3304ms)
+✔ UC03-06: off-peak boundaries 09:00 inclusive, 16:00 exclusive; regular 05:30 to 22:00 (64.4935ms)
+✔ UC03-07: revoked member session/account and disabled scanner reject admission (95.3791ms)
+✔ UC03-08: auth, roles, validation, QR ownership and unknown transaction (41.4875ms)
+✔ UC03-09: future purchase cannot hide current package; choose earliest end then UUID (21.9678ms)
+✔ UC03-10: concurrent same request and uncertain response lookup do not duplicate admission (2124.6645ms)
+✔ UC03-11: member session expiry and replacement login invalidate previously issued QR (103.3892ms)
+✔ UC03-12: concurrent QR requests reuse one period; purchased hour policy remains immutable (2125.4659ms)
+✔ Mobile summary: own check-ins, weekly counts and access control (57.707ms)
+✔ UC03-11: manual 8-char check-in code stays valid for 60s across 20s QR rotations and expires at 60s (58.2685ms)
+✔ UC04-01: auth, role, pagination, search and 404 (4437.5137ms)
+✔ UC04-02: validation and canonical pending account persisted (60.0378ms)
+✔ UC04-03: duplicate create including concurrent requests makes one profile (2109.4201ms)
+✔ UC04-04: attach an existing member only after explicit confirmation (33.5029ms)
+✔ UC04-05: update, field validation, email immutability and optimistic concurrency (56.4198ms)
+✔ UC04 phone: Admin adds and changes normalized phone; Mobile reads fresh contact and login alias (122.7132ms)
+✔ UC04 phone: competing Admin updates cannot take the same phone or remove the only login contact (48.8445ms)
+✔ UC04-06: deactivate revokes sessions, preserves package/payment, blocks writes and login (157.9618ms)
+✔ UC04-07: logout revokes server session (52.7026ms)
+✔ UC04-08: overview counts all profiles and only confirmed payments contribute to spending (25.4109ms)
+✔ UC04-09: admin resets password (activates pending, clears lock, revokes sessions) and member updates /api/members/me (155.8309ms)
+✔ SCRUM-120: OFF_PEAK snapshot survives catalog edits and blocks check-in after 16h (4569.0484ms)
+✔ DB sales 01: roles, auth, UUID validation and missing invoice (28.5597ms)
+✔ DB sales 02: pending order persisted once, cannot use QR; concurrent confirmation atomically activates once (2218.8423ms)
+✔ DB sales 03: price changes, inactive catalogue, invalid dates and unverified members do not create orders (58.8393ms)
+✔ DB sales 04: overlap blocked and renewal starts at previous exclusive end without changing old membership (133.5224ms)
+✔ DB sales 05: cancellation retained, replay is safe, cancelled invoices cannot activate (74.1582ms)
+✔ DB sales 06: wrong amount and deactivated account roll back both payment and entitlement (40.372ms)
+✔ DB sales 07: concurrent registrations have unique codes; shared confirmation key cannot charge two invoices (51.2925ms)
+✔ DB sales 08: dashboard and server-filtered history agree with persisted database (81.3094ms)
+✔ DB sales 09: end dates clamp at calendar month ends including leap years (0.2244ms)
+✔ Dashboard: selected dates, Vietnam boundaries, zero-filled ranges and invalid queries (75.9848ms)
+✔ Dashboard: Vietnam midnight includes start and excludes next day (81.8453ms)
+✔ Member purchase: auth, own profile and admin endpoint separation (26.9718ms)
+✔ Member purchase: pending creation is idempotent and price checked (66.9502ms)
+✔ Member purchase: cancel pending orders without granting benefits or duplicate changes (44.0965ms)
+✔ Member purchase: own simulated VNPay retry then confirmed status and invoice (102.4233ms)
+✔ Member renewal: uses period end, creates SCHEDULED after payment and rejects extra future package (103.2558ms)
+✔ Member purchase: concurrent duplicate requests create one registration (20.413ms)
+✔ Mobile VNPay return URL routes to /api/webhooks/vnpay/mobile-return and never falls back to Web Admin (84.4857ms)
+✔ transaction: retry acquisition once and execute business callback exactly once (64.9724ms)
+✔ transaction: persistent acquisition failures return a safe 503 after five attempts without writes (528.7688ms)
+✔ transaction: four start failures still run the callback once and preserve transaction options (530.7814ms)
+✔ transaction: never retry once the callback started, even for the same P2028 signature (1.2692ms)
+✔ transaction: execution/commit failures and domain conflicts are not replayed (1.395ms)
+✔ transaction: unrelated connection errors before callback are not blindly retried (0.5878ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56460.8349

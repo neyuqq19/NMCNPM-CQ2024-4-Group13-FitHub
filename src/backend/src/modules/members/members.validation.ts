@@ -46,7 +46,7 @@ function parseProfileInput(
           "injuryHistory",
           ...(mode === "create"
             ? ["email", "phone", "existingUserId"]
-            : ["version"]),
+            : ["version", "phone"]),
         ];
   for (const key of Object.keys(b))
     if (!allowed.includes(key))
@@ -129,6 +129,11 @@ function parseProfileInput(
     const existingUserId = str("existingUserId", 36);
     if (existingUserId) result.existingUserId = existingUserId;
   } else {
+    if (mode === "update" && "phone" in b) {
+      result.phone = str("phone", 30)?.replace(/[\s.-]/g, "").replace(/^\+84/, "0") || null;
+      if (result.phone && !/^0[35789]\d{8}$/.test(result.phone as string))
+        errors.phone = "Số điện thoại cần có 10 chữ số hợp lệ.";
+    }
     if (!Number.isInteger(b.version) || Number(b.version) < 0)
       errors.version = "Phiên bản hồ sơ không hợp lệ.";
     result.version = b.version as number;

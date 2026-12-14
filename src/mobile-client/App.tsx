@@ -1,5 +1,5 @@
 import { BottomNavigation } from "./src/BottomNavigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Feather from "@expo/vector-icons/Feather";
 import {
   ActivityIndicator,
@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  RefreshControl,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -58,7 +59,7 @@ import { ProgressRecoveryPanel } from "./src/ProgressRecoveryPanel";
 import { AssistantPanel } from "./src/AssistantPanel";
 import { SPORTS_IMAGES } from "./src/sportsImages";
 import { C } from "./src/theme";
-import type { MobileSession, ScreenId } from "./src/types";
+import type { MobileSession, MyMembershipSummary, ScreenId } from "./src/types";
 
 // --- CÁC THÀNH PHẦN ĐỒ HỌA DÙNG CHUNG KHỚP 100% VỚI 9 MÀN HÌNH TRONG HI.ZIP ---
 
@@ -437,35 +438,69 @@ export default function App() {
   const [profileBusy, setProfileBusy] = useState(false);
   const [profileError, setProfileError] = useState("");
   const [profileNotice, setProfileNotice] = useState("");
+  const [profileMembership, setProfileMembership] = useState<MyMembershipSummary | null>(null);
+  const [profileMembershipError, setProfileMembershipError] = useState("");
+  const [profileReload, setProfileReload] = useState(0);
+  const profileEditingRef = useRef(profileEditing);
+  profileEditingRef.current = profileEditing;
+
+  useEffect(() => {
+    if (screen !== "09_PROFILE") {
+      setProfileMembership(null);
+      setProfileMembershipError("");
+    }
+  }, [screen]);
+
+  useEffect(() => {
+    setMyProfile(null);
+    setProfileMembership(null);
+    setProfileEditing(false);
+    setProfileNotice("");
+  }, [session?.accessToken, apiBaseUrl]);
 
   useEffect(() => {
     if (screen !== "09_PROFILE" || !session) return;
     let live = true;
-    setProfileLoading(true);
-    setProfileError("");
-    getMyProfile(apiBaseUrl, session)
-      .then((profile) => {
-        if (!live) return;
-        setMyProfile(profile);
-        setProfileNameDraft(profile.displayName);
-        setProfileDobDraft(profile.dateOfBirth || "");
-        setProfileGenderDraft(profile.gender);
-        setProfileAddressDraft(profile.address || "");
-      })
-      .catch((e) => {
-        if (live) {
-          setProfileError(
-            e instanceof Error ? e.message : "Không tải được hồ sơ cá nhân.",
-          );
-        }
-      })
-      .finally(() => {
-        if (live) setProfileLoading(false);
-      });
+    let generation = 0;
+    const refresh = async () => {
+      const id = ++generation;
+      const current = () => live && generation === id;
+      setProfileLoading(true);
+      setProfileError("");
+      setProfileMembershipError("");
+      await Promise.allSettled([
+        getMyProfile(apiBaseUrl, session).then((profile) => {
+          if (!current() || profileEditingRef.current) return;
+          setMyProfile(profile);
+          setProfileNameDraft(profile.displayName);
+          setProfileDobDraft(profile.dateOfBirth || "");
+          setProfileGenderDraft(profile.gender);
+          setProfileAddressDraft(profile.address || "");
+          setSession(old => old?.accessToken === session.accessToken ? {
+            ...old, user: { ...old.user, displayName: profile.displayName, phone: profile.phone, email: profile.email },
+          } : old);
+        }).catch(e => {
+          if (current()) setProfileError(e instanceof Error ? e.message : "Không tải được hồ sơ cá nhân.");
+        }),
+        refreshMyMembership(apiBaseUrl, session).then(membership => {
+          if (!current()) return;
+          setProfileMembership(membership);
+          setSession(old => old?.accessToken === session.accessToken ? { ...old, membership } : old);
+        }).catch(e => {
+          if (current()) setProfileMembershipError(e instanceof Error ? e.message : "Không tải được gói tập.");
+        }),
+      ]);
+      if (current()) setProfileLoading(false);
+    };
+    void refresh();
+    const listener = AppState.addEventListener("change", state => {
+      if (state === "active") void refresh();
+    });
     return () => {
       live = false;
+      listener.remove();
     };
-  }, [screen, session?.accessToken, apiBaseUrl]);
+  }, [screen, session?.accessToken, apiBaseUrl, profileReload]);
 
   async function saveMyProfile() {
     if (!session || !myProfile || profileBusy) return;
@@ -512,6 +547,11 @@ export default function App() {
       setProfileError(
         e instanceof Error ? e.message : "Không thể cập nhật hồ sơ cá nhân.",
       );
+      if (e instanceof MobileApiError && e.body.code === "VERSION_CONFLICT") {
+        setProfileEditing(false);
+        setProfileReload(n => n + 1);
+        setProfileNotice("Hồ sơ đã thay đổi. Đã tải lại bản mới, vui lòng kiểm tra trước khi sửa tiếp.");
+      }
     } finally {
       setProfileBusy(false);
     }
@@ -722,6 +762,8 @@ export default function App() {
             session={session!}
             baseUrl={apiBaseUrl}
             progressRequest={progressRequest}
+            onMembershipChanged={membership => setSession(old =>
+              old && old.accessToken === session?.accessToken ? { ...old, membership } : old)}
             onNavigate={setScreen}
             onOpenProgress={() => {
               setProgressReturnScreen("01_HOME");
@@ -1371,8 +1413,18 @@ export default function App() {
                 { paddingBottom: 110 },
               ]}
               showsVerticalScrollIndicator={false}
+              refreshControl={<RefreshControl refreshing={profileLoading}
+                onRefresh={() => setProfileReload(n => n + 1)} tintColor={C.lime} />}
             >
               <FourDotsHeader title="Hồ sơ hội viên" />
+              <Pressable accessibilityRole="button" accessibilityLabel="Tải lại hồ sơ"
+                disabled={profileLoading || profileBusy}
+                onPress={() => { setProfileEditing(false); setProfileReload(n => n + 1); }}>
+                <Text style={styles.profileSuccessText}>{profileLoading ? "Đang cập nhật hồ sơ…" : "Tải lại hồ sơ"}</Text>
+              </Pressable>
+              {!!profileMembershipError && <Text accessibilityRole="alert" style={styles.profileErrorText}>
+                Không tải được gói tập mới nhất: {profileMembershipError}. Vui lòng tải lại hồ sơ.
+              </Text>}
               {/* Thẻ đại diện hội viên */}
               <View style={styles.profileHeroCard}>
                 <View
@@ -1390,12 +1442,12 @@ export default function App() {
                 </View>
 
                 <Text style={styles.profileName}>
-                  {session?.user.displayName || "Nguyễn Minh Anh"}
+                  {myProfile?.displayName || session?.user.displayName || "Hội viên"}
                 </Text>
 
                 <View style={styles.profileCodePill}>
                   <Text style={styles.profileCodeText}>
-                    MÃ HỘI VIÊN: {session?.membership.memberCode || "HV001"}
+                    MÃ HỘI VIÊN: {myProfile?.memberCode || session?.membership.memberCode || "Chưa có mã"}
                   </Text>
                 </View>
 
@@ -1405,6 +1457,7 @@ export default function App() {
               </View>
 
               {/* Thông tin gói tập đang sử dụng */}
+              {profileMembership ? (
               <View style={styles.profileSectionCard}>
                 <View style={styles.profileSectionHeaderRow}>
                   <Text style={styles.profileSectionTitle}>
@@ -1413,7 +1466,7 @@ export default function App() {
                   {(() => {
                     const badge =
                       PROFILE_STATUS_BADGES[
-                        session?.membership.state || "NONE"
+                        profileMembership.state || "NONE"
                       ] ?? PROFILE_STATUS_BADGES.NONE;
                     return (
                       <View
@@ -1440,29 +1493,29 @@ export default function App() {
                 <View style={styles.profileInfoRow}>
                   <Text style={styles.profileInfoLabel}>Tên gói tập</Text>
                   <Text style={styles.profileInfoValue}>
-                    {session?.membership.packageName || "Chưa đăng ký"}
+                    {profileMembership.packageName || (profileMembership.state === "NONE" ? "Chưa đăng ký" : "Chưa có thông tin")}
                   </Text>
                 </View>
 
-                {session?.membership.startsOn && (
+                {profileMembership.startsOn && (
                   <View style={styles.profileInfoRow}>
                     <Text style={styles.profileInfoLabel}>Ngày bắt đầu</Text>
                     <Text style={styles.profileInfoValue}>
-                      {session.membership.startsOn}
+                      {profileMembership.startsOn}
                     </Text>
                   </View>
                 )}
 
-                {session?.membership.endsInclusive && (
+                {profileMembership.endsInclusive && (
                   <View style={styles.profileInfoRow}>
                     <Text style={styles.profileInfoLabel}>Hạn sử dụng</Text>
                     <Text style={styles.profileInfoValue}>
-                      {session.membership.endsInclusive}
+                      {profileMembership.endsInclusive}
                     </Text>
                   </View>
                 )}
 
-                {session?.membership.daysRemaining !== undefined && (
+                {profileMembership.daysRemaining !== undefined && (
                   <View style={styles.profileInfoRow}>
                     <Text style={styles.profileInfoLabel}>
                       Thời gian còn lại
@@ -1472,15 +1525,15 @@ export default function App() {
                         styles.profileInfoValue,
                         {
                           color:
-                            (session.membership.daysRemaining || 0) > 0
+                            (profileMembership.daysRemaining || 0) > 0
                               ? C.lime
                               : C.coral,
                           fontWeight: "700",
                         },
                       ]}
                     >
-                      {session.membership.daysRemaining > 0
-                        ? `${session.membership.daysRemaining} ngày`
+                      {profileMembership.daysRemaining > 0
+                        ? `${profileMembership.daysRemaining} ngày`
                         : "0 ngày (Hết hạn)"}
                     </Text>
                   </View>
@@ -1491,18 +1544,18 @@ export default function App() {
                     Số buổi trong tháng
                   </Text>
                   <Text style={styles.profileInfoValue}>
-                    {session?.membership.sessionsThisMonth || 0} buổi
+                    {typeof profileMembership.sessionsThisMonth === "number" ? `${profileMembership.sessionsThisMonth} buổi` : "Chưa có dữ liệu"}
                   </Text>
                 </View>
 
                 <View style={styles.profileInfoRow}>
                   <Text style={styles.profileInfoLabel}>Khung giờ tập</Text>
                   <Text style={styles.profileInfoValue}>
-                    {session?.membership.allowedHoursLabel || "Toàn khung giờ"}
+                    {profileMembership.allowedHoursLabel || "Chưa có thông tin"}
                   </Text>
                 </View>
 
-                {session?.membership.state === "EXPIRED" && (
+                {profileMembership.state === "EXPIRED" && (
                   <Pressable
                     style={[styles.limePillButton, { marginTop: 14 }]}
                     onPress={() => setScreen("05_EXPIRED")}
@@ -1512,6 +1565,14 @@ export default function App() {
                 )}
               </View>
 
+              ) : (
+                <View style={styles.profileSectionCard}>
+                  <Text style={styles.profileSectionTitle}>Gói tập hiện tại</Text>
+                  <Text style={styles.profileInfoValue}>
+                    {profileMembershipError ? "Chưa tải được thông tin gói tập." : "Đang tải thông tin gói tập…"}
+                  </Text>
+                </View>
+              )}
               {/* Thông tin cá nhân (UC04 / UC14) */}
               <View style={styles.profileSectionCard}>
                 <View style={styles.profileSectionHeaderRow}>
@@ -1682,14 +1743,14 @@ export default function App() {
                 <View style={styles.profileInfoRow}>
                   <Text style={styles.profileInfoLabel}>Email</Text>
                   <Text style={styles.profileInfoValue}>
-                    {session?.user.email || "Chưa cung cấp"}
+                    {(myProfile ? myProfile.email : session?.user.email) || "Chưa cung cấp"}
                   </Text>
                 </View>
 
                 <View style={styles.profileInfoRow}>
                   <Text style={styles.profileInfoLabel}>Số điện thoại</Text>
                   <Text style={styles.profileInfoValue}>
-                    {session?.user.phone || "Chưa cung cấp"}
+                    {(myProfile ? myProfile.phone : session?.user.phone) || "Chưa cung cấp"}
                   </Text>
                 </View>
               </View>

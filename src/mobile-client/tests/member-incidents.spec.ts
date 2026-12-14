@@ -55,7 +55,7 @@ test("UC11 member reports with a photo, retries a lost response and supplements 
   ).toBeVisible();
   await page.getByLabel("Mô tả sự cố").fill("Dây cáp trượt khi tập.");
   const chooser = page.waitForEvent("filechooser");
-  await button("Chọn ảnh từ thư viện").click();
+  await button("Thêm ảnh").first().click();
   await (
     await chooser
   ).setFiles({
@@ -66,7 +66,8 @@ test("UC11 member reports with a photo, retries a lost response and supplements 
       "base64",
     ),
   });
-  await expect(page.getByText("Đã tải ảnh 1", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Ảnh đính kèm 1", { exact: true })).toBeVisible();
+  await expect(button("Xem lại thông tin")).toBeEnabled();
   await button("Xem lại thông tin").click();
   let requestId = "";
   await page.route(

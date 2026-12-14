@@ -1,0 +1,14 @@
+✔ transaction: retry acquisition once and execute business callback exactly once (57.9356ms)
+✔ transaction: persistent acquisition failures return a safe 503 after five attempts without writes (546.8035ms)
+✔ transaction: four start failures still run the callback once and preserve transaction options (540.7438ms)
+✔ transaction: never retry once the callback started, even for the same P2028 signature (4.0714ms)
+✔ transaction: execution/commit failures and domain conflicts are not replayed (4.8498ms)
+✔ transaction: unrelated connection errors before callback are not blindly retried (1.5608ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3905.1732
