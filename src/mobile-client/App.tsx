@@ -1417,14 +1417,52 @@ export default function App() {
                 onRefresh={() => setProfileReload(n => n + 1)} tintColor={C.lime} />}
             >
               <FourDotsHeader title="Hồ sơ hội viên" />
-              <Pressable accessibilityRole="button" accessibilityLabel="Tải lại hồ sơ"
-                disabled={profileLoading || profileBusy}
-                onPress={() => { setProfileEditing(false); setProfileReload(n => n + 1); }}>
-                <Text style={styles.profileSuccessText}>{profileLoading ? "Đang cập nhật hồ sơ…" : "Tải lại hồ sơ"}</Text>
-              </Pressable>
-              {!!profileMembershipError && <Text accessibilityRole="alert" style={styles.profileErrorText}>
-                Không tải được gói tập mới nhất: {profileMembershipError}. Vui lòng tải lại hồ sơ.
-              </Text>}
+              <View style={styles.profileActionsRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Tải lại hồ sơ"
+                  disabled={profileLoading || profileBusy}
+                  style={({ pressed }) => [
+                    styles.profileRefreshButton,
+                    (profileLoading || profileBusy) && { opacity: 0.6 },
+                    pressed && { opacity: 0.85 },
+                  ]}
+                  onPress={() => {
+                    setProfileEditing(false);
+                    setProfileReload((n) => n + 1);
+                  }}
+                >
+                  {profileLoading ? (
+                    <ActivityIndicator size="small" color={C.lime} />
+                  ) : (
+                    <Feather
+                      name="refresh-cw"
+                      size={14}
+                      color={C.lime}
+                      accessible={false}
+                    />
+                  )}
+                  <Text style={styles.profileRefreshText}>
+                    {profileLoading ? "Đang cập nhật hồ sơ…" : "Tải lại hồ sơ"}
+                  </Text>
+                </Pressable>
+              </View>
+              {!!profileMembershipError && (
+                <View style={styles.profileErrorBanner}>
+                  <Feather
+                    name="alert-circle"
+                    size={15}
+                    color="#FF8A8A"
+                    accessible={false}
+                  />
+                  <Text
+                    accessibilityRole="alert"
+                    style={styles.profileErrorBannerText}
+                  >
+                    Không tải được gói tập mới nhất: {profileMembershipError}. Vui lòng tải lại hồ sơ.
+                  </Text>
+                </View>
+              )}
               {/* Thẻ đại diện hội viên */}
               <View style={styles.profileHeroCard}>
                 <View
@@ -1568,7 +1606,7 @@ export default function App() {
               ) : (
                 <View style={styles.profileSectionCard}>
                   <Text style={styles.profileSectionTitle}>Gói tập hiện tại</Text>
-                  <Text style={styles.profileInfoValue}>
+                  <Text style={[styles.profileInfoLabel, { marginTop: 6 }]}>
                     {profileMembershipError ? "Chưa tải được thông tin gói tập." : "Đang tải thông tin gói tập…"}
                   </Text>
                 </View>
@@ -2745,5 +2783,44 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 18,
     marginBottom: 6,
+  },
+  profileActionsRow: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    marginBottom: 12,
+  },
+  profileRefreshButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: "#1E1E24",
+    borderWidth: 1,
+    borderColor: "rgba(208, 253, 62, 0.35)",
+  },
+  profileRefreshText: {
+    color: C.lime,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  profileErrorBanner: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 8,
+    backgroundColor: "rgba(255, 107, 107, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 107, 107, 0.35)",
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 12,
+  },
+  profileErrorBannerText: {
+    flex: 1,
+    color: "#FF8A8A",
+    fontSize: 12,
+    lineHeight: 18,
   },
 });
