@@ -263,12 +263,20 @@ function AvailableSlots({
   const [busy, setBusy] = useState(false);
   const saving = useRef(false);
   const [note, setNote] = useState("");
+  const [bookedPopup, setBookedPopup] = useState<{
+    code: string;
+    trainerName: string;
+    dateLabel: string;
+    timeLabel: string;
+    ptAvailable: number;
+  } | null>(null);
   const { data, error, retry } = useTrainerRequest<WorkingSlotDto[]>(
     connection,
     `/api/trainers/${encodeURIComponent(trainer.id)}/available-slots?date=${date}`,
   );
   async function book() {
     if (!target || saving.current) return;
+    const bookedSlot = target;
     saving.current = true;
     setBusy(true);
     setNote("");
@@ -276,12 +284,16 @@ function AvailableSlots({
       const res = await mobileRequest<AppointmentActionResponse>(
         connection.baseUrl,
         "/api/appointments",
-        { method: "POST", body: JSON.stringify({ slotId: target.id }) },
+        { method: "POST", body: JSON.stringify({ slotId: bookedSlot.id }) },
         connection.token,
       );
-      setNote(
-        `Đặt lịch thành công (${res.appointment.code}). Bạn còn ${res.ptAvailable} buổi PT.`,
-      );
+      setBookedPopup({
+        code: res.appointment.code,
+        trainerName: trainer.displayName,
+        dateLabel: formatDay(bookedSlot.workDate),
+        timeLabel: slotTime(bookedSlot),
+        ptAvailable: res.ptAvailable,
+      });
       onBooked();
     } catch (cause) {
       setNote(
@@ -361,7 +373,7 @@ function AvailableSlots({
         onPress={retry}
       />
       {!!note && (
-        <Text accessibilityRole="alert" style={s.text}>
+        <Text accessibilityRole="alert" style={s.warn}>
           {note}
         </Text>
       )}
@@ -375,6 +387,39 @@ function AvailableSlots({
           onConfirm={() => void book()}
         />
       )}
+      <Modal
+        transparent
+        animationType="fade"
+        visible={!!bookedPopup}
+        onRequestClose={() => setBookedPopup(null)}
+      >
+        <SafeAreaView style={s.backdrop}>
+          <ScrollView contentContainerStyle={s.modalContent}>
+            {bookedPopup && (
+              <View style={[s.card, s.successCard]} accessibilityViewIsModal>
+                <View style={s.successBadge} accessible={false}>
+                  <Text style={s.successBadgeText}>✓</Text>
+                </View>
+                <Text accessibilityRole="alert" style={s.successTitle}>
+                  Đăng ký lịch PT thành công!
+                </Text>
+                <View style={s.inset}>
+                  <Text style={s.text}>PT: {bookedPopup.trainerName}</Text>
+                  <Text style={s.text}>
+                    Thời gian: {bookedPopup.dateLabel} · {bookedPopup.timeLabel}{" "}
+                    (Giờ Việt Nam)
+                  </Text>
+                  <Text style={s.text}>Mã lịch hẹn: {bookedPopup.code}</Text>
+                  <Text style={s.text}>
+                    Số buổi PT còn lại: {bookedPopup.ptAvailable} buổi
+                  </Text>
+                </View>
+                <Action label="Đã hiểu" onPress={() => setBookedPopup(null)} />
+              </View>
+            )}
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
     </View>
   );
 }
@@ -1132,5 +1177,32 @@ const s = StyleSheet.create({
     borderColor: C.strokeDark,
     color: C.white,
     fontSize: 16,
+  },
+  successCard: {
+    borderWidth: 2,
+    borderColor: C.lime,
+    alignItems: "stretch",
+    gap: 14,
+  },
+  successBadge: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: C.lime,
+    alignSelf: "center",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  successBadgeText: {
+    color: C.ink,
+    fontSize: 28,
+    fontWeight: "800",
+    lineHeight: 32,
+  },
+  successTitle: {
+    color: C.white,
+    fontSize: 20,
+    fontWeight: "800",
+    textAlign: "center",
   },
 });

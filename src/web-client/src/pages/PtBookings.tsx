@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Copy, Check, QrCode, X } from "lucide-react";
+import { Copy, Check, CheckCircle2, QrCode, X } from "lucide-react";
 import type {
   CompletionQrDto,
   AppointmentActionResponse,
@@ -311,8 +311,20 @@ export function PtBookingsPage({ role }: { role: Role }) {
   const [autoError, setAutoError] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [bookedToast, setBookedToast] = useState<{
+    code: string;
+    memberName?: string;
+    trainerName?: string;
+    timeText?: string;
+  } | null>(null);
   const [failure, setFailure] = useState("");
   const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    if (!bookedToast) return;
+    const timer = window.setTimeout(() => setBookedToast(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [bookedToast]);
 
   useEffect(() => {
     const updateNow = () => setNow(Date.now());
@@ -632,13 +644,46 @@ export function PtBookingsPage({ role }: { role: Role }) {
           onClose={() => setBooking(false)}
           onBooked={(result) => {
             setBooking(false);
-            setMessage(
-              `${result.appointment.code}: Đã đặt lịch hộ hội viên và giữ 1 buổi PT.`,
-            );
+            setMessage("");
+            setBookedToast({
+              code: result.appointment.code,
+              memberName: result.appointment.member?.displayName,
+              trainerName: result.appointment.trainer?.displayName,
+              timeText: `${day(result.appointment.workDate)} (${range(result.appointment)})`,
+            });
             setPage(1);
             reload();
           }}
         />
+      )}
+      {bookedToast && (
+        <div
+          className="admin-floating-toast is-success"
+          role="status"
+          aria-live="polite"
+        >
+          <span className="admin-floating-toast-icon" aria-hidden="true">
+            <CheckCircle2 size={20} />
+          </span>
+          <div className="admin-floating-toast-content">
+            <strong>Đăng ký lịch PT thành công!</strong>
+            <p>
+              Mã lịch {bookedToast.code} — Đã đặt lịch hộ{" "}
+              {bookedToast.memberName || "hội viên"} với PT{" "}
+              {bookedToast.trainerName || ""}
+              {bookedToast.timeText ? ` (${bookedToast.timeText})` : ""} và giữ
+              1 buổi PT.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="admin-floating-toast-close"
+            aria-label="Đóng thông báo"
+            onClick={() => setBookedToast(null)}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
       )}
       {autoNoShowOpen && role === "ADMIN" && (
         <div className="pt-modal-backdrop">

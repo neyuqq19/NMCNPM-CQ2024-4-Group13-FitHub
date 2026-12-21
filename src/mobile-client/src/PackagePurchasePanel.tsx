@@ -804,7 +804,7 @@ export function PackagePurchasePanel({
           <View style={s.detailRow}>
             <View style={{ flex: 1 }}>
               <Text style={s.meta}>Gói đã chọn</Text>
-              <Text style={s.value}>{pack.name}</Text>
+              <Text style={[s.value, s.stickyName]}>{pack.name}</Text>
             </View>
             <Text style={s.price}>{money(pack.price)}</Text>
           </View>
@@ -818,32 +818,6 @@ export function PackagePurchasePanel({
           />
         </View>
       )}
-      <View style={s.dock}>
-        {(
-          [
-            { icon: "home", label: "Trang chủ", target: "01_HOME" },
-            { icon: "bar-chart-2", label: "Gói tập", target: "02_MY_PACKAGE" },
-            { icon: "grid", label: "Mã QR", target: "03_QR_CODE" },
-            { icon: "user", label: "Cá nhân", target: "09_PROFILE" },
-          ] as const
-        ).map((n) => (
-          <Pressable
-            key={n.label}
-            accessibilityRole="button"
-            accessibilityLabel={n.label}
-            style={[
-              s.navItem,
-              n.label === "Gói tập" && { backgroundColor: C.lavender },
-            ]}
-            onPress={() =>
-              n.target === "02_MY_PACKAGE" ? onBack() : onNavigate(n.target)
-            }
-          >
-            <Feather name={n.icon} size={19} color={C.ink} />
-            <Text style={s.navText}>{n.label}</Text>
-          </Pressable>
-        ))}
-      </View>
       {cancelPrompt && (
         <Modal
           transparent
@@ -852,7 +826,7 @@ export function PackagePurchasePanel({
           }}
         >
           <SafeAreaView style={s.backdrop}>
-            <View style={s.card}>
+            <View style={[s.card, s.modalCard]}>
               <Text style={s.title}>Hủy đơn chưa thanh toán?</Text>
               <Text style={s.meta}>
                 Chỉ hủy được đơn chưa thanh toán và không có yêu cầu thanh toán
@@ -894,7 +868,7 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.phoneBg },
   content: {
     width: "100%",
-    maxWidth: 430,
+    maxWidth: 720,
     alignSelf: "center",
     paddingHorizontal: 16,
     paddingTop: 8,
@@ -910,7 +884,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     width: "100%",
-    maxWidth: 430,
+    maxWidth: 720,
     alignSelf: "center",
   },
   brand: { flexDirection: "row", gap: 9, alignItems: "center" },
@@ -987,31 +961,16 @@ const s = StyleSheet.create({
   total: { padding: 14, backgroundColor: "#292930", borderRadius: 16 },
   sticky: {
     padding: 16,
+    paddingBottom: 20,
     gap: 10,
     borderTopWidth: 1,
     borderColor: C.strokeDark,
     width: "100%",
-    maxWidth: 430,
+    maxWidth: 720,
     alignSelf: "center",
   },
-  dock: {
-    flexDirection: "row",
-    margin: 10,
-    borderRadius: 32,
-    backgroundColor: "#f7f7fa",
-    padding: 6,
-    width: "94%",
-    maxWidth: 410,
-    alignSelf: "center",
-  },
-  navItem: {
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 9,
-    borderRadius: 28,
-    gap: 4,
-  },
-  navText: { fontSize: 10, color: C.ink, fontWeight: "600" },
+  stickyName: { textAlign: "left", fontSize: 15 },
+  modalCard: { maxWidth: 600, alignSelf: "center" },
   heading: { fontSize: 27, fontWeight: "800", color: C.white },
   title: { fontSize: 18, fontWeight: "700", color: C.white },
   text: { fontSize: 16, color: C.softGray, lineHeight: 23 },

@@ -27,6 +27,7 @@ import {
   ChartNoAxesColumn,
 } from "lucide-react";
 import { Brand, Notice, PageHeading } from "./components";
+import { AdminIncidentAlerts } from "./components/AdminIncidentAlerts";
 import { AdminLogin } from "./pages/AdminLogin";
 import { TrainerSchedule } from "./pages/TrainerSchedule";
 import { PtBookingsPage } from "./pages/PtBookings";
@@ -141,6 +142,7 @@ function Shell({
             <small>{roleLabel}</small>
           </div>
         </div>
+        {user.role === "ADMIN" && <AdminIncidentAlerts />}
         <button className="button logout" onClick={onLogout}>
           Đăng xuất
         </button>
