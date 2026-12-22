@@ -1,0 +1,33 @@
+{
+  "note": "Lịch I4/J4 (ca 30/11, 01/12) bỏ không dùng: mốc hủy vượt hạn phiên đăng nhập 7 ngày khi tua đồng hồ API. Dựng lại trên ca 24/11.",
+  "members": {
+    "I": {
+      "label": "I5",
+      "email": "qa08-i5@example.com",
+      "userId": "9fe9792a-1c66-4103-8cdd-332061e676c3",
+      "memberId": "6109bbef-d6b3-4f66-94bc-02cad1f8aabb",
+      "memberCode": "QA08-I5",
+      "membershipId": "72426565-cc3e-40d9-be78-c1b12712ed0a",
+      "ptSessionsSnapshotRemainingBefore": 4
+    },
+    "J": {
+      "label": "J5",
+      "email": "qa08-j5@example.com",
+      "userId": "f2923250-041f-47b3-97d9-7da500bfce73",
+      "memberId": "f30d10fe-3554-44ee-9aca-9b1eb3b467bd",
+      "memberCode": "QA08-J5",
+      "membershipId": "fc8426e9-a146-432a-857f-2fd1970738d3",
+      "ptSessionsSnapshotRemainingBefore": 4
+    }
+  },
+  "slots": {
+    "s008": {
+      "id": "3b1de67c-6630-4550-a396-5a1e2d3d09cd",
+      "start": "16:00:00 24/11/26"
+    },
+    "s009": {
+      "id": "896cae91-0705-4ad3-a2b8-646249b7a4c2",
+      "start": "18:00:00 24/11/26"
+    }
+  }
+}

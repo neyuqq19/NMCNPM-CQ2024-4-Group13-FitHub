@@ -1,0 +1,53 @@
+{
+  "member": "HV900504",
+  "freezeButtonCount": 0,
+  "request": {
+    "days": 7,
+    "startsOn": "2026-11-22"
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "statusCode": 400,
+      "code": "FREEZE_NOT_ELIGIBLE",
+      "message": "Chỉ gói tập từ 6 tháng trở lên đang trong thời hạn hoạt động mới được bảo lưu.",
+      "timestamp": "2026-11-22T10:43:56.554Z",
+      "path": "/api/memberships/5be0680f-08fd-4f63-94c2-7ee86e1c2b2a/freeze"
+    }
+  },
+  "before": {
+    "code": "UC05-M4-BASE",
+    "status": "ACTIVE",
+    "package": "Gym 3 tháng",
+    "startsOn": "2026-11-22",
+    "endsBefore": "2027-02-22",
+    "payment": {
+      "code": "UC05-M4-PAY",
+      "status": "CONFIRMED",
+      "amount": 1350000,
+      "method": "CASH",
+      "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+      "confirmedAt": "2026-11-22T00:00:00.000Z",
+      "invoice": null
+    },
+    "freezes": []
+  },
+  "after": {
+    "code": "UC05-M4-BASE",
+    "status": "ACTIVE",
+    "package": "Gym 3 tháng",
+    "startsOn": "2026-11-22",
+    "endsBefore": "2027-02-22",
+    "payment": {
+      "code": "UC05-M4-PAY",
+      "status": "CONFIRMED",
+      "amount": 1350000,
+      "method": "CASH",
+      "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+      "confirmedAt": "2026-11-22T00:00:00.000Z",
+      "invoice": null
+    },
+    "freezes": []
+  }
+}

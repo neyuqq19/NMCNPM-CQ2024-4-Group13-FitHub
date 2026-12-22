@@ -1,0 +1,47 @@
+{
+  "case": "TC-UC08-002",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:24:47.378Z",
+  "checks": {
+    "INSUFFICIENT_PT_SESSIONS": true,
+    "ca OPEN": true,
+    "0 buổi": true,
+    "0 lịch": true
+  },
+  "data": {
+    "preview": {
+      "request": {
+        "method": "GET",
+        "path": "/api/appointments/booking-preview?slotId=07657dbd-6367-45b4-b30d-6cb7d098e6c2",
+        "body": null
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "INSUFFICIENT_PT_SESSIONS",
+        "message": "Bạn không có gói còn buổi PT hợp lệ cho ngày tập này.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/appointments/booking-preview?slotId=07657dbd-6367-45b4-b30d-6cb7d098e6c2"
+      }
+    },
+    "book": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments",
+        "body": {
+          "slotId": "07657dbd-6367-45b4-b30d-6cb7d098e6c2"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "INSUFFICIENT_PT_SESSIONS",
+        "message": "Bạn đã hết số buổi PT khả dụng. Vui lòng mua thêm gói PT.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/appointments"
+      }
+    }
+  }
+}

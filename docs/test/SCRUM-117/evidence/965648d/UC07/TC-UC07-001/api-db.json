@@ -1,0 +1,73 @@
+{
+  "case": "TC-UC07-001",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:29:03.711Z",
+  "checks": {
+    "201": true,
+    "2 ca": true,
+    "08:00–09:00": true,
+    "09:15–10:15": true,
+    "OPEN": true
+  },
+  "data": {
+    "register": {
+      "request": {
+        "method": "POST",
+        "path": "/api/trainers/me/availability",
+        "body": {
+          "date": "2026-12-13",
+          "startTime": "08:00",
+          "endTime": "10:30"
+        }
+      },
+      "status": 201,
+      "body": {
+        "slots": [
+          {
+            "id": "b9f30254-ef02-4952-b94f-7621fec5e6f3",
+            "trainerId": "b8aa40e1-ab6a-40df-9341-219be1ad5f19",
+            "workDate": "2026-12-13",
+            "startTime": "2026-12-13T01:00:00.000Z",
+            "endTime": "2026-12-13T02:00:00.000Z",
+            "status": "OPEN",
+            "unavailableReason": null,
+            "member": null
+          },
+          {
+            "id": "f70742b3-310f-43c5-91ad-2215976fa0a0",
+            "trainerId": "b8aa40e1-ab6a-40df-9341-219be1ad5f19",
+            "workDate": "2026-12-13",
+            "startTime": "2026-12-13T02:15:00.000Z",
+            "endTime": "2026-12-13T03:15:00.000Z",
+            "status": "OPEN",
+            "unavailableReason": null,
+            "member": null
+          }
+        ],
+        "discardedMinutes": 15
+      }
+    },
+    "slots": [
+      {
+        "id": "b9f30254-ef02-4952-b94f-7621fec5e6f3",
+        "trainerId": "b8aa40e1-ab6a-40df-9341-219be1ad5f19",
+        "workDate": "2026-12-13T00:00:00.000Z",
+        "startTime": "2026-12-13T01:00:00.000Z",
+        "endTime": "2026-12-13T02:00:00.000Z",
+        "status": "OPEN",
+        "unavailableReason": null,
+        "memberId": null
+      },
+      {
+        "id": "f70742b3-310f-43c5-91ad-2215976fa0a0",
+        "trainerId": "b8aa40e1-ab6a-40df-9341-219be1ad5f19",
+        "workDate": "2026-12-13T00:00:00.000Z",
+        "startTime": "2026-12-13T02:15:00.000Z",
+        "endTime": "2026-12-13T03:15:00.000Z",
+        "status": "OPEN",
+        "unavailableReason": null,
+        "memberId": null
+      }
+    ]
+  }
+}

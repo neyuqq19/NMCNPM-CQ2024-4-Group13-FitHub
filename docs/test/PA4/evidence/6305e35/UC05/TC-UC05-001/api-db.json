@@ -1,0 +1,44 @@
+{
+  "member": {
+    "code": "HV001009",
+    "email": "m1.uc05@example.com"
+  },
+  "testDate": "2026-11-22",
+  "termsShown": {
+    "price": "Giá gói 1.350.000 ₫",
+    "period": "Thời hạn 22/11/2026 – 21/02/2027"
+  },
+  "paymentPage": "http://127.0.0.1:5173/#/payments/f5b7cab1-58ca-4144-b5ca-a3464c6334d2",
+  "before": [],
+  "after": [
+    {
+      "code": "DK000001",
+      "status": "PENDING_PAYMENT",
+      "package": "Gym 3 tháng",
+      "startsOn": "2026-11-22",
+      "endsBefore": "2027-02-22",
+      "payment": {
+        "code": "GD000001",
+        "status": "PENDING",
+        "amount": 1350000,
+        "method": "CASH",
+        "confirmedById": null,
+        "confirmedAt": null,
+        "invoice": null
+      },
+      "freezes": []
+    }
+  ],
+  "mobile": "\nXIN CHÀO,\nHội viên kiểm thử UC05 - M1\n\nGÓI TẬP HIỆN TẠI\nChờ thanh toán\nGym 3 tháng\nChưa kích hoạt · chờ xác nhận thanh toán\nTruy cập nhanh\nTìm huấn luyện viên\nMã QR vào phòng tập\n\nCheck-in phòng tập\nMã QR tự động làm mới mỗi 20 giây\nHiển thị mã QR →\nTiến đ",
+  "checkInQr": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "statusCode": 409,
+      "code": "PAYMENT_PENDING",
+      "message": "Gói tập chưa được xác nhận thanh toán.",
+      "timestamp": "2026-11-22T10:43:28.958Z",
+      "path": "/api/check-ins/qr"
+    }
+  }
+}

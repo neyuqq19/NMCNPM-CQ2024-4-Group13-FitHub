@@ -1,0 +1,228 @@
+{
+  "case": "TC-UC16-001",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:32:58.308Z",
+  "checks": {
+    "danh sách": true,
+    "mới nhất trước": true,
+    "giảm 1": true,
+    "giữ sau tải lại": true,
+    "đọc tất cả = 0": true
+  },
+  "data": {
+    "list": {
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/my",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "b4e6a470-f87f-493c-9233-7a77b30b9a69",
+            "type": "PACKAGE_EXPIRY",
+            "title": "Gói tập sắp hết hạn (3 ngày)",
+            "body": "Gói Gym 6 tháng + PT của bạn còn dùng đến hết ngày 07/06/2027. Hãy gia hạn để không bị gián đoạn.",
+            "targetScreen": "MY_PACKAGE",
+            "sourceId": "92eb78b9-ae80-4eb5-b01b-98513333e0d1",
+            "isRead": false,
+            "readAt": null,
+            "createdAt": "2026-12-08T03:32:58.215Z"
+          },
+          {
+            "id": "d805ab5b-1c18-4974-8df1-2e612666df4b",
+            "type": "PACKAGE_EXPIRY",
+            "title": "Gói tập sắp hết hạn (7 ngày)",
+            "body": "Gói Gym 6 tháng + PT của bạn còn dùng đến hết ngày 07/06/2027. Hãy gia hạn để không bị gián đoạn.",
+            "targetScreen": "MY_PACKAGE",
+            "sourceId": "92eb78b9-ae80-4eb5-b01b-98513333e0d1",
+            "isRead": false,
+            "readAt": null,
+            "createdAt": "2026-12-08T03:32:58.202Z"
+          },
+          {
+            "id": "b526a6ad-fd0f-491b-9602-d795c4656594",
+            "type": "PT_REMINDER",
+            "title": "Sắp đến giờ tập với PT",
+            "body": "Buổi tập với PT bắt đầu lúc 09:00 11/12/2026, còn khoảng 2 giờ nữa.",
+            "targetScreen": "PT_APPOINTMENTS",
+            "sourceId": "e7b1aaff-58c1-483e-8654-43960723490e",
+            "isRead": false,
+            "readAt": null,
+            "createdAt": "2026-12-08T03:32:58.143Z"
+          },
+          {
+            "id": "a381d816-ec26-4a0c-978a-a95b180856c4",
+            "type": "PT_REMINDER",
+            "title": "Nhắc lịch tập PT ngày mai",
+            "body": "Bạn có buổi tập với PT lúc 09:00 11/12/2026. Còn khoảng 24 giờ nữa.",
+            "targetScreen": "PT_APPOINTMENTS",
+            "sourceId": "e7b1aaff-58c1-483e-8654-43960723490e",
+            "isRead": false,
+            "readAt": null,
+            "createdAt": "2026-12-08T03:32:58.117Z"
+          }
+        ],
+        "unreadCount": 4,
+        "total": 4,
+        "page": 1,
+        "pageSize": 20
+      }
+    },
+    "markRead": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/notifications/b4e6a470-f87f-493c-9233-7a77b30b9a69/read",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "notification": {
+          "id": "b4e6a470-f87f-493c-9233-7a77b30b9a69",
+          "type": "PACKAGE_EXPIRY",
+          "title": "Gói tập sắp hết hạn (3 ngày)",
+          "body": "Gói Gym 6 tháng + PT của bạn còn dùng đến hết ngày 07/06/2027. Hãy gia hạn để không bị gián đoạn.",
+          "targetScreen": "MY_PACKAGE",
+          "sourceId": "92eb78b9-ae80-4eb5-b01b-98513333e0d1",
+          "isRead": true,
+          "readAt": "2026-12-08T03:32:58.298Z",
+          "createdAt": "2026-12-08T03:32:58.215Z"
+        },
+        "unreadCount": 3
+      }
+    },
+    "reload": {
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/my",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "b4e6a470-f87f-493c-9233-7a77b30b9a69",
+            "type": "PACKAGE_EXPIRY",
+            "title": "Gói tập sắp hết hạn (3 ngày)",
+            "body": "Gói Gym 6 tháng + PT của bạn còn dùng đến hết ngày 07/06/2027. Hãy gia hạn để không bị gián đoạn.",
+            "targetScreen": "MY_PACKAGE",
+            "sourceId": "92eb78b9-ae80-4eb5-b01b-98513333e0d1",
+            "isRead": true,
+            "readAt": "2026-12-08T03:32:58.298Z",
+            "createdAt": "2026-12-08T03:32:58.215Z"
+          },
+          {
+            "id": "d805ab5b-1c18-4974-8df1-2e612666df4b",
+            "type": "PACKAGE_EXPIRY",
+            "title": "Gói tập sắp hết hạn (7 ngày)",
+            "body": "Gói Gym 6 tháng + PT của bạn còn dùng đến hết ngày 07/06/2027. Hãy gia hạn để không bị gián đoạn.",
+            "targetScreen": "MY_PACKAGE",
+            "sourceId": "92eb78b9-ae80-4eb5-b01b-98513333e0d1",
+            "isRead": false,
+            "readAt": null,
+            "createdAt": "2026-12-08T03:32:58.202Z"
+          },
+          {
+            "id": "b526a6ad-fd0f-491b-9602-d795c4656594",
+            "type": "PT_REMINDER",
+            "title": "Sắp đến giờ tập với PT",
+            "body": "Buổi tập với PT bắt đầu lúc 09:00 11/12/2026, còn khoảng 2 giờ nữa.",
+            "targetScreen": "PT_APPOINTMENTS",
+            "sourceId": "e7b1aaff-58c1-483e-8654-43960723490e",
+            "isRead": false,
+            "readAt": null,
+            "createdAt": "2026-12-08T03:32:58.143Z"
+          },
+          {
+            "id": "a381d816-ec26-4a0c-978a-a95b180856c4",
+            "type": "PT_REMINDER",
+            "title": "Nhắc lịch tập PT ngày mai",
+            "body": "Bạn có buổi tập với PT lúc 09:00 11/12/2026. Còn khoảng 24 giờ nữa.",
+            "targetScreen": "PT_APPOINTMENTS",
+            "sourceId": "e7b1aaff-58c1-483e-8654-43960723490e",
+            "isRead": false,
+            "readAt": null,
+            "createdAt": "2026-12-08T03:32:58.117Z"
+          }
+        ],
+        "unreadCount": 3,
+        "total": 4,
+        "page": 1,
+        "pageSize": 20
+      }
+    },
+    "readAll": {
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/read-all",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "updated": 3,
+        "unreadCount": 0
+      }
+    },
+    "reloadAfterAll": {
+      "request": {
+        "method": "GET",
+        "path": "/api/notifications/my",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "b4e6a470-f87f-493c-9233-7a77b30b9a69",
+            "type": "PACKAGE_EXPIRY",
+            "title": "Gói tập sắp hết hạn (3 ngày)",
+            "body": "Gói Gym 6 tháng + PT của bạn còn dùng đến hết ngày 07/06/2027. Hãy gia hạn để không bị gián đoạn.",
+            "targetScreen": "MY_PACKAGE",
+            "sourceId": "92eb78b9-ae80-4eb5-b01b-98513333e0d1",
+            "isRead": true,
+            "readAt": "2026-12-08T03:32:58.298Z",
+            "createdAt": "2026-12-08T03:32:58.215Z"
+          },
+          {
+            "id": "d805ab5b-1c18-4974-8df1-2e612666df4b",
+            "type": "PACKAGE_EXPIRY",
+            "title": "Gói tập sắp hết hạn (7 ngày)",
+            "body": "Gói Gym 6 tháng + PT của bạn còn dùng đến hết ngày 07/06/2027. Hãy gia hạn để không bị gián đoạn.",
+            "targetScreen": "MY_PACKAGE",
+            "sourceId": "92eb78b9-ae80-4eb5-b01b-98513333e0d1",
+            "isRead": true,
+            "readAt": "2026-12-08T03:32:58.304Z",
+            "createdAt": "2026-12-08T03:32:58.202Z"
+          },
+          {
+            "id": "b526a6ad-fd0f-491b-9602-d795c4656594",
+            "type": "PT_REMINDER",
+            "title": "Sắp đến giờ tập với PT",
+            "body": "Buổi tập với PT bắt đầu lúc 09:00 11/12/2026, còn khoảng 2 giờ nữa.",
+            "targetScreen": "PT_APPOINTMENTS",
+            "sourceId": "e7b1aaff-58c1-483e-8654-43960723490e",
+            "isRead": true,
+            "readAt": "2026-12-08T03:32:58.304Z",
+            "createdAt": "2026-12-08T03:32:58.143Z"
+          },
+          {
+            "id": "a381d816-ec26-4a0c-978a-a95b180856c4",
+            "type": "PT_REMINDER",
+            "title": "Nhắc lịch tập PT ngày mai",
+            "body": "Bạn có buổi tập với PT lúc 09:00 11/12/2026. Còn khoảng 24 giờ nữa.",
+            "targetScreen": "PT_APPOINTMENTS",
+            "sourceId": "e7b1aaff-58c1-483e-8654-43960723490e",
+            "isRead": true,
+            "readAt": "2026-12-08T03:32:58.304Z",
+            "createdAt": "2026-12-08T03:32:58.117Z"
+          }
+        ],
+        "unreadCount": 0,
+        "total": 4,
+        "page": 1,
+        "pageSize": 20
+      }
+    }
+  }
+}

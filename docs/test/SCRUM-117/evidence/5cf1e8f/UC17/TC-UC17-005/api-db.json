@@ -1,0 +1,254 @@
+{
+  "case": "TC-UC17-005",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:31:50.394Z",
+  "checks": {
+    "PT 403 REPORT_FORBIDDEN": true,
+    "Member 403 REPORT_FORBIDDEN": true,
+    "dashboard cũ 200": true
+  },
+  "data": {
+    "ptRep": {
+      "request": {
+        "method": "GET",
+        "path": "/api/reports/operations?from=2052-06-01&to=2052-06-03",
+        "body": null
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "REPORT_FORBIDDEN",
+        "message": "Bạn không có quyền thực hiện thao tác này.",
+        "timestamp": "2026-12-09T17:31:50.352Z",
+        "path": "/api/reports/operations?from=2052-06-01&to=2052-06-03"
+      }
+    },
+    "mRep": {
+      "request": {
+        "method": "GET",
+        "path": "/api/reports/operations?from=2052-06-01&to=2052-06-03",
+        "body": null
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "REPORT_FORBIDDEN",
+        "message": "Bạn không có quyền thực hiện thao tác này.",
+        "timestamp": "2026-12-09T17:31:50.368Z",
+        "path": "/api/reports/operations?from=2052-06-01&to=2052-06-03"
+      }
+    },
+    "oldDash": {
+      "request": {
+        "method": "GET",
+        "path": "/api/dashboard",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "day": "2026-12-10",
+        "range": "7d",
+        "newMembers": 46,
+        "checkInSeries": [
+          {
+            "date": "2026-12-04",
+            "count": 2
+          },
+          {
+            "date": "2026-12-05",
+            "count": 4
+          },
+          {
+            "date": "2026-12-06",
+            "count": 3
+          },
+          {
+            "date": "2026-12-07",
+            "count": 3
+          },
+          {
+            "date": "2026-12-08",
+            "count": 0
+          },
+          {
+            "date": "2026-12-09",
+            "count": 0
+          },
+          {
+            "date": "2026-12-10",
+            "count": 0
+          }
+        ],
+        "activeMembers": 106,
+        "pendingMembers": 1,
+        "checkInsToday": 0,
+        "revenueToday": 36000000,
+        "confirmedPaymentsToday": 15,
+        "recentPayments": [
+          {
+            "id": "48f25ed9-6840-4e40-8400-edf12aee27cb",
+            "code": "QA-afdceb8d-ab53-4c79-b062-c1cab7660a76",
+            "status": "CONFIRMED",
+            "amount": 2400000,
+            "method": "CASH",
+            "createdAt": "2026-12-09T17:27:04.343Z",
+            "confirmedAt": "2026-12-09T17:27:04.341Z",
+            "confirmedBy": "Nguyễn Hữu Quyền",
+            "isTest": false,
+            "benefitStatus": "GRANTED",
+            "reconciliationStatus": "NONE",
+            "transferReference": null,
+            "onlineExpiresAt": null,
+            "invoice": null,
+            "member": {
+              "id": "c2d0cd7d-0590-46a6-8079-6b756139635d",
+              "memberCode": "QA-PA5-UC09-M6-566dcf",
+              "displayName": "QA PA5 UC09-M6 566dcf",
+              "accountStatus": "ACTIVE"
+            },
+            "membership": {
+              "id": "4ab1e54b-e6a2-4919-9159-11a3b9539848",
+              "code": "QA-6d9515be-8769-4377-bb73-04aafa0851ea",
+              "packageName": "Gym 6 tháng + PT",
+              "status": "ACTIVE",
+              "startsOn": "2026-12-10",
+              "endsBefore": "2027-06-08",
+              "accessWindow": "REGULAR",
+              "grantsGymAccess": true
+            }
+          },
+          {
+            "id": "d0a94e41-2273-4855-bdea-f4c3deb21141",
+            "code": "QA-0356e2f7-72d2-42df-a177-7df63e0c8148",
+            "status": "CONFIRMED",
+            "amount": 2400000,
+            "method": "CASH",
+            "createdAt": "2026-12-09T17:27:04.136Z",
+            "confirmedAt": "2026-12-09T17:27:04.134Z",
+            "confirmedBy": "Nguyễn Hữu Quyền",
+            "isTest": false,
+            "benefitStatus": "GRANTED",
+            "reconciliationStatus": "NONE",
+            "transferReference": null,
+            "onlineExpiresAt": null,
+            "invoice": null,
+            "member": {
+              "id": "69a567cd-19af-418c-bac1-f3235b0a4dad",
+              "memberCode": "QA-PA5-UC09-M5-783c78",
+              "displayName": "QA PA5 UC09-M5 783c78",
+              "accountStatus": "ACTIVE"
+            },
+            "membership": {
+              "id": "26369d10-d9b6-4500-af44-5aa010f125b2",
+              "code": "QA-cef7e656-6383-45d1-abab-ed52fde7bda0",
+              "packageName": "Gym 6 tháng + PT",
+              "status": "ACTIVE",
+              "startsOn": "2026-12-10",
+              "endsBefore": "2027-06-08",
+              "accessWindow": "REGULAR",
+              "grantsGymAccess": true
+            }
+          },
+          {
+            "id": "9ff79664-979d-4027-a8ba-0ca53abd83cc",
+            "code": "QA-cb58b7e6-e003-472b-99a7-78bb18d91f61",
+            "status": "CONFIRMED",
+            "amount": 2400000,
+            "method": "CASH",
+            "createdAt": "2026-12-09T17:27:03.890Z",
+            "confirmedAt": "2026-12-09T17:27:03.888Z",
+            "confirmedBy": "Nguyễn Hữu Quyền",
+            "isTest": false,
+            "benefitStatus": "GRANTED",
+            "reconciliationStatus": "NONE",
+            "transferReference": null,
+            "onlineExpiresAt": null,
+            "invoice": null,
+            "member": {
+              "id": "86e1f0c6-da9a-48c5-9c79-a104e6ddbb43",
+              "memberCode": "QA-PA5-UC09-M4-OTHER-f8cd22",
+              "displayName": "QA PA5 UC09-M4-OTHER f8cd22",
+              "accountStatus": "ACTIVE"
+            },
+            "membership": {
+              "id": "1c934725-cb69-4332-ae75-6ec428d61f36",
+              "code": "QA-17f75868-2921-4d42-a499-473e64340384",
+              "packageName": "Gym 6 tháng + PT",
+              "status": "ACTIVE",
+              "startsOn": "2026-12-10",
+              "endsBefore": "2027-06-08",
+              "accessWindow": "REGULAR",
+              "grantsGymAccess": true
+            }
+          },
+          {
+            "id": "827cb4b6-4c46-4b46-abdc-1b1f5e285ff2",
+            "code": "QA-2fdbed68-7595-4e0b-bf4f-8096a6ee9d98",
+            "status": "CONFIRMED",
+            "amount": 2400000,
+            "method": "CASH",
+            "createdAt": "2026-12-09T17:27:03.775Z",
+            "confirmedAt": "2026-12-09T17:27:03.774Z",
+            "confirmedBy": "Nguyễn Hữu Quyền",
+            "isTest": false,
+            "benefitStatus": "GRANTED",
+            "reconciliationStatus": "NONE",
+            "transferReference": null,
+            "onlineExpiresAt": null,
+            "invoice": null,
+            "member": {
+              "id": "48e599e9-2c0b-4b10-9b5e-56ca37c69565",
+              "memberCode": "QA-PA5-UC09-M4-532536",
+              "displayName": "QA PA5 UC09-M4 532536",
+              "accountStatus": "ACTIVE"
+            },
+            "membership": {
+              "id": "a1f22fb3-4bf3-42d4-b24c-d2a0c116bd8b",
+              "code": "QA-3dc90f3c-e074-4970-af77-74a8bad3d3c7",
+              "packageName": "Gym 6 tháng + PT",
+              "status": "ACTIVE",
+              "startsOn": "2026-12-10",
+              "endsBefore": "2027-06-08",
+              "accessWindow": "REGULAR",
+              "grantsGymAccess": true
+            }
+          },
+          {
+            "id": "52dbe086-4cdb-4df4-9c75-713155d65555",
+            "code": "QA-18231a18-0a33-44e4-8781-08401ccca949",
+            "status": "CONFIRMED",
+            "amount": 2400000,
+            "method": "CASH",
+            "createdAt": "2026-12-09T17:27:03.491Z",
+            "confirmedAt": "2026-12-09T17:27:03.490Z",
+            "confirmedBy": "Nguyễn Hữu Quyền",
+            "isTest": false,
+            "benefitStatus": "GRANTED",
+            "reconciliationStatus": "NONE",
+            "transferReference": null,
+            "onlineExpiresAt": null,
+            "invoice": null,
+            "member": {
+              "id": "065d66cb-49c9-4b59-a9df-c07b1fd3584e",
+              "memberCode": "QA-PA5-UC09-M3-7028ce",
+              "displayName": "QA PA5 UC09-M3 7028ce",
+              "accountStatus": "ACTIVE"
+            },
+            "membership": {
+              "id": "98fb9ee7-14be-446d-82a8-9a55ce312c89",
+              "code": "QA-b3912065-439d-4b95-bbd5-1540d033035d",
+              "packageName": "Gym 6 tháng + PT",
+              "status": "ACTIVE",
+              "startsOn": "2026-12-10",
+              "endsBefore": "2027-06-08",
+              "accessWindow": "REGULAR",
+              "grantsGymAccess": true
+            }
+          }
+        ]
+      }
+    }
+  }
+}

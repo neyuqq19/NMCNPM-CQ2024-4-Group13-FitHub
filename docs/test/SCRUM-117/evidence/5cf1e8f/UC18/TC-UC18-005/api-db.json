@@ -1,0 +1,127 @@
+{
+  "case": "TC-UC18-005",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:33:33.333Z",
+  "checks": {
+    "503 AI_UNAVAILABLE + không tạo nháp": true,
+    "validation 400": true,
+    "PT 403 ROLE_FORBIDDEN": true
+  },
+  "data": {
+    "aiUnavailableRes": {
+      "status": 503,
+      "body": {
+        "success": false,
+        "statusCode": 503,
+        "code": "AI_UNAVAILABLE",
+        "message": "Dịch vụ AI hiện chưa được cấu hình hoặc tạm thời gián đoạn.",
+        "timestamp": "2026-12-09T17:33:33.330Z",
+        "path": "/api/ai/training-plans/preview"
+      }
+    },
+    "badDays7": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/training-plans/preview",
+        "body": {
+          "requestId": "470c2720-cfc8-4b13-92de-fc34048c8f7e",
+          "goal": "FITNESS",
+          "daysPerWeek": 7,
+          "availableDays": [
+            "MON",
+            "TUE",
+            "WED",
+            "THU",
+            "FRI",
+            "SAT",
+            "SUN"
+          ],
+          "sessionMinutes": 45,
+          "equipmentCodes": [
+            "BODYWEIGHT"
+          ],
+          "healthDisclosure": {
+            "status": "ANSWERED_NONE"
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Dữ liệu khảo sát kế hoạch tập luyện không hợp lệ.",
+        "fieldErrors": {
+          "daysPerWeek": "Số ngày tập mỗi tuần phải là số nguyên từ 2 đến 6."
+        },
+        "timestamp": "2026-12-09T17:33:33.215Z",
+        "path": "/api/ai/training-plans/preview"
+      }
+    },
+    "mismatchDays": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/training-plans/preview",
+        "body": {
+          "requestId": "66792eae-86c2-4330-a090-d0fe552189f7",
+          "goal": "FITNESS",
+          "daysPerWeek": 4,
+          "availableDays": [
+            "MON",
+            "WED"
+          ],
+          "sessionMinutes": 45,
+          "equipmentCodes": [
+            "BODYWEIGHT"
+          ],
+          "healthDisclosure": {
+            "status": "ANSWERED_NONE"
+          }
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Dữ liệu khảo sát kế hoạch tập luyện không hợp lệ.",
+        "fieldErrors": {
+          "availableDays": "Số lượng availableDays phải khớp với daysPerWeek."
+        },
+        "timestamp": "2026-12-09T17:33:33.229Z",
+        "path": "/api/ai/training-plans/preview"
+      }
+    },
+    "ptPreview": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/training-plans/preview",
+        "body": {
+          "requestId": "aa718cc3-7e76-4d01-83ab-7c432c0191b5",
+          "goal": "FITNESS",
+          "daysPerWeek": 2,
+          "availableDays": [
+            "MON",
+            "THU"
+          ],
+          "sessionMinutes": 45,
+          "equipmentCodes": [
+            "BODYWEIGHT"
+          ],
+          "healthDisclosure": {
+            "status": "ANSWERED_NONE"
+          }
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "ROLE_FORBIDDEN",
+        "message": "Chỉ hội viên mới có thể sử dụng tính năng kế hoạch tập luyện AI.",
+        "timestamp": "2026-12-09T17:33:33.243Z",
+        "path": "/api/ai/training-plans/preview"
+      }
+    }
+  }
+}

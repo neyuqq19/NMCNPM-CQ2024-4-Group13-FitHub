@@ -1,0 +1,126 @@
+{
+  "case": "TC-UC05-006",
+  "build": "7f2ed1a",
+  "runAt": "2026-12-10T11:02:15.293Z",
+  "checks": {
+    "fixture 24 ngày": true,
+    "bị từ chối vượt 30": true,
+    "vẫn 24 ngày": true,
+    "hạn giữ nguyên": true
+  },
+  "data": {
+    "fixtureFreeze24": {
+      "request": {
+        "method": "POST",
+        "path": "/api/memberships/ff18ee6c-83fd-4dba-8c3b-c3e42f65faa1/freeze",
+        "body": {
+          "days": 24,
+          "startsOn": "2026-12-10",
+          "reason": "QA PA5 — fixture đã dùng 24 ngày"
+        }
+      },
+      "status": 200,
+      "body": {
+        "membership": {
+          "id": "ff18ee6c-83fd-4dba-8c3b-c3e42f65faa1",
+          "code": "QA-b1316251-cd1e-4718-93b2-8a3cc7653dd1",
+          "packageName": "Gym 12 tháng VIP",
+          "status": "FROZEN",
+          "startsOn": "2026-12-10",
+          "endsBefore": "2027-12-29",
+          "durationMonths": 12,
+          "ptSessionsRemaining": 12,
+          "frozenDaysUsed": 24,
+          "freezePeriods": [
+            {
+              "id": "eb524241-899d-4602-bdd2-6cf6985d71a7",
+              "membershipId": "ff18ee6c-83fd-4dba-8c3b-c3e42f65faa1",
+              "startsOn": "2026-12-10",
+              "endsBefore": "2027-01-03",
+              "days": 24,
+              "reason": "QA PA5 — fixture đã dùng 24 ngày",
+              "status": "ACTIVE",
+              "endedAt": null,
+              "createdAt": "2026-12-10T11:02:15.113Z"
+            }
+          ]
+        },
+        "shiftedScheduledMembership": null
+      }
+    },
+    "apiClock": {
+      "offsetMs": 2044664707,
+      "frozen": true,
+      "apiNow": "2027-01-03T03:00:00.000Z",
+      "wallNow": "2026-12-10T11:02:15.293Z"
+    },
+    "before": {
+      "code": "QA-b1316251-cd1e-4718-93b2-8a3cc7653dd1",
+      "status": "ACTIVE",
+      "startsOn": "2026-12-10",
+      "endsBefore": "2027-12-29",
+      "payment": {
+        "code": "QA-589b8302-2741-4c67-82c4-9dd647f68e67",
+        "status": "CONFIRMED",
+        "amount": 4500000,
+        "method": "CASH",
+        "confirmedById": "5e1bd6d7-4cea-4336-959a-71d926589bf3",
+        "confirmedAt": "2026-12-10T11:02:15.087Z",
+        "invoice": null
+      },
+      "freezes": [
+        {
+          "startsOn": "2026-12-10",
+          "endsBefore": "2027-01-03",
+          "days": 24,
+          "status": "ENDED",
+          "endedAt": "2027-01-03T00:00:00.000Z"
+        }
+      ]
+    },
+    "freeze7": {
+      "request": {
+        "method": "POST",
+        "path": "/api/memberships/ff18ee6c-83fd-4dba-8c3b-c3e42f65faa1/freeze",
+        "body": {
+          "days": 7,
+          "startsOn": "2027-01-03",
+          "reason": "QA PA5 — xin thêm 7 ngày"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "FREEZE_MAX_30_DAYS",
+        "message": "Tổng thời gian bảo lưu tối đa là 30 ngày cho mỗi gói.",
+        "timestamp": "2027-01-03T03:00:00.000Z",
+        "path": "/api/memberships/ff18ee6c-83fd-4dba-8c3b-c3e42f65faa1/freeze"
+      }
+    },
+    "after": {
+      "code": "QA-b1316251-cd1e-4718-93b2-8a3cc7653dd1",
+      "status": "ACTIVE",
+      "startsOn": "2026-12-10",
+      "endsBefore": "2027-12-29",
+      "payment": {
+        "code": "QA-589b8302-2741-4c67-82c4-9dd647f68e67",
+        "status": "CONFIRMED",
+        "amount": 4500000,
+        "method": "CASH",
+        "confirmedById": "5e1bd6d7-4cea-4336-959a-71d926589bf3",
+        "confirmedAt": "2026-12-10T11:02:15.087Z",
+        "invoice": null
+      },
+      "freezes": [
+        {
+          "startsOn": "2026-12-10",
+          "endsBefore": "2027-01-03",
+          "days": 24,
+          "status": "ENDED",
+          "endedAt": "2027-01-03T00:00:00.000Z"
+        }
+      ]
+    }
+  }
+}

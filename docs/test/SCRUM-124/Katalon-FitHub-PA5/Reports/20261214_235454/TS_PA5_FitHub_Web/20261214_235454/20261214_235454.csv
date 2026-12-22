@@ -1,0 +1,130 @@
+Suite/Test/Step Name,Browser,Description,Tag,Start time,End time,Duration,Status
+TS_PA5_FitHub_Web,Edge Chromium 159.0.4402.55,"4 kịch bản Web: UC02 (đăng nhập đúng/sai), UC17 (báo cáo hợp lệ/khoảng ngày ngược)",,14-12-2026 23:54:57,14-12-2026 23:55:39,41.558s,PASSED
+,,,,,,,
+Test Cases/TC_AUTO_UC02_01,Edge Chromium 159.0.4402.55,UC02 — Đăng nhập Admin hợp lệ trên Web Admin,,14-12-2026 23:54:57,14-12-2026 23:55:12,14.568s,PASSED
+readQaPassword = { -> ... },Edge Chromium 159.0.4402.55,,,14-12-2026 23:54:58,14-12-2026 23:54:58,0.007s,PASSED
+"css = { java.lang.String name, java.lang.String selector -> ... }",Edge Chromium 159.0.4402.55,,,14-12-2026 23:54:58,14-12-2026 23:54:58,0.003s,PASSED
+"xpath = { java.lang.String name, java.lang.String selector -> ... }",Edge Chromium 159.0.4402.55,,,14-12-2026 23:54:58,14-12-2026 23:54:58,0.002s,PASSED
+"inputIdentifier = css.call(""input_identifier"", ""#admin-identifier"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:54:58,14-12-2026 23:54:58,0.027s,PASSED
+"inputPassword = css.call(""input_password"", ""#admin-password"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:54:58,14-12-2026 23:54:58,0.005s,PASSED
+"btnLogin = css.call(""btn_login"", ""button[type=\""submit\""]"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:54:58,14-12-2026 23:54:58,0.006s,PASSED
+"btnLogout = css.call(""btn_logout"", ""button.logout"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:54:58,14-12-2026 23:54:58,0.005s,PASSED
+"openBrowser("""")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:54:58,14-12-2026 23:55:01,2.795s,PASSED
+maximizeWindow(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:01,14-12-2026 23:55:01,0.077s,PASSED
+"navigateToUrl(BASE_URL + ""/#/login"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:01,14-12-2026 23:55:04,2.879s,PASSED
+"waitForElementVisible(inputIdentifier, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:04,14-12-2026 23:55:04,0.575s,PASSED
+"setText(inputIdentifier, ADMIN_EMAIL)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:04,14-12-2026 23:55:05,0.798s,PASSED
+"setText(inputPassword, readQaPassword.call())",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:05,14-12-2026 23:55:06,0.998s,PASSED
+click(btnLogin),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:06,14-12-2026 23:55:06,0.584s,PASSED
+"waitForElementVisible(btnLogout, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:06,14-12-2026 23:55:09,2.269s,PASSED
+"linkReport = css.call(""link_report"", ""a[href=\""#/reports/operations\""]"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:09,14-12-2026 23:55:09,0.011s,PASSED
+verifyElementVisible(btnLogout),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:09,14-12-2026 23:55:09,0.251s,PASSED
+"verifyTextPresent(""Nguyễn Hữu Quyền"", false)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:09,14-12-2026 23:55:09,0.271s,PASSED
+"verifyElementPresent(linkReport, 10)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:09,14-12-2026 23:55:10,0.722s,PASSED
+"verifyNotMatch(getUrl(), "".*#/login.*"", true)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:10,14-12-2026 23:55:10,0.046s,PASSED
+takeScreenshot(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:10,14-12-2026 23:55:10,0.392s,PASSED
+click(btnLogout),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:10,14-12-2026 23:55:11,0.305s,PASSED
+"waitForElementVisible(inputIdentifier, 10)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:11,14-12-2026 23:55:12,0.962s,PASSED
+closeBrowser(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:12,14-12-2026 23:55:12,0.227s,PASSED
+,,,,,,,
+Test Cases/TC_AUTO_UC02_02,Edge Chromium 159.0.4402.55,"UC02 — Đăng nhập sai mật khẩu bị từ chối (dùng tài khoản không tồn tại để không cộng dồn lần sai, chạy lại bao nhiêu lần cũng được)",,14-12-2026 23:55:12,14-12-2026 23:55:18,5.741s,PASSED
+"css = { java.lang.String name, java.lang.String selector -> ... }",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:12,14-12-2026 23:55:12,0.004s,PASSED
+"xpath = { java.lang.String name, java.lang.String selector -> ... }",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:12,14-12-2026 23:55:12,0.004s,PASSED
+"inputIdentifier = css.call(""input_identifier"", ""#admin-identifier"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:12,14-12-2026 23:55:12,0.006s,PASSED
+"inputPassword = css.call(""input_password"", ""#admin-password"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:12,14-12-2026 23:55:12,0.005s,PASSED
+"btnLogin = css.call(""btn_login"", ""button[type=\""submit\""]"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:12,14-12-2026 23:55:12,0.002s,PASSED
+"btnLogout = css.call(""btn_logout"", ""button.logout"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:12,14-12-2026 23:55:12,0.003s,PASSED
+"alertError = css.call(""alert_login_error"", ""#login-error"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:12,14-12-2026 23:55:12,0.003s,PASSED
+"openBrowser("""")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:12,14-12-2026 23:55:13,1.005s,PASSED
+maximizeWindow(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:13,14-12-2026 23:55:13,0.048s,PASSED
+"navigateToUrl(BASE_URL + ""/#/login"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:13,14-12-2026 23:55:13,0.337s,PASSED
+"waitForElementVisible(inputIdentifier, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:13,14-12-2026 23:55:14,0.528s,PASSED
+"setText(inputIdentifier, ""khongtontai.qa@example.com"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:14,14-12-2026 23:55:15,0.721s,PASSED
+"setText(inputPassword, ""SaiMatKhau!123"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:15,14-12-2026 23:55:15,0.704s,PASSED
+click(btnLogin),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:15,14-12-2026 23:55:16,0.319s,PASSED
+"waitForElementVisible(alertError, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:16,14-12-2026 23:55:16,0.771s,PASSED
+"verifyElementText(alertError, ""Thông tin đăng nhập hoặc mật khẩu không chính xác."")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:17,14-12-2026 23:55:17,0.248s,PASSED
+"verifyMatch(getUrl(), "".*#/login.*"", true)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:17,14-12-2026 23:55:17,0.021s,PASSED
+"verifyElementNotPresent(btnLogout, 3)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:17,14-12-2026 23:55:17,0.303s,PASSED
+takeScreenshot(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:17,14-12-2026 23:55:17,0.390s,PASSED
+closeBrowser(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:17,14-12-2026 23:55:18,0.228s,PASSED
+,,,,,,,
+Test Cases/TC_AUTO_UC17_01,Edge Chromium 159.0.4402.55,UC17 — Xem báo cáo vận hành với khoảng ngày hợp lệ,,14-12-2026 23:55:18,14-12-2026 23:55:29,10.971s,PASSED
+readQaPassword = { -> ... },Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.002s,PASSED
+"css = { java.lang.String name, java.lang.String selector -> ... }",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.004s,PASSED
+"xpath = { java.lang.String name, java.lang.String selector -> ... }",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.001s,PASSED
+"inputIdentifier = css.call(""input_identifier"", ""#admin-identifier"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.005s,PASSED
+"inputPassword = css.call(""input_password"", ""#admin-password"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.002s,PASSED
+"btnLogin = css.call(""btn_login"", ""button[type=\""submit\""]"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.004s,PASSED
+"btnLogout = css.call(""btn_logout"", ""button.logout"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.002s,PASSED
+"linkReport = css.call(""link_report"", ""a[href=\""#/reports/operations\""]"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.003s,PASSED
+"inputFrom = css.call(""input_from"", "".report-filters label:nth-of-type(1) input[type=\""date\""]"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.002s,PASSED
+"inputTo = css.call(""input_to"", "".report-filters label:nth-of-type(2) input[type=\""date\""]"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.003s,PASSED
+"selectGroup = css.call(""select_bucket"", "".report-filters select"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.004s,PASSED
+"btnApply = xpath.call(""btn_apply"", ""//section[contains(@class,'report-filters')]//button[normalize-space()='Áp dụng']"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.005s,PASSED
+"rangeError = css.call(""report_range_error"", "".report-filters .report-error"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.002s,PASSED
+"titleReport = xpath.call(""title_report"", ""//h1[normalize-space()='Báo cáo vận hành']"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.002s,PASSED
+"setDate = { com.kms.katalon.core.testobject.TestObject field, java.lang.String value -> ... }",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:18,0.002s,PASSED
+"openBrowser("""")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:18,14-12-2026 23:55:19,0.901s,PASSED
+maximizeWindow(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:19,14-12-2026 23:55:19,0.040s,PASSED
+"navigateToUrl(BASE_URL + ""/#/login"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:19,14-12-2026 23:55:19,0.336s,PASSED
+"waitForElementVisible(inputIdentifier, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:19,14-12-2026 23:55:20,0.504s,PASSED
+"setText(inputIdentifier, ADMIN_EMAIL)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:20,14-12-2026 23:55:20,0.674s,PASSED
+"setText(inputPassword, readQaPassword.call())",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:20,14-12-2026 23:55:21,0.666s,PASSED
+click(btnLogin),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:21,14-12-2026 23:55:21,0.329s,PASSED
+"waitForElementVisible(btnLogout, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:21,14-12-2026 23:55:23,1.244s,PASSED
+click(linkReport),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:23,14-12-2026 23:55:23,0.360s,PASSED
+"waitForElementVisible(titleReport, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:23,14-12-2026 23:55:23,0.457s,PASSED
+"waitForElementVisible(btnApply, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:23,14-12-2026 23:55:24,0.285s,PASSED
+"setDate.call(inputFrom, ""2026-12-01"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:24,14-12-2026 23:55:24,0.522s,PASSED
+"setDate.call(inputTo, ""2026-12-10"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:24,14-12-2026 23:55:24,0.264s,PASSED
+"selectOptionByValue(selectGroup, ""DAY"", false)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:24,14-12-2026 23:55:25,0.583s,PASSED
+click(btnApply),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:25,14-12-2026 23:55:25,0.333s,PASSED
+"waitForElementPresent(xpath.call(""h2_period"", ""//h2[normalize-space()='Thu tiền và hoạt động theo kỳ']""), 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:25,14-12-2026 23:55:27,1.164s,PASSED
+"verifyTextPresent(""Đã thu"", false)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:27,14-12-2026 23:55:27,0.266s,PASSED
+"verifyTextPresent(""Giờ cao điểm check-in"", false)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:27,14-12-2026 23:55:27,0.267s,PASSED
+"verifyElementNotPresent(rangeError, 3)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:27,14-12-2026 23:55:27,0.252s,PASSED
+"verifyMatch(getUrl(), "".*#/reports/operations.*"", true)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:27,14-12-2026 23:55:27,0.009s,PASSED
+takeScreenshot(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:27,14-12-2026 23:55:28,0.328s,PASSED
+click(btnLogout),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:28,14-12-2026 23:55:28,0.302s,PASSED
+"waitForElementVisible(inputIdentifier, 10)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:28,14-12-2026 23:55:28,0.498s,PASSED
+closeBrowser(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:28,14-12-2026 23:55:29,0.214s,PASSED
+,,,,,,,
+Test Cases/TC_AUTO_UC17_02,Edge Chromium 159.0.4402.55,UC17 — Khoảng ngày ngược (Từ ngày > Đến ngày) bị báo lỗi,,14-12-2026 23:55:29,14-12-2026 23:55:39,10.122s,PASSED
+readQaPassword = { -> ... },Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.001s,PASSED
+"css = { java.lang.String name, java.lang.String selector -> ... }",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.003s,PASSED
+"xpath = { java.lang.String name, java.lang.String selector -> ... }",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.001s,PASSED
+"inputIdentifier = css.call(""input_identifier"", ""#admin-identifier"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.002s,PASSED
+"inputPassword = css.call(""input_password"", ""#admin-password"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.002s,PASSED
+"btnLogin = css.call(""btn_login"", ""button[type=\""submit\""]"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.002s,PASSED
+"btnLogout = css.call(""btn_logout"", ""button.logout"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.002s,PASSED
+"linkReport = css.call(""link_report"", ""a[href=\""#/reports/operations\""]"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.002s,PASSED
+"inputFrom = css.call(""input_from"", "".report-filters label:nth-of-type(1) input[type=\""date\""]"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.002s,PASSED
+"inputTo = css.call(""input_to"", "".report-filters label:nth-of-type(2) input[type=\""date\""]"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.002s,PASSED
+"selectGroup = css.call(""select_bucket"", "".report-filters select"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.001s,PASSED
+"btnApply = xpath.call(""btn_apply"", ""//section[contains(@class,'report-filters')]//button[normalize-space()='Áp dụng']"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.005s,PASSED
+"rangeError = css.call(""report_range_error"", "".report-filters .report-error"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.002s,PASSED
+"titleReport = xpath.call(""title_report"", ""//h1[normalize-space()='Báo cáo vận hành']"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.001s,PASSED
+"setDate = { com.kms.katalon.core.testobject.TestObject field, java.lang.String value -> ... }",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:29,0.002s,PASSED
+"openBrowser("""")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:29,14-12-2026 23:55:30,0.864s,PASSED
+maximizeWindow(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:30,14-12-2026 23:55:30,0.038s,PASSED
+"navigateToUrl(BASE_URL + ""/#/login"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:30,14-12-2026 23:55:30,0.312s,PASSED
+"waitForElementVisible(inputIdentifier, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:30,14-12-2026 23:55:31,0.530s,PASSED
+"setText(inputIdentifier, ADMIN_EMAIL)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:31,14-12-2026 23:55:31,0.669s,PASSED
+"setText(inputPassword, readQaPassword.call())",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:31,14-12-2026 23:55:32,0.665s,PASSED
+click(btnLogin),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:32,14-12-2026 23:55:32,0.303s,PASSED
+"waitForElementVisible(btnLogout, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:32,14-12-2026 23:55:33,1.224s,PASSED
+click(linkReport),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:33,14-12-2026 23:55:34,0.342s,PASSED
+"waitForElementVisible(titleReport, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:34,14-12-2026 23:55:34,0.477s,PASSED
+"waitForElementVisible(btnApply, 15)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:34,14-12-2026 23:55:35,0.682s,PASSED
+"setDate.call(inputFrom, ""2026-12-10"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:35,14-12-2026 23:55:35,0.272s,PASSED
+"setDate.call(inputTo, ""2026-12-01"")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:35,14-12-2026 23:55:35,0.268s,PASSED
+click(btnApply),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:35,14-12-2026 23:55:36,0.331s,PASSED
+"waitForElementVisible(rangeError, 10)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:36,14-12-2026 23:55:36,0.477s,PASSED
+"verifyElementText(rangeError, ""Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc."")",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:36,14-12-2026 23:55:37,0.249s,PASSED
+verifyElementVisible(titleReport),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:37,14-12-2026 23:55:37,0.233s,PASSED
+"verifyTextPresent(""Thu tiền và hoạt động theo kỳ"", false)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:37,14-12-2026 23:55:37,0.285s,PASSED
+takeScreenshot(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:37,14-12-2026 23:55:37,0.326s,PASSED
+click(btnLogout),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:37,14-12-2026 23:55:38,0.302s,PASSED
+"waitForElementVisible(inputIdentifier, 10)",Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:38,14-12-2026 23:55:39,0.940s,PASSED
+closeBrowser(),Edge Chromium 159.0.4402.55,,,14-12-2026 23:55:39,14-12-2026 23:55:39,0.189s,PASSED

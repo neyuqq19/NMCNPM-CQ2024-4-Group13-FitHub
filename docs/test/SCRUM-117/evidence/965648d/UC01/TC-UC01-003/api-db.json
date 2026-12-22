@@ -1,0 +1,171 @@
+{
+  "case": "TC-UC01-003",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:26:25.823Z",
+  "checks": {
+    "4 lần OTP_INVALID": true,
+    "lần 5 OTP_LOCKED 429": true,
+    "khóa 15 phút": true,
+    "mã đúng vẫn bị chặn": true,
+    "vẫn PENDING_VERIFY": true,
+    "OTP hết hạn bị từ chối": true
+  },
+  "data": {
+    "wrongAttempts": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/verify-email",
+          "body": {
+            "verificationId": "7309ec66-30db-4522-9fa0-a074984787d6",
+            "code": "135791",
+            "password": "***",
+            "confirmPassword": "***"
+          }
+        },
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "OTP_INVALID",
+          "message": "Mã xác minh không chính xác.",
+          "timestamp": "2026-12-08T03:00:00.000Z",
+          "path": "/api/auth/verify-email"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/verify-email",
+          "body": {
+            "verificationId": "7309ec66-30db-4522-9fa0-a074984787d6",
+            "code": "135791",
+            "password": "***",
+            "confirmPassword": "***"
+          }
+        },
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "OTP_INVALID",
+          "message": "Mã xác minh không chính xác.",
+          "timestamp": "2026-12-08T03:00:00.000Z",
+          "path": "/api/auth/verify-email"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/verify-email",
+          "body": {
+            "verificationId": "7309ec66-30db-4522-9fa0-a074984787d6",
+            "code": "135791",
+            "password": "***",
+            "confirmPassword": "***"
+          }
+        },
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "OTP_INVALID",
+          "message": "Mã xác minh không chính xác.",
+          "timestamp": "2026-12-08T03:00:00.000Z",
+          "path": "/api/auth/verify-email"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/verify-email",
+          "body": {
+            "verificationId": "7309ec66-30db-4522-9fa0-a074984787d6",
+            "code": "135791",
+            "password": "***",
+            "confirmPassword": "***"
+          }
+        },
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "OTP_INVALID",
+          "message": "Mã xác minh không chính xác.",
+          "timestamp": "2026-12-08T03:00:00.000Z",
+          "path": "/api/auth/verify-email"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/verify-email",
+          "body": {
+            "verificationId": "7309ec66-30db-4522-9fa0-a074984787d6",
+            "code": "135791",
+            "password": "***",
+            "confirmPassword": "***"
+          }
+        },
+        "status": 429,
+        "body": {
+          "success": false,
+          "statusCode": 429,
+          "code": "OTP_LOCKED",
+          "message": "Đã nhập sai mã 5 lần. Vui lòng chờ 15 phút.",
+          "retryAt": "2026-12-08T03:15:00.000Z",
+          "timestamp": "2026-12-08T03:00:00.000Z",
+          "path": "/api/auth/verify-email"
+        }
+      }
+    ],
+    "correctAfterLock": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/verify-email",
+        "body": {
+          "verificationId": "7309ec66-30db-4522-9fa0-a074984787d6",
+          "code": "246810",
+          "password": "***",
+          "confirmPassword": "***"
+        }
+      },
+      "status": 429,
+      "body": {
+        "success": false,
+        "statusCode": 429,
+        "code": "OTP_LOCKED",
+        "message": "Xác minh đang tạm khóa. Vui lòng thử lại sau.",
+        "retryAt": "2026-12-08T03:15:00.000Z",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/verify-email"
+      }
+    },
+    "verification": {
+      "failedAttempts": 5,
+      "lockedUntil": "2026-12-08T03:15:00.000Z"
+    },
+    "expired": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/verify-email",
+        "body": {
+          "verificationId": "d4993c41-22da-4861-9159-679a91ebd2c0",
+          "code": "112233",
+          "password": "***",
+          "confirmPassword": "***"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "OTP_EXPIRED",
+        "message": "Mã đã hết hạn. Vui lòng gửi lại mã.",
+        "timestamp": "2026-12-08T03:05:00.000Z",
+        "path": "/api/auth/verify-email"
+      }
+    },
+    "apiClock": "2026-12-08T03:00:00.000Z"
+  }
+}

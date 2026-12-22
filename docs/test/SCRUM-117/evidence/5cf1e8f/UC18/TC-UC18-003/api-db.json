@@ -1,0 +1,401 @@
+{
+  "case": "TC-UC18-003",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:33:32.866Z",
+  "checks": {
+    "apply 201": true,
+    "cũ false, mới true": true,
+    "GET my/current khớp": true
+  },
+  "data": {
+    "apply1": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/training-plans/73a67147-f8a1-42ba-9b6c-b89a13f1e316/apply",
+        "body": {
+          "requestId": "d5e78347-37b5-4d67-bcde-7f1d3cf38356",
+          "expectedVersion": 2
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "d272090e-775a-40c9-99b7-ca35b4335b2a",
+        "draftId": "73a67147-f8a1-42ba-9b6c-b89a13f1e316",
+        "version": 2,
+        "goal": "FITNESS",
+        "daysPerWeek": 2,
+        "availableDays": [
+          "TUE",
+          "THU"
+        ],
+        "sessionMinutes": 45,
+        "days": [
+          {
+            "focus": "Buổi 1 - FITNESS",
+            "dayOfWeek": "TUE",
+            "exercises": [
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111106",
+                "restSeconds": 60,
+                "exerciseName": "Pull-up",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "BACK"
+              },
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111110",
+                "restSeconds": 60,
+                "exerciseName": "Plank",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CORE"
+              },
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111103",
+                "restSeconds": 60,
+                "exerciseName": "Push-up",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CHEST"
+              }
+            ],
+            "estimatedMinutes": 40
+          },
+          {
+            "focus": "Buổi 2 - FITNESS",
+            "dayOfWeek": "THU",
+            "exercises": [
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111110",
+                "restSeconds": 60,
+                "exerciseName": "Plank",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CORE"
+              },
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111103",
+                "restSeconds": 60,
+                "exerciseName": "Push-up",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CHEST"
+              },
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111118",
+                "restSeconds": 60,
+                "exerciseName": "Standing Calf Raise",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CALVES"
+              }
+            ],
+            "estimatedMinutes": 40
+          }
+        ],
+        "validationWarnings": [
+          "Bạn chưa hoàn tất khai báo sức khỏe; hệ thống đã áp dụng mức cường độ bảo thủ. Hãy tham khảo HLV nếu có chấn thương.",
+          "[SIMULATED] Kế hoạch sinh bởi FakeAiAdapter để kiểm thử QA."
+        ],
+        "appliedAt": "2026-12-09T17:33:32.798Z"
+      }
+    },
+    "apply2": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/training-plans/7f64eec3-666f-46a4-9c89-5633dae6b447/apply",
+        "body": {
+          "requestId": "a1e6b496-45d1-4aa5-bdda-ebbf9747ff91",
+          "expectedVersion": 3
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "113c8c96-ecf0-47f2-a5d9-cc2ab881c31f",
+        "draftId": "7f64eec3-666f-46a4-9c89-5633dae6b447",
+        "version": 3,
+        "goal": "MUSCLE_GAIN",
+        "daysPerWeek": 3,
+        "availableDays": [
+          "MON",
+          "WED",
+          "FRI"
+        ],
+        "sessionMinutes": 45,
+        "days": [
+          {
+            "focus": "Buổi 1 - MUSCLE_GAIN",
+            "dayOfWeek": "MON",
+            "exercises": [
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111105",
+                "restSeconds": 60,
+                "exerciseName": "Deadlift",
+                "equipmentCode": "BARBELL",
+                "primaryMuscle": "BACK"
+              },
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111106",
+                "restSeconds": 60,
+                "exerciseName": "Pull-up",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "BACK"
+              },
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111108",
+                "restSeconds": 60,
+                "exerciseName": "Back Squat",
+                "equipmentCode": "BARBELL",
+                "primaryMuscle": "QUADS"
+              }
+            ],
+            "estimatedMinutes": 40
+          },
+          {
+            "focus": "Buổi 2 - MUSCLE_GAIN",
+            "dayOfWeek": "WED",
+            "exercises": [
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111106",
+                "restSeconds": 60,
+                "exerciseName": "Pull-up",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "BACK"
+              },
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111108",
+                "restSeconds": 60,
+                "exerciseName": "Back Squat",
+                "equipmentCode": "BARBELL",
+                "primaryMuscle": "QUADS"
+              },
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111110",
+                "restSeconds": 60,
+                "exerciseName": "Plank",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CORE"
+              }
+            ],
+            "estimatedMinutes": 40
+          },
+          {
+            "focus": "Buổi 3 - MUSCLE_GAIN",
+            "dayOfWeek": "FRI",
+            "exercises": [
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111108",
+                "restSeconds": 60,
+                "exerciseName": "Back Squat",
+                "equipmentCode": "BARBELL",
+                "primaryMuscle": "QUADS"
+              },
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111110",
+                "restSeconds": 60,
+                "exerciseName": "Plank",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CORE"
+              },
+              {
+                "reps": "10-12",
+                "sets": 3,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111103",
+                "restSeconds": 60,
+                "exerciseName": "Push-up",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CHEST"
+              }
+            ],
+            "estimatedMinutes": 40
+          }
+        ],
+        "validationWarnings": [
+          "[SIMULATED] Kế hoạch sinh bởi FakeAiAdapter để kiểm thử QA."
+        ],
+        "appliedAt": "2026-12-09T17:33:32.843Z"
+      }
+    },
+    "currentPlan": {
+      "request": {
+        "method": "GET",
+        "path": "/api/ai/training-plans/my/current",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "plan": {
+          "id": "113c8c96-ecf0-47f2-a5d9-cc2ab881c31f",
+          "draftId": "7f64eec3-666f-46a4-9c89-5633dae6b447",
+          "version": 3,
+          "goal": "MUSCLE_GAIN",
+          "daysPerWeek": 3,
+          "availableDays": [
+            "MON",
+            "WED",
+            "FRI"
+          ],
+          "sessionMinutes": 45,
+          "healthDisclosure": {
+            "status": "ANSWERED_NONE",
+            "limitationCodes": []
+          },
+          "days": [
+            {
+              "focus": "Buổi 1 - MUSCLE_GAIN",
+              "dayOfWeek": "MON",
+              "exercises": [
+                {
+                  "reps": "10-12",
+                  "sets": 3,
+                  "notes": "Mô phỏng bởi FakeAiAdapter",
+                  "exerciseId": "11111111-1111-4111-8111-111111111105",
+                  "restSeconds": 60,
+                  "exerciseName": "Deadlift",
+                  "equipmentCode": "BARBELL",
+                  "primaryMuscle": "BACK"
+                },
+                {
+                  "reps": "10-12",
+                  "sets": 3,
+                  "notes": "Mô phỏng bởi FakeAiAdapter",
+                  "exerciseId": "11111111-1111-4111-8111-111111111106",
+                  "restSeconds": 60,
+                  "exerciseName": "Pull-up",
+                  "equipmentCode": "BODYWEIGHT",
+                  "primaryMuscle": "BACK"
+                },
+                {
+                  "reps": "10-12",
+                  "sets": 3,
+                  "notes": "Mô phỏng bởi FakeAiAdapter",
+                  "exerciseId": "11111111-1111-4111-8111-111111111108",
+                  "restSeconds": 60,
+                  "exerciseName": "Back Squat",
+                  "equipmentCode": "BARBELL",
+                  "primaryMuscle": "QUADS"
+                }
+              ],
+              "estimatedMinutes": 40
+            },
+            {
+              "focus": "Buổi 2 - MUSCLE_GAIN",
+              "dayOfWeek": "WED",
+              "exercises": [
+                {
+                  "reps": "10-12",
+                  "sets": 3,
+                  "notes": "Mô phỏng bởi FakeAiAdapter",
+                  "exerciseId": "11111111-1111-4111-8111-111111111106",
+                  "restSeconds": 60,
+                  "exerciseName": "Pull-up",
+                  "equipmentCode": "BODYWEIGHT",
+                  "primaryMuscle": "BACK"
+                },
+                {
+                  "reps": "10-12",
+                  "sets": 3,
+                  "notes": "Mô phỏng bởi FakeAiAdapter",
+                  "exerciseId": "11111111-1111-4111-8111-111111111108",
+                  "restSeconds": 60,
+                  "exerciseName": "Back Squat",
+                  "equipmentCode": "BARBELL",
+                  "primaryMuscle": "QUADS"
+                },
+                {
+                  "reps": "10-12",
+                  "sets": 3,
+                  "notes": "Mô phỏng bởi FakeAiAdapter",
+                  "exerciseId": "11111111-1111-4111-8111-111111111110",
+                  "restSeconds": 60,
+                  "exerciseName": "Plank",
+                  "equipmentCode": "BODYWEIGHT",
+                  "primaryMuscle": "CORE"
+                }
+              ],
+              "estimatedMinutes": 40
+            },
+            {
+              "focus": "Buổi 3 - MUSCLE_GAIN",
+              "dayOfWeek": "FRI",
+              "exercises": [
+                {
+                  "reps": "10-12",
+                  "sets": 3,
+                  "notes": "Mô phỏng bởi FakeAiAdapter",
+                  "exerciseId": "11111111-1111-4111-8111-111111111108",
+                  "restSeconds": 60,
+                  "exerciseName": "Back Squat",
+                  "equipmentCode": "BARBELL",
+                  "primaryMuscle": "QUADS"
+                },
+                {
+                  "reps": "10-12",
+                  "sets": 3,
+                  "notes": "Mô phỏng bởi FakeAiAdapter",
+                  "exerciseId": "11111111-1111-4111-8111-111111111110",
+                  "restSeconds": 60,
+                  "exerciseName": "Plank",
+                  "equipmentCode": "BODYWEIGHT",
+                  "primaryMuscle": "CORE"
+                },
+                {
+                  "reps": "10-12",
+                  "sets": 3,
+                  "notes": "Mô phỏng bởi FakeAiAdapter",
+                  "exerciseId": "11111111-1111-4111-8111-111111111103",
+                  "restSeconds": 60,
+                  "exerciseName": "Push-up",
+                  "equipmentCode": "BODYWEIGHT",
+                  "primaryMuscle": "CHEST"
+                }
+              ],
+              "estimatedMinutes": 40
+            }
+          ],
+          "validationWarnings": [
+            "[SIMULATED] Kế hoạch sinh bởi FakeAiAdapter để kiểm thử QA."
+          ],
+          "appliedAt": "2026-12-09T17:33:32.843Z"
+        }
+      }
+    }
+  }
+}

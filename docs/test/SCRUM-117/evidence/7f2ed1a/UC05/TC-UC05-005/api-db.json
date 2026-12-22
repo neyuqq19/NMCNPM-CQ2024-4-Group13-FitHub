@@ -1,0 +1,64 @@
+{
+  "case": "TC-UC05-005",
+  "build": "7f2ed1a",
+  "runAt": "2026-12-10T11:02:15.023Z",
+  "checks": {
+    "400 FREEZE_NOT_ELIGIBLE": true,
+    "không tạo kỳ": true,
+    "hạn giữ nguyên": true
+  },
+  "data": {
+    "before": {
+      "code": "QA-9634c1ad-41ae-4b51-965e-27beb091ac54",
+      "status": "ACTIVE",
+      "startsOn": "2026-12-10",
+      "endsBefore": "2027-03-10",
+      "payment": {
+        "code": "QA-5cfe933c-0fe1-4e5f-b9cb-7aebeb440040",
+        "status": "CONFIRMED",
+        "amount": 1350000,
+        "method": "CASH",
+        "confirmedById": "5e1bd6d7-4cea-4336-959a-71d926589bf3",
+        "confirmedAt": "2026-12-10T11:02:14.990Z",
+        "invoice": null
+      },
+      "freezes": []
+    },
+    "freeze": {
+      "request": {
+        "method": "POST",
+        "path": "/api/memberships/3c055748-12c5-4149-8891-9db70d0a801d/freeze",
+        "body": {
+          "days": 7,
+          "startsOn": "2026-12-10",
+          "reason": "QA PA5 — thử bảo lưu gói 3 tháng"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "FREEZE_NOT_ELIGIBLE",
+        "message": "Chỉ gói tập từ 6 tháng trở lên đang trong thời hạn hoạt động mới được bảo lưu.",
+        "timestamp": "2026-12-10T03:00:00.000Z",
+        "path": "/api/memberships/3c055748-12c5-4149-8891-9db70d0a801d/freeze"
+      }
+    },
+    "after": {
+      "code": "QA-9634c1ad-41ae-4b51-965e-27beb091ac54",
+      "status": "ACTIVE",
+      "startsOn": "2026-12-10",
+      "endsBefore": "2027-03-10",
+      "payment": {
+        "code": "QA-5cfe933c-0fe1-4e5f-b9cb-7aebeb440040",
+        "status": "CONFIRMED",
+        "amount": 1350000,
+        "method": "CASH",
+        "confirmedById": "5e1bd6d7-4cea-4336-959a-71d926589bf3",
+        "confirmedAt": "2026-12-10T11:02:14.990Z",
+        "invoice": null
+      },
+      "freezes": []
+    }
+  }
+}

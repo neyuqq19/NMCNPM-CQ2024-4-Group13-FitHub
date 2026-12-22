@@ -1,0 +1,59 @@
+{
+  "case": "TC-UC17-003",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:31:50.188Z",
+  "checks": {
+    "refundedVnd & netCollectedVnd": true,
+    "ptUtilization": true,
+    "churn & retention": true
+  },
+  "data": {
+    "metrics": {
+      "collectedVnd": {
+        "value": "800000",
+        "dataStatus": "CURRENT",
+        "reason": null
+      },
+      "refundedVnd": {
+        "value": null,
+        "dataStatus": "INSUFFICIENT_HISTORY",
+        "reason": "NO_REFUND_LEDGER"
+      },
+      "netCollectedVnd": {
+        "value": null,
+        "dataStatus": "INSUFFICIENT_HISTORY",
+        "reason": "NO_REFUND_LEDGER"
+      },
+      "newMembers": {
+        "value": 2,
+        "dataStatus": "CURRENT",
+        "reason": null
+      },
+      "firstTimePurchasers": {
+        "value": 1,
+        "dataStatus": "CURRENT",
+        "reason": null
+      },
+      "checkIns": {
+        "value": 2,
+        "dataStatus": "CURRENT",
+        "reason": null
+      },
+      "ptUtilization": {
+        "value": null,
+        "dataStatus": "INSUFFICIENT_HISTORY",
+        "reason": "NO_SLOT_STATUS_HISTORY"
+      },
+      "churn": {
+        "value": null,
+        "dataStatus": "INSUFFICIENT_HISTORY",
+        "reason": "NO_MEMBERSHIP_STATUS_HISTORY"
+      },
+      "retention": {
+        "value": null,
+        "dataStatus": "INSUFFICIENT_HISTORY",
+        "reason": "NO_MEMBERSHIP_STATUS_HISTORY"
+      }
+    }
+  }
+}

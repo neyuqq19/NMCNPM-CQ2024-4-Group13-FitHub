@@ -1,0 +1,107 @@
+{
+  "case": "TC-UC09-004",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:27:04.070Z",
+  "checks": {
+    "tampered QR_INVALID": true,
+    "cross QR_INVALID": true,
+    "PT khác 403": true,
+    "Member khác 403": true,
+    "Admin 403": true,
+    "giữ CONFIRMED": true
+  },
+  "data": {
+    "cfTampered": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/5b8a36e4-b8f5-488b-b45d-b8ca8a3d7dcc/confirm-completion",
+        "body": {
+          "requestId": "8dc5c8c3-c987-4144-8949-7527fb573a41",
+          "qrPayload": "***"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "QR_INVALID",
+        "message": "Mã xác nhận không hợp lệ.",
+        "timestamp": "2026-12-12T06:16:00.000Z",
+        "path": "/api/appointments/5b8a36e4-b8f5-488b-b45d-b8ca8a3d7dcc/confirm-completion"
+      }
+    },
+    "cfCross": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/d83b976d-4f33-4c05-ad2f-39b4754762c4/confirm-completion",
+        "body": {
+          "requestId": "f3172853-438d-453a-a673-222baaaa47bd",
+          "qrPayload": "***"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "QR_INVALID",
+        "message": "Mã xác nhận không hợp lệ.",
+        "timestamp": "2026-12-12T06:16:00.000Z",
+        "path": "/api/appointments/d83b976d-4f33-4c05-ad2f-39b4754762c4/confirm-completion"
+      }
+    },
+    "qrWrongPt": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/5b8a36e4-b8f5-488b-b45d-b8ca8a3d7dcc/completion-qr",
+        "body": null
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Bạn không có quyền thực hiện thao tác này.",
+        "timestamp": "2026-12-12T06:16:00.000Z",
+        "path": "/api/appointments/5b8a36e4-b8f5-488b-b45d-b8ca8a3d7dcc/completion-qr"
+      }
+    },
+    "cfWrongMem": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/5b8a36e4-b8f5-488b-b45d-b8ca8a3d7dcc/confirm-completion",
+        "body": {
+          "requestId": "5273eff8-b744-40ec-831e-77d8bd70cd5f",
+          "qrPayload": "***"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Bạn không có quyền thực hiện thao tác này.",
+        "timestamp": "2026-12-12T06:16:00.000Z",
+        "path": "/api/appointments/5b8a36e4-b8f5-488b-b45d-b8ca8a3d7dcc/confirm-completion"
+      }
+    },
+    "cfAdmin": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/5b8a36e4-b8f5-488b-b45d-b8ca8a3d7dcc/confirm-completion",
+        "body": {
+          "requestId": "d7bc2407-9d6d-49d5-867d-6ff58f18ed82",
+          "qrPayload": "***"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Bạn không có quyền thực hiện thao tác này.",
+        "timestamp": "2026-12-12T06:16:00.000Z",
+        "path": "/api/appointments/5b8a36e4-b8f5-488b-b45d-b8ca8a3d7dcc/confirm-completion"
+      }
+    }
+  }
+}

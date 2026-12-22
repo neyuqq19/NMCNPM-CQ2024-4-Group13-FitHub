@@ -1,0 +1,47 @@
+{
+  "createdAt": "2026-11-22T10:39:43.837Z",
+  "T0": "2026-11-22T03:00:00.000Z",
+  "note": "Hội viên và gói GYM03 ACTIVE (đã thanh toán) tạo trực tiếp trên fithub_test; C không có gói.",
+  "members": {
+    "A": {
+      "label": "A",
+      "email": "qa03-a2@example.com",
+      "userId": "8ea1aa71-bffd-46d9-9058-239d2407a581",
+      "memberId": "86b9eca7-65f6-40e8-8d2e-3e009ec1934c",
+      "memberCode": "QA03-A2",
+      "membershipId": "d7d4399c-531d-46c6-9ebc-9dc794d26c0c"
+    },
+    "B": {
+      "label": "B",
+      "email": "qa03-b2@example.com",
+      "userId": "56d19ac4-0990-466f-b4f5-ec412769c4b3",
+      "memberId": "cc7c2238-a923-4b62-98a9-59a4ac8a35fe",
+      "memberCode": "QA03-B2",
+      "membershipId": "7953af09-84bf-4489-a788-d0c19c3b38d2"
+    },
+    "C": {
+      "label": "C",
+      "email": "qa03-c2@example.com",
+      "userId": "81501f28-cca1-4382-bbee-3aaf4be69e82",
+      "memberId": "83f345bf-9e46-46f1-a605-1950c52120fc",
+      "memberCode": "QA03-C2",
+      "membershipId": null
+    },
+    "D": {
+      "label": "D",
+      "email": "qa03-d2@example.com",
+      "userId": "ae74ffd4-1cf7-4a15-9a0c-6784086523d3",
+      "memberId": "95897e96-02fe-4a84-9739-8bee57083f69",
+      "memberCode": "QA03-D2",
+      "membershipId": "2404ce8e-5399-44b6-9664-a6e2ce8f38da"
+    },
+    "E": {
+      "label": "E",
+      "email": "qa03-e2@example.com",
+      "userId": "0db48560-4ec9-4bdf-a8f4-a2fec83b949d",
+      "memberId": "5d4dbcee-5d60-463f-9802-24518804e63e",
+      "memberCode": "QA03-E2",
+      "membershipId": "c9bb7eaa-a20c-4a0c-ab20-fd3c073fe38f"
+    }
+  }
+}

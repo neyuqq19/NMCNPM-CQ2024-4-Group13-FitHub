@@ -1,0 +1,44 @@
+{
+  "case": "TC-UC09-002",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:27:03.436Z",
+  "checks": {
+    "SESSION_NOT_ENDED": true,
+    "APPOINTMENT_NOT_CONFIRMED": true,
+    "0 challenge": true
+  },
+  "data": {
+    "qrBefore": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/8e2b5be8-c6f6-4753-89c8-21795915e218/completion-qr",
+        "body": null
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "SESSION_NOT_ENDED",
+        "message": "Chỉ xác nhận sau khi ca dự kiến đủ 60 phút đã kết thúc.",
+        "timestamp": "2026-12-12T01:14:59.000Z",
+        "path": "/api/appointments/8e2b5be8-c6f6-4753-89c8-21795915e218/completion-qr"
+      }
+    },
+    "qrCancelled": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/f958aa70-8ce6-4870-bec6-980ba95e4060/completion-qr",
+        "body": null
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "APPOINTMENT_NOT_CONFIRMED",
+        "message": "Lịch đã được xử lý hoặc không còn buổi PT được giữ.",
+        "timestamp": "2026-12-12T01:16:00.000Z",
+        "path": "/api/appointments/f958aa70-8ce6-4870-bec6-980ba95e4060/completion-qr"
+      }
+    }
+  }
+}

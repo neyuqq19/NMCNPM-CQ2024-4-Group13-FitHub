@@ -1,0 +1,91 @@
+{
+  "case": "TC-UC09-006",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:27:04.812Z",
+  "checks": {
+    "10 lần đầu 201": true,
+    "lần 11 QR_RATE_LIMITED": true,
+    "race 200+409": true,
+    "nhất quán hoa hồng": true
+  },
+  "data": {
+    "qr11": {
+      "n": 11,
+      "status": 409,
+      "code": "QR_RATE_LIMITED"
+    },
+    "raceConfirm": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/0b8b7d27-e127-402b-aabb-27866ef004ec/confirm-completion",
+        "body": {
+          "requestId": "d2cebc9c-074e-419d-a630-26c48e897879",
+          "qrPayload": "***"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "APPOINTMENT_NOT_CONFIRMED",
+        "message": "Lịch đã được xử lý hoặc không còn buổi PT được giữ.",
+        "timestamp": "2026-12-12T10:01:00.000Z",
+        "path": "/api/appointments/0b8b7d27-e127-402b-aabb-27866ef004ec/confirm-completion"
+      }
+    },
+    "raceNoShow": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/0b8b7d27-e127-402b-aabb-27866ef004ec/verify-no-show",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "appointment": {
+          "id": "0b8b7d27-e127-402b-aabb-27866ef004ec",
+          "code": "QA-UC09-b91891-9",
+          "status": "NO_SHOW",
+          "ptSessionState": "CONSUMED",
+          "slotId": "70468826-c36e-4c91-a68c-d296c4bf0c29",
+          "workDate": "2026-12-12",
+          "startTime": "2026-12-12T09:00:00.000Z",
+          "endTime": "2026-12-12T10:00:00.000Z",
+          "trainer": {
+            "id": "51300fdc-6b2a-4c2c-89e2-131b55875d5c",
+            "displayName": "QA PA5 UC09-PTA 41f07a",
+            "trainerCode": "PT0000000140"
+          },
+          "member": {
+            "id": "c2d0cd7d-0590-46a6-8079-6b756139635d",
+            "displayName": "QA PA5 UC09-M6 566dcf",
+            "memberCode": "QA-PA5-UC09-M6-566dcf"
+          },
+          "cancelReason": null,
+          "cancelledAt": null,
+          "compensationGranted": false,
+          "createdAt": "2026-12-09T17:27:04.417Z"
+        },
+        "ptSessionOutcome": "CONSUME",
+        "ptAvailable": 3
+      }
+    },
+    "dbAppt6b": {
+      "completedAt": null,
+      "id": "0b8b7d27-e127-402b-aabb-27866ef004ec",
+      "code": "QA-UC09-b91891-9",
+      "memberId": "c2d0cd7d-0590-46a6-8079-6b756139635d",
+      "trainerId": "51300fdc-6b2a-4c2c-89e2-131b55875d5c",
+      "slotId": "70468826-c36e-4c91-a68c-d296c4bf0c29",
+      "membershipId": "4ab1e54b-e6a2-4919-9159-11a3b9539848",
+      "status": "NO_SHOW",
+      "ptSessionState": "CONSUMED",
+      "cancelReason": null,
+      "cancelledAt": null,
+      "compensationGranted": false,
+      "verifiedById": "5e1bd6d7-4cea-4336-959a-71d926589bf3",
+      "createdAt": "2026-12-09T17:27:04.417Z",
+      "updatedAt": "2026-12-09T17:27:04.632Z"
+    },
+    "comm6bCount": 0
+  }
+}

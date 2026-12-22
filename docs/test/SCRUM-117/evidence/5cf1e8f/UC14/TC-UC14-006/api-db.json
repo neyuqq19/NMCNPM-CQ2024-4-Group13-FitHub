@@ -1,0 +1,96 @@
+{
+  "case": "TC-UC14-006",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:29:12.739Z",
+  "checks": {
+    "PT 403": true,
+    "height/weight sai 400": true,
+    "from > to 400": true,
+    "không ghi đè DB": true
+  },
+  "data": {
+    "ptProg": {
+      "request": {
+        "method": "GET",
+        "path": "/api/progress/my",
+        "body": null
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "ROLE_FORBIDDEN",
+        "message": "Chỉ hội viên mới có thể xem tiến độ và phục hồi cá nhân.",
+        "timestamp": "2026-12-10T05:00:00.000Z",
+        "path": "/api/progress/my"
+      }
+    },
+    "negHeight": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/progress/my/body-metrics",
+        "body": {
+          "requestId": "9be0f794-c696-4e91-986b-a94de780aacf",
+          "heightCm": -10,
+          "weightKg": 68,
+          "activityLevel": "MODERATE"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Kiểm tra lại thông tin số đo.",
+        "fieldErrors": {
+          "heightCm": "Chiều cao phải từ 100 đến 250 cm."
+        },
+        "timestamp": "2026-12-10T05:00:00.000Z",
+        "path": "/api/progress/my/body-metrics"
+      }
+    },
+    "zeroWeight": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/progress/my/body-metrics",
+        "body": {
+          "requestId": "7951ec24-d06c-49b5-9dea-cc661c6eb2f3",
+          "heightCm": 170,
+          "weightKg": 0,
+          "activityLevel": "MODERATE"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Kiểm tra lại thông tin số đo.",
+        "fieldErrors": {
+          "weightKg": "Cân nặng phải từ 20 đến 500 kg."
+        },
+        "timestamp": "2026-12-10T05:00:00.000Z",
+        "path": "/api/progress/my/body-metrics"
+      }
+    },
+    "revDates": {
+      "request": {
+        "method": "GET",
+        "path": "/api/progress/my?from=2026-12-10&to=2026-12-05",
+        "body": null
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Khoảng thời gian thống kê không hợp lệ.",
+        "fieldErrors": {
+          "from": "Ngày bắt đầu không được lớn hơn ngày kết thúc."
+        },
+        "timestamp": "2026-12-10T05:00:00.000Z",
+        "path": "/api/progress/my?from=2026-12-10&to=2026-12-05"
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "case": "TC-UC03-004",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:22:22.992Z",
+  "checks": {
+    "+30s cooldown": true,
+    "+9:59.999 cooldown": true,
+    "cùng retryAt": true,
+    "+10 phút cấp QR": true,
+    "vẫn 1 lượt": true
+  },
+  "data": {
+    "plus30s": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/qr",
+        "body": null
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "CHECKIN_COOLDOWN",
+        "message": "Chưa thể check-in lại trong vòng 10 phút.",
+        "retryAt": "2026-12-08T03:10:00.000Z",
+        "timestamp": "2026-12-08T03:00:30.000Z",
+        "path": "/api/check-ins/qr"
+      }
+    },
+    "plus599999ms": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/qr",
+        "body": null
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "CHECKIN_COOLDOWN",
+        "message": "Chưa thể check-in lại trong vòng 10 phút.",
+        "retryAt": "2026-12-08T03:10:00.000Z",
+        "timestamp": "2026-12-08T03:09:59.999Z",
+        "path": "/api/check-ins/qr"
+      }
+    },
+    "plus600000ms": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/qr",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "be10d54d-5068-470a-bd3e-54950b684ea5",
+        "payload": "***",
+        "manualCode": "NARJGQGS",
+        "manualExpiresAt": "2026-12-08T03:11:00.000Z",
+        "serverNow": "2026-12-08T03:10:00.000Z",
+        "expiresAt": "2026-12-08T03:10:20.000Z",
+        "member": {
+          "id": "89326a90-2b36-4365-a1ed-ba42e8705078",
+          "memberCode": "QA-PA5-UC03-A-5bc7d6",
+          "displayName": "QA PA5 UC03-A 5bc7d6"
+        },
+        "membership": {
+          "id": "855400ab-d900-4345-a2a5-9aa44ffe9512",
+          "name": "Gym 3 tháng",
+          "startsOn": "2026-12-07",
+          "endsBefore": "2027-03-07"
+        }
+      }
+    },
+    "count": 1
+  }
+}

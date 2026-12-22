@@ -1,0 +1,86 @@
+{
+  "case": "TC-UC12-004",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:28:28.843Z",
+  "checks": {
+    "pageSize=101 400": true,
+    "page=0 400": true,
+    "muscle sai 400": true,
+    "missing 404": true
+  },
+  "data": {
+    "badPageSize": {
+      "request": {
+        "method": "GET",
+        "path": "/api/exercises?pageSize=101",
+        "body": null
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Bộ lọc thư viện bài tập không hợp lệ.",
+        "fieldErrors": {
+          "pageSize": "Số dòng mỗi trang từ 1 đến 100."
+        },
+        "timestamp": "2026-12-09T17:28:28.796Z",
+        "path": "/api/exercises?pageSize=101"
+      }
+    },
+    "badPage0": {
+      "request": {
+        "method": "GET",
+        "path": "/api/exercises?page=0",
+        "body": null
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Bộ lọc thư viện bài tập không hợp lệ.",
+        "fieldErrors": {
+          "page": "Trang phải là số nguyên >= 1."
+        },
+        "timestamp": "2026-12-09T17:28:28.811Z",
+        "path": "/api/exercises?page=0"
+      }
+    },
+    "badMuscle": {
+      "request": {
+        "method": "GET",
+        "path": "/api/exercises?muscle=INVALID_MUSCLE",
+        "body": null
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Bộ lọc thư viện bài tập không hợp lệ.",
+        "fieldErrors": {
+          "muscle": "Nhóm cơ không hợp lệ."
+        },
+        "timestamp": "2026-12-09T17:28:28.826Z",
+        "path": "/api/exercises?muscle=INVALID_MUSCLE"
+      }
+    },
+    "missingId": {
+      "request": {
+        "method": "GET",
+        "path": "/api/exercises/99999999-9999-4999-8999-999999999999",
+        "body": null
+      },
+      "status": 404,
+      "body": {
+        "success": false,
+        "statusCode": 404,
+        "code": "EXERCISE_NOT_FOUND",
+        "message": "Không tìm thấy bài tập.",
+        "timestamp": "2026-12-09T17:28:28.842Z",
+        "path": "/api/exercises/99999999-9999-4999-8999-999999999999"
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "case": "TC-UC12-003",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:28:28.783Z",
+  "checks": {
+    "member thấy history": true,
+    "PT 403 ROLE_FORBIDDEN": true
+  },
+  "data": {
+    "histMember": {
+      "request": {
+        "method": "GET",
+        "path": "/api/exercises/11111111-1111-4111-8111-111111111101/history",
+        "body": null
+      },
+      "status": 200,
+      "body": [
+        {
+          "sessionId": "fc695b47-1366-4de4-b85c-0a274a812da1",
+          "sessionTitle": "UC12 History Check",
+          "performedOn": "2026-12-10",
+          "performedAt": null,
+          "exerciseName": "Bench Press",
+          "sets": [
+            {
+              "id": "22654d67-3d2a-49bc-902a-7212b0c9d777",
+              "setNumber": 1,
+              "setType": "R",
+              "reps": 8,
+              "weightKg": 70,
+              "volume": 560,
+              "estimated1RM": 88.67,
+              "isPR": false
+            }
+          ]
+        }
+      ]
+    },
+    "histPt": {
+      "request": {
+        "method": "GET",
+        "path": "/api/exercises/11111111-1111-4111-8111-111111111101/history",
+        "body": null
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "ROLE_FORBIDDEN",
+        "message": "Chỉ hội viên mới có thể xem lịch sử tập luyện cá nhân.",
+        "timestamp": "2026-12-09T17:28:28.782Z",
+        "path": "/api/exercises/11111111-1111-4111-8111-111111111101/history"
+      }
+    }
+  }
+}

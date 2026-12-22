@@ -1,0 +1,112 @@
+{
+  "case": "TC-UC12-005",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:28:28.906Z",
+  "checks": {
+    "archive 200 ARCHIVED": true,
+    "ẩn khỏi list": true,
+    "detail 404": true
+  },
+  "data": {
+    "createdEx": {
+      "request": {
+        "method": "POST",
+        "path": "/api/exercises",
+        "body": {
+          "code": "EX-QA-ARCH-1f778a",
+          "name": "QA Archive Target EX-QA-ARCH-1f778a",
+          "primaryMuscle": "CORE",
+          "movementPattern": "CORE",
+          "equipmentCode": "BODYWEIGHT"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "e163dc78-f1a7-4c6e-b534-0e2b43f74128",
+        "code": "EX-QA-ARCH-1F778A",
+        "name": "QA Archive Target EX-QA-ARCH-1f778a",
+        "status": "ACTIVE",
+        "primaryMuscle": "CORE",
+        "secondaryMuscles": [],
+        "movementPattern": "CORE",
+        "equipmentCode": "BODYWEIGHT",
+        "equipmentState": "AVAILABLE",
+        "thumbnailUrl": null,
+        "instructions": [],
+        "safetyNotes": [],
+        "commonMistakes": [],
+        "media": [],
+        "equipmentStatus": {
+          "equipmentCode": "BODYWEIGHT",
+          "equipmentState": "AVAILABLE",
+          "operationalCount": null,
+          "asOf": "2026-12-09T17:28:28.861Z",
+          "note": "Bài tập dùng trọng lượng cơ thể, không phụ thuộc thiết bị.",
+          "instances": []
+        }
+      }
+    },
+    "archivedEx": {
+      "request": {
+        "method": "POST",
+        "path": "/api/exercises/e163dc78-f1a7-4c6e-b534-0e2b43f74128/archive",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "e163dc78-f1a7-4c6e-b534-0e2b43f74128",
+        "code": "EX-QA-ARCH-1F778A",
+        "name": "QA Archive Target EX-QA-ARCH-1f778a",
+        "status": "ARCHIVED",
+        "primaryMuscle": "CORE",
+        "secondaryMuscles": [],
+        "movementPattern": "CORE",
+        "equipmentCode": "BODYWEIGHT",
+        "equipmentState": "AVAILABLE",
+        "thumbnailUrl": null,
+        "instructions": [],
+        "safetyNotes": [],
+        "commonMistakes": [],
+        "media": [],
+        "equipmentStatus": {
+          "equipmentCode": "BODYWEIGHT",
+          "equipmentState": "AVAILABLE",
+          "operationalCount": null,
+          "asOf": "2026-12-09T17:28:28.875Z",
+          "note": "Bài tập dùng trọng lượng cơ thể, không phụ thuộc thiết bị.",
+          "instances": []
+        }
+      }
+    },
+    "searchArchived": {
+      "request": {
+        "method": "GET",
+        "path": "/api/exercises?q=EX-QA-ARCH-1f778a",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "items": [],
+        "total": 0,
+        "page": 1,
+        "pageSize": 20
+      }
+    },
+    "detailArchived": {
+      "request": {
+        "method": "GET",
+        "path": "/api/exercises/e163dc78-f1a7-4c6e-b534-0e2b43f74128",
+        "body": null
+      },
+      "status": 404,
+      "body": {
+        "success": false,
+        "statusCode": 404,
+        "code": "EXERCISE_NOT_FOUND",
+        "message": "Không tìm thấy bài tập.",
+        "timestamp": "2026-12-09T17:28:28.903Z",
+        "path": "/api/exercises/e163dc78-f1a7-4c6e-b534-0e2b43f74128"
+      }
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "case": "TC-UC14-002",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:29:11.921Z",
+  "checks": {
+    "CHEST RED": true,
+    "BACK YELLOW": true,
+    "QUADS GREEN": true,
+    "W không tính": true
+  },
+  "data": {
+    "heatmap": [
+      {
+        "muscleGroup": "CHEST",
+        "status": "RED",
+        "hardSetsLast72h": 1,
+        "hoursSinceLastHardSet": 24,
+        "lastTrainedAt": "2026-12-09T05:00:00.000Z",
+        "freshness": "CURRENT",
+        "timestampSource": "EXACT_TIMESTAMP"
+      },
+      {
+        "muscleGroup": "BACK",
+        "status": "YELLOW",
+        "hardSetsLast72h": 1,
+        "hoursSinceLastHardSet": 60,
+        "lastTrainedAt": "2026-12-07T17:00:00.000Z",
+        "freshness": "CURRENT",
+        "timestampSource": "EXACT_TIMESTAMP"
+      },
+      {
+        "muscleGroup": "SHOULDERS",
+        "status": "NO_DATA",
+        "hardSetsLast72h": 0,
+        "hoursSinceLastHardSet": null,
+        "lastTrainedAt": null,
+        "freshness": "NO_DATA",
+        "timestampSource": "NONE"
+      },
+      {
+        "muscleGroup": "BICEPS",
+        "status": "NO_DATA",
+        "hardSetsLast72h": 0,
+        "hoursSinceLastHardSet": null,
+        "lastTrainedAt": null,
+        "freshness": "NO_DATA",
+        "timestampSource": "NONE"
+      },
+      {
+        "muscleGroup": "TRICEPS",
+        "status": "NO_DATA",
+        "hardSetsLast72h": 0,
+        "hoursSinceLastHardSet": null,
+        "lastTrainedAt": null,
+        "freshness": "NO_DATA",
+        "timestampSource": "NONE"
+      },
+      {
+        "muscleGroup": "QUADS",
+        "status": "GREEN",
+        "hardSetsLast72h": 0,
+        "hoursSinceLastHardSet": 80,
+        "lastTrainedAt": "2026-12-06T21:00:00.000Z",
+        "freshness": "CURRENT",
+        "timestampSource": "EXACT_TIMESTAMP"
+      },
+      {
+        "muscleGroup": "HAMSTRINGS",
+        "status": "NO_DATA",
+        "hardSetsLast72h": 0,
+        "hoursSinceLastHardSet": null,
+        "lastTrainedAt": null,
+        "freshness": "NO_DATA",
+        "timestampSource": "NONE"
+      },
+      {
+        "muscleGroup": "GLUTES",
+        "status": "NO_DATA",
+        "hardSetsLast72h": 0,
+        "hoursSinceLastHardSet": null,
+        "lastTrainedAt": null,
+        "freshness": "NO_DATA",
+        "timestampSource": "NONE"
+      },
+      {
+        "muscleGroup": "CALVES",
+        "status": "NO_DATA",
+        "hardSetsLast72h": 0,
+        "hoursSinceLastHardSet": null,
+        "lastTrainedAt": null,
+        "freshness": "NO_DATA",
+        "timestampSource": "NONE"
+      },
+      {
+        "muscleGroup": "CORE",
+        "status": "NO_DATA",
+        "hardSetsLast72h": 0,
+        "hoursSinceLastHardSet": null,
+        "lastTrainedAt": null,
+        "freshness": "NO_DATA",
+        "timestampSource": "NONE"
+      },
+      {
+        "muscleGroup": "FULL_BODY",
+        "status": "NO_DATA",
+        "hardSetsLast72h": 0,
+        "hoursSinceLastHardSet": null,
+        "lastTrainedAt": null,
+        "freshness": "NO_DATA",
+        "timestampSource": "NONE"
+      }
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "case": "TC-UC09-005",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:27:04.287Z",
+  "checks": {
+    "lần 1 200": true,
+    "replay 200 giống hệt": true,
+    "key mới 409": true,
+    "1 dòng hoa hồng": true
+  },
+  "data": {
+    "cf5First": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/9691ee7d-c6fd-4b62-882e-077d655aba95/confirm-completion",
+        "body": {
+          "requestId": "fe502de7-8bc2-4c31-8839-6f75675022c8",
+          "qrPayload": "***"
+        }
+      },
+      "status": 200,
+      "body": {
+        "appointment": {
+          "id": "9691ee7d-c6fd-4b62-882e-077d655aba95",
+          "code": "QA-UC09-43f295-7",
+          "status": "COMPLETED",
+          "ptSessionState": "CONSUMED",
+          "slotId": "15337dfa-6b4a-4923-ae46-949426cfe17b",
+          "workDate": "2026-12-12",
+          "startTime": "2026-12-12T06:30:00.000Z",
+          "endTime": "2026-12-12T07:30:00.000Z",
+          "trainer": {
+            "id": "51300fdc-6b2a-4c2c-89e2-131b55875d5c",
+            "displayName": "QA PA5 UC09-PTA 41f07a",
+            "trainerCode": "PT0000000140"
+          },
+          "member": {
+            "id": "69a567cd-19af-418c-bac1-f3235b0a4dad",
+            "displayName": "QA PA5 UC09-M5 783c78",
+            "memberCode": "QA-PA5-UC09-M5-783c78"
+          },
+          "cancelReason": null,
+          "cancelledAt": null,
+          "compensationGranted": false,
+          "createdAt": "2026-12-09T17:27:04.211Z"
+        },
+        "completedAt": "2026-12-12T07:31:00.000Z",
+        "commission": {
+          "id": "db3af505-ada7-4704-bf88-86fc00ec6476",
+          "status": "ACCRUED",
+          "amountVnd": 50000
+        }
+      }
+    },
+    "cf5Replay": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/9691ee7d-c6fd-4b62-882e-077d655aba95/confirm-completion",
+        "body": {
+          "requestId": "fe502de7-8bc2-4c31-8839-6f75675022c8",
+          "qrPayload": "***"
+        }
+      },
+      "status": 200,
+      "body": {
+        "commission": {
+          "id": "db3af505-ada7-4704-bf88-86fc00ec6476",
+          "status": "ACCRUED",
+          "amountVnd": 50000
+        },
+        "appointment": {
+          "id": "9691ee7d-c6fd-4b62-882e-077d655aba95",
+          "code": "QA-UC09-43f295-7",
+          "member": {
+            "id": "69a567cd-19af-418c-bac1-f3235b0a4dad",
+            "memberCode": "QA-PA5-UC09-M5-783c78",
+            "displayName": "QA PA5 UC09-M5 783c78"
+          },
+          "slotId": "15337dfa-6b4a-4923-ae46-949426cfe17b",
+          "status": "COMPLETED",
+          "endTime": "2026-12-12T07:30:00.000Z",
+          "trainer": {
+            "id": "51300fdc-6b2a-4c2c-89e2-131b55875d5c",
+            "displayName": "QA PA5 UC09-PTA 41f07a",
+            "trainerCode": "PT0000000140"
+          },
+          "workDate": "2026-12-12",
+          "createdAt": "2026-12-09T17:27:04.211Z",
+          "startTime": "2026-12-12T06:30:00.000Z",
+          "cancelledAt": null,
+          "cancelReason": null,
+          "ptSessionState": "CONSUMED",
+          "compensationGranted": false
+        },
+        "completedAt": "2026-12-12T07:31:00.000Z"
+      }
+    },
+    "cf5NewReq": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments/9691ee7d-c6fd-4b62-882e-077d655aba95/confirm-completion",
+        "body": {
+          "requestId": "346219c9-669c-4d03-a47e-8747f0f711df",
+          "qrPayload": "***"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "APPOINTMENT_NOT_CONFIRMED",
+        "message": "Lịch đã được xử lý hoặc không còn buổi PT được giữ.",
+        "timestamp": "2026-12-12T07:31:00.000Z",
+        "path": "/api/appointments/9691ee7d-c6fd-4b62-882e-077d655aba95/confirm-completion"
+      }
+    },
+    "comm5Count": 1
+  }
+}

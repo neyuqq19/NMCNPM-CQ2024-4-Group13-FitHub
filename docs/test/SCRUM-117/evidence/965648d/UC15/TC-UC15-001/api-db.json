@@ -1,0 +1,173 @@
+{
+  "case": "TC-UC15-001",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:31:50.770Z",
+  "checks": {
+    "đơn PENDING": true,
+    "CONFIRMED BANK_TRANSFER": true,
+    "lưu tham chiếu": true,
+    "gói ACTIVE": true,
+    "đúng 1 hóa đơn INV-": true,
+    "tra cứu được": true
+  },
+  "data": {
+    "order": {
+      "request": {
+        "method": "POST",
+        "path": "/api/memberships/register",
+        "body": {
+          "requestId": "1f752939-0f3a-4d7c-841f-f7a778ba20ac",
+          "packageId": "661de94e-3445-4e7a-ae30-c69913cdc852",
+          "startsOn": "2026-12-08",
+          "expectedPrice": 500000
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "474291f9-bd5a-40bd-88ae-9ea4f8a5c1ab",
+        "code": "GD000041",
+        "status": "PENDING",
+        "amount": 500000,
+        "method": "CASH",
+        "createdAt": "2026-12-08T03:31:50.709Z",
+        "confirmedAt": null,
+        "confirmedBy": null,
+        "isTest": false,
+        "benefitStatus": "GRANTED",
+        "reconciliationStatus": "NONE",
+        "transferReference": null,
+        "onlineExpiresAt": null,
+        "invoice": null,
+        "member": {
+          "id": "f8704513-5d39-4a80-b3bb-2f1fab4d95e8",
+          "memberCode": "QA-PA5-UC15-A-7b6102",
+          "displayName": "QA PA5 UC15-A 7b6102",
+          "accountStatus": "ACTIVE"
+        },
+        "membership": {
+          "id": "368b96e8-1836-4395-9516-f21801fa955a",
+          "code": "DK000041",
+          "packageName": "Gym 1 tháng",
+          "status": "PENDING_PAYMENT",
+          "startsOn": "2026-12-08",
+          "endsBefore": "2027-01-08",
+          "accessWindow": "REGULAR",
+          "grantsGymAccess": true
+        }
+      }
+    },
+    "before": {
+      "code": "GD000041",
+      "status": "PENDING",
+      "method": "CASH",
+      "amount": 500000,
+      "confirmedById": null,
+      "reference": null,
+      "membership": "PENDING_PAYMENT",
+      "invoice": null
+    },
+    "confirm": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/474291f9-bd5a-40bd-88ae-9ea4f8a5c1ab/confirm",
+        "body": {
+          "idempotencyKey": "ea6a449f-cdbd-4abd-82cd-ff8b506ea062",
+          "amount": 500000,
+          "method": "BANK_TRANSFER",
+          "reference": "FT26120800123"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "474291f9-bd5a-40bd-88ae-9ea4f8a5c1ab",
+        "code": "GD000041",
+        "status": "CONFIRMED",
+        "amount": 500000,
+        "method": "BANK_TRANSFER",
+        "createdAt": "2026-12-08T03:31:50.709Z",
+        "confirmedAt": "2026-12-08T03:31:50.734Z",
+        "confirmedBy": "Nguyễn Hữu Quyền",
+        "isTest": false,
+        "benefitStatus": "GRANTED",
+        "reconciliationStatus": "NONE",
+        "transferReference": "FT26120800123",
+        "onlineExpiresAt": null,
+        "invoice": {
+          "id": "73835a93-e9bd-45e3-8642-ddec68c6c03f",
+          "code": "INV-20261208-0008",
+          "status": "ISSUED",
+          "issuedAt": "2026-12-08T03:31:50.747Z",
+          "errorMessage": null,
+          "pdfUrl": null,
+          "receipt": {
+            "buyerName": "QA PA5 UC15-A 7b6102",
+            "memberCode": "QA-PA5-UC15-A-7b6102",
+            "packageName": "Gym 1 tháng",
+            "period": "08/12/2026 – 07/01/2027",
+            "amount": 500000,
+            "method": "Chuyển khoản",
+            "paidAt": "2026-12-08T03:31:50.734Z",
+            "cashier": "Nguyễn Hữu Quyền",
+            "paymentCode": "GD000041"
+          }
+        },
+        "member": {
+          "id": "f8704513-5d39-4a80-b3bb-2f1fab4d95e8",
+          "memberCode": "QA-PA5-UC15-A-7b6102",
+          "displayName": "QA PA5 UC15-A 7b6102",
+          "accountStatus": "ACTIVE"
+        },
+        "membership": {
+          "id": "368b96e8-1836-4395-9516-f21801fa955a",
+          "code": "DK000041",
+          "packageName": "Gym 1 tháng",
+          "status": "ACTIVE",
+          "startsOn": "2026-12-08",
+          "endsBefore": "2027-01-08",
+          "accessWindow": "REGULAR",
+          "grantsGymAccess": true
+        }
+      }
+    },
+    "after": {
+      "code": "GD000041",
+      "status": "CONFIRMED",
+      "method": "BANK_TRANSFER",
+      "amount": 500000,
+      "confirmedById": "dc7fba2e-0a78-4ad1-b68f-ac1b5653ae69",
+      "reference": "FT26120800123",
+      "membership": "ACTIVE",
+      "invoice": {
+        "code": "INV-20261208-0008",
+        "status": "ISSUED"
+      }
+    },
+    "invoice": {
+      "request": {
+        "method": "GET",
+        "path": "/api/payments/474291f9-bd5a-40bd-88ae-9ea4f8a5c1ab/invoice",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "73835a93-e9bd-45e3-8642-ddec68c6c03f",
+        "code": "INV-20261208-0008",
+        "status": "ISSUED",
+        "issuedAt": "2026-12-08T03:31:50.747Z",
+        "errorMessage": null,
+        "pdfUrl": null,
+        "receipt": {
+          "buyerName": "QA PA5 UC15-A 7b6102",
+          "memberCode": "QA-PA5-UC15-A-7b6102",
+          "packageName": "Gym 1 tháng",
+          "period": "08/12/2026 – 07/01/2027",
+          "amount": 500000,
+          "method": "Chuyển khoản",
+          "paidAt": "2026-12-08T03:31:50.734Z",
+          "cashier": "Nguyễn Hữu Quyền",
+          "paymentCode": "GD000041"
+        }
+      }
+    }
+  }
+}

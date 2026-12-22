@@ -1,0 +1,181 @@
+{
+  "case": "TC-UC06-001",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:29:03.591Z",
+  "checks": {
+    "cập nhật 200": true,
+    "thêm chứng chỉ 201": true,
+    "tải lại giữ dữ liệu": true,
+    "hội viên thấy khớp": true
+  },
+  "data": {
+    "update": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/trainers/me/profile",
+        "body": {
+          "bio": "PT sức mạnh & giảm mỡ (QA PA5)",
+          "specialties": [
+            "Strength",
+            "Fat loss"
+          ],
+          "experienceYears": 5,
+          "version": 0
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+        "userId": "8bae4b11-c948-4866-a4a5-129b5ee0e6a3",
+        "trainerCode": "PT0000000055",
+        "displayName": "QA PA5 UC06-A fd0152",
+        "email": "qa-pa5-uc06-a-fd0152@example.com",
+        "phone": null,
+        "accountStatus": "ACTIVE",
+        "workStatus": "ACTIVE",
+        "avatarUrl": null,
+        "specialties": [
+          "Strength",
+          "Fat loss"
+        ],
+        "experienceYears": 5,
+        "certificationCount": 0,
+        "bio": "PT sức mạnh & giảm mỡ (QA PA5)",
+        "version": 1,
+        "certifications": []
+      }
+    },
+    "addCert": {
+      "request": {
+        "method": "POST",
+        "path": "/api/trainers/me/certifications",
+        "body": {
+          "name": "NASM CPT",
+          "issuer": "NASM",
+          "issuedAt": "2026-12-08",
+          "version": 1,
+          "credentialUrl": "CPT-QA-PA5"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+        "userId": "8bae4b11-c948-4866-a4a5-129b5ee0e6a3",
+        "trainerCode": "PT0000000055",
+        "displayName": "QA PA5 UC06-A fd0152",
+        "email": "qa-pa5-uc06-a-fd0152@example.com",
+        "phone": null,
+        "accountStatus": "ACTIVE",
+        "workStatus": "ACTIVE",
+        "avatarUrl": null,
+        "specialties": [
+          "Strength",
+          "Fat loss"
+        ],
+        "experienceYears": 5,
+        "certificationCount": 1,
+        "bio": "PT sức mạnh & giảm mỡ (QA PA5)",
+        "version": 2,
+        "certifications": [
+          {
+            "id": "364899bf-2e1c-4477-9958-d2a3ffebc104",
+            "name": "NASM CPT",
+            "issuer": "NASM",
+            "issuedAt": "2026-12-08",
+            "credentialUrl": "CPT-QA-PA5"
+          }
+        ]
+      }
+    },
+    "reload": {
+      "request": {
+        "method": "GET",
+        "path": "/api/trainers/me",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+        "userId": "8bae4b11-c948-4866-a4a5-129b5ee0e6a3",
+        "trainerCode": "PT0000000055",
+        "displayName": "QA PA5 UC06-A fd0152",
+        "email": "qa-pa5-uc06-a-fd0152@example.com",
+        "phone": null,
+        "accountStatus": "ACTIVE",
+        "workStatus": "ACTIVE",
+        "avatarUrl": null,
+        "specialties": [
+          "Strength",
+          "Fat loss"
+        ],
+        "experienceYears": 5,
+        "certificationCount": 1,
+        "bio": "PT sức mạnh & giảm mỡ (QA PA5)",
+        "version": 2,
+        "certifications": [
+          {
+            "id": "364899bf-2e1c-4477-9958-d2a3ffebc104",
+            "name": "NASM CPT",
+            "issuer": "NASM",
+            "issuedAt": "2026-12-08",
+            "credentialUrl": "CPT-QA-PA5"
+          }
+        ]
+      }
+    },
+    "memberDirectoryEntry": {
+      "id": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+      "userId": "8bae4b11-c948-4866-a4a5-129b5ee0e6a3",
+      "trainerCode": "PT0000000055",
+      "displayName": "QA PA5 UC06-A fd0152",
+      "email": "qa-pa5-uc06-a-fd0152@example.com",
+      "phone": null,
+      "accountStatus": "ACTIVE",
+      "workStatus": "ACTIVE",
+      "avatarUrl": null,
+      "specialties": [
+        "Strength",
+        "Fat loss"
+      ],
+      "experienceYears": 5,
+      "certificationCount": 1,
+      "nextAvailableSlots": []
+    },
+    "memberDetail": {
+      "request": {
+        "method": "GET",
+        "path": "/api/trainers/8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+        "userId": "8bae4b11-c948-4866-a4a5-129b5ee0e6a3",
+        "trainerCode": "PT0000000055",
+        "displayName": "QA PA5 UC06-A fd0152",
+        "email": "qa-pa5-uc06-a-fd0152@example.com",
+        "phone": null,
+        "accountStatus": "ACTIVE",
+        "workStatus": "ACTIVE",
+        "avatarUrl": null,
+        "specialties": [
+          "Strength",
+          "Fat loss"
+        ],
+        "experienceYears": 5,
+        "certificationCount": 1,
+        "bio": "PT sức mạnh & giảm mỡ (QA PA5)",
+        "version": 2,
+        "certifications": [
+          {
+            "id": "364899bf-2e1c-4477-9958-d2a3ffebc104",
+            "name": "NASM CPT",
+            "issuer": "NASM",
+            "issuedAt": "2026-12-08",
+            "credentialUrl": "CPT-QA-PA5"
+          }
+        ]
+      }
+    }
+  }
+}

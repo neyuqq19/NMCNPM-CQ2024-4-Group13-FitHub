@@ -1,0 +1,69 @@
+{
+  "member": {
+    "label": "I5",
+    "email": "qa08-i5@example.com",
+    "userId": "9fe9792a-1c66-4103-8cdd-332061e676c3",
+    "memberId": "6109bbef-d6b3-4f66-94bc-02cad1f8aabb",
+    "memberCode": "QA08-I5",
+    "membershipId": "72426565-cc3e-40d9-be78-c1b12712ed0a",
+    "ptSessionsSnapshotRemainingBefore": 4
+  },
+  "actor": "Hội viên (mobile)",
+  "appointment": {
+    "code": "LH000009",
+    "status": "CANCELLED_BY_MEMBER",
+    "ptSessionState": "REFUNDED",
+    "compensationGranted": false,
+    "cancelReason": "Hội viên hủy lịch",
+    "cancelledAt": "2026-11-23T21:00:00.000Z"
+  },
+  "slotStart": "2026-11-24T09:00:00.000Z",
+  "apiProcessedAt": "2026-11-23T21:00:00.000Z",
+  "hoursBefore": 12,
+  "apiClock": {
+    "offsetMs": 122682881,
+    "frozen": true,
+    "apiNow": "2026-11-23T21:00:00.000Z",
+    "wallNow": "2026-11-22T10:55:28.161Z"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "appointment": {
+        "id": "347d195e-f764-469e-9f38-b998cc46bc28",
+        "code": "LH000009",
+        "status": "CANCELLED_BY_MEMBER",
+        "ptSessionState": "REFUNDED",
+        "slotId": "3b1de67c-6630-4550-a396-5a1e2d3d09cd",
+        "workDate": "2026-11-24",
+        "startTime": "2026-11-24T09:00:00.000Z",
+        "endTime": "2026-11-24T10:00:00.000Z",
+        "trainer": {
+          "id": "d73edc17-d741-4283-9eef-54c19b3e95ca",
+          "displayName": "Huấn luyện viên mẫu",
+          "trainerCode": "PT001"
+        },
+        "member": {
+          "id": "6109bbef-d6b3-4f66-94bc-02cad1f8aabb",
+          "displayName": "QA08-I5 Hội viên",
+          "memberCode": "QA08-I5"
+        },
+        "cancelReason": "Hội viên hủy lịch",
+        "cancelledAt": "2026-11-23T21:00:00.000Z",
+        "compensationGranted": false,
+        "createdAt": "2026-11-22T10:55:17.029Z"
+      },
+      "ptSessionOutcome": "REFUND",
+      "ptAvailable": 4
+    }
+  },
+  "ptRemaining": {
+    "beforeBook": 4,
+    "afterBook": 3,
+    "afterCancel": 4
+  },
+  "slotStatus": {
+    "afterBook": "BOOKED",
+    "afterCancel": "OPEN"
+  }
+}

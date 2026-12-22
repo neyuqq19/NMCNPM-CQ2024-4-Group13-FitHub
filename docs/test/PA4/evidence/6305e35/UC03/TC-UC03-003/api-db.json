@@ -1,0 +1,26 @@
+{
+  "member": {
+    "label": "C",
+    "email": "qa03-c2@example.com",
+    "userId": "81501f28-cca1-4382-bbee-3aaf4be69e82",
+    "memberId": "83f345bf-9e46-46f1-a605-1950c52120fc",
+    "memberCode": "QA03-C2",
+    "membershipId": null
+  },
+  "membershipsInDb": 0,
+  "mobileMessage": [
+    "Bạn chưa có gói tập đủ điều kiện. Vui lòng liên hệ quầy lễ tân."
+  ],
+  "issue": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "statusCode": 409,
+      "code": "NO_MEMBERSHIP",
+      "message": "Bạn chưa có gói tập đủ điều kiện. Vui lòng liên hệ quầy lễ tân.",
+      "timestamp": "2026-11-22T10:39:58.911Z",
+      "path": "/api/check-ins/qr"
+    }
+  },
+  "countAfter": 0
+}

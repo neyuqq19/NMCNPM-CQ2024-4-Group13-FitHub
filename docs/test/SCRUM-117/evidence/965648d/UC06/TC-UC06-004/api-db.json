@@ -1,0 +1,225 @@
+{
+  "case": "TC-UC06-004",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:29:03.635Z",
+  "checks": {
+    "ON_LEAVE": true,
+    "mảng rỗng": true,
+    "vẫn đăng nhập": true,
+    "ACTIVE hiện lại": true
+  },
+  "data": {
+    "register": {
+      "request": {
+        "method": "POST",
+        "path": "/api/trainers/me/availability",
+        "body": {
+          "date": "2026-12-12",
+          "startTime": "08:00",
+          "endTime": "10:30"
+        }
+      },
+      "status": 201,
+      "body": {
+        "slots": [
+          {
+            "id": "a5341e51-01aa-4748-bf90-5ef885e639a4",
+            "trainerId": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+            "workDate": "2026-12-12",
+            "startTime": "2026-12-12T01:00:00.000Z",
+            "endTime": "2026-12-12T02:00:00.000Z",
+            "status": "OPEN",
+            "unavailableReason": null,
+            "member": null
+          },
+          {
+            "id": "5fabe360-819e-443b-bb2d-76451ac28730",
+            "trainerId": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+            "workDate": "2026-12-12",
+            "startTime": "2026-12-12T02:15:00.000Z",
+            "endTime": "2026-12-12T03:15:00.000Z",
+            "status": "OPEN",
+            "unavailableReason": null,
+            "member": null
+          }
+        ],
+        "discardedMinutes": 15
+      }
+    },
+    "availableBefore": {
+      "request": {
+        "method": "GET",
+        "path": "/api/trainers/8af2fcbb-bb88-43de-b5ad-5a5085594bf0/available-slots?date=2026-12-12",
+        "body": null
+      },
+      "status": 200,
+      "body": [
+        {
+          "id": "a5341e51-01aa-4748-bf90-5ef885e639a4",
+          "trainerId": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+          "workDate": "2026-12-12",
+          "startTime": "2026-12-12T01:00:00.000Z",
+          "endTime": "2026-12-12T02:00:00.000Z",
+          "status": "OPEN",
+          "unavailableReason": null,
+          "member": null
+        },
+        {
+          "id": "5fabe360-819e-443b-bb2d-76451ac28730",
+          "trainerId": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+          "workDate": "2026-12-12",
+          "startTime": "2026-12-12T02:15:00.000Z",
+          "endTime": "2026-12-12T03:15:00.000Z",
+          "status": "OPEN",
+          "unavailableReason": null,
+          "member": null
+        }
+      ]
+    },
+    "setOnLeave": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/trainers/me/profile",
+        "body": {
+          "bio": "PT sức mạnh & giảm mỡ (QA PA5)",
+          "specialties": [
+            "Strength",
+            "Fat loss"
+          ],
+          "experienceYears": 5,
+          "version": 2,
+          "workStatus": "ON_LEAVE"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+        "userId": "8bae4b11-c948-4866-a4a5-129b5ee0e6a3",
+        "trainerCode": "PT0000000055",
+        "displayName": "QA PA5 UC06-A fd0152",
+        "email": "qa-pa5-uc06-a-fd0152@example.com",
+        "phone": null,
+        "accountStatus": "ACTIVE",
+        "workStatus": "ON_LEAVE",
+        "avatarUrl": null,
+        "specialties": [
+          "Strength",
+          "Fat loss"
+        ],
+        "experienceYears": 5,
+        "certificationCount": 1,
+        "bio": "PT sức mạnh & giảm mỡ (QA PA5)",
+        "version": 3,
+        "certifications": [
+          {
+            "id": "364899bf-2e1c-4477-9958-d2a3ffebc104",
+            "name": "NASM CPT",
+            "issuer": "NASM",
+            "issuedAt": "2026-12-08",
+            "credentialUrl": "CPT-QA-PA5"
+          }
+        ]
+      }
+    },
+    "availableDuringLeave": {
+      "request": {
+        "method": "GET",
+        "path": "/api/trainers/8af2fcbb-bb88-43de-b5ad-5a5085594bf0/available-slots?date=2026-12-12",
+        "body": null
+      },
+      "status": 200,
+      "body": []
+    },
+    "meDuringLeave": {
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "8bae4b11-c948-4866-a4a5-129b5ee0e6a3",
+        "displayName": "QA PA5 UC06-A fd0152",
+        "email": "qa-pa5-uc06-a-fd0152@example.com",
+        "phone": null,
+        "role": "TRAINER",
+        "capabilities": []
+      }
+    },
+    "setActive": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/trainers/me/profile",
+        "body": {
+          "bio": "PT sức mạnh & giảm mỡ (QA PA5)",
+          "specialties": [
+            "Strength",
+            "Fat loss"
+          ],
+          "experienceYears": 5,
+          "version": 3,
+          "workStatus": "ACTIVE"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+        "userId": "8bae4b11-c948-4866-a4a5-129b5ee0e6a3",
+        "trainerCode": "PT0000000055",
+        "displayName": "QA PA5 UC06-A fd0152",
+        "email": "qa-pa5-uc06-a-fd0152@example.com",
+        "phone": null,
+        "accountStatus": "ACTIVE",
+        "workStatus": "ACTIVE",
+        "avatarUrl": null,
+        "specialties": [
+          "Strength",
+          "Fat loss"
+        ],
+        "experienceYears": 5,
+        "certificationCount": 1,
+        "bio": "PT sức mạnh & giảm mỡ (QA PA5)",
+        "version": 4,
+        "certifications": [
+          {
+            "id": "364899bf-2e1c-4477-9958-d2a3ffebc104",
+            "name": "NASM CPT",
+            "issuer": "NASM",
+            "issuedAt": "2026-12-08",
+            "credentialUrl": "CPT-QA-PA5"
+          }
+        ]
+      }
+    },
+    "availableAfter": {
+      "request": {
+        "method": "GET",
+        "path": "/api/trainers/8af2fcbb-bb88-43de-b5ad-5a5085594bf0/available-slots?date=2026-12-12",
+        "body": null
+      },
+      "status": 200,
+      "body": [
+        {
+          "id": "a5341e51-01aa-4748-bf90-5ef885e639a4",
+          "trainerId": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+          "workDate": "2026-12-12",
+          "startTime": "2026-12-12T01:00:00.000Z",
+          "endTime": "2026-12-12T02:00:00.000Z",
+          "status": "OPEN",
+          "unavailableReason": null,
+          "member": null
+        },
+        {
+          "id": "5fabe360-819e-443b-bb2d-76451ac28730",
+          "trainerId": "8af2fcbb-bb88-43de-b5ad-5a5085594bf0",
+          "workDate": "2026-12-12",
+          "startTime": "2026-12-12T02:15:00.000Z",
+          "endTime": "2026-12-12T03:15:00.000Z",
+          "status": "OPEN",
+          "unavailableReason": null,
+          "member": null
+        }
+      ]
+    }
+  }
+}

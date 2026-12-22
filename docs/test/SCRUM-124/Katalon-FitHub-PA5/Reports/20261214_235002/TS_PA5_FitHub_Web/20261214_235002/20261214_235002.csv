@@ -1,0 +1,58 @@
+Suite/Test/Step Name,Browser,Description,Tag,Start time,End time,Duration,Status
+TS_PA5_FitHub_Web,,"4 kịch bản Web: UC02 (đăng nhập đúng/sai), UC17 (báo cáo hợp lệ/khoảng ngày ngược)",,14-12-2026 23:50:06,14-12-2026 23:50:12,5.700s,FAILED
+,,,,,,,
+Test Cases/TC_AUTO_UC02_01,,UC02 — Đăng nhập Admin hợp lệ trên Web Admin,,14-12-2026 23:50:06,14-12-2026 23:50:09,2.796s,FAILED
+readQaPassword = { -> ... },,,,14-12-2026 23:50:07,14-12-2026 23:50:07,0.008s,PASSED
+"css = { java.lang.String name, java.lang.String selector -> ... }",,,,14-12-2026 23:50:07,14-12-2026 23:50:07,0.003s,PASSED
+"xpath = { java.lang.String name, java.lang.String selector -> ... }",,,,14-12-2026 23:50:07,14-12-2026 23:50:07,0.003s,PASSED
+"inputIdentifier = css.call(""input_identifier"", ""#admin-identifier"")",,,,14-12-2026 23:50:07,14-12-2026 23:50:07,0.034s,PASSED
+"inputPassword = css.call(""input_password"", ""#admin-password"")",,,,14-12-2026 23:50:07,14-12-2026 23:50:07,0.005s,PASSED
+"btnLogin = css.call(""btn_login"", ""button[type=\""submit\""]"")",,,,14-12-2026 23:50:07,14-12-2026 23:50:07,0.006s,PASSED
+"btnLogout = css.call(""btn_logout"", ""button.logout"")",,,,14-12-2026 23:50:07,14-12-2026 23:50:07,0.005s,PASSED
+"openBrowser("""")",,,,14-12-2026 23:50:07,14-12-2026 23:50:09,2.304s,FAILED
+,,,,,,,
+Test Cases/TC_AUTO_UC02_02,,"UC02 — Đăng nhập sai mật khẩu bị từ chối (dùng tài khoản không tồn tại để không cộng dồn lần sai, chạy lại bao nhiêu lần cũng được)",,14-12-2026 23:50:09,14-12-2026 23:50:10,0.735s,FAILED
+"css = { java.lang.String name, java.lang.String selector -> ... }",,,,14-12-2026 23:50:09,14-12-2026 23:50:09,0.004s,PASSED
+"xpath = { java.lang.String name, java.lang.String selector -> ... }",,,,14-12-2026 23:50:09,14-12-2026 23:50:09,0.003s,PASSED
+"inputIdentifier = css.call(""input_identifier"", ""#admin-identifier"")",,,,14-12-2026 23:50:09,14-12-2026 23:50:09,0.011s,PASSED
+"inputPassword = css.call(""input_password"", ""#admin-password"")",,,,14-12-2026 23:50:09,14-12-2026 23:50:09,0.004s,PASSED
+"btnLogin = css.call(""btn_login"", ""button[type=\""submit\""]"")",,,,14-12-2026 23:50:09,14-12-2026 23:50:09,0.006s,PASSED
+"btnLogout = css.call(""btn_logout"", ""button.logout"")",,,,14-12-2026 23:50:09,14-12-2026 23:50:09,0.007s,PASSED
+"alertError = css.call(""alert_login_error"", ""#login-error"")",,,,14-12-2026 23:50:09,14-12-2026 23:50:09,0.006s,PASSED
+"openBrowser("""")",,,,14-12-2026 23:50:09,14-12-2026 23:50:10,0.582s,FAILED
+,,,,,,,
+Test Cases/TC_AUTO_UC17_01,,UC17 — Xem báo cáo vận hành với khoảng ngày hợp lệ,,14-12-2026 23:50:10,14-12-2026 23:50:11,0.991s,FAILED
+readQaPassword = { -> ... },,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.004s,PASSED
+"css = { java.lang.String name, java.lang.String selector -> ... }",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.003s,PASSED
+"xpath = { java.lang.String name, java.lang.String selector -> ... }",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.004s,PASSED
+"inputIdentifier = css.call(""input_identifier"", ""#admin-identifier"")",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.010s,PASSED
+"inputPassword = css.call(""input_password"", ""#admin-password"")",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.007s,PASSED
+"btnLogin = css.call(""btn_login"", ""button[type=\""submit\""]"")",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.007s,PASSED
+"btnLogout = css.call(""btn_logout"", ""button.logout"")",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.006s,PASSED
+"linkReport = css.call(""link_report"", ""a[href=\""#/reports/operations\""]"")",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.007s,PASSED
+"inputFrom = css.call(""input_from"", "".report-filters label:nth-of-type(1) input[type=\""date\""]"")",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.007s,PASSED
+"inputTo = css.call(""input_to"", "".report-filters label:nth-of-type(2) input[type=\""date\""]"")",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.008s,PASSED
+"selectGroup = css.call(""select_bucket"", "".report-filters select"")",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.012s,PASSED
+"btnApply = xpath.call(""btn_apply"", ""//section[contains(@class,'report-filters')]//button[normalize-space()='Áp dụng']"")",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.012s,PASSED
+"rangeError = css.call(""report_range_error"", "".report-filters .report-error"")",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.007s,PASSED
+"titleReport = xpath.call(""title_report"", ""//h1[normalize-space()='Báo cáo vận hành']"")",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.010s,PASSED
+"setDate = { com.kms.katalon.core.testobject.TestObject field, java.lang.String value -> ... }",,,,14-12-2026 23:50:10,14-12-2026 23:50:10,0.006s,PASSED
+"openBrowser("""")",,,,14-12-2026 23:50:10,14-12-2026 23:50:11,0.683s,FAILED
+,,,,,,,
+Test Cases/TC_AUTO_UC17_02,,UC17 — Khoảng ngày ngược (Từ ngày > Đến ngày) bị báo lỗi,,14-12-2026 23:50:11,14-12-2026 23:50:12,0.958s,FAILED
+readQaPassword = { -> ... },,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.003s,PASSED
+"css = { java.lang.String name, java.lang.String selector -> ... }",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.004s,PASSED
+"xpath = { java.lang.String name, java.lang.String selector -> ... }",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.003s,PASSED
+"inputIdentifier = css.call(""input_identifier"", ""#admin-identifier"")",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.010s,PASSED
+"inputPassword = css.call(""input_password"", ""#admin-password"")",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.005s,PASSED
+"btnLogin = css.call(""btn_login"", ""button[type=\""submit\""]"")",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.006s,PASSED
+"btnLogout = css.call(""btn_logout"", ""button.logout"")",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.003s,PASSED
+"linkReport = css.call(""link_report"", ""a[href=\""#/reports/operations\""]"")",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.006s,PASSED
+"inputFrom = css.call(""input_from"", "".report-filters label:nth-of-type(1) input[type=\""date\""]"")",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.005s,PASSED
+"inputTo = css.call(""input_to"", "".report-filters label:nth-of-type(2) input[type=\""date\""]"")",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.005s,PASSED
+"selectGroup = css.call(""select_bucket"", "".report-filters select"")",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.003s,PASSED
+"btnApply = xpath.call(""btn_apply"", ""//section[contains(@class,'report-filters')]//button[normalize-space()='Áp dụng']"")",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.008s,PASSED
+"rangeError = css.call(""report_range_error"", "".report-filters .report-error"")",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.004s,PASSED
+"titleReport = xpath.call(""title_report"", ""//h1[normalize-space()='Báo cáo vận hành']"")",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.005s,PASSED
+"setDate = { com.kms.katalon.core.testobject.TestObject field, java.lang.String value -> ... }",,,,14-12-2026 23:50:11,14-12-2026 23:50:11,0.003s,PASSED
+"openBrowser("""")",,,,14-12-2026 23:50:11,14-12-2026 23:50:12,0.722s,FAILED

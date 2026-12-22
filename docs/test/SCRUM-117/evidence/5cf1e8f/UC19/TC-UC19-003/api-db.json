@@ -1,0 +1,151 @@
+{
+  "case": "TC-UC19-003",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:33:34.714Z",
+  "checks": {
+    "201 <= 3 lựa chọn": true,
+    "từ UC12 cùng nhóm cơ": true,
+    "TTL 30 phút": true
+  },
+  "data": {
+    "sess3": {
+      "request": {
+        "method": "POST",
+        "path": "/api/workouts",
+        "body": {
+          "title": "UC19 Live Chest Session",
+          "performedOn": "2026-12-10",
+          "status": "IN_PROGRESS",
+          "exercises": [
+            {
+              "exerciseId": "11111111-1111-4111-8111-111111111101",
+              "exerciseName": "Bench Press",
+              "isCompleted": true,
+              "sets": [
+                {
+                  "setType": "R",
+                  "reps": 6,
+                  "weightKg": 80
+                }
+              ]
+            },
+            {
+              "exerciseId": "11111111-1111-4111-8111-111111111102",
+              "exerciseName": "Dumbbell Chest Press",
+              "isCompleted": false,
+              "sets": [
+                {
+                  "setType": "R",
+                  "reps": 10,
+                  "weightKg": 20
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "6a510cb4-802e-4c9a-a517-479fe4e9daee",
+        "title": "UC19 Live Chest Session",
+        "performedOn": "2026-12-10",
+        "performedAt": null,
+        "status": "IN_PROGRESS",
+        "durationMinutes": null,
+        "notes": null,
+        "totalVolume": 680,
+        "createdAt": "2026-12-09T17:33:34.667Z",
+        "updatedAt": "2026-12-09T17:33:34.667Z",
+        "exercises": [
+          {
+            "id": "ae4498ac-3d3f-4775-b03a-39cbd6938b5c",
+            "exerciseId": "11111111-1111-4111-8111-111111111101",
+            "exerciseName": "Bench Press",
+            "orderIndex": 0,
+            "isCompleted": true,
+            "sets": [
+              {
+                "id": "3c638660-4684-4e66-bfda-307d79910c71",
+                "setNumber": 1,
+                "setType": "R",
+                "reps": 6,
+                "weightKg": 80,
+                "volume": 480,
+                "estimated1RM": 96,
+                "isPR": false
+              }
+            ]
+          },
+          {
+            "id": "dc0ab5e4-22cc-4587-9cf3-f8233a0cdbe5",
+            "exerciseId": "11111111-1111-4111-8111-111111111102",
+            "exerciseName": "Dumbbell Chest Press",
+            "orderIndex": 1,
+            "isCompleted": false,
+            "sets": [
+              {
+                "id": "f2b2a9fa-0df3-4fb4-86b3-caab048004df",
+                "setNumber": 1,
+                "setType": "R",
+                "reps": 10,
+                "weightKg": 20,
+                "volume": 200,
+                "estimated1RM": 26.67,
+                "isPR": false
+              }
+            ]
+          }
+        ],
+        "newRecords": []
+      }
+    },
+    "swap3": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/exercise-assistant/swap-suggestions",
+        "body": {
+          "requestId": "55980dbb-3e1a-4eeb-9b73-5da22fadc05e",
+          "workoutSessionId": "6a510cb4-802e-4c9a-a517-479fe4e9daee",
+          "workoutExerciseId": "dc0ab5e4-22cc-4587-9cf3-f8233a0cdbe5",
+          "reason": "EQUIPMENT_OCCUPIED"
+        }
+      },
+      "status": 201,
+      "body": {
+        "suggestionId": "19ef1be9-9e66-4a30-b1b1-cc85e5a3709b",
+        "workoutSessionId": "6a510cb4-802e-4c9a-a517-479fe4e9daee",
+        "workoutExerciseId": "dc0ab5e4-22cc-4587-9cf3-f8233a0cdbe5",
+        "expiresAt": "2026-12-10T07:30:00.000Z",
+        "options": [
+          {
+            "exerciseId": "11111111-1111-4111-8111-111111111103",
+            "exerciseName": "Push-up",
+            "primaryMuscle": "CHEST",
+            "movementPattern": "PUSH",
+            "equipmentCode": "BODYWEIGHT",
+            "rationale": "[SIMULATED] Thay thế phù hợp cho Dumbbell Chest Press cùng nhóm cơ CHEST.",
+            "equipmentAvailabilityNote": "Dùng trọng lượng cơ thể, không cần máy."
+          },
+          {
+            "exerciseId": "11111111-1111-4111-8111-111111111104",
+            "exerciseName": "Seated Chest Press Machine",
+            "primaryMuscle": "CHEST",
+            "movementPattern": "PUSH",
+            "equipmentCode": "MACHINE",
+            "rationale": "[SIMULATED] Thay thế phù hợp cho Dumbbell Chest Press cùng nhóm cơ CHEST.",
+            "equipmentAvailabilityNote": "Nhóm thiết bị STRENGTH có 8 máy đang hoạt động (không đảm bảo đang rảnh theo thời gian thực)."
+          },
+          {
+            "exerciseId": "11111111-1111-4111-8111-111111111120",
+            "exerciseName": "Chest Press Machine",
+            "primaryMuscle": "CHEST",
+            "movementPattern": "PUSH",
+            "equipmentCode": "MACHINE",
+            "rationale": "[SIMULATED] Thay thế phù hợp cho Dumbbell Chest Press cùng nhóm cơ CHEST.",
+            "equipmentAvailabilityNote": "Nhóm thiết bị STRENGTH có 8 máy đang hoạt động (không đảm bảo đang rảnh theo thời gian thực)."
+          }
+        ]
+      }
+    }
+  }
+}

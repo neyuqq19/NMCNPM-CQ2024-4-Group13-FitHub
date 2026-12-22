@@ -1,0 +1,69 @@
+{
+  "member": {
+    "label": "J5",
+    "email": "qa08-j5@example.com",
+    "userId": "f2923250-041f-47b3-97d9-7da500bfce73",
+    "memberId": "f30d10fe-3554-44ee-9aca-9b1eb3b467bd",
+    "memberCode": "QA08-J5",
+    "membershipId": "fc8426e9-a146-432a-857f-2fd1970738d3",
+    "ptSessionsSnapshotRemainingBefore": 4
+  },
+  "actor": "PT PT001 (Web PT)",
+  "appointment": {
+    "code": "LH000010",
+    "status": "CANCELLED_BY_PT",
+    "ptSessionState": "REFUNDED",
+    "compensationGranted": false,
+    "cancelReason": "TC-UC08-009: PT bận đột xuất",
+    "cancelledAt": "2026-11-24T05:00:00.000Z"
+  },
+  "slotStart": "2026-11-24T11:00:00.000Z",
+  "apiProcessedAt": "2026-11-24T05:00:00.000Z",
+  "hoursBefore": 6,
+  "apiClock": {
+    "offsetMs": 151471833,
+    "frozen": true,
+    "apiNow": "2026-11-24T05:00:00.000Z",
+    "wallNow": "2026-11-22T10:55:34.119Z"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "appointment": {
+        "id": "5120122f-db48-4884-9bb8-38475034df9f",
+        "code": "LH000010",
+        "status": "CANCELLED_BY_PT",
+        "ptSessionState": "REFUNDED",
+        "slotId": "896cae91-0705-4ad3-a2b8-646249b7a4c2",
+        "workDate": "2026-11-24",
+        "startTime": "2026-11-24T11:00:00.000Z",
+        "endTime": "2026-11-24T12:00:00.000Z",
+        "trainer": {
+          "id": "d73edc17-d741-4283-9eef-54c19b3e95ca",
+          "displayName": "Huấn luyện viên mẫu",
+          "trainerCode": "PT001"
+        },
+        "member": {
+          "id": "f30d10fe-3554-44ee-9aca-9b1eb3b467bd",
+          "displayName": "QA08-J5 Hội viên",
+          "memberCode": "QA08-J5"
+        },
+        "cancelReason": "TC-UC08-009: PT bận đột xuất",
+        "cancelledAt": "2026-11-24T05:00:00.000Z",
+        "compensationGranted": false,
+        "createdAt": "2026-11-22T10:55:17.089Z"
+      },
+      "ptSessionOutcome": "REFUND",
+      "ptAvailable": 4
+    }
+  },
+  "ptRemaining": {
+    "beforeBook": 4,
+    "afterBook": 3,
+    "afterCancel": 4
+  },
+  "slotStatus": {
+    "afterBook": "BOOKED",
+    "afterCancel": "UNAVAILABLE"
+  }
+}

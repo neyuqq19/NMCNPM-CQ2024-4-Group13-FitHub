@@ -1,0 +1,70 @@
+{
+  "case": "TC-UC16-004",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:32:58.395Z",
+  "checks": {
+    "403/404": true,
+    "không đổi trạng thái": true,
+    "platform sai 400 VALIDATION_ERROR": false
+  },
+  "data": {
+    "markOthers": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/notifications/a381d816-ec26-4a0c-978a-a95b180856c4/read",
+        "body": null
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Bạn chỉ được xem thông báo của chính mình.",
+        "timestamp": "2026-12-08T03:32:58.389Z",
+        "path": "/api/notifications/a381d816-ec26-4a0c-978a-a95b180856c4/read"
+      }
+    },
+    "victimNotification": {
+      "id": "a381d816-ec26-4a0c-978a-a95b180856c4",
+      "isRead": false
+    },
+    "badPlatform": {
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/devices",
+        "body": {
+          "deviceId": "dd6b9759-1659-400b-922a-5ddbb1e2e45f",
+          "platform": "TV",
+          "pushToken": "***"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "INVALID_PLATFORM",
+        "message": "Nền tảng chỉ nhận WEB hoặc MOBILE.",
+        "timestamp": "2026-12-08T03:32:58.392Z",
+        "path": "/api/notifications/devices"
+      }
+    },
+    "goodPlatform": {
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/devices",
+        "body": {
+          "deviceId": "4432b3c4-3658-4a55-b104-3abd62a35e5c",
+          "platform": "MOBILE",
+          "pushToken": "***"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "87fbf914-a05c-4d8e-91b3-9a517bee02c2",
+        "deviceId": "4432b3c4-3658-4a55-b104-3abd62a35e5c",
+        "platform": "MOBILE",
+        "enabled": true
+      }
+    }
+  }
+}

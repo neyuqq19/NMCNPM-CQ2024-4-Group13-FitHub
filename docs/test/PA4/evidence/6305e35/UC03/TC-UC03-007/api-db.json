@@ -1,0 +1,34 @@
+{
+  "member": {
+    "label": "E",
+    "email": "qa03-e2@example.com",
+    "userId": "0db48560-4ec9-4bdf-a8f4-a2fec83b949d",
+    "memberId": "5d4dbcee-5d60-463f-9802-24518804e63e",
+    "memberCode": "QA03-E2",
+    "membershipId": "c9bb7eaa-a20c-4a0c-ab20-fd3c073fe38f"
+  },
+  "issuedAt": "2026-11-22T04:15:00.000Z",
+  "expiresAt": "2026-11-22T04:15:20.000Z",
+  "revokedSession": {
+    "id": "c602045a-626d-4e3a-8434-ecfd985bc761",
+    "revokedAt": "2026-11-22T04:15:02.000Z"
+  },
+  "scanAt": "2026-11-22T04:15:03.000Z",
+  "scan": {
+    "status": 200,
+    "body": {
+      "requestId": "1722747d-3ded-457d-b72b-4bf5f082ffbb",
+      "accepted": false,
+      "code": "MEMBER_SESSION_INVALID",
+      "message": "Tài khoản hoặc phiên đăng nhập của hội viên không còn hiệu lực.",
+      "serverNow": "2026-11-22T04:15:03.000Z",
+      "member": {
+        "id": "5d4dbcee-5d60-463f-9802-24518804e63e",
+        "memberCode": "QA03-E2",
+        "displayName": "QA03-E2 Hội viên"
+      }
+    }
+  },
+  "membershipStatus": "ACTIVE",
+  "countAfter": 0
+}

@@ -1,0 +1,186 @@
+{
+  "bug": "BUG-UC05-002",
+  "build": "bdd6f6f283f3c2a30e89d2a8feb93ccc2654ba13",
+  "apiMode": "tsx (npm run dev:api)",
+  "api": "http://127.0.0.1:3000",
+  "db": "postgresql://***@127.0.0.1:55432/fithub_test?schema=public",
+  "runAt": "2026-12-05T14:05:15.451Z",
+  "steps": {
+    "adminLogin": {
+      "status": 200,
+      "role": "ADMIN"
+    },
+    "fixture": {
+      "note": "Dữ liệu trên fithub_test: Admin đăng ký gói cho HV001 (minhanh@example.com) qua API để có 1 khoản thu PENDING; cuối đợt hủy khoản thu này.",
+      "member": {
+        "status": "seed",
+        "id": "d3a9a69d-ff50-4517-aa8c-7eb4e8697788",
+        "code": "HV001"
+      },
+      "package": {
+        "code": "GYM01",
+        "name": "Gym 1 tháng",
+        "price": 500000
+      },
+      "register": {
+        "status": 201,
+        "body": {
+          "id": "c01e1e78-d2b6-479b-b09f-236c7a85ce04",
+          "code": "GD000001",
+          "status": "PENDING",
+          "amount": 500000,
+          "method": "CASH",
+          "createdAt": "2026-12-05T14:05:15.703Z",
+          "confirmedAt": null,
+          "confirmedBy": null,
+          "isTest": false,
+          "benefitStatus": "GRANTED",
+          "reconciliationStatus": "NONE",
+          "transferReference": null,
+          "onlineExpiresAt": null,
+          "invoice": null,
+          "member": {
+            "id": "d3a9a69d-ff50-4517-aa8c-7eb4e8697788",
+            "memberCode": "HV001",
+            "displayName": "Nguyễn Minh Anh",
+            "accountStatus": "ACTIVE"
+          },
+          "membership": {
+            "id": "92f70b30-bc94-4c19-9b6c-c535a66596d4",
+            "code": "DK000001",
+            "packageName": "Gym 1 tháng",
+            "status": "PENDING_PAYMENT",
+            "startsOn": "2026-12-05",
+            "endsBefore": "2027-01-05",
+            "accessWindow": "REGULAR",
+            "grantsGymAccess": true
+          }
+        }
+      }
+    },
+    "confirmMissingFields": {
+      "paymentId": "c01e1e78-d2b6-479b-b09f-236c7a85ce04",
+      "dbBefore": {
+        "code": "GD000001",
+        "status": "PENDING",
+        "amount": "500000",
+        "method": "CASH",
+        "confirmedAt": null,
+        "invoice": null
+      },
+      "response": {
+        "request": {
+          "method": "POST",
+          "path": "/api/payments/c01e1e78-d2b6-479b-b09f-236c7a85ce04/confirm",
+          "body": {
+            "method": "CASH"
+          },
+          "sentAt": "2026-12-05T14:05:15.719Z"
+        },
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "VALIDATION_ERROR",
+          "message": "idempotencyKey must be a UUID; amount must not be less than 1; amount must be an integer number",
+          "timestamp": "2026-12-05T14:05:15.720Z",
+          "path": "/api/payments/c01e1e78-d2b6-479b-b09f-236c7a85ce04/confirm"
+        }
+      },
+      "dbAfter": {
+        "code": "GD000001",
+        "status": "PENDING",
+        "amount": "500000",
+        "method": "CASH",
+        "confirmedAt": null,
+        "invoice": null
+      },
+      "invoiceCount": {
+        "before": 0,
+        "after": 0
+      },
+      "checks": {
+        "HTTP 400": true,
+        "code = VALIDATION_ERROR": true,
+        "fieldErrors.idempotencyKey": false,
+        "fieldErrors.amount": false,
+        "Payment vẫn PENDING": true,
+        "Không sinh Invoice": true
+      }
+    },
+    "loginMissingFields": {
+      "response": {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "body": {
+            "identifier": "admin@fithub.vn",
+            "password": "***"
+          },
+          "sentAt": "2026-12-05T14:05:15.724Z"
+        },
+        "status": 500,
+        "body": {
+          "success": false,
+          "statusCode": 500,
+          "code": "INTERNAL_ERROR",
+          "message": "Lỗi hệ thống máy chủ nội bộ",
+          "timestamp": "2026-12-05T14:05:15.800Z",
+          "path": "/api/auth/login"
+        }
+      },
+      "checks": {
+        "HTTP 400": false,
+        "code = VALIDATION_ERROR": false
+      }
+    },
+    "loginInvalidDeviceId": {
+      "response": {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "body": {
+            "identifier": "admin@fithub.vn",
+            "password": "***",
+            "platform": "WEB",
+            "deviceId": "not-a-uuid",
+            "requestId": "698a85e3-2e4c-4759-bd5b-1564521e52ad"
+          },
+          "sentAt": "2026-12-05T14:05:15.801Z"
+        },
+        "status": 200,
+        "body": {
+          "user": {
+            "id": "dc7fba2e-0a78-4ad1-b68f-ac1b5653ae69",
+            "displayName": "Nguyễn Hữu Quyền",
+            "email": "admin@fithub.vn",
+            "phone": "0900000001",
+            "role": "ADMIN"
+          },
+          "expiresAt": "2026-12-12T14:05:15.803Z",
+          "accessToken": "***"
+        }
+      },
+      "checks": {
+        "HTTP 400": false,
+        "code = VALIDATION_ERROR": false,
+        "Không cấp token": false
+      }
+    }
+  },
+  "cleanup": {
+    "cancelPayment": {
+      "status": 200,
+      "code": "GD000001"
+    },
+    "paymentAfterCleanup": {
+      "code": "GD000001",
+      "status": "CANCELLED",
+      "amount": "500000",
+      "method": "CASH",
+      "confirmedAt": null,
+      "invoice": null
+    }
+  },
+  "verdict": "FAIL — lỗi chưa được sửa hết"
+}
