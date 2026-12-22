@@ -4,10 +4,15 @@
    <name>Katalon-FitHub-PA5</name>
    <tag></tag>
    <UUID>3010eaba-9ff9-4053-9696-30a734d7ef23</UUID>
+   <freeLicense>false</freeLicense>
    <migratedVersion>5.9.0</migratedVersion>
+   <modifiedEdition>ENTERPRISE</modifiedEdition>
+   <modifiedVersion>11.7.0</modifiedVersion>
    <pageLoadTimeout>30</pageLoadTimeout>
    <sourceContent>
-      <sourceDirs/>
+      <sourceFolderList/>
+      <systemFolderList/>
    </sourceContent>
+   <timeStampInProperties>true</timeStampInProperties>
    <type>WEBUI</type>
 </Project>

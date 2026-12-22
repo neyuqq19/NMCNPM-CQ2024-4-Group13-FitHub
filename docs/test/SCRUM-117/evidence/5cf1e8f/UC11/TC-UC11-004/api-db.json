@@ -1,0 +1,147 @@
+{
+  "case": "TC-UC11-004",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:28:10.052Z",
+  "checks": {
+    "chủ phiếu 200": true,
+    "replay không trùng": true,
+    "người khác 403": true,
+    "phiếu đóng INCIDENT_CLOSED": true
+  },
+  "data": {
+    "supOk": {
+      "request": {
+        "method": "POST",
+        "path": "/api/incidents/674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce/supplements",
+        "body": {
+          "requestId": "2192983c-221d-47c1-8149-a3e86d9726b7",
+          "description": "Bổ sung thông tin mùi khét nhẹ"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce",
+        "equipmentId": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+        "equipmentCode": "EQ-CARDIO-880209163",
+        "equipmentName": "Máy chạy QA PA5 001-ff8efb",
+        "incidentType": "ELECTRICAL",
+        "description": "QA PA5 — Dây nguồn bị hở nhẹ",
+        "severity": "HIGH",
+        "status": "OPEN",
+        "reportedAt": "2026-12-09T17:28:09.539Z",
+        "resolvedAt": null,
+        "resolutionNote": null,
+        "images": [
+          {
+            "id": "1fc10461-5092-4997-88a1-4d481ec21746",
+            "mimeType": "image/png",
+            "sizeBytes": 68,
+            "expiresAt": "2026-12-09T17:58:09.493Z",
+            "contentPath": "/api/incidents/uploads/1fc10461-5092-4997-88a1-4d481ec21746/content"
+          }
+        ],
+        "supplements": [
+          {
+            "id": "95d53cc9-c77d-4c31-82ee-6bdf4aaa5bd1",
+            "description": "Bổ sung thông tin mùi khét nhẹ",
+            "createdAt": "2026-12-09T17:28:09.914Z"
+          }
+        ]
+      }
+    },
+    "supReplay": {
+      "request": {
+        "method": "POST",
+        "path": "/api/incidents/674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce/supplements",
+        "body": {
+          "requestId": "2192983c-221d-47c1-8149-a3e86d9726b7",
+          "description": "Bổ sung thông tin mùi khét nhẹ"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce",
+        "images": [
+          {
+            "id": "1fc10461-5092-4997-88a1-4d481ec21746",
+            "mimeType": "image/png",
+            "expiresAt": "2026-12-09T17:58:09.493Z",
+            "sizeBytes": 68,
+            "contentPath": "/api/incidents/uploads/1fc10461-5092-4997-88a1-4d481ec21746/content"
+          }
+        ],
+        "status": "OPEN",
+        "severity": "HIGH",
+        "reportedAt": "2026-12-09T17:28:09.539Z",
+        "resolvedAt": null,
+        "description": "QA PA5 — Dây nguồn bị hở nhẹ",
+        "equipmentId": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+        "supplements": [
+          {
+            "id": "95d53cc9-c77d-4c31-82ee-6bdf4aaa5bd1",
+            "createdAt": "2026-12-09T17:28:09.914Z",
+            "description": "Bổ sung thông tin mùi khét nhẹ"
+          }
+        ],
+        "incidentType": "ELECTRICAL",
+        "equipmentCode": "EQ-CARDIO-880209163",
+        "equipmentName": "Máy chạy QA PA5 001-ff8efb",
+        "resolutionNote": null
+      }
+    },
+    "otherView": {
+      "request": {
+        "method": "GET",
+        "path": "/api/incidents/674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce",
+        "body": null
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Bạn không có quyền thực hiện thao tác này.",
+        "timestamp": "2026-12-09T17:28:09.950Z",
+        "path": "/api/incidents/674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce"
+      }
+    },
+    "otherSup": {
+      "request": {
+        "method": "POST",
+        "path": "/api/incidents/674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce/supplements",
+        "body": {
+          "requestId": "fb9d27d3-feea-4088-a313-2fc5767eee09",
+          "description": "Người khác bổ sung"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Bạn không có quyền thực hiện thao tác này.",
+        "timestamp": "2026-12-09T17:28:09.969Z",
+        "path": "/api/incidents/674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce/supplements"
+      }
+    },
+    "supClosed": {
+      "request": {
+        "method": "POST",
+        "path": "/api/incidents/1537cf74-2ec4-4a2d-a5f8-311fd4d89218/supplements",
+        "body": {
+          "requestId": "258acf3e-412d-46ab-8193-ee9bcfc57c6f",
+          "description": "Bổ sung sau khi đã xử lý"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "INCIDENT_CLOSED",
+        "message": "Phiếu đã được xử lý.",
+        "timestamp": "2026-12-09T17:28:10.049Z",
+        "path": "/api/incidents/1537cf74-2ec4-4a2d-a5f8-311fd4d89218/supplements"
+      }
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "case": "TC-UC02-002",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:26:56.828Z",
+  "checks": {
+    "ACCOUNT_LOCKED": true,
+    "ACCOUNT_PENDING_VERIFY": true,
+    "INVALID_CREDENTIALS": true,
+    "không token": true
+  },
+  "data": {
+    "locked": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "locked@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "dce0366b-0cb4-4213-a267-2757ffccfb80",
+          "requestId": "e78f6838-80e6-41a2-85ae-71cd8f3a9168"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "ACCOUNT_LOCKED",
+        "message": "Tài khoản hội viên đang bị khóa hoặc đã ngừng hoạt động.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/login"
+      }
+    },
+    "pending": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "thuha@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "8779fd5a-8225-4cde-aaa0-620e34416087",
+          "requestId": "a69b1cc3-2074-46d4-8c29-f29b4b5b76cd"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "ACCOUNT_PENDING_VERIFY",
+        "message": "Tài khoản chưa hoàn tất xác minh và thiết lập mật khẩu.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/login"
+      }
+    },
+    "wrongPassword": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "qa-pa5-uc02-w-9d9f10@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "cc6bc35e-d420-487e-98aa-14c0a58a54b7",
+          "requestId": "5409984d-c040-48a7-923a-91b9febe7f61"
+        }
+      },
+      "status": 401,
+      "body": {
+        "success": false,
+        "statusCode": 401,
+        "code": "INVALID_CREDENTIALS",
+        "message": "Thông tin đăng nhập hoặc mật khẩu không chính xác.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/login"
+      }
+    },
+    "memberOnWeb": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "qa-pa5-uc02-w-9d9f10@example.com",
+          "password": "***",
+          "platform": "WEB",
+          "deviceId": "960cf0e7-6d32-45ce-b65b-471eb2aa57e9",
+          "requestId": "7f815939-46a6-405e-9a4d-c296381aedd0"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "PLATFORM_FORBIDDEN",
+        "message": "Tài khoản Hội viên chỉ sử dụng trên ứng dụng FitHub Mobile.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/login"
+      }
+    }
+  }
+}

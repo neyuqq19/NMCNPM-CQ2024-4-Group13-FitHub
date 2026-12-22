@@ -1,0 +1,59 @@
+{
+  "member": "HV900505",
+  "apiDay": "2026-12-16",
+  "usedBefore": 24,
+  "usedAfter": 24,
+  "before": {
+    "code": "UC05-M5-BASE",
+    "status": "ACTIVE",
+    "package": "Gym 12 tháng VIP",
+    "startsOn": "2026-11-22",
+    "endsBefore": "2027-12-16",
+    "payment": {
+      "code": "UC05-M5-PAY",
+      "status": "CONFIRMED",
+      "amount": 4500000,
+      "method": "CASH",
+      "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+      "confirmedAt": "2026-11-22T00:00:00.000Z",
+      "invoice": null
+    },
+    "freezes": [
+      {
+        "status": "ENDED",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2026-12-16",
+        "days": 24,
+        "reason": "Fixture M5: bảo lưu 24 ngày để dựng số ngày đã dùng",
+        "endedAt": "2026-12-16T00:00:00.000Z"
+      }
+    ]
+  },
+  "after": {
+    "code": "UC05-M5-BASE",
+    "status": "ACTIVE",
+    "package": "Gym 12 tháng VIP",
+    "startsOn": "2026-11-22",
+    "endsBefore": "2027-12-16",
+    "payment": {
+      "code": "UC05-M5-PAY",
+      "status": "CONFIRMED",
+      "amount": 4500000,
+      "method": "CASH",
+      "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+      "confirmedAt": "2026-11-22T00:00:00.000Z",
+      "invoice": null
+    },
+    "freezes": [
+      {
+        "status": "ENDED",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2026-12-16",
+        "days": 24,
+        "reason": "Fixture M5: bảo lưu 24 ngày để dựng số ngày đã dùng",
+        "endedAt": "2026-12-16T00:00:00.000Z"
+      }
+    ]
+  },
+  "uiMessage": "Tổng thời gian bảo lưu tối đa là 30 ngày cho mỗi gói."
+}

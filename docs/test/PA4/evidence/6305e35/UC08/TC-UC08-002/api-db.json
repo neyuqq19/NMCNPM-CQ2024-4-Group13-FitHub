@@ -1,0 +1,32 @@
+{
+  "member": {
+    "label": "B",
+    "email": "qa08-b4@example.com",
+    "userId": "79ee38a6-3f01-4cee-8308-eeb36341d3a8",
+    "memberId": "f8a57f9a-5b46-45da-971b-106743b2d07c",
+    "memberCode": "QA08-B4",
+    "membershipId": "b39721f0-487b-4a0c-8e61-0b5bb2496860"
+  },
+  "uiConfirmButtonDisabled": true,
+  "uiMessage": [
+    "0 buổi PT còn lại",
+    "Bạn không có gói còn buổi PT hợp lệ cho ngày tập này."
+  ],
+  "api": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "statusCode": 400,
+      "code": "INSUFFICIENT_PT_SESSIONS",
+      "message": "Bạn đã hết số buổi PT khả dụng. Vui lòng mua thêm gói PT.",
+      "timestamp": "2026-11-22T10:50:27.823Z",
+      "path": "/api/appointments"
+    }
+  },
+  "slotAfter": "OPEN",
+  "ptRemaining": {
+    "before": 0,
+    "after": 0
+  },
+  "appointments": 0
+}

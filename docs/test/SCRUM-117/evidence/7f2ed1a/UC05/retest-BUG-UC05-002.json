@@ -1,0 +1,195 @@
+{
+  "bug": "BUG-UC05-002",
+  "build": "7f2ed1a",
+  "apiMode": "API tsx",
+  "api": "http://127.0.0.1:3000",
+  "db": "postgresql://***@127.0.0.1:55432/fithub_test?schema=public",
+  "runAt": "2026-12-10T11:02:11.091Z",
+  "steps": {
+    "adminLogin": {
+      "status": 200,
+      "role": "ADMIN"
+    },
+    "fixture": {
+      "note": "Dữ liệu trên fithub_test: Admin đăng ký gói cho HV001 (minhanh@example.com) qua API để có 1 khoản thu PENDING; cuối đợt hủy khoản thu này.",
+      "member": {
+        "status": "seed",
+        "id": "d2287e5c-76e4-4b1d-bd81-14181b27772d",
+        "code": "HV001"
+      },
+      "package": {
+        "code": "ACCEPT-cd170897-6cbf-4296-9efc-d6951052df1a",
+        "name": "Acceptance package",
+        "price": 12345
+      },
+      "register": {
+        "status": 201,
+        "body": {
+          "id": "3aab5b71-bd69-44d6-b2f4-33897a6064ce",
+          "code": "GD000028",
+          "status": "PENDING",
+          "amount": 12345,
+          "method": "CASH",
+          "createdAt": "2026-12-10T11:02:11.412Z",
+          "confirmedAt": null,
+          "confirmedBy": null,
+          "isTest": false,
+          "benefitStatus": "GRANTED",
+          "reconciliationStatus": "NONE",
+          "transferReference": null,
+          "onlineExpiresAt": null,
+          "invoice": null,
+          "member": {
+            "id": "d2287e5c-76e4-4b1d-bd81-14181b27772d",
+            "memberCode": "HV001",
+            "displayName": "Nguyễn Minh Anh",
+            "accountStatus": "ACTIVE"
+          },
+          "membership": {
+            "id": "2505ad79-4f8e-49be-9236-9d69e0311253",
+            "code": "DK000028",
+            "packageName": "Acceptance package",
+            "status": "PENDING_PAYMENT",
+            "startsOn": "2026-12-10",
+            "endsBefore": "2027-01-10",
+            "accessWindow": "REGULAR",
+            "grantsGymAccess": true
+          }
+        }
+      }
+    },
+    "confirmMissingFields": {
+      "paymentId": "3aab5b71-bd69-44d6-b2f4-33897a6064ce",
+      "dbBefore": {
+        "code": "GD000028",
+        "status": "PENDING",
+        "amount": "12345",
+        "method": "CASH",
+        "confirmedAt": null,
+        "invoice": null
+      },
+      "response": {
+        "request": {
+          "method": "POST",
+          "path": "/api/payments/3aab5b71-bd69-44d6-b2f4-33897a6064ce/confirm",
+          "body": {
+            "method": "CASH"
+          },
+          "sentAt": "2026-12-10T11:02:11.465Z"
+        },
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "VALIDATION_ERROR",
+          "message": "idempotencyKey must be a UUID; amount must not be less than 1; amount must be an integer number",
+          "fieldErrors": {
+            "idempotencyKey": "idempotencyKey must be a UUID",
+            "amount": "amount must not be less than 1; amount must be an integer number"
+          },
+          "timestamp": "2026-12-10T11:02:11.475Z",
+          "path": "/api/payments/3aab5b71-bd69-44d6-b2f4-33897a6064ce/confirm"
+        }
+      },
+      "dbAfter": {
+        "code": "GD000028",
+        "status": "PENDING",
+        "amount": "12345",
+        "method": "CASH",
+        "confirmedAt": null,
+        "invoice": null
+      },
+      "invoiceCount": {
+        "before": 20,
+        "after": 20
+      },
+      "checks": {
+        "HTTP 400": true,
+        "code = VALIDATION_ERROR": true,
+        "fieldErrors.idempotencyKey": true,
+        "fieldErrors.amount": true,
+        "Payment vẫn PENDING": true,
+        "Không sinh Invoice": true
+      }
+    },
+    "loginMissingFields": {
+      "response": {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "body": {
+            "identifier": "admin@fithub.vn",
+            "password": "***"
+          },
+          "sentAt": "2026-12-10T11:02:11.480Z"
+        },
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "VALIDATION_ERROR",
+          "message": "platform must be one of the following values: WEB, MOBILE; deviceId must be a UUID; requestId must be a UUID",
+          "fieldErrors": {
+            "platform": "platform must be one of the following values: WEB, MOBILE",
+            "deviceId": "deviceId must be a UUID",
+            "requestId": "requestId must be a UUID"
+          },
+          "timestamp": "2026-12-10T11:02:11.489Z",
+          "path": "/api/auth/login"
+        }
+      },
+      "checks": {
+        "HTTP 400": true,
+        "code = VALIDATION_ERROR": true
+      }
+    },
+    "loginInvalidDeviceId": {
+      "response": {
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "body": {
+            "identifier": "admin@fithub.vn",
+            "password": "***",
+            "platform": "WEB",
+            "deviceId": "not-a-uuid",
+            "requestId": "f9e24f5a-5a33-4eaf-b1b9-fe594137bcc7"
+          },
+          "sentAt": "2026-12-10T11:02:11.490Z"
+        },
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "VALIDATION_ERROR",
+          "message": "deviceId must be a UUID",
+          "fieldErrors": {
+            "deviceId": "deviceId must be a UUID"
+          },
+          "timestamp": "2026-12-10T11:02:11.495Z",
+          "path": "/api/auth/login"
+        }
+      },
+      "checks": {
+        "HTTP 400": true,
+        "code = VALIDATION_ERROR": true,
+        "Không cấp token": true
+      }
+    }
+  },
+  "cleanup": {
+    "cancelPayment": {
+      "status": 200,
+      "code": "GD000028"
+    },
+    "paymentAfterCleanup": {
+      "code": "GD000028",
+      "status": "CANCELLED",
+      "amount": "12345",
+      "method": "CASH",
+      "confirmedAt": null,
+      "invoice": null
+    }
+  },
+  "verdict": "PASS — lỗi đã được sửa"
+}

@@ -1,0 +1,103 @@
+{
+  "member": "QA05-M7",
+  "apiClock": {
+    "offsetMs": 231359161,
+    "frozen": false,
+    "apiNow": "2026-11-25T03:00:06.090Z",
+    "wallNow": "2026-11-22T10:44:06.929Z"
+  },
+  "base": {
+    "code": "QA05-M7-GYM12",
+    "status": "ACTIVE",
+    "package": "Gym 12 tháng VIP",
+    "startsOn": "2026-11-22",
+    "endsBefore": "2027-11-22",
+    "payment": {
+      "code": "QA05-M7-PAY",
+      "status": "CONFIRMED",
+      "amount": 4500000,
+      "method": "CASH",
+      "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+      "confirmedAt": "2026-11-22T10:43:56.697Z",
+      "invoice": null
+    },
+    "freezes": []
+  },
+  "frozen10": {
+    "code": "QA05-M7-GYM12",
+    "status": "FROZEN",
+    "package": "Gym 12 tháng VIP",
+    "startsOn": "2026-11-22",
+    "endsBefore": "2027-12-02",
+    "payment": {
+      "code": "QA05-M7-PAY",
+      "status": "CONFIRMED",
+      "amount": 4500000,
+      "method": "CASH",
+      "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+      "confirmedAt": "2026-11-22T10:43:56.697Z",
+      "invoice": null
+    },
+    "freezes": [
+      {
+        "status": "ACTIVE",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2026-12-02",
+        "days": 10,
+        "reason": "TC-UC05-007 chuẩn bị: bảo lưu 10 ngày",
+        "endedAt": null
+      }
+    ]
+  },
+  "after": {
+    "code": "QA05-M7-GYM12",
+    "status": "ACTIVE",
+    "package": "Gym 12 tháng VIP",
+    "startsOn": "2026-11-22",
+    "endsBefore": "2027-11-25",
+    "payment": {
+      "code": "QA05-M7-PAY",
+      "status": "CONFIRMED",
+      "amount": 4500000,
+      "method": "CASH",
+      "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+      "confirmedAt": "2026-11-22T10:43:56.697Z",
+      "invoice": null
+    },
+    "freezes": [
+      {
+        "status": "ENDED",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2026-11-25",
+        "days": 3,
+        "reason": "TC-UC05-007 chuẩn bị: bảo lưu 10 ngày",
+        "endedAt": "2026-11-25T03:00:02.210Z"
+      }
+    ]
+  },
+  "audit": [
+    {
+      "action": "MEMBERSHIP_FREEZE",
+      "changedFields": [
+        "status",
+        "endsBefore",
+        "freezePeriods"
+      ],
+      "reason": "TC-UC05-007 chuẩn bị: bảo lưu 10 ngày",
+      "createdAt": "2026-11-22T10:43:58.336Z"
+    },
+    {
+      "action": "MEMBERSHIP_UNFREEZE",
+      "changedFields": [
+        "status",
+        "endsBefore",
+        "freezePeriods"
+      ],
+      "reason": null,
+      "createdAt": "2026-11-22T10:44:03.078Z"
+    }
+  ],
+  "checkInQr": {
+    "status": 200
+  }
+}

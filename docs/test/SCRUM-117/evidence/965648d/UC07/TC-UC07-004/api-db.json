@@ -1,0 +1,155 @@
+{
+  "case": "TC-UC07-004",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:29:03.852Z",
+  "checks": {
+    "báo bận muộn 400": true,
+    "xóa muộn 400": true,
+    "đặt lịch thành công": true,
+    "ca đã đặt 409": true,
+    "trạng thái giữ nguyên": true
+  },
+  "data": {
+    "lateSlot": {
+      "id": "decdfd19-bfa4-47aa-bc10-d21e3609f9b8",
+      "trainerId": "b8aa40e1-ab6a-40df-9341-219be1ad5f19",
+      "workDate": "2026-12-13",
+      "startTime": "2026-12-13T08:00:00.000Z",
+      "endTime": "2026-12-13T09:00:00.000Z",
+      "status": "OPEN",
+      "unavailableReason": null,
+      "member": null
+    },
+    "apiClockAtLate": "2026-12-12T08:01:00.000Z",
+    "lateUnavailable": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/trainers/me/slots/decdfd19-bfa4-47aa-bc10-d21e3609f9b8/availability",
+        "body": {
+          "status": "UNAVAILABLE",
+          "reason": "QA PA5 — báo muộn"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "NOTICE_TOO_LATE",
+        "message": "Chỉ được báo bận hoặc thay đổi ca làm việc trước giờ bắt đầu tối thiểu 24 giờ.",
+        "timestamp": "2026-12-12T08:01:00.000Z",
+        "path": "/api/trainers/me/slots/decdfd19-bfa4-47aa-bc10-d21e3609f9b8/availability"
+      }
+    },
+    "lateDelete": {
+      "request": {
+        "method": "DELETE",
+        "path": "/api/trainers/me/slots/decdfd19-bfa4-47aa-bc10-d21e3609f9b8",
+        "body": null
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "NOTICE_TOO_LATE",
+        "message": "Chỉ được báo bận hoặc thay đổi ca làm việc trước giờ bắt đầu tối thiểu 24 giờ.",
+        "timestamp": "2026-12-12T08:01:00.000Z",
+        "path": "/api/trainers/me/slots/decdfd19-bfa4-47aa-bc10-d21e3609f9b8"
+      }
+    },
+    "booking": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments",
+        "body": {
+          "slotId": "f70742b3-310f-43c5-91ad-2215976fa0a0"
+        }
+      },
+      "status": 201,
+      "body": {
+        "appointment": {
+          "id": "dc7e0487-ec68-432a-8931-bf6c74797f99",
+          "code": "LH000023",
+          "status": "CONFIRMED",
+          "ptSessionState": "HELD",
+          "slotId": "f70742b3-310f-43c5-91ad-2215976fa0a0",
+          "workDate": "2026-12-13",
+          "startTime": "2026-12-13T02:15:00.000Z",
+          "endTime": "2026-12-13T03:15:00.000Z",
+          "trainer": {
+            "id": "b8aa40e1-ab6a-40df-9341-219be1ad5f19",
+            "displayName": "QA PA5 UC07-P a92fba",
+            "trainerCode": "PT0000000057"
+          },
+          "member": {
+            "id": "ff648977-faaa-4cc5-af67-30165662e79b",
+            "displayName": "QA PA5 UC06-M 16b99b",
+            "memberCode": "QA-PA5-UC06-M-16b99b"
+          },
+          "cancelReason": null,
+          "cancelledAt": null,
+          "compensationGranted": false,
+          "createdAt": "2026-12-08T03:29:03.741Z"
+        },
+        "ptSessionOutcome": null,
+        "ptAvailable": 3
+      }
+    },
+    "bookedUnavailable": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/trainers/me/slots/f70742b3-310f-43c5-91ad-2215976fa0a0/availability",
+        "body": {
+          "status": "UNAVAILABLE",
+          "reason": "QA PA5"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "SLOT_ALREADY_BOOKED",
+        "message": "Ca này đã có hội viên đặt lịch. Vui lòng hủy lịch hẹn theo quy định nếu không thể đứng lớp.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/trainers/me/slots/f70742b3-310f-43c5-91ad-2215976fa0a0/availability"
+      }
+    },
+    "bookedDelete": {
+      "request": {
+        "method": "DELETE",
+        "path": "/api/trainers/me/slots/f70742b3-310f-43c5-91ad-2215976fa0a0",
+        "body": null
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "SLOT_ALREADY_BOOKED",
+        "message": "Ca này đã có hội viên đặt lịch. Vui lòng hủy lịch hẹn theo quy định nếu không thể đứng lớp.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/trainers/me/slots/f70742b3-310f-43c5-91ad-2215976fa0a0"
+      }
+    },
+    "slotsAfter": [
+      {
+        "id": "f70742b3-310f-43c5-91ad-2215976fa0a0",
+        "trainerId": "b8aa40e1-ab6a-40df-9341-219be1ad5f19",
+        "workDate": "2026-12-13T00:00:00.000Z",
+        "startTime": "2026-12-13T02:15:00.000Z",
+        "endTime": "2026-12-13T03:15:00.000Z",
+        "status": "BOOKED",
+        "unavailableReason": null,
+        "memberId": "ff648977-faaa-4cc5-af67-30165662e79b"
+      },
+      {
+        "id": "decdfd19-bfa4-47aa-bc10-d21e3609f9b8",
+        "trainerId": "b8aa40e1-ab6a-40df-9341-219be1ad5f19",
+        "workDate": "2026-12-13T00:00:00.000Z",
+        "startTime": "2026-12-13T08:00:00.000Z",
+        "endTime": "2026-12-13T09:00:00.000Z",
+        "status": "OPEN",
+        "unavailableReason": null,
+        "memberId": null
+      }
+    ]
+  }
+}

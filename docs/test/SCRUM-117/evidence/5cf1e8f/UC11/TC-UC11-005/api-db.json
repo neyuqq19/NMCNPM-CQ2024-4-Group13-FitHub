@@ -1,0 +1,138 @@
+{
+  "case": "TC-UC11-005",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:28:10.134Z",
+  "checks": {
+    "list OPEN 200 sorted": true,
+    "detail 200": true,
+    "ảnh đúng bytes + headers": true,
+    "resolve RESOLVED/OPERATIONAL": true
+  },
+  "data": {
+    "admListTotal": 13,
+    "admDetail": {
+      "request": {
+        "method": "GET",
+        "path": "/api/incidents/674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce",
+        "equipmentId": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+        "equipmentCode": "EQ-CARDIO-880209163",
+        "equipmentName": "Máy chạy QA PA5 001-ff8efb",
+        "incidentType": "ELECTRICAL",
+        "description": "QA PA5 — Dây nguồn bị hở nhẹ",
+        "severity": "HIGH",
+        "status": "OPEN",
+        "reportedAt": "2026-12-09T17:28:09.539Z",
+        "resolvedAt": null,
+        "resolutionNote": null,
+        "images": [
+          {
+            "id": "1fc10461-5092-4997-88a1-4d481ec21746",
+            "mimeType": "image/png",
+            "sizeBytes": 68,
+            "expiresAt": "2026-12-09T17:58:09.493Z",
+            "contentPath": "/api/incidents/uploads/1fc10461-5092-4997-88a1-4d481ec21746/content"
+          }
+        ],
+        "supplements": [
+          {
+            "id": "95d53cc9-c77d-4c31-82ee-6bdf4aaa5bd1",
+            "description": "Bổ sung thông tin mùi khét nhẹ",
+            "createdAt": "2026-12-09T17:28:09.914Z"
+          }
+        ]
+      }
+    },
+    "admImgHeaders": {
+      "access-control-allow-credentials": "true",
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-disposition": "attachment",
+      "content-length": "68",
+      "content-type": "image/png",
+      "date": "Wed, 09 Dec 2026 17:28:10 GMT",
+      "etag": "W/\"44-07Od0/Kzlj/WMTjmwXc7u4NKLuk\"",
+      "keep-alive": "timeout=5",
+      "vary": "Origin",
+      "x-content-type-options": "nosniff",
+      "x-powered-by": "Express"
+    },
+    "admResolve": {
+      "request": {
+        "method": "POST",
+        "path": "/api/equipments/5c1265ae-89de-4552-9e18-24fb45098d2a/resolve-maintenance",
+        "body": {
+          "resolutionNote": "Đã thay dây nguồn chuẩn"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+        "code": "EQ-CARDIO-880209163",
+        "name": "Máy chạy QA PA5 001-ff8efb",
+        "category": "CARDIO",
+        "zone": "QA PA5 Zone",
+        "status": "OPERATIONAL",
+        "qrCodePayload": "***",
+        "purchasedAt": null,
+        "warrantyUntil": null,
+        "notes": "Internal admin note",
+        "openIncident": null,
+        "createdAt": "2026-12-09T17:28:09.444Z",
+        "updatedAt": "2026-12-09T17:28:10.124Z",
+        "incidents": [
+          {
+            "id": "674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce",
+            "equipmentId": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+            "description": "QA PA5 — Dây nguồn bị hở nhẹ",
+            "severity": "HIGH",
+            "status": "RESOLVED",
+            "resolutionNote": "Đã thay dây nguồn chuẩn",
+            "reportedBy": "QA PA5 UC11-MA 5f57ad",
+            "resolvedBy": "Nguyễn Hữu Quyền",
+            "reportedAt": "2026-12-09T17:28:09.539Z",
+            "resolvedAt": "2026-12-09T17:28:10.122Z"
+          }
+        ],
+        "history": [
+          {
+            "id": "0fb5defd-a697-47f3-9751-fad80d45af5b",
+            "equipmentId": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+            "action": "MAINTENANCE_RESOLVED",
+            "fromStatus": "OUT_OF_ORDER",
+            "toStatus": "OPERATIONAL",
+            "note": "Đã thay dây nguồn chuẩn",
+            "actorName": "Nguyễn Hữu Quyền",
+            "createdAt": "2026-12-09T17:28:10.125Z"
+          },
+          {
+            "id": "78f21753-13da-41ac-9982-787b4d90d670",
+            "equipmentId": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+            "action": "INCIDENT_SUPPLEMENTED",
+            "fromStatus": "OUT_OF_ORDER",
+            "toStatus": "OUT_OF_ORDER",
+            "note": "Bổ sung thông tin mùi khét nhẹ",
+            "actorName": "QA PA5 UC11-MA 5f57ad",
+            "createdAt": "2026-12-09T17:28:09.916Z"
+          },
+          {
+            "id": "8f1405fe-fd73-4ff9-bfa0-81e22ce7dee6",
+            "equipmentId": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+            "action": "INCIDENT_REPORTED",
+            "fromStatus": "OPERATIONAL",
+            "toStatus": "OUT_OF_ORDER",
+            "note": "QA PA5 — Dây nguồn bị hở nhẹ",
+            "actorName": "QA PA5 UC11-MA 5f57ad",
+            "createdAt": "2026-12-09T17:28:09.554Z"
+          }
+        ]
+      }
+    },
+    "dbEq1AfterStatus": "OPERATIONAL",
+    "dbInc1AfterStatus": "RESOLVED"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "case": "TC-UC16-004",
+  "build": "7f2ed1a",
+  "runAt": "2026-12-10T11:02:19.533Z",
+  "checks": {
+    "403/404": true,
+    "không đổi trạng thái": true,
+    "platform sai 400 VALIDATION_ERROR": true
+  },
+  "data": {
+    "markOthers": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/notifications/ca158056-bf79-47dd-a257-a660ef7aae3f/read",
+        "body": null
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Bạn chỉ được xem thông báo của chính mình.",
+        "timestamp": "2026-12-10T11:02:19.513Z",
+        "path": "/api/notifications/ca158056-bf79-47dd-a257-a660ef7aae3f/read"
+      }
+    },
+    "victimNotification": {
+      "id": "ca158056-bf79-47dd-a257-a660ef7aae3f",
+      "isRead": false
+    },
+    "badPlatform": {
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/devices",
+        "body": {
+          "deviceId": "277f5142-efdc-4a5e-892f-153c1ccb1cbc",
+          "platform": "TV",
+          "pushToken": "***"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Nền tảng chỉ nhận WEB hoặc MOBILE.",
+        "fieldErrors": {
+          "platform": "Nền tảng chỉ nhận WEB hoặc MOBILE."
+        },
+        "timestamp": "2026-12-10T11:02:19.519Z",
+        "path": "/api/notifications/devices"
+      }
+    },
+    "goodPlatform": {
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/devices",
+        "body": {
+          "deviceId": "c973ced4-6457-44f7-afc5-20f68c48b89a",
+          "platform": "MOBILE",
+          "pushToken": "***"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "4856266e-3a09-43fd-acfc-f34a43fa78b5",
+        "deviceId": "c973ced4-6457-44f7-afc5-20f68c48b89a",
+        "platform": "MOBILE",
+        "enabled": true
+      }
+    }
+  }
+}

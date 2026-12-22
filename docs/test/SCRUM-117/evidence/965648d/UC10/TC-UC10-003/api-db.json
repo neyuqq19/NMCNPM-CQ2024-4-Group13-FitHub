@@ -1,0 +1,184 @@
+{
+  "case": "TC-UC10-003",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:29:42.588Z",
+  "checks": {
+    "báo hỏng 201": true,
+    "hoàn tất 200": true,
+    "về OPERATIONAL": true,
+    "sự cố RESOLVED": true,
+    "có lịch sử": true
+  },
+  "data": {
+    "incident": {
+      "request": {
+        "method": "POST",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22/incidents",
+        "body": {
+          "description": "QA PA5 — băng tải trượt, kêu to",
+          "severity": "HIGH"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+        "code": "EQ-CARDIO-997996541",
+        "name": "Máy chạy bộ QA PA5 860249",
+        "category": "CARDIO",
+        "zone": "QA PA5 Khu 860249",
+        "status": "OUT_OF_ORDER",
+        "qrCodePayload": "***",
+        "purchasedAt": "2026-01-15",
+        "warrantyUntil": "2028-01-15",
+        "notes": null,
+        "openIncident": {
+          "id": "3bcfcd01-719d-45e7-ba5f-cb4799efde43",
+          "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+          "description": "QA PA5 — băng tải trượt, kêu to",
+          "severity": "HIGH",
+          "status": "OPEN",
+          "resolutionNote": null,
+          "reportedBy": "Nguyễn Hữu Quyền",
+          "resolvedBy": null,
+          "reportedAt": "2026-12-08T03:29:42.566Z",
+          "resolvedAt": null
+        },
+        "createdAt": "2026-12-08T03:29:42.501Z",
+        "updatedAt": "2026-12-08T03:29:42.570Z",
+        "incidents": [
+          {
+            "id": "3bcfcd01-719d-45e7-ba5f-cb4799efde43",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "description": "QA PA5 — băng tải trượt, kêu to",
+            "severity": "HIGH",
+            "status": "OPEN",
+            "resolutionNote": null,
+            "reportedBy": "Nguyễn Hữu Quyền",
+            "resolvedBy": null,
+            "reportedAt": "2026-12-08T03:29:42.566Z",
+            "resolvedAt": null
+          }
+        ],
+        "history": [
+          {
+            "id": "44f3ece5-3691-444c-aaad-13fe05538043",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "action": "INCIDENT_REPORTED",
+            "fromStatus": "OPERATIONAL",
+            "toStatus": "OUT_OF_ORDER",
+            "note": "[HIGH] QA PA5 — băng tải trượt, kêu to",
+            "actorName": "Nguyễn Hữu Quyền",
+            "createdAt": "2026-12-08T03:29:42.572Z"
+          },
+          {
+            "id": "374a9480-f8da-4164-8c6b-a32b09bfe3fc",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "action": "CREATED",
+            "fromStatus": null,
+            "toStatus": "OPERATIONAL",
+            "note": "Khởi tạo thiết bị mới (EQ-CARDIO-997996541) tại QA PA5 Khu 860249",
+            "actorName": "Nguyễn Hữu Quyền",
+            "createdAt": "2026-12-08T03:29:42.502Z"
+          }
+        ]
+      }
+    },
+    "statusAfterIncident": "OUT_OF_ORDER",
+    "resolve": {
+      "request": {
+        "method": "POST",
+        "path": "/api/equipments/d4cdaf80-89c8-44eb-8d9d-05770fcfec22/resolve-maintenance",
+        "body": {
+          "resolutionNote": "QA PA5 — đã thay dây curoa, chạy thử ổn"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+        "code": "EQ-CARDIO-997996541",
+        "name": "Máy chạy bộ QA PA5 860249",
+        "category": "CARDIO",
+        "zone": "QA PA5 Khu 860249",
+        "status": "OPERATIONAL",
+        "qrCodePayload": "***",
+        "purchasedAt": "2026-01-15",
+        "warrantyUntil": "2028-01-15",
+        "notes": null,
+        "openIncident": null,
+        "createdAt": "2026-12-08T03:29:42.501Z",
+        "updatedAt": "2026-12-08T03:29:42.581Z",
+        "incidents": [
+          {
+            "id": "3bcfcd01-719d-45e7-ba5f-cb4799efde43",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "description": "QA PA5 — băng tải trượt, kêu to",
+            "severity": "HIGH",
+            "status": "RESOLVED",
+            "resolutionNote": "QA PA5 — đã thay dây curoa, chạy thử ổn",
+            "reportedBy": "Nguyễn Hữu Quyền",
+            "resolvedBy": "Nguyễn Hữu Quyền",
+            "reportedAt": "2026-12-08T03:29:42.566Z",
+            "resolvedAt": "2026-12-08T03:29:42.580Z"
+          }
+        ],
+        "history": [
+          {
+            "id": "335b97c3-8231-4ccb-843a-10b1c575ab70",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "action": "MAINTENANCE_RESOLVED",
+            "fromStatus": "OUT_OF_ORDER",
+            "toStatus": "OPERATIONAL",
+            "note": "QA PA5 — đã thay dây curoa, chạy thử ổn",
+            "actorName": "Nguyễn Hữu Quyền",
+            "createdAt": "2026-12-08T03:29:42.582Z"
+          },
+          {
+            "id": "44f3ece5-3691-444c-aaad-13fe05538043",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "action": "INCIDENT_REPORTED",
+            "fromStatus": "OPERATIONAL",
+            "toStatus": "OUT_OF_ORDER",
+            "note": "[HIGH] QA PA5 — băng tải trượt, kêu to",
+            "actorName": "Nguyễn Hữu Quyền",
+            "createdAt": "2026-12-08T03:29:42.572Z"
+          },
+          {
+            "id": "374a9480-f8da-4164-8c6b-a32b09bfe3fc",
+            "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+            "action": "CREATED",
+            "fromStatus": null,
+            "toStatus": "OPERATIONAL",
+            "note": "Khởi tạo thiết bị mới (EQ-CARDIO-997996541) tại QA PA5 Khu 860249",
+            "actorName": "Nguyễn Hữu Quyền",
+            "createdAt": "2026-12-08T03:29:42.502Z"
+          }
+        ]
+      }
+    },
+    "db": {
+      "status": "OPERATIONAL",
+      "incidents": [
+        {
+          "incidentType": null,
+          "id": "3bcfcd01-719d-45e7-ba5f-cb4799efde43",
+          "equipmentId": "d4cdaf80-89c8-44eb-8d9d-05770fcfec22",
+          "reportedById": "dc7fba2e-0a78-4ad1-b68f-ac1b5653ae69",
+          "resolvedById": "dc7fba2e-0a78-4ad1-b68f-ac1b5653ae69",
+          "description": "QA PA5 — băng tải trượt, kêu to",
+          "severity": "HIGH",
+          "status": "RESOLVED",
+          "resolutionNote": "QA PA5 — đã thay dây curoa, chạy thử ổn",
+          "reportedAt": "2026-12-08T03:29:42.566Z",
+          "resolvedAt": "2026-12-08T03:29:42.580Z",
+          "createdAt": "2026-12-08T03:29:42.566Z",
+          "updatedAt": "2026-12-08T03:29:42.580Z"
+        }
+      ]
+    },
+    "history": [
+      "CREATED:-→OPERATIONAL",
+      "INCIDENT_REPORTED:OPERATIONAL→OUT_OF_ORDER",
+      "MAINTENANCE_RESOLVED:OUT_OF_ORDER→OPERATIONAL"
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "member": {
+    "label": "A",
+    "email": "qa08-a4@example.com",
+    "userId": "c03a0a6f-62c4-464c-a9ac-a5a57e63e401",
+    "memberId": "cd6f5d7a-57c2-483c-b821-2ca7f6eb1c2e",
+    "memberCode": "QA08-A4",
+    "membershipId": "73b68d17-14d6-4d0e-aadc-c8cc7e70cad4"
+  },
+  "slot": {
+    "id": "52adf2a2-c038-4238-b1ba-e85f88ab181c",
+    "start": "15:00:00 23/11/26",
+    "before": "OPEN",
+    "after": "BOOKED"
+  },
+  "ptRemaining": {
+    "beforeBook": 4,
+    "afterBook": 3
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "appointment": {
+        "id": "97862dd2-acb1-4392-ad83-d1b7cb30c415",
+        "code": "LH000001",
+        "status": "CONFIRMED",
+        "ptSessionState": "HELD",
+        "slotId": "52adf2a2-c038-4238-b1ba-e85f88ab181c",
+        "workDate": "2026-11-23",
+        "startTime": "2026-11-23T08:00:00.000Z",
+        "endTime": "2026-11-23T09:00:00.000Z",
+        "trainer": {
+          "id": "d73edc17-d741-4283-9eef-54c19b3e95ca",
+          "displayName": "Huấn luyện viên mẫu",
+          "trainerCode": "PT001"
+        },
+        "member": {
+          "id": "cd6f5d7a-57c2-483c-b821-2ca7f6eb1c2e",
+          "displayName": "QA08-A4 Hội viên",
+          "memberCode": "QA08-A4"
+        },
+        "cancelReason": null,
+        "cancelledAt": null,
+        "compensationGranted": false,
+        "createdAt": "2026-11-22T10:50:11.855Z"
+      },
+      "ptSessionOutcome": null,
+      "ptAvailable": 3
+    }
+  },
+  "appointment": {
+    "code": "LH000001",
+    "status": "CONFIRMED",
+    "ptSessionState": "HELD",
+    "compensationGranted": false,
+    "cancelReason": null,
+    "cancelledAt": null
+  },
+  "codeShown": {
+    "mobile": true,
+    "webAdmin": true,
+    "webPt": true,
+    "note": "Đối chiếu lại bước 4 (sau tải lại) trên cùng lịch: lần 1 kịch bản chưa mở mục Lịch tập của tôi / trang Lịch hẹn PT."
+  },
+  "codeShown_lan1_loiKichBan": {
+    "mobile": false,
+    "webAdmin": false,
+    "webPt": false
+  },
+  "appointmentAtVerify": {
+    "status": "CONFIRMED",
+    "ptSessionState": "HELD"
+  }
+}

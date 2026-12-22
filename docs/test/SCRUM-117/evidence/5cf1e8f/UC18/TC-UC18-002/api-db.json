@@ -1,0 +1,169 @@
+{
+  "case": "TC-UC18-002",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:33:32.780Z",
+  "checks": {
+    "422 SAFETY_REVIEW_REQUIRED": true,
+    "NOT_ANSWERED có cảnh báo": true
+  },
+  "data": {
+    "severeSurvey": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/training-plans/preview",
+        "body": {
+          "requestId": "9f27ce2f-a5fb-4f36-8660-bac26b977ca0",
+          "goal": "FITNESS",
+          "daysPerWeek": 2,
+          "availableDays": [
+            "TUE",
+            "THU"
+          ],
+          "sessionMinutes": 45,
+          "equipmentCodes": [
+            "BODYWEIGHT"
+          ],
+          "healthDisclosure": {
+            "status": "HAS_LIMITATIONS",
+            "limitationCodes": [
+              "POST_SURGERY"
+            ]
+          }
+        }
+      },
+      "status": 422,
+      "body": {
+        "success": false,
+        "statusCode": 422,
+        "code": "SAFETY_REVIEW_REQUIRED",
+        "message": "Tình trạng hậu phẫu cần được bác sĩ hoặc chuyên gia đánh giá trước khi tạo kế hoạch tập luyện.",
+        "timestamp": "2026-12-09T17:33:32.754Z",
+        "path": "/api/ai/training-plans/preview"
+      }
+    },
+    "notAnsweredSurvey": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/training-plans/preview",
+        "body": {
+          "requestId": "9fa128d8-2f2a-4178-88af-83259bcb9fc2",
+          "goal": "FITNESS",
+          "daysPerWeek": 2,
+          "availableDays": [
+            "TUE",
+            "THU"
+          ],
+          "sessionMinutes": 45,
+          "equipmentCodes": [
+            "BODYWEIGHT"
+          ],
+          "healthDisclosure": {
+            "status": "NOT_ANSWERED"
+          }
+        }
+      },
+      "status": 201,
+      "body": {
+        "draftId": "73a67147-f8a1-42ba-9b6c-b89a13f1e316",
+        "version": 2,
+        "status": "READY",
+        "goal": "FITNESS",
+        "daysPerWeek": 2,
+        "availableDays": [
+          "TUE",
+          "THU"
+        ],
+        "sessionMinutes": 45,
+        "equipmentCodes": [
+          "BODYWEIGHT"
+        ],
+        "healthDisclosure": {
+          "status": "NOT_ANSWERED",
+          "limitationCodes": []
+        },
+        "days": [
+          {
+            "focus": "Buổi 1 - FITNESS",
+            "dayOfWeek": "TUE",
+            "exercises": [
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111106",
+                "restSeconds": 60,
+                "exerciseName": "Pull-up",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "BACK"
+              },
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111110",
+                "restSeconds": 60,
+                "exerciseName": "Plank",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CORE"
+              },
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111103",
+                "restSeconds": 60,
+                "exerciseName": "Push-up",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CHEST"
+              }
+            ],
+            "estimatedMinutes": 40
+          },
+          {
+            "focus": "Buổi 2 - FITNESS",
+            "dayOfWeek": "THU",
+            "exercises": [
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111110",
+                "restSeconds": 60,
+                "exerciseName": "Plank",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CORE"
+              },
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111103",
+                "restSeconds": 60,
+                "exerciseName": "Push-up",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CHEST"
+              },
+              {
+                "reps": "10-12",
+                "sets": 2,
+                "notes": "Mô phỏng bởi FakeAiAdapter",
+                "exerciseId": "11111111-1111-4111-8111-111111111118",
+                "restSeconds": 60,
+                "exerciseName": "Standing Calf Raise",
+                "equipmentCode": "BODYWEIGHT",
+                "primaryMuscle": "CALVES"
+              }
+            ],
+            "estimatedMinutes": 40
+          }
+        ],
+        "validationWarnings": [
+          "Bạn chưa hoàn tất khai báo sức khỏe; hệ thống đã áp dụng mức cường độ bảo thủ. Hãy tham khảo HLV nếu có chấn thương.",
+          "[SIMULATED] Kế hoạch sinh bởi FakeAiAdapter để kiểm thử QA."
+        ],
+        "generatedAt": "2026-12-09T17:33:32.769Z",
+        "expiresAt": "2026-12-10T17:33:32.769Z"
+      }
+    }
+  }
+}

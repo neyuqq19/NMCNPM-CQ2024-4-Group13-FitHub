@@ -1,0 +1,28 @@
+{
+  "case": "TC-UC14-003",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:29:12.277Z",
+  "checks": {
+    "DATE_ONLY + STALE": true,
+    "unmapped không bịa nhóm cơ": true
+  },
+  "data": {
+    "prog3": {
+      "freshness": "STALE",
+      "hasUnmapped": true,
+      "chest3": {
+        "muscleGroup": "CHEST",
+        "status": "NO_DATA",
+        "hardSetsLast72h": 0,
+        "hoursSinceLastHardSet": null,
+        "lastTrainedAt": null,
+        "freshness": "STALE",
+        "timestampSource": "DATE_ONLY"
+      }
+    },
+    "prog3Unmapped": {
+      "freshness": "NO_DATA",
+      "hasUnmapped": true
+    }
+  }
+}

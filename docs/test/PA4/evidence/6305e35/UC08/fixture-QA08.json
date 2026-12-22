@@ -1,0 +1,132 @@
+{
+  "createdAt": "2026-11-22T10:50:07.090Z",
+  "pt": {
+    "code": "PT001",
+    "name": "Huấn luyện viên mẫu",
+    "email": "trainer@fithub.vn"
+  },
+  "package": {
+    "code": "GYM06",
+    "ptSessionsIncluded": 6
+  },
+  "members": {
+    "A": {
+      "label": "A",
+      "email": "qa08-a4@example.com",
+      "userId": "c03a0a6f-62c4-464c-a9ac-a5a57e63e401",
+      "memberId": "cd6f5d7a-57c2-483c-b821-2ca7f6eb1c2e",
+      "memberCode": "QA08-A4",
+      "membershipId": "73b68d17-14d6-4d0e-aadc-c8cc7e70cad4"
+    },
+    "B": {
+      "label": "B",
+      "email": "qa08-b4@example.com",
+      "userId": "79ee38a6-3f01-4cee-8308-eeb36341d3a8",
+      "memberId": "f8a57f9a-5b46-45da-971b-106743b2d07c",
+      "memberCode": "QA08-B4",
+      "membershipId": "b39721f0-487b-4a0c-8e61-0b5bb2496860"
+    },
+    "C": {
+      "label": "C",
+      "email": "qa08-c4@example.com",
+      "userId": "da843b4c-b849-48ff-beea-38ce9fd70883",
+      "memberId": "627fa2e0-67a9-4f48-aa4d-bc88a7f79100",
+      "memberCode": "QA08-C4",
+      "membershipId": "50b32a2d-d0f2-46f6-a65d-710954962591"
+    },
+    "D": {
+      "label": "D",
+      "email": "qa08-d4@example.com",
+      "userId": "7a78aac0-0dbd-4949-a870-e16d06f28b04",
+      "memberId": "3f7273ef-ef3c-4e86-a021-d5d62de8a17c",
+      "memberCode": "QA08-D4",
+      "membershipId": "981b935e-13f8-44a4-b57e-d52fe18c3df1"
+    },
+    "E": {
+      "label": "E",
+      "email": "qa08-e4@example.com",
+      "userId": "c4562fce-c8ce-493c-9bf3-18debfc6dddd",
+      "memberId": "24aea90a-8980-4e16-8de7-9f1663362820",
+      "memberCode": "QA08-E4",
+      "membershipId": "c43906b2-4866-4480-890c-dc06124cc4f0"
+    },
+    "F": {
+      "label": "F",
+      "email": "qa08-f4@example.com",
+      "userId": "3e65e065-e05c-4628-90a9-e5224c41e938",
+      "memberId": "3119ac48-1837-4d5b-a800-aa6bc49fbc7d",
+      "memberCode": "QA08-F4",
+      "membershipId": "6248e52e-5587-4e5c-a6bc-fe2ce7c4edca"
+    },
+    "G": {
+      "label": "G",
+      "email": "qa08-g4@example.com",
+      "userId": "9a1b27d8-7ce5-4f01-9d59-d97ce8f2117f",
+      "memberId": "8ea5697e-f33e-47ac-bbad-8c88f2b02a44",
+      "memberCode": "QA08-G4",
+      "membershipId": "670c57fb-9429-4310-a7f9-8329837953e1"
+    },
+    "H": {
+      "label": "H",
+      "email": "qa08-h4@example.com",
+      "userId": "64f569b9-3a28-42de-8e8f-8f1c7d98251f",
+      "memberId": "fd6c45ac-20ba-4b8d-ab8f-489fb0032aeb",
+      "memberCode": "QA08-H4",
+      "membershipId": "2384f803-80e6-4a39-b874-ce4a779976f3"
+    },
+    "I": {
+      "label": "I",
+      "email": "qa08-i4@example.com",
+      "userId": "8ed6c160-1598-48fa-ace1-9ba26cc7a423",
+      "memberId": "700fe834-7b85-4aac-a7ba-204de4bd8adb",
+      "memberCode": "QA08-I4",
+      "membershipId": "0417fe9d-a288-43a4-bfca-48ede0ca7d0a"
+    },
+    "J": {
+      "label": "J",
+      "email": "qa08-j4@example.com",
+      "userId": "35081355-8dae-4127-a7e3-78c4fe1d656e",
+      "memberId": "cab76ed3-9595-462d-8ff9-0597f99f0404",
+      "memberCode": "QA08-J4",
+      "membershipId": "47d3c4ae-c438-4d06-be20-aa418c629134"
+    }
+  },
+  "slots": {
+    "s001": {
+      "id": "52adf2a2-c038-4238-b1ba-e85f88ab181c",
+      "start": "15:00:00 23/11/26"
+    },
+    "s002": {
+      "id": "5be5f359-cab2-4183-a230-4c54eefb4888",
+      "start": "16:15:00 23/11/26"
+    },
+    "s003": {
+      "id": "3aa99c55-d576-4b32-946f-8c5a6dd7956e",
+      "start": "17:30:00 23/11/26"
+    },
+    "s004": {
+      "id": "19d81843-62a6-40c4-bbe6-4387e4a238ca",
+      "start": "09:00:00 26/11/26"
+    },
+    "s005": {
+      "id": "4fc7c006-fffb-48cf-8c9a-8c36593e5b1c",
+      "start": "09:00:00 27/11/26"
+    },
+    "s006": {
+      "id": "0b914cd8-a2e7-4515-be75-6ad2a74799a9",
+      "start": "09:00:00 28/11/26"
+    },
+    "s007": {
+      "id": "fdcbc775-f4ef-4d96-ba70-b48b2550107a",
+      "start": "09:00:00 29/11/26"
+    },
+    "s008": {
+      "id": "f59844b0-cf04-4b59-b0c3-b17feba4ad71",
+      "start": "09:00:00 30/11/26"
+    },
+    "s009": {
+      "id": "5b01bb20-cd87-4eda-924e-7940a69c62d5",
+      "start": "09:00:00 1/12/26"
+    }
+  }
+}

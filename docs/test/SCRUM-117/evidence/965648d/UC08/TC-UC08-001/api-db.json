@@ -1,0 +1,187 @@
+{
+  "case": "TC-UC08-001",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:24:47.289Z",
+  "checks": {
+    "201": true,
+    "CONFIRMED/HELD": true,
+    "ca BOOKED": true,
+    "4 → 3": true,
+    "3 phía cùng mã": true
+  },
+  "data": {
+    "book": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments",
+        "body": {
+          "slotId": "7cf19341-bb69-43d2-afbf-caaaf97d19ad"
+        }
+      },
+      "status": 201,
+      "body": {
+        "appointment": {
+          "id": "04e15464-550e-4061-909b-16f6f33ee183",
+          "code": "LH000014",
+          "status": "CONFIRMED",
+          "ptSessionState": "HELD",
+          "slotId": "7cf19341-bb69-43d2-afbf-caaaf97d19ad",
+          "workDate": "2026-12-11",
+          "startTime": "2026-12-10T23:00:00.000Z",
+          "endTime": "2026-12-11T00:00:00.000Z",
+          "trainer": {
+            "id": "c020bd9c-578c-4da1-bb96-1b25f591fb40",
+            "displayName": "QA PA5 UC08-PT c83232",
+            "trainerCode": "PT0000000051"
+          },
+          "member": {
+            "id": "4a6ae91e-bf00-436a-acf1-3a1e689391f1",
+            "displayName": "QA PA5 UC08-A f6f03e",
+            "memberCode": "QA-PA5-UC08-A-f6f03e"
+          },
+          "cancelReason": null,
+          "cancelledAt": null,
+          "compensationGranted": false,
+          "createdAt": "2026-12-08T03:24:47.226Z"
+        },
+        "ptSessionOutcome": null,
+        "ptAvailable": 3
+      }
+    },
+    "appointment": {
+      "completedAt": null,
+      "id": "04e15464-550e-4061-909b-16f6f33ee183",
+      "code": "LH000014",
+      "memberId": "4a6ae91e-bf00-436a-acf1-3a1e689391f1",
+      "trainerId": "c020bd9c-578c-4da1-bb96-1b25f591fb40",
+      "slotId": "7cf19341-bb69-43d2-afbf-caaaf97d19ad",
+      "membershipId": "7e0cf89c-6e21-4c02-b6cc-fa9f9a759095",
+      "status": "CONFIRMED",
+      "ptSessionState": "HELD",
+      "cancelReason": null,
+      "cancelledAt": null,
+      "compensationGranted": false,
+      "verifiedById": null,
+      "createdAt": "2026-12-08T03:24:47.226Z",
+      "updatedAt": "2026-12-08T03:24:47.226Z"
+    },
+    "memberList": {
+      "request": {
+        "method": "GET",
+        "path": "/api/appointments/my",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "04e15464-550e-4061-909b-16f6f33ee183",
+            "code": "LH000014",
+            "status": "CONFIRMED",
+            "ptSessionState": "HELD",
+            "slotId": "7cf19341-bb69-43d2-afbf-caaaf97d19ad",
+            "workDate": "2026-12-11",
+            "startTime": "2026-12-10T23:00:00.000Z",
+            "endTime": "2026-12-11T00:00:00.000Z",
+            "trainer": {
+              "id": "c020bd9c-578c-4da1-bb96-1b25f591fb40",
+              "displayName": "QA PA5 UC08-PT c83232",
+              "trainerCode": "PT0000000051"
+            },
+            "member": {
+              "id": "4a6ae91e-bf00-436a-acf1-3a1e689391f1",
+              "displayName": "QA PA5 UC08-A f6f03e",
+              "memberCode": "QA-PA5-UC08-A-f6f03e"
+            },
+            "cancelReason": null,
+            "cancelledAt": null,
+            "compensationGranted": false,
+            "createdAt": "2026-12-08T03:24:47.226Z"
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "pageSize": 20,
+        "ptAvailable": 3
+      }
+    },
+    "adminList": {
+      "request": {
+        "method": "GET",
+        "path": "/api/appointments?memberId=4a6ae91e-bf00-436a-acf1-3a1e689391f1",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "04e15464-550e-4061-909b-16f6f33ee183",
+            "code": "LH000014",
+            "status": "CONFIRMED",
+            "ptSessionState": "HELD",
+            "slotId": "7cf19341-bb69-43d2-afbf-caaaf97d19ad",
+            "workDate": "2026-12-11",
+            "startTime": "2026-12-10T23:00:00.000Z",
+            "endTime": "2026-12-11T00:00:00.000Z",
+            "trainer": {
+              "id": "c020bd9c-578c-4da1-bb96-1b25f591fb40",
+              "displayName": "QA PA5 UC08-PT c83232",
+              "trainerCode": "PT0000000051"
+            },
+            "member": {
+              "id": "4a6ae91e-bf00-436a-acf1-3a1e689391f1",
+              "displayName": "QA PA5 UC08-A f6f03e",
+              "memberCode": "QA-PA5-UC08-A-f6f03e"
+            },
+            "cancelReason": null,
+            "cancelledAt": null,
+            "compensationGranted": false,
+            "createdAt": "2026-12-08T03:24:47.226Z"
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "pageSize": 20
+      }
+    },
+    "ptList": {
+      "request": {
+        "method": "GET",
+        "path": "/api/appointments",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "04e15464-550e-4061-909b-16f6f33ee183",
+            "code": "LH000014",
+            "status": "CONFIRMED",
+            "ptSessionState": "HELD",
+            "slotId": "7cf19341-bb69-43d2-afbf-caaaf97d19ad",
+            "workDate": "2026-12-11",
+            "startTime": "2026-12-10T23:00:00.000Z",
+            "endTime": "2026-12-11T00:00:00.000Z",
+            "trainer": {
+              "id": "c020bd9c-578c-4da1-bb96-1b25f591fb40",
+              "displayName": "QA PA5 UC08-PT c83232",
+              "trainerCode": "PT0000000051"
+            },
+            "member": {
+              "id": "4a6ae91e-bf00-436a-acf1-3a1e689391f1",
+              "displayName": "QA PA5 UC08-A f6f03e",
+              "memberCode": "QA-PA5-UC08-A-f6f03e"
+            },
+            "cancelReason": null,
+            "cancelledAt": null,
+            "compensationGranted": false,
+            "createdAt": "2026-12-08T03:24:47.226Z"
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "pageSize": 20
+      }
+    }
+  }
+}

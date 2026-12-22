@@ -1,0 +1,117 @@
+{
+  "case": "TC-UC04-004",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:27:37.917Z",
+  "checks": {
+    "2xx DEACTIVATED": true,
+    "không xóa cứng": true,
+    "có audit": true,
+    "thu hồi phiên": true,
+    "không đăng nhập được": true
+  },
+  "data": {
+    "deactivate": {
+      "request": {
+        "method": "POST",
+        "path": "/api/members/384b2dda-7064-4d58-a76e-66dec7f7f22d/deactivate",
+        "body": {
+          "version": 0,
+          "reason": "QA PA5 — hội viên yêu cầu ngừng"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "384b2dda-7064-4d58-a76e-66dec7f7f22d",
+        "memberCode": "QA-PA5-UC04-D-cab4af",
+        "displayName": "QA PA5 UC04-D cab4af",
+        "email": "qa-pa5-uc04-d-cab4af@example.com",
+        "phone": null,
+        "accountStatus": "DEACTIVATED",
+        "verifiedAt": "2026-12-08T03:27:37.861Z",
+        "version": 1,
+        "createdAt": "2026-12-08T03:27:37.865Z",
+        "totalSpent": 0,
+        "dateOfBirth": null,
+        "gender": null,
+        "address": null,
+        "heightCm": null,
+        "weightKg": null,
+        "injuryHistory": null,
+        "memberships": [],
+        "purchaseHistory": []
+      }
+    },
+    "db": {
+      "memberCode": "QA-PA5-UC04-D-cab4af",
+      "userStatus": "DEACTIVATED",
+      "version": 1
+    },
+    "audit": {
+      "id": "ae4b5d14-9817-4609-bd3d-8af8124f29cd",
+      "actorId": "dc7fba2e-0a78-4ad1-b68f-ac1b5653ae69",
+      "action": "MEMBER_DEACTIVATE",
+      "entityType": "MemberProfile",
+      "entityId": "384b2dda-7064-4d58-a76e-66dec7f7f22d",
+      "changedFields": [
+        "status"
+      ],
+      "reason": "QA PA5 — hội viên yêu cầu ngừng",
+      "createdAt": "2026-12-08T03:27:37.907Z"
+    },
+    "activeSessions": 0,
+    "meBefore": {
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "9652575f-f524-494b-9050-3e79d53e24f5",
+        "displayName": "QA PA5 UC04-D cab4af",
+        "email": "qa-pa5-uc04-d-cab4af@example.com",
+        "phone": null,
+        "role": "MEMBER",
+        "capabilities": []
+      }
+    },
+    "meAfter": {
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "body": null
+      },
+      "status": 401,
+      "body": {
+        "success": false,
+        "statusCode": 401,
+        "code": "SESSION_EXPIRED_OR_REVOKED",
+        "message": "Phiên đăng nhập đã hết hạn hoặc bị thu hồi.",
+        "timestamp": "2026-12-08T03:27:37.914Z",
+        "path": "/api/auth/me"
+      }
+    },
+    "relogin": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "qa-pa5-uc04-d-cab4af@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "cb795a63-c0be-463a-8d7b-f70155dbf816",
+          "requestId": "7ec49837-fa2b-40a0-b02b-05a770a04d9d"
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "ACCOUNT_DEACTIVATED",
+        "message": "Tài khoản hội viên đang bị khóa hoặc đã ngừng hoạt động.",
+        "timestamp": "2026-12-08T03:27:37.917Z",
+        "path": "/api/auth/login"
+      }
+    }
+  }
+}

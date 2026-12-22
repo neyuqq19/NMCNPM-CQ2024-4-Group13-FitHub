@@ -1,0 +1,68 @@
+{
+  "case": "TC-UC06-003",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:29:03.608Z",
+  "checks": {
+    "PT khác 403": true,
+    "hội viên 403": true,
+    "B nguyên vẹn": true
+  },
+  "data": {
+    "byOtherTrainer": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/trainers/faf75658-0d7d-401b-83f6-0e9445004a38/profile",
+        "body": {
+          "bio": "Bị sửa trái phép",
+          "specialties": [
+            "Hack"
+          ],
+          "experienceYears": 1,
+          "version": 0
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "NOT_PROFILE_OWNER",
+        "message": "Chỉ huấn luyện viên sở hữu hồ sơ mới được chỉnh sửa.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/trainers/faf75658-0d7d-401b-83f6-0e9445004a38/profile"
+      }
+    },
+    "byMember": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/trainers/faf75658-0d7d-401b-83f6-0e9445004a38/profile",
+        "body": {
+          "bio": "Bị sửa trái phép",
+          "specialties": [
+            "Hack"
+          ],
+          "experienceYears": 1,
+          "version": 0
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "NOT_PROFILE_OWNER",
+        "message": "Chỉ huấn luyện viên sở hữu hồ sơ mới được chỉnh sửa.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/trainers/faf75658-0d7d-401b-83f6-0e9445004a38/profile"
+      }
+    },
+    "profileB": {
+      "before": {
+        "bio": "",
+        "version": 0
+      },
+      "after": {
+        "bio": "",
+        "version": 0
+      }
+    }
+  }
+}

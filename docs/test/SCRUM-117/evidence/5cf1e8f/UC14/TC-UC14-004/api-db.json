@@ -1,0 +1,54 @@
+{
+  "case": "TC-UC14-004",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:29:12.431Z",
+  "checks": {
+    "200": true,
+    "BMI 23.5 Bình thường": true,
+    "BMR/TDEE Mifflin-St Jeor": true,
+    "GET khớp": true
+  },
+  "data": {
+    "bmPut": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/progress/my/body-metrics",
+        "body": {
+          "requestId": "eada1696-d5c2-4e36-b5c5-06c73d68e460",
+          "heightCm": 170,
+          "weightKg": 68,
+          "activityLevel": "MODERATE"
+        }
+      },
+      "status": 200,
+      "body": {
+        "heightCm": 170,
+        "weightKg": 68,
+        "activityLevel": "MODERATE",
+        "measuredAt": "2026-12-10T05:00:00.000Z",
+        "dateOfBirth": "2000-01-01",
+        "gender": "MALE",
+        "bmi": 23.5,
+        "bmiCategory": "Bình thường",
+        "bmr": 1618,
+        "tdee": 2507,
+        "bmrUnavailableReason": null,
+        "missingInputs": []
+      }
+    },
+    "bodyMetrics": {
+      "heightCm": 170,
+      "weightKg": 68,
+      "activityLevel": "MODERATE",
+      "measuredAt": "2026-12-10T05:00:00.000Z",
+      "dateOfBirth": "2000-01-01",
+      "gender": "MALE",
+      "bmi": 23.5,
+      "bmiCategory": "Bình thường",
+      "bmr": 1618,
+      "tdee": 2507,
+      "bmrUnavailableReason": null,
+      "missingInputs": []
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "case": "TC-UC14-005",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:29:12.578Z",
+  "checks": {
+    "missingInputs đầy đủ": true,
+    "OTHER giữ BMI, BMR/TDEE null": true
+  },
+  "data": {
+    "init5": {
+      "heightCm": null,
+      "weightKg": null,
+      "activityLevel": null,
+      "measuredAt": null,
+      "dateOfBirth": null,
+      "gender": null,
+      "bmi": null,
+      "bmiCategory": null,
+      "bmr": null,
+      "tdee": null,
+      "bmrUnavailableReason": null,
+      "missingInputs": [
+        "heightCm",
+        "weightKg",
+        "activityLevel",
+        "dateOfBirth",
+        "gender"
+      ]
+    },
+    "other5": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/progress/my/body-metrics",
+        "body": {
+          "requestId": "b0524738-a1fc-4450-bee4-7b9ebe41f625",
+          "heightCm": 170,
+          "weightKg": 68,
+          "activityLevel": "MODERATE",
+          "dateOfBirth": "2000-03-19",
+          "gender": "OTHER"
+        }
+      },
+      "status": 200,
+      "body": {
+        "heightCm": 170,
+        "weightKg": 68,
+        "activityLevel": "MODERATE",
+        "measuredAt": "2026-12-10T05:00:00.000Z",
+        "dateOfBirth": "2000-03-19",
+        "gender": "OTHER",
+        "bmi": 23.5,
+        "bmiCategory": "Bình thường",
+        "bmr": null,
+        "tdee": null,
+        "bmrUnavailableReason": "Công thức Mifflin-St Jeor hiện chỉ hỗ trợ tính BMR/TDEE cho giới tính Nam (MALE) và Nữ (FEMALE).",
+        "missingInputs": []
+      }
+    }
+  }
+}

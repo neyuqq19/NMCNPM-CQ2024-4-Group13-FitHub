@@ -1,0 +1,200 @@
+{
+  "case": "TC-UC17-001",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:31:50.011Z",
+  "checks": {
+    "200": true,
+    "collected 800000": true,
+    "newMembers=2, firstTime=1, checkIns=2": true,
+    "series đủ 3 ngày (06-02 = 0)": true,
+    "24h VN đúng ranh giới": true
+  },
+  "data": {
+    "repDay": {
+      "request": {
+        "method": "GET",
+        "path": "/api/reports/operations?from=2052-06-01&to=2052-06-03&bucket=DAY",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "period": {
+          "from": "2052-06-01",
+          "to": "2052-06-03",
+          "bucket": "DAY",
+          "timeZone": "Asia/Ho_Chi_Minh"
+        },
+        "asOf": "2052-06-05T03:00:00.000Z",
+        "provisional": false,
+        "metrics": {
+          "collectedVnd": {
+            "value": "800000",
+            "dataStatus": "CURRENT",
+            "reason": null
+          },
+          "refundedVnd": {
+            "value": null,
+            "dataStatus": "INSUFFICIENT_HISTORY",
+            "reason": "NO_REFUND_LEDGER"
+          },
+          "netCollectedVnd": {
+            "value": null,
+            "dataStatus": "INSUFFICIENT_HISTORY",
+            "reason": "NO_REFUND_LEDGER"
+          },
+          "newMembers": {
+            "value": 2,
+            "dataStatus": "CURRENT",
+            "reason": null
+          },
+          "firstTimePurchasers": {
+            "value": 1,
+            "dataStatus": "CURRENT",
+            "reason": null
+          },
+          "checkIns": {
+            "value": 2,
+            "dataStatus": "CURRENT",
+            "reason": null
+          },
+          "ptUtilization": {
+            "value": null,
+            "dataStatus": "INSUFFICIENT_HISTORY",
+            "reason": "NO_SLOT_STATUS_HISTORY"
+          },
+          "churn": {
+            "value": null,
+            "dataStatus": "INSUFFICIENT_HISTORY",
+            "reason": "NO_MEMBERSHIP_STATUS_HISTORY"
+          },
+          "retention": {
+            "value": null,
+            "dataStatus": "INSUFFICIENT_HISTORY",
+            "reason": "NO_MEMBERSHIP_STATUS_HISTORY"
+          }
+        },
+        "series": [
+          {
+            "bucket": "2052-06-01",
+            "collectedVnd": "500000",
+            "newMembers": 2,
+            "firstTimePurchasers": 1,
+            "checkIns": 1
+          },
+          {
+            "bucket": "2052-06-02",
+            "collectedVnd": "0",
+            "newMembers": 0,
+            "firstTimePurchasers": 0,
+            "checkIns": 1
+          },
+          {
+            "bucket": "2052-06-03",
+            "collectedVnd": "300000",
+            "newMembers": 0,
+            "firstTimePurchasers": 0,
+            "checkIns": 0
+          }
+        ],
+        "checkInsByHour": [
+          {
+            "hour": 0,
+            "count": 1
+          },
+          {
+            "hour": 1,
+            "count": 0
+          },
+          {
+            "hour": 2,
+            "count": 0
+          },
+          {
+            "hour": 3,
+            "count": 0
+          },
+          {
+            "hour": 4,
+            "count": 0
+          },
+          {
+            "hour": 5,
+            "count": 0
+          },
+          {
+            "hour": 6,
+            "count": 0
+          },
+          {
+            "hour": 7,
+            "count": 0
+          },
+          {
+            "hour": 8,
+            "count": 0
+          },
+          {
+            "hour": 9,
+            "count": 0
+          },
+          {
+            "hour": 10,
+            "count": 0
+          },
+          {
+            "hour": 11,
+            "count": 0
+          },
+          {
+            "hour": 12,
+            "count": 0
+          },
+          {
+            "hour": 13,
+            "count": 0
+          },
+          {
+            "hour": 14,
+            "count": 0
+          },
+          {
+            "hour": 15,
+            "count": 0
+          },
+          {
+            "hour": 16,
+            "count": 0
+          },
+          {
+            "hour": 17,
+            "count": 0
+          },
+          {
+            "hour": 18,
+            "count": 0
+          },
+          {
+            "hour": 19,
+            "count": 0
+          },
+          {
+            "hour": 20,
+            "count": 0
+          },
+          {
+            "hour": 21,
+            "count": 0
+          },
+          {
+            "hour": 22,
+            "count": 0
+          },
+          {
+            "hour": 23,
+            "count": 1
+          }
+        ]
+      }
+    }
+  }
+}

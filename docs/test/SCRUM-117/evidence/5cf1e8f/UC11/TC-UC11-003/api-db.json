@@ -1,0 +1,114 @@
+{
+  "case": "TC-UC11-003",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:28:09.887Z",
+  "checks": {
+    "413 IMAGE_TOO_LARGE": true,
+    "415 IMAGE_TYPE_INVALID": true,
+    "fake PNG 400": true,
+    "4 ảnh bị chặn 400": true,
+    "409 IMAGE_EXPIRED / IMAGE_UNAVAILABLE": true
+  },
+  "data": {
+    "upBig": {
+      "status": 413,
+      "body": {
+        "success": false,
+        "statusCode": 413,
+        "code": "IMAGE_TOO_LARGE",
+        "message": "Ảnh tối đa 5 MiB.",
+        "timestamp": "2026-12-09T17:28:09.718Z",
+        "path": "/api/incidents/uploads"
+      }
+    },
+    "upTextMime": {
+      "status": 415,
+      "body": {
+        "success": false,
+        "statusCode": 415,
+        "code": "IMAGE_TYPE_INVALID",
+        "message": "Chỉ nhận ảnh PNG/JPEG/WebP dạng binary.",
+        "timestamp": "2026-12-09T17:28:09.736Z",
+        "path": "/api/incidents/uploads"
+      }
+    },
+    "upFakePng": {
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Nội dung ảnh không khớp định dạng.",
+        "timestamp": "2026-12-09T17:28:09.750Z",
+        "path": "/api/incidents/uploads"
+      }
+    },
+    "attach4": {
+      "request": {
+        "method": "POST",
+        "path": "/api/incidents",
+        "body": {
+          "requestId": "bcdc685f-a9d3-43c9-9824-783a7099d754",
+          "equipmentId": "a406c501-6b8a-4e9d-a6a8-04ce1716769b",
+          "incidentType": "NOISE",
+          "description": "Thử gắn 4 ảnh",
+          "imageIds": [
+            "b04aeb1d-817a-4df6-a39a-c06f60d73aa5",
+            "df98631d-c0f7-4091-bf57-40f272665fbe",
+            "608c7f5a-e361-4b18-95bf-a6804f8627a1",
+            "41a30dec-5a01-4884-972b-987d3c22d735"
+          ]
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Tối đa 3 ảnh cho một phiếu.",
+        "timestamp": "2026-12-09T17:28:09.826Z",
+        "path": "/api/incidents"
+      }
+    },
+    "getExpired": {
+      "request": {
+        "method": "GET",
+        "path": "/api/incidents/uploads/a5d59238-5279-474f-810d-ae0456fc94df/content",
+        "body": null
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "IMAGE_EXPIRED",
+        "message": "Ảnh chưa gắn phiếu đã hết hạn.",
+        "timestamp": "2026-12-09T17:28:09.857Z",
+        "path": "/api/incidents/uploads/a5d59238-5279-474f-810d-ae0456fc94df/content"
+      }
+    },
+    "attachExpired": {
+      "request": {
+        "method": "POST",
+        "path": "/api/incidents",
+        "body": {
+          "requestId": "d35c1c4f-9157-4ff2-95c6-c3735a5f8ff7",
+          "equipmentId": "a406c501-6b8a-4e9d-a6a8-04ce1716769b",
+          "incidentType": "NOISE",
+          "description": "Thử gắn ảnh quá hạn",
+          "imageIds": [
+            "a5d59238-5279-474f-810d-ae0456fc94df"
+          ]
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "IMAGE_UNAVAILABLE",
+        "message": "Ảnh đã được sử dụng hoặc hết hạn.",
+        "timestamp": "2026-12-09T17:28:09.886Z",
+        "path": "/api/incidents"
+      }
+    }
+  }
+}

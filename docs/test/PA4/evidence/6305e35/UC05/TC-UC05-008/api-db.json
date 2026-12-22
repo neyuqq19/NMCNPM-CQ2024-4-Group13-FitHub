@@ -1,0 +1,89 @@
+{
+  "member": "HV900506",
+  "apiDay": "2026-12-15",
+  "usedBefore": 23,
+  "usedAfter": 30,
+  "before": {
+    "code": "UC05-M6-BASE",
+    "status": "ACTIVE",
+    "package": "Gym 12 tháng VIP",
+    "startsOn": "2026-11-22",
+    "endsBefore": "2027-12-15",
+    "payment": {
+      "code": "UC05-M6-PAY",
+      "status": "CONFIRMED",
+      "amount": 4500000,
+      "method": "CASH",
+      "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+      "confirmedAt": "2026-11-22T00:00:00.000Z",
+      "invoice": null
+    },
+    "freezes": [
+      {
+        "status": "ENDED",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2026-12-15",
+        "days": 23,
+        "reason": "Fixture M6: bảo lưu 23 ngày để dựng số ngày đã dùng",
+        "endedAt": "2026-12-15T00:00:00.000Z"
+      }
+    ]
+  },
+  "after": {
+    "code": "UC05-M6-BASE",
+    "status": "FROZEN",
+    "package": "Gym 12 tháng VIP",
+    "startsOn": "2026-11-22",
+    "endsBefore": "2027-12-22",
+    "payment": {
+      "code": "UC05-M6-PAY",
+      "status": "CONFIRMED",
+      "amount": 4500000,
+      "method": "CASH",
+      "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+      "confirmedAt": "2026-11-22T00:00:00.000Z",
+      "invoice": null
+    },
+    "freezes": [
+      {
+        "status": "ENDED",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2026-12-15",
+        "days": 23,
+        "reason": "Fixture M6: bảo lưu 23 ngày để dựng số ngày đã dùng",
+        "endedAt": "2026-12-15T00:00:00.000Z"
+      },
+      {
+        "status": "ACTIVE",
+        "startsOn": "2026-12-15",
+        "endsBefore": "2026-12-22",
+        "days": 7,
+        "reason": "TC-UC05-008 xin thêm 7 ngày",
+        "endedAt": null
+      }
+    ]
+  },
+  "uiMessage": "Đã ghi nhận bảo lưu gói \"Gym 12 tháng VIP\" (UC05-M6-BASE) thêm 7 ngày (hạn mới đến 21/12/2027, đã dùng 30/30 ngày).",
+  "audit": [
+    {
+      "action": "MEMBERSHIP_FREEZE",
+      "changedFields": [
+        "status",
+        "endsBefore",
+        "freezePeriods"
+      ],
+      "reason": "Fixture M6: bảo lưu 23 ngày để dựng số ngày đã dùng",
+      "createdAt": "2026-11-22T10:43:56.618Z"
+    },
+    {
+      "action": "MEMBERSHIP_FREEZE",
+      "changedFields": [
+        "status",
+        "endsBefore",
+        "freezePeriods"
+      ],
+      "reason": "TC-UC05-008 xin thêm 7 ngày",
+      "createdAt": "2026-11-22T10:44:09.206Z"
+    }
+  ]
+}

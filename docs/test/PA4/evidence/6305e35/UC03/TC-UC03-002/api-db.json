@@ -1,0 +1,51 @@
+{
+  "member": {
+    "label": "B",
+    "email": "qa03-b2@example.com",
+    "userId": "56d19ac4-0990-466f-b4f5-ec412769c4b3",
+    "memberId": "cc7c2238-a923-4b62-98a9-59a4ac8a35fe",
+    "memberCode": "QA03-B2",
+    "membershipId": "7953af09-84bf-4489-a788-d0c19c3b38d2"
+  },
+  "issued": {
+    "status": 200,
+    "id": "f3599a33-1eef-4f3b-af02-be451396ea1a",
+    "serverNow": "2026-11-22T04:00:00.000Z",
+    "expiresAt": "2026-11-22T04:00:20.000Z"
+  },
+  "scanAt": "2026-11-22T04:00:21.000Z",
+  "scan": {
+    "status": 200,
+    "body": {
+      "requestId": "7267ca14-8e5f-4ed3-b612-9a0c4aa07f34",
+      "accepted": false,
+      "code": "QR_EXPIRED",
+      "message": "Mã QR đã hết hạn. Vui lòng lấy mã mới trên mobile.",
+      "serverNow": "2026-11-22T04:00:21.000Z",
+      "member": {
+        "id": "cc7c2238-a923-4b62-98a9-59a4ac8a35fe",
+        "memberCode": "QA03-B2",
+        "displayName": "QA03-B2 Hội viên"
+      }
+    }
+  },
+  "mobileStatus": {
+    "status": 200,
+    "body": {
+      "serverNow": "2026-11-22T04:00:21.000Z",
+      "result": {
+        "code": "QR_EXPIRED",
+        "member": {
+          "id": "cc7c2238-a923-4b62-98a9-59a4ac8a35fe",
+          "memberCode": "QA03-B2",
+          "displayName": "QA03-B2 Hội viên"
+        },
+        "message": "Mã QR đã hết hạn. Vui lòng lấy mã mới trên mobile.",
+        "accepted": false,
+        "requestId": "7267ca14-8e5f-4ed3-b612-9a0c4aa07f34",
+        "serverNow": "2026-11-22T04:00:21.000Z"
+      }
+    }
+  },
+  "countAfter": 0
+}

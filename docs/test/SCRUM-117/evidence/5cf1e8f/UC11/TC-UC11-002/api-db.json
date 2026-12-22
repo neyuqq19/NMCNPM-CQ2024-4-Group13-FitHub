@@ -1,0 +1,93 @@
+{
+  "case": "TC-UC11-002",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:28:09.680Z",
+  "checks": {
+    "INCIDENT_ALREADY_OPEN": true,
+    "lookup RETIRED": true,
+    "report RETIRED": true,
+    "OTHER thiếu mô tả 400": true,
+    "không tạo thêm phiếu": true
+  },
+  "data": {
+    "dupReport": {
+      "request": {
+        "method": "POST",
+        "path": "/api/incidents",
+        "body": {
+          "requestId": "63c58669-41f3-43dc-958f-b0a01e87a41d",
+          "equipmentId": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+          "incidentType": "DAMAGE",
+          "description": "Báo trùng khi đang OPEN"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "INCIDENT_ALREADY_OPEN",
+        "message": "Thiết bị đang có sự cố mở. Chỉ chủ phiếu được bổ sung phiếu của mình.",
+        "timestamp": "2026-12-09T17:28:09.634Z",
+        "path": "/api/incidents"
+      }
+    },
+    "retiredLookup": {
+      "request": {
+        "method": "GET",
+        "path": "/api/incidents/equipment-lookup?code=EQ-CARDIO-796999659",
+        "body": null
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "EQUIPMENT_RETIRED",
+        "message": "Thiết bị đã ngừng sử dụng.",
+        "timestamp": "2026-12-09T17:28:09.644Z",
+        "path": "/api/incidents/equipment-lookup?code=EQ-CARDIO-796999659"
+      }
+    },
+    "retiredReport": {
+      "request": {
+        "method": "POST",
+        "path": "/api/incidents",
+        "body": {
+          "requestId": "3f908950-f9e3-4136-8969-2e0f5159550b",
+          "equipmentId": "72105a63-3eef-4e1b-a1b2-971abf5dfe90",
+          "incidentType": "DAMAGE",
+          "description": "Máy đã thanh lý"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "EQUIPMENT_RETIRED",
+        "message": "Thiết bị đã ngừng sử dụng.",
+        "timestamp": "2026-12-09T17:28:09.664Z",
+        "path": "/api/incidents"
+      }
+    },
+    "otherNoDesc": {
+      "request": {
+        "method": "POST",
+        "path": "/api/incidents",
+        "body": {
+          "requestId": "4b1e0cde-6ba7-406a-b524-37f2d918a289",
+          "equipmentId": "a406c501-6b8a-4e9d-a6a8-04ce1716769b",
+          "incidentType": "OTHER",
+          "description": "   "
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "VALIDATION_ERROR",
+        "message": "Chuỗi phải có 1–1000 ký tự.",
+        "timestamp": "2026-12-09T17:28:09.673Z",
+        "path": "/api/incidents"
+      }
+    }
+  }
+}

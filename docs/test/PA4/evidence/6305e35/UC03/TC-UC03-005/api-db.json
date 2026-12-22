@@ -1,0 +1,60 @@
+{
+  "apiClock": {
+    "offsetMs": -27579542,
+    "frozen": true,
+    "apiNow": "2026-11-22T03:00:10.811Z",
+    "wallNow": "2026-11-22T10:39:50.370Z"
+  },
+  "sameRequestId": "12c93163-c87b-46d6-8bbc-9d73036150e1",
+  "sameScannerId": "432529a9-b732-4f48-bf02-e94de0309e0a",
+  "payloadReused": true,
+  "first": {
+    "status": 200,
+    "body": {
+      "requestId": "12c93163-c87b-46d6-8bbc-9d73036150e1",
+      "accepted": true,
+      "code": "CHECKIN_ACCEPTED",
+      "message": "Được phép vào tập tại quầy.",
+      "serverNow": "2026-11-22T03:00:05.811Z",
+      "member": {
+        "id": "86b9eca7-65f6-40e8-8d2e-3e009ec1934c",
+        "memberCode": "QA03-A2",
+        "displayName": "QA03-A2 Hội viên"
+      },
+      "membership": {
+        "id": "d7d4399c-531d-46c6-9ebc-9dc794d26c0c",
+        "name": "Gym 3 tháng",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2027-02-20"
+      },
+      "checkedInAt": "2026-11-22T03:00:05.811Z",
+      "retryAt": "2026-11-22T03:10:05.811Z"
+    }
+  },
+  "replay": {
+    "status": 200,
+    "body": {
+      "code": "CHECKIN_ACCEPTED",
+      "member": {
+        "id": "86b9eca7-65f6-40e8-8d2e-3e009ec1934c",
+        "memberCode": "QA03-A2",
+        "displayName": "QA03-A2 Hội viên"
+      },
+      "message": "Được phép vào tập tại quầy.",
+      "retryAt": "2026-11-22T03:10:05.811Z",
+      "accepted": true,
+      "requestId": "12c93163-c87b-46d6-8bbc-9d73036150e1",
+      "serverNow": "2026-11-22T03:00:05.811Z",
+      "membership": {
+        "id": "d7d4399c-531d-46c6-9ebc-9dc794d26c0c",
+        "name": "Gym 3 tháng",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2027-02-20"
+      },
+      "checkedInAt": "2026-11-22T03:00:05.811Z"
+    }
+  },
+  "bodiesEqual": true,
+  "countAfter": 1,
+  "compare": "assert.deepStrictEqual (theo nội dung, không theo thứ tự khóa)"
+}

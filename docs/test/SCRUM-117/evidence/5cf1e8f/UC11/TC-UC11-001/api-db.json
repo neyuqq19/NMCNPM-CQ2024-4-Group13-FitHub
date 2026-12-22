@@ -1,0 +1,92 @@
+{
+  "case": "TC-UC11-001",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:28:09.605Z",
+  "checks": {
+    "lookup 200 không lộ secret": true,
+    "upload 201": true,
+    "phiếu 201 OPEN HIGH": true,
+    "máy OUT_OF_ORDER": true,
+    "1 IncidentNotice SIMULATED": true
+  },
+  "data": {
+    "lookup": {
+      "request": {
+        "method": "GET",
+        "path": "/api/incidents/equipment-lookup?code=EQ-CARDIO-880209163",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+        "code": "EQ-CARDIO-880209163",
+        "name": "Máy chạy QA PA5 001-ff8efb",
+        "zone": "QA PA5 Zone",
+        "status": "OPERATIONAL"
+      }
+    },
+    "upload": {
+      "status": 201,
+      "body": {
+        "id": "1fc10461-5092-4997-88a1-4d481ec21746",
+        "mimeType": "image/png",
+        "sizeBytes": 68,
+        "expiresAt": "2026-12-09T17:58:09.493Z",
+        "contentPath": "/api/incidents/uploads/1fc10461-5092-4997-88a1-4d481ec21746/content"
+      }
+    },
+    "create": {
+      "request": {
+        "method": "POST",
+        "path": "/api/incidents",
+        "body": {
+          "requestId": "9bb06719-1fad-490a-96d7-7360c45e037b",
+          "equipmentId": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+          "incidentType": "ELECTRICAL",
+          "description": "QA PA5 — Dây nguồn bị hở nhẹ",
+          "imageIds": [
+            "1fc10461-5092-4997-88a1-4d481ec21746"
+          ]
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce",
+        "equipmentId": "5c1265ae-89de-4552-9e18-24fb45098d2a",
+        "equipmentCode": "EQ-CARDIO-880209163",
+        "equipmentName": "Máy chạy QA PA5 001-ff8efb",
+        "incidentType": "ELECTRICAL",
+        "description": "QA PA5 — Dây nguồn bị hở nhẹ",
+        "severity": "HIGH",
+        "status": "OPEN",
+        "reportedAt": "2026-12-09T17:28:09.539Z",
+        "resolvedAt": null,
+        "resolutionNote": null,
+        "images": [
+          {
+            "id": "1fc10461-5092-4997-88a1-4d481ec21746",
+            "mimeType": "image/png",
+            "sizeBytes": 68,
+            "expiresAt": "2026-12-09T17:58:09.493Z",
+            "contentPath": "/api/incidents/uploads/1fc10461-5092-4997-88a1-4d481ec21746/content"
+          }
+        ],
+        "supplements": []
+      }
+    },
+    "dbEq1Status": "OUT_OF_ORDER",
+    "dbNotices1": [
+      {
+        "id": "929ac218-2383-465e-ab61-5b9200d272d9",
+        "incidentId": "674cb2ce-595d-4a55-bc95-3b2d9bd5e2ce",
+        "kind": "INCIDENT_REPORTED",
+        "status": "PENDING",
+        "attempts": 0,
+        "lastError": null,
+        "leaseUntil": null,
+        "createdAt": "2026-12-09T17:28:09.560Z"
+      }
+    ],
+    "pushMode": "SIMULATED"
+  }
+}

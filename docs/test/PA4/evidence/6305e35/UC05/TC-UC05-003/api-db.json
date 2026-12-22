@@ -1,0 +1,62 @@
+{
+  "member": "HV900502",
+  "suggestedStart": "2026-12-22",
+  "before": [
+    {
+      "code": "UC05-M2-BASE",
+      "status": "ACTIVE",
+      "package": "Gym 1 tháng",
+      "startsOn": "2026-11-22",
+      "endsBefore": "2026-12-22",
+      "payment": {
+        "code": "UC05-M2-PAY",
+        "status": "CONFIRMED",
+        "amount": 500000,
+        "method": "CASH",
+        "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+        "confirmedAt": "2026-11-22T00:00:00.000Z",
+        "invoice": null
+      },
+      "freezes": []
+    }
+  ],
+  "after": [
+    {
+      "code": "UC05-M2-BASE",
+      "status": "ACTIVE",
+      "package": "Gym 1 tháng",
+      "startsOn": "2026-11-22",
+      "endsBefore": "2026-12-22",
+      "payment": {
+        "code": "UC05-M2-PAY",
+        "status": "CONFIRMED",
+        "amount": 500000,
+        "method": "CASH",
+        "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+        "confirmedAt": "2026-11-22T00:00:00.000Z",
+        "invoice": null
+      },
+      "freezes": []
+    },
+    {
+      "code": "DK000002",
+      "status": "SCHEDULED",
+      "package": "Gym 1 tháng",
+      "startsOn": "2026-12-22",
+      "endsBefore": "2027-01-22",
+      "payment": {
+        "code": "GD000002",
+        "status": "CONFIRMED",
+        "amount": 500000,
+        "method": "CASH",
+        "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+        "confirmedAt": "2026-11-22T10:43:41.739Z",
+        "invoice": {
+          "code": "INV-20261122-0002",
+          "status": "ISSUED"
+        }
+      },
+      "freezes": []
+    }
+  ]
+}

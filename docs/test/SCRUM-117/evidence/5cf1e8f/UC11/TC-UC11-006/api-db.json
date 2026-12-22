@@ -1,0 +1,36 @@
+{
+  "case": "TC-UC11-006",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:28:10.560Z",
+  "checks": {
+    "5 lần tạo/bổ sung OK": true,
+    "lần 6 429 RATE_LIMITED": true,
+    "10 lần upload 201": true,
+    "lần 11 upload 429 RATE_LIMITED": true,
+    "dispatch 200 + phiếu còn": true
+  },
+  "data": {
+    "report6": {
+      "n": 6,
+      "status": 429,
+      "code": "RATE_LIMITED"
+    },
+    "upload11": {
+      "n": 11,
+      "status": 429,
+      "code": "RATE_LIMITED"
+    },
+    "dispatch6": {
+      "request": {
+        "method": "POST",
+        "path": "/api/incidents/notifications/dispatch",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "processed": 20,
+        "pushMode": "SIMULATED"
+      }
+    }
+  }
+}

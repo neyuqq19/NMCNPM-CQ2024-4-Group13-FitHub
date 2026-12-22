@@ -1,0 +1,51 @@
+{
+  "build": "6305e35",
+  "started": "2026-11-22T10:36:09.337Z",
+  "finished": "2026-11-22T10:36:19.289Z",
+  "config": {
+    "api": "http://127.0.0.1:3000 (qa-api-server.ts, AppModule + đồng hồ QA)",
+    "web": "http://127.0.0.1:5173 (vite)",
+    "mobile": "Expo Web http://localhost:8081, khung 390x844",
+    "edge": "158.0.4370.33",
+    "node": "v24.15.0",
+    "playwright": "1.65.0"
+  },
+  "apiClock": {
+    "offsetMs": 0,
+    "apiNow": "2026-11-22T10:36:19.292Z",
+    "wallNow": "2026-11-22T10:36:19.292Z"
+  },
+  "health": {
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "database": "supabase-connected",
+      "usersInDb": 15,
+      "timestamp": "2026-11-22T10:36:09.359Z"
+    }
+  },
+  "db": {
+    "server_version": "18.6",
+    "current_database": "fithub_test",
+    "appliedMigrations": 20
+  },
+  "roles": {
+    "admin": {
+      "email": "admin@fithub.vn",
+      "role": "ADMIN",
+      "meStatus": 200
+    },
+    "trainer": {
+      "email": "trainer@fithub.vn",
+      "role": "TRAINER",
+      "meStatus": 200
+    },
+    "member": {
+      "email": "minhanh@example.com",
+      "role": "MEMBER",
+      "meStatus": 200
+    }
+  },
+  "ptHeading": "Hồ sơ chuyên môn",
+  "mobileFirstText": "\nXIN CHÀO,\nNguyễn Minh Anh\n\n1\nGÓI TẬP HIỆN TẠI\nChưa có gói\nChưa có gói tập\nChưa đăng ký gói tập\nTruy cập nhanh\nTìm huấn luyện viên\nMã QR vào phòng tập\n\nCheck-in phòng tập\nMã QR tự động làm mới mỗi 20 giây\nHiển thị mã QR →\nTiến độ tập luyện\nTrong tháng này\n0 buổi tập\nĐã tập trong tuần\n0 buổi\nT2\nT3"
+}

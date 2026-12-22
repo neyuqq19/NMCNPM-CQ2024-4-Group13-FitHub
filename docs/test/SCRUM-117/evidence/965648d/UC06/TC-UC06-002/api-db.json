@@ -1,0 +1,93 @@
+{
+  "case": "TC-UC06-002",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:29:03.601Z",
+  "checks": {
+    "bio rỗng": true,
+    "kinh nghiệm âm": true,
+    "ngày cấp tương lai": true,
+    "version không đổi": true
+  },
+  "data": {
+    "emptyBio": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/trainers/me/profile",
+        "body": {
+          "bio": " ",
+          "specialties": [
+            "Strength"
+          ],
+          "experienceYears": 5,
+          "version": 2
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "INVALID_TRAINER_PROFILE",
+        "message": "Vui lòng kiểm tra các trường được đánh dấu.",
+        "fieldErrors": {
+          "bio": "Tiểu sử phải có từ 1 đến 1000 ký tự."
+        },
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/trainers/me/profile"
+      }
+    },
+    "negativeExperience": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/trainers/me/profile",
+        "body": {
+          "bio": "PT",
+          "specialties": [
+            "Strength"
+          ],
+          "experienceYears": -1,
+          "version": 2
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "INVALID_TRAINER_PROFILE",
+        "message": "Vui lòng kiểm tra các trường được đánh dấu.",
+        "fieldErrors": {
+          "experienceYears": "Số năm kinh nghiệm phải là số nguyên từ 0 đến 50."
+        },
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/trainers/me/profile"
+      }
+    },
+    "futureCertificate": {
+      "request": {
+        "method": "POST",
+        "path": "/api/trainers/me/certifications",
+        "body": {
+          "name": "ACE",
+          "issuer": "ACE",
+          "issuedAt": "2026-12-09",
+          "version": 2
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "FUTURE_ISSUE_DATE",
+        "message": "Ngày cấp chứng chỉ không được vượt quá ngày hiện tại.",
+        "fieldErrors": {
+          "issuedAt": "Ngày cấp chứng chỉ không được vượt quá ngày hiện tại."
+        },
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/trainers/me/certifications"
+      }
+    },
+    "version": {
+      "before": 2,
+      "after": 2
+    }
+  }
+}

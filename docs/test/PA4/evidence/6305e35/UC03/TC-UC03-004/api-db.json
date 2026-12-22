@@ -1,0 +1,26 @@
+{
+  "checkedInAt": "2026-11-22T03:00:05.811Z",
+  "steps": [
+    {
+      "moc": "+30 giây",
+      "apiNow": "2026-11-22T03:00:35.811Z",
+      "status": 409,
+      "code": "CHECKIN_COOLDOWN",
+      "retryAt": "2026-11-22T03:10:05.811Z"
+    },
+    {
+      "moc": "+9 phút 59,999 giây",
+      "apiNow": "2026-11-22T03:10:05.810Z",
+      "status": 409,
+      "code": "CHECKIN_COOLDOWN",
+      "retryAt": "2026-11-22T03:10:05.811Z"
+    },
+    {
+      "moc": "+10 phút",
+      "apiNow": "2026-11-22T03:10:05.811Z",
+      "status": 200,
+      "qrId": "4e86908c-5c11-49fa-9a2d-f86a00588911"
+    }
+  ],
+  "countAfter": 1
+}

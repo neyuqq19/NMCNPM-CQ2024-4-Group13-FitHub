@@ -1,0 +1,71 @@
+{
+  "paymentId": "f5b7cab1-58ca-4144-b5ca-a3464c6334d2",
+  "after": [
+    {
+      "code": "DK000001",
+      "status": "ACTIVE",
+      "package": "Gym 3 tháng",
+      "startsOn": "2026-11-22",
+      "endsBefore": "2027-02-22",
+      "payment": {
+        "code": "GD000001",
+        "status": "CONFIRMED",
+        "amount": 1350000,
+        "method": "CASH",
+        "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+        "confirmedAt": "2026-11-22T10:43:30.654Z",
+        "invoice": {
+          "code": "INV-20261122-0001",
+          "status": "ISSUED"
+        }
+      },
+      "freezes": []
+    }
+  ],
+  "invoice": {
+    "status": 200,
+    "code": "INV-20261122-0001"
+  },
+  "audit": [
+    {
+      "action": "MEMBERSHIP_REGISTER",
+      "changedFields": [
+        "packageId",
+        "startsOn",
+        "endsBefore",
+        "status"
+      ],
+      "reason": null,
+      "createdAt": "2026-11-22T10:43:21.370Z"
+    }
+  ],
+  "repeatConfirm_lan1_loiKichBan": {
+    "status": 400,
+    "body": {
+      "success": false,
+      "statusCode": 400,
+      "code": "INTERNAL_ERROR",
+      "message": "idempotencyKey must be a UUID; amount must not be less than 1; amount must be an integer number",
+      "timestamp": "2026-11-22T10:43:33.216Z",
+      "path": "/api/payments/f5b7cab1-58ca-4144-b5ca-a3464c6334d2/confirm"
+    }
+  },
+  "repeatConfirm": {
+    "note": "Gửi lặp đúng cấu trúc web (idempotencyKey, amount, method). Lần 1 của kịch bản thiếu trường nên bị loại.",
+    "sameKey": {
+      "status": 200,
+      "code": "GD000001",
+      "paymentStatus": "CONFIRMED"
+    },
+    "otherKey": {
+      "status": 409,
+      "code": "PAYMENT_ALREADY_PROCESSED"
+    },
+    "countsAfter": {
+      "memberships": 1,
+      "payments": 1,
+      "invoices": 1
+    },
+    "confirmedAtUnchanged": true
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "collectedAt": "2026-11-22T15:48:22.600Z",
+  "note": "Thu thập sau đợt chạy 22/11/2026 17:36–17:57, cùng build 6305e35 và DB fithub_test.",
+  "results": {
+    "tsx (như npm run dev:api)": {
+      "loginThieuPlatformDeviceRequestId": {
+        "status": 500,
+        "body": {
+          "success": false,
+          "statusCode": 500,
+          "code": "INTERNAL_ERROR",
+          "message": "Lỗi hệ thống máy chủ nội bộ",
+          "timestamp": "2026-11-22T15:48:22.749Z",
+          "path": "/api/auth/login"
+        }
+      },
+      "loginDeviceIdKhongPhaiUuid": {
+        "status": 200,
+        "body": {
+          "user": {
+            "id": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+            "displayName": "Nguyễn Hữu Quyền",
+            "email": "admin@fithub.vn",
+            "phone": "0900000001",
+            "role": "ADMIN"
+          },
+          "expiresAt": "2026-11-29T15:48:22.752Z",
+          "accessToken": "***"
+        }
+      },
+      "xacNhanThuTienThieuTruong": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "INTERNAL_ERROR",
+          "message": "idempotencyKey must be a UUID; amount must not be less than 1; amount must be an integer number",
+          "timestamp": "2026-11-22T15:48:22.834Z",
+          "path": "/api/payments/f5b7cab1-58ca-4144-b5ca-a3464c6334d2/confirm"
+        }
+      }
+    },
+    "tsc (node dist/src/main.js)": {
+      "loginThieuPlatformDeviceRequestId": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "INTERNAL_ERROR",
+          "message": "platform must be one of the following values: WEB, MOBILE; deviceId must be a UUID; requestId must be a UUID",
+          "timestamp": "2026-11-22T15:48:22.862Z",
+          "path": "/api/auth/login"
+        }
+      },
+      "loginDeviceIdKhongPhaiUuid": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "INTERNAL_ERROR",
+          "message": "deviceId must be a UUID",
+          "timestamp": "2026-11-22T15:48:22.864Z",
+          "path": "/api/auth/login"
+        }
+      },
+      "xacNhanThuTienThieuTruong": {
+        "status": 400,
+        "body": {
+          "success": false,
+          "statusCode": 400,
+          "code": "INTERNAL_ERROR",
+          "message": "idempotencyKey must be a UUID; amount must not be less than 1; amount must be an integer number",
+          "timestamp": "2026-11-22T15:48:22.913Z",
+          "path": "/api/payments/f5b7cab1-58ca-4144-b5ca-a3464c6334d2/confirm"
+        }
+      }
+    }
+  }
+}

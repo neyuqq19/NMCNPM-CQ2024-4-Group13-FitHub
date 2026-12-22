@@ -1,0 +1,70 @@
+{
+  "member": "HV900503",
+  "before": {
+    "code": "UC05-M3-BASE",
+    "status": "ACTIVE",
+    "package": "Gym 12 tháng VIP",
+    "startsOn": "2026-11-22",
+    "endsBefore": "2027-11-22",
+    "payment": {
+      "code": "UC05-M3-PAY",
+      "status": "CONFIRMED",
+      "amount": 4500000,
+      "method": "CASH",
+      "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+      "confirmedAt": "2026-11-22T00:00:00.000Z",
+      "invoice": null
+    },
+    "freezes": []
+  },
+  "after": {
+    "code": "UC05-M3-BASE",
+    "status": "FROZEN",
+    "package": "Gym 12 tháng VIP",
+    "startsOn": "2026-11-22",
+    "endsBefore": "2027-11-29",
+    "payment": {
+      "code": "UC05-M3-PAY",
+      "status": "CONFIRMED",
+      "amount": 4500000,
+      "method": "CASH",
+      "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+      "confirmedAt": "2026-11-22T00:00:00.000Z",
+      "invoice": null
+    },
+    "freezes": [
+      {
+        "status": "ACTIVE",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2026-11-29",
+        "days": 7,
+        "reason": "TC-UC05-004 đi công tác",
+        "endedAt": null
+      }
+    ]
+  },
+  "audit": [
+    {
+      "action": "MEMBERSHIP_FREEZE",
+      "changedFields": [
+        "status",
+        "endsBefore",
+        "freezePeriods"
+      ],
+      "reason": "TC-UC05-004 đi công tác",
+      "createdAt": "2026-11-22T10:43:47.675Z"
+    }
+  ],
+  "checkInQr": {
+    "status": 409,
+    "body": {
+      "success": false,
+      "statusCode": 409,
+      "code": "MEMBERSHIP_FROZEN",
+      "message": "Gói tập đang bảo lưu.",
+      "timestamp": "2026-11-22T10:43:54.929Z",
+      "path": "/api/check-ins/qr"
+    }
+  },
+  "mobile": "\nXIN CHÀO,\nHội viên kiểm thử UC05 - M3\n\nGÓI TẬP HIỆN TẠI\nĐang bảo lưu\nGym 12 tháng VIP\nGói tập đang được bảo lưu\nTruy cập nhanh\nTìm huấn luyện viên\nMã QR vào phòng tập\n\nCheck-in phòng tập\nMã QR tự động làm mới mỗi 20 giây\nHiển thị mã QR →\nTiến độ tập luyện\n"
+}

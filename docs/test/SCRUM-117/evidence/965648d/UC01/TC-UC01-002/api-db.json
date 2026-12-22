@@ -1,0 +1,126 @@
+{
+  "case": "TC-UC01-002",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:26:25.589Z",
+  "checks": {
+    "409 EMAIL_ALREADY_REGISTERED": true,
+    "409 PHONE_ALREADY_REGISTERED": true,
+    "400 mật khẩu không khớp": true,
+    "400 mật khẩu yếu": true,
+    "400 SĐT sai": true,
+    "không tạo user": true
+  },
+  "data": {
+    "dupEmail": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "body": {
+          "displayName": "QA PA5 UC01 B b471cc",
+          "password": "***",
+          "confirmPassword": "***",
+          "phone": "0966561748",
+          "email": "hoangnam@example.com"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "EMAIL_ALREADY_REGISTERED",
+        "message": "Email đã được sử dụng cho tài khoản khác. Hãy đăng nhập hoặc bỏ trống email.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/register"
+      }
+    },
+    "dupPhone": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "body": {
+          "displayName": "QA PA5 UC01 B b471cc",
+          "password": "***",
+          "confirmPassword": "***",
+          "phone": "0972808359",
+          "email": "qa-pa5-uc01-b-b471cc@example.com"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "PHONE_ALREADY_REGISTERED",
+        "message": "Số điện thoại đã được đăng ký. Hãy đăng nhập hoặc liên hệ lễ tân.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/register"
+      }
+    },
+    "mismatch": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "body": {
+          "displayName": "QA PA5 UC01 B b471cc",
+          "password": "***",
+          "confirmPassword": "***",
+          "phone": "0904447234",
+          "email": "qa-pa5-uc01-c-b471cc@example.com"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "PASSWORD_MISMATCH",
+        "message": "Mật khẩu nhập lại không khớp.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/register"
+      }
+    },
+    "weak": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "body": {
+          "displayName": "QA PA5 UC01 B b471cc",
+          "password": "***",
+          "confirmPassword": "***",
+          "phone": "0951229430",
+          "email": "qa-pa5-uc01-d-b471cc@example.com"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "WEAK_PASSWORD",
+        "message": "Mật khẩu cần ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/register"
+      }
+    },
+    "badPhone": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "body": {
+          "displayName": "QA PA5 UC01 B b471cc",
+          "password": "***",
+          "confirmPassword": "***",
+          "phone": "12345",
+          "email": "qa-pa5-uc01-e-b471cc@example.com"
+        }
+      },
+      "status": 400,
+      "body": {
+        "success": false,
+        "statusCode": 400,
+        "code": "INVALID_PHONE",
+        "message": "Số điện thoại phải gồm 10 chữ số hợp lệ (bắt đầu bằng 03, 05, 07, 08, 09).",
+        "timestamp": "2026-12-08T03:00:00.000Z",
+        "path": "/api/auth/register"
+      }
+    },
+    "usersCreated": 0
+  }
+}

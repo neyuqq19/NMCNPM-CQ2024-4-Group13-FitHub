@@ -1,0 +1,90 @@
+{
+  "case": "TC-UC18-004",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:33:33.203Z",
+  "checks": {
+    "DRAFT_VERSION_CONFLICT": true,
+    "người khác 403": true,
+    "DRAFT_ALREADY_APPLIED": true,
+    "DRAFT_EXPIRED": true
+  },
+  "data": {
+    "wrongVer": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/training-plans/e8bda972-3683-4460-ab7c-e354bb050ada/apply",
+        "body": {
+          "requestId": "a4a815bd-26a5-4325-9aeb-f8d9583ce76e",
+          "expectedVersion": 1
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "DRAFT_VERSION_CONFLICT",
+        "message": "Phiên bản bản nháp đã thay đổi hoặc đã có bản nháp mới hơn. Vui lòng tải lại bản mới nhất.",
+        "timestamp": "2026-12-09T17:33:32.907Z",
+        "path": "/api/ai/training-plans/e8bda972-3683-4460-ab7c-e354bb050ada/apply"
+      }
+    },
+    "outsiderApply": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/training-plans/e8bda972-3683-4460-ab7c-e354bb050ada/apply",
+        "body": {
+          "requestId": "6a7fdaf9-f484-4d49-b3ee-f8cf7fef2ae1",
+          "expectedVersion": 2
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Bạn không có quyền áp dụng bản nháp của người khác.",
+        "timestamp": "2026-12-09T17:33:32.913Z",
+        "path": "/api/ai/training-plans/e8bda972-3683-4460-ab7c-e354bb050ada/apply"
+      }
+    },
+    "reuseApplied": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/training-plans/e8bda972-3683-4460-ab7c-e354bb050ada/apply",
+        "body": {
+          "requestId": "4d285420-5e0b-47bd-ab6e-53a4a6bfcff1",
+          "expectedVersion": 2
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "DRAFT_ALREADY_APPLIED",
+        "message": "Bản nháp này đã được áp dụng trước đó.",
+        "timestamp": "2026-12-09T17:33:32.937Z",
+        "path": "/api/ai/training-plans/e8bda972-3683-4460-ab7c-e354bb050ada/apply"
+      }
+    },
+    "expiredApply": {
+      "request": {
+        "method": "POST",
+        "path": "/api/ai/training-plans/cdd50fed-05ba-4e4f-a358-c23fe260aa91/apply",
+        "body": {
+          "requestId": "2603fb1b-0243-4c8b-8245-4aa63cf629b6",
+          "expectedVersion": 3
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "DRAFT_EXPIRED",
+        "message": "Bản nháp kế hoạch đã hết hạn. Vui lòng tạo lại bản xem trước mới.",
+        "timestamp": "2026-12-10T17:33:33.952Z",
+        "path": "/api/ai/training-plans/cdd50fed-05ba-4e4f-a358-c23fe260aa91/apply"
+      }
+    },
+    "staleDraftId": "c7bd730f-652f-414e-a5ad-3aac3c25c87b"
+  }
+}

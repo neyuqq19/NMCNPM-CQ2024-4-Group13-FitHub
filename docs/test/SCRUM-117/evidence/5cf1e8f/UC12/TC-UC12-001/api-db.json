@@ -1,0 +1,174 @@
+{
+  "case": "TC-UC12-001",
+  "build": "5cf1e8f",
+  "runAt": "2026-12-09T17:28:28.638Z",
+  "checks": {
+    "filters 200": true,
+    "lọc kết hợp đúng": true,
+    "tổng khớp DB ACTIVE": true,
+    "phân trang không trùng": true
+  },
+  "data": {
+    "filters": {
+      "request": {
+        "method": "GET",
+        "path": "/api/exercises/filters",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "muscleGroups": [
+          {
+            "code": "CHEST",
+            "label": "Ngực"
+          },
+          {
+            "code": "BACK",
+            "label": "Lưng"
+          },
+          {
+            "code": "SHOULDERS",
+            "label": "Vai"
+          },
+          {
+            "code": "BICEPS",
+            "label": "Tay trước"
+          },
+          {
+            "code": "TRICEPS",
+            "label": "Tay sau"
+          },
+          {
+            "code": "QUADS",
+            "label": "Đùi trước"
+          },
+          {
+            "code": "HAMSTRINGS",
+            "label": "Đùi sau"
+          },
+          {
+            "code": "GLUTES",
+            "label": "Mông"
+          },
+          {
+            "code": "CALVES",
+            "label": "Bắp chân"
+          },
+          {
+            "code": "CORE",
+            "label": "Bụng & Lõi"
+          },
+          {
+            "code": "FULL_BODY",
+            "label": "Toàn thân"
+          }
+        ],
+        "movementPatterns": [
+          {
+            "code": "PUSH",
+            "label": "Đẩy"
+          },
+          {
+            "code": "PULL",
+            "label": "Kéo"
+          },
+          {
+            "code": "HINGE",
+            "label": "Gập hông"
+          },
+          {
+            "code": "SQUAT",
+            "label": "Ngồi xổm (Squat)"
+          },
+          {
+            "code": "LUNGE",
+            "label": "Bước tấn (Lunge)"
+          },
+          {
+            "code": "CARRY",
+            "label": "Mang vác"
+          },
+          {
+            "code": "CORE",
+            "label": "Ổn định lõi"
+          },
+          {
+            "code": "CARDIO",
+            "label": "Tim mạch"
+          }
+        ],
+        "equipmentCodes": [
+          {
+            "code": "BODYWEIGHT",
+            "label": "Trọng lượng cơ thể"
+          },
+          {
+            "code": "BARBELL",
+            "label": "Đòn tạ (Barbell)"
+          },
+          {
+            "code": "DUMBBELL",
+            "label": "Tạ đơn (Dumbbell)"
+          },
+          {
+            "code": "KETTLEBELL",
+            "label": "Tạ ấm (Kettlebell)"
+          },
+          {
+            "code": "CABLE",
+            "label": "Máy cáp"
+          },
+          {
+            "code": "MACHINE",
+            "label": "Máy tập"
+          },
+          {
+            "code": "BENCH",
+            "label": "Ghế tập"
+          },
+          {
+            "code": "CARDIO_MACHINE",
+            "label": "Máy cardio"
+          },
+          {
+            "code": "OTHER",
+            "label": "Khác"
+          }
+        ]
+      }
+    },
+    "filtered": {
+      "request": {
+        "method": "GET",
+        "path": "/api/exercises?q=bench&muscle=CHEST&equipment=BARBELL&movement=PUSH&page=1&pageSize=5",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "11111111-1111-4111-8111-111111111101",
+            "code": "EX-BENCH-BARBELL",
+            "name": "Bench Press",
+            "status": "ACTIVE",
+            "primaryMuscle": "CHEST",
+            "secondaryMuscles": [
+              "TRICEPS",
+              "SHOULDERS"
+            ],
+            "movementPattern": "PUSH",
+            "equipmentCode": "BARBELL",
+            "equipmentState": "AVAILABLE",
+            "thumbnailUrl": "https://cdn.fithub.local/exercises/bench-press-thumb.jpg"
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "pageSize": 5
+      }
+    },
+    "p1Count": 10,
+    "p2Count": 10,
+    "activeDbCount": 43
+  }
+}

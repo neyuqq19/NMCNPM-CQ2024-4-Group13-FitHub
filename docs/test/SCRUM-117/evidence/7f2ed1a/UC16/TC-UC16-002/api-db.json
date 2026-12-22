@@ -1,0 +1,282 @@
+{
+  "case": "TC-UC16-002",
+  "build": "7f2ed1a",
+  "runAt": "2026-12-10T11:02:18.912Z",
+  "checks": {
+    "đặt lịch 201": true,
+    "4 lịch nhắc (2 người × 24h/2h)": true,
+    "mốc 24h đúng người": true,
+    "mốc 2h đúng người": true
+  },
+  "data": {
+    "register": {
+      "request": {
+        "method": "POST",
+        "path": "/api/members/225c9a3e-5fe9-43d8-84fd-dc5a03e08cec/memberships",
+        "body": {
+          "requestId": "5046d5cd-3101-45d4-bb4c-06d0a2e09542",
+          "packageId": "4337b07e-055c-4db7-8843-f4667cb9b527",
+          "startsOn": "2026-12-10",
+          "expectedPrice": 2400000
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "0fa2f2cf-88f3-4af1-b3de-e871580c5ae7",
+        "code": "GD000031",
+        "status": "PENDING",
+        "amount": 2400000,
+        "method": "CASH",
+        "createdAt": "2026-12-10T11:02:18.570Z",
+        "confirmedAt": null,
+        "confirmedBy": null,
+        "isTest": false,
+        "benefitStatus": "GRANTED",
+        "reconciliationStatus": "NONE",
+        "transferReference": null,
+        "onlineExpiresAt": null,
+        "invoice": null,
+        "member": {
+          "id": "225c9a3e-5fe9-43d8-84fd-dc5a03e08cec",
+          "memberCode": "QA-PA5-UC16-M-5e5c42",
+          "displayName": "QA PA5 UC16-M 5e5c42",
+          "accountStatus": "ACTIVE"
+        },
+        "membership": {
+          "id": "b6f5ddb2-dc73-4f4c-bfd4-5e7e429ea866",
+          "code": "DK000031",
+          "packageName": "Gym 6 tháng + PT",
+          "status": "PENDING_PAYMENT",
+          "startsOn": "2026-12-10",
+          "endsBefore": "2027-06-10",
+          "accessWindow": "REGULAR",
+          "grantsGymAccess": true
+        }
+      }
+    },
+    "confirm": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/0fa2f2cf-88f3-4af1-b3de-e871580c5ae7/confirm",
+        "body": {
+          "idempotencyKey": "28d948b6-bd1a-4bf4-aa95-1e7948c1795a",
+          "amount": 2400000,
+          "method": "CASH"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "0fa2f2cf-88f3-4af1-b3de-e871580c5ae7",
+        "code": "GD000031",
+        "status": "CONFIRMED",
+        "amount": 2400000,
+        "method": "CASH",
+        "createdAt": "2026-12-10T11:02:18.570Z",
+        "confirmedAt": "2026-12-10T11:02:18.606Z",
+        "confirmedBy": "Nguyễn Hữu Quyền",
+        "isTest": false,
+        "benefitStatus": "GRANTED",
+        "reconciliationStatus": "NONE",
+        "transferReference": null,
+        "onlineExpiresAt": null,
+        "invoice": {
+          "id": "ece8ed4b-944f-4ddd-a21c-d56fd30f6b83",
+          "code": "INV-20261210-0023",
+          "status": "ISSUED",
+          "issuedAt": "2026-12-10T11:02:18.632Z",
+          "errorMessage": null,
+          "pdfUrl": null,
+          "receipt": {
+            "buyerName": "QA PA5 UC16-M 5e5c42",
+            "memberCode": "QA-PA5-UC16-M-5e5c42",
+            "packageName": "Gym 6 tháng + PT",
+            "period": "10/12/2026 – 09/06/2027",
+            "amount": 2400000,
+            "method": "Tiền mặt",
+            "paidAt": "2026-12-10T11:02:18.606Z",
+            "cashier": "Nguyễn Hữu Quyền",
+            "paymentCode": "GD000031"
+          }
+        },
+        "member": {
+          "id": "225c9a3e-5fe9-43d8-84fd-dc5a03e08cec",
+          "memberCode": "QA-PA5-UC16-M-5e5c42",
+          "displayName": "QA PA5 UC16-M 5e5c42",
+          "accountStatus": "ACTIVE"
+        },
+        "membership": {
+          "id": "b6f5ddb2-dc73-4f4c-bfd4-5e7e429ea866",
+          "code": "DK000031",
+          "packageName": "Gym 6 tháng + PT",
+          "status": "ACTIVE",
+          "startsOn": "2026-12-10",
+          "endsBefore": "2027-06-10",
+          "accessWindow": "REGULAR",
+          "grantsGymAccess": true
+        }
+      }
+    },
+    "book": {
+      "request": {
+        "method": "POST",
+        "path": "/api/appointments",
+        "body": {
+          "slotId": "b8095835-3d8c-4f5d-a796-d98f41ac00d9"
+        }
+      },
+      "status": 201,
+      "body": {
+        "appointment": {
+          "id": "86d0b5f6-18c4-47a5-88ee-d2b21bc11a8d",
+          "code": "LH000019",
+          "status": "CONFIRMED",
+          "ptSessionState": "HELD",
+          "slotId": "b8095835-3d8c-4f5d-a796-d98f41ac00d9",
+          "workDate": "2026-12-13",
+          "startTime": "2026-12-13T02:00:00.000Z",
+          "endTime": "2026-12-13T03:00:00.000Z",
+          "trainer": {
+            "id": "64e218ef-a410-4049-bd37-a63394045cf7",
+            "displayName": "QA PA5 UC16-PT 7a4e65",
+            "trainerCode": "PT0000000220"
+          },
+          "member": {
+            "id": "225c9a3e-5fe9-43d8-84fd-dc5a03e08cec",
+            "displayName": "QA PA5 UC16-M 5e5c42",
+            "memberCode": "QA-PA5-UC16-M-5e5c42"
+          },
+          "cancelReason": null,
+          "cancelledAt": null,
+          "compensationGranted": false,
+          "createdAt": "2026-12-10T11:02:18.778Z"
+        },
+        "ptSessionOutcome": null,
+        "ptAvailable": 5
+      }
+    },
+    "reminders": [
+      {
+        "recipientId": "8c06e31a-9a19-4ace-bc09-b720757172e9",
+        "reminderType": "PT_REMINDER_24H",
+        "scheduledAt": "2026-12-12T02:00:00.000Z",
+        "status": "PENDING"
+      },
+      {
+        "recipientId": "8c06e31a-9a19-4ace-bc09-b720757172e9",
+        "reminderType": "PT_REMINDER_2H",
+        "scheduledAt": "2026-12-13T00:00:00.000Z",
+        "status": "PENDING"
+      },
+      {
+        "recipientId": "28a8d54b-ef76-42d0-9caf-e6b7969e0cd0",
+        "reminderType": "PT_REMINDER_24H",
+        "scheduledAt": "2026-12-12T02:00:00.000Z",
+        "status": "PENDING"
+      },
+      {
+        "recipientId": "28a8d54b-ef76-42d0-9caf-e6b7969e0cd0",
+        "reminderType": "PT_REMINDER_2H",
+        "scheduledAt": "2026-12-13T00:00:00.000Z",
+        "status": "PENDING"
+      }
+    ],
+    "dispatch24h": {
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/dispatch-due",
+        "body": {
+          "now": "2026-12-12T02:00:00.000Z"
+        }
+      },
+      "status": 200,
+      "body": {
+        "due": 2,
+        "sent": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "deferred": 0,
+        "pushSent": 0,
+        "pushFailed": 2
+      }
+    },
+    "after24": {
+      "member": [
+        {
+          "type": "PT_REMINDER",
+          "title": "Nhắc lịch tập PT ngày mai",
+          "createdAt": "2026-12-10T11:02:18.839Z",
+          "reminder": {
+            "reminderType": "PT_REMINDER_24H"
+          }
+        }
+      ],
+      "pt": [
+        {
+          "type": "PT_REMINDER",
+          "title": "Nhắc lịch tập PT ngày mai",
+          "createdAt": "2026-12-10T11:02:18.863Z",
+          "reminder": {
+            "reminderType": "PT_REMINDER_24H"
+          }
+        }
+      ]
+    },
+    "dispatch2h": {
+      "request": {
+        "method": "POST",
+        "path": "/api/notifications/dispatch-due",
+        "body": {
+          "now": "2026-12-13T00:00:00.000Z"
+        }
+      },
+      "status": 200,
+      "body": {
+        "due": 2,
+        "sent": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "deferred": 0,
+        "pushSent": 0,
+        "pushFailed": 2
+      }
+    },
+    "after2": {
+      "member": [
+        {
+          "type": "PT_REMINDER",
+          "title": "Nhắc lịch tập PT ngày mai",
+          "createdAt": "2026-12-10T11:02:18.839Z",
+          "reminder": {
+            "reminderType": "PT_REMINDER_24H"
+          }
+        },
+        {
+          "type": "PT_REMINDER",
+          "title": "Sắp đến giờ tập với PT",
+          "createdAt": "2026-12-10T11:02:18.894Z",
+          "reminder": {
+            "reminderType": "PT_REMINDER_2H"
+          }
+        }
+      ],
+      "pt": [
+        {
+          "type": "PT_REMINDER",
+          "title": "Nhắc lịch tập PT ngày mai",
+          "createdAt": "2026-12-10T11:02:18.863Z",
+          "reminder": {
+            "reminderType": "PT_REMINDER_24H"
+          }
+        },
+        {
+          "type": "PT_REMINDER",
+          "title": "Sắp đến giờ tập với PT",
+          "createdAt": "2026-12-10T11:02:18.903Z",
+          "reminder": {
+            "reminderType": "PT_REMINDER_2H"
+          }
+        }
+      ]
+    }
+  }
+}

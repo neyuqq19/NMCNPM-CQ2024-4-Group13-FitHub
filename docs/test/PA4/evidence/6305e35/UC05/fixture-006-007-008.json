@@ -1,0 +1,109 @@
+{
+  "date": "2026-11-22",
+  "note": "Kỳ bảo lưu dựng ở ngày thử, sau đó tiến đồng hồ API qua cuối kỳ (môi trường riêng).",
+  "prep": {
+    "M5": {
+      "status": 200,
+      "membership": {
+        "code": "UC05-M5-BASE",
+        "status": "FROZEN",
+        "package": "Gym 12 tháng VIP",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2027-12-16",
+        "payment": {
+          "code": "UC05-M5-PAY",
+          "status": "CONFIRMED",
+          "amount": 4500000,
+          "method": "CASH",
+          "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+          "confirmedAt": "2026-11-22T00:00:00.000Z",
+          "invoice": null
+        },
+        "freezes": [
+          {
+            "status": "ACTIVE",
+            "startsOn": "2026-11-22",
+            "endsBefore": "2026-12-16",
+            "days": 24,
+            "reason": "Fixture M5: bảo lưu 24 ngày để dựng số ngày đã dùng",
+            "endedAt": null
+          }
+        ]
+      }
+    },
+    "M6": {
+      "status": 200,
+      "membership": {
+        "code": "UC05-M6-BASE",
+        "status": "FROZEN",
+        "package": "Gym 12 tháng VIP",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2027-12-15",
+        "payment": {
+          "code": "UC05-M6-PAY",
+          "status": "CONFIRMED",
+          "amount": 4500000,
+          "method": "CASH",
+          "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+          "confirmedAt": "2026-11-22T00:00:00.000Z",
+          "invoice": null
+        },
+        "freezes": [
+          {
+            "status": "ACTIVE",
+            "startsOn": "2026-11-22",
+            "endsBefore": "2026-12-15",
+            "days": 23,
+            "reason": "Fixture M6: bảo lưu 23 ngày để dựng số ngày đã dùng",
+            "endedAt": null
+          }
+        ]
+      }
+    },
+    "M7": {
+      "base": {
+        "code": "QA05-M7-GYM12",
+        "status": "ACTIVE",
+        "package": "Gym 12 tháng VIP",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2027-11-22",
+        "payment": {
+          "code": "QA05-M7-PAY",
+          "status": "CONFIRMED",
+          "amount": 4500000,
+          "method": "CASH",
+          "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+          "confirmedAt": "2026-11-22T10:43:56.697Z",
+          "invoice": null
+        },
+        "freezes": []
+      },
+      "afterFreeze10": {
+        "code": "QA05-M7-GYM12",
+        "status": "FROZEN",
+        "package": "Gym 12 tháng VIP",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2027-12-02",
+        "payment": {
+          "code": "QA05-M7-PAY",
+          "status": "CONFIRMED",
+          "amount": 4500000,
+          "method": "CASH",
+          "confirmedById": "cd6fc7e6-6265-41a1-84f5-df27e249cb8b",
+          "confirmedAt": "2026-11-22T10:43:56.697Z",
+          "invoice": null
+        },
+        "freezes": [
+          {
+            "status": "ACTIVE",
+            "startsOn": "2026-11-22",
+            "endsBefore": "2026-12-02",
+            "days": 10,
+            "reason": "TC-UC05-007 chuẩn bị: bảo lưu 10 ngày",
+            "endedAt": null
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "case": "TC-UC14-001",
+  "build": "7f2ed1a",
+  "runAt": "2026-12-10T11:02:16.814Z",
+  "checks": {
+    "200 + no-store": true,
+    "điểm 1 baseline 80": true,
+    "điểm 2 PR 100": true
+  },
+  "data": {
+    "prog1": {
+      "request": {
+        "method": "GET",
+        "path": "/api/progress/my?from=2026-12-05&to=2026-12-08",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "from": "2026-12-05",
+        "to": "2026-12-08",
+        "asOf": "2026-12-10T05:00:00.000Z",
+        "freshness": "CURRENT",
+        "hasUnmappedWorkouts": false,
+        "exerciseSeries": [
+          {
+            "exerciseId": "11111111-1111-4111-8111-111111111101",
+            "exerciseName": "Bench Press",
+            "primaryMuscle": "CHEST",
+            "currentRecord": {
+              "oneRepMax": 100,
+              "weightKg": 75,
+              "reps": 10,
+              "achievedOn": "2026-12-08",
+              "isBaseline": false,
+              "isPR": true
+            },
+            "points": [
+              {
+                "sessionId": "e9711a68-2bba-437c-9e9d-cec4a3a1fcb8",
+                "performedOn": "2026-12-05",
+                "performedAt": "2026-12-05T03:00:00.000Z",
+                "best1RM": 80,
+                "totalVolume": 1500,
+                "isPR": false,
+                "isBaseline": true
+              },
+              {
+                "sessionId": "9f04ccbf-e8e1-41f0-b4f2-3fe61311e452",
+                "performedOn": "2026-12-08",
+                "performedAt": "2026-12-08T03:00:00.000Z",
+                "best1RM": 100,
+                "totalVolume": 750,
+                "isPR": true,
+                "isBaseline": false
+              }
+            ]
+          }
+        ],
+        "recoveryHeatmap": [
+          {
+            "muscleGroup": "CHEST",
+            "status": "YELLOW",
+            "hardSetsLast72h": 1,
+            "hoursSinceLastHardSet": 50,
+            "lastTrainedAt": "2026-12-08T03:00:00.000Z",
+            "freshness": "CURRENT",
+            "timestampSource": "EXACT_TIMESTAMP"
+          },
+          {
+            "muscleGroup": "BACK",
+            "status": "NO_DATA",
+            "hardSetsLast72h": 0,
+            "hoursSinceLastHardSet": null,
+            "lastTrainedAt": null,
+            "freshness": "NO_DATA",
+            "timestampSource": "NONE"
+          },
+          {
+            "muscleGroup": "SHOULDERS",
+            "status": "NO_DATA",
+            "hardSetsLast72h": 0,
+            "hoursSinceLastHardSet": null,
+            "lastTrainedAt": null,
+            "freshness": "NO_DATA",
+            "timestampSource": "NONE"
+          },
+          {
+            "muscleGroup": "BICEPS",
+            "status": "NO_DATA",
+            "hardSetsLast72h": 0,
+            "hoursSinceLastHardSet": null,
+            "lastTrainedAt": null,
+            "freshness": "NO_DATA",
+            "timestampSource": "NONE"
+          },
+          {
+            "muscleGroup": "TRICEPS",
+            "status": "NO_DATA",
+            "hardSetsLast72h": 0,
+            "hoursSinceLastHardSet": null,
+            "lastTrainedAt": null,
+            "freshness": "NO_DATA",
+            "timestampSource": "NONE"
+          },
+          {
+            "muscleGroup": "QUADS",
+            "status": "NO_DATA",
+            "hardSetsLast72h": 0,
+            "hoursSinceLastHardSet": null,
+            "lastTrainedAt": null,
+            "freshness": "NO_DATA",
+            "timestampSource": "NONE"
+          },
+          {
+            "muscleGroup": "HAMSTRINGS",
+            "status": "NO_DATA",
+            "hardSetsLast72h": 0,
+            "hoursSinceLastHardSet": null,
+            "lastTrainedAt": null,
+            "freshness": "NO_DATA",
+            "timestampSource": "NONE"
+          },
+          {
+            "muscleGroup": "GLUTES",
+            "status": "NO_DATA",
+            "hardSetsLast72h": 0,
+            "hoursSinceLastHardSet": null,
+            "lastTrainedAt": null,
+            "freshness": "NO_DATA",
+            "timestampSource": "NONE"
+          },
+          {
+            "muscleGroup": "CALVES",
+            "status": "NO_DATA",
+            "hardSetsLast72h": 0,
+            "hoursSinceLastHardSet": null,
+            "lastTrainedAt": null,
+            "freshness": "NO_DATA",
+            "timestampSource": "NONE"
+          },
+          {
+            "muscleGroup": "CORE",
+            "status": "NO_DATA",
+            "hardSetsLast72h": 0,
+            "hoursSinceLastHardSet": null,
+            "lastTrainedAt": null,
+            "freshness": "NO_DATA",
+            "timestampSource": "NONE"
+          },
+          {
+            "muscleGroup": "FULL_BODY",
+            "status": "NO_DATA",
+            "hardSetsLast72h": 0,
+            "hoursSinceLastHardSet": null,
+            "lastTrainedAt": null,
+            "freshness": "NO_DATA",
+            "timestampSource": "NONE"
+          }
+        ],
+        "bodyMetrics": {
+          "heightCm": null,
+          "weightKg": null,
+          "activityLevel": null,
+          "measuredAt": null,
+          "dateOfBirth": null,
+          "gender": null,
+          "bmi": null,
+          "bmiCategory": null,
+          "bmr": null,
+          "tdee": null,
+          "bmrUnavailableReason": null,
+          "missingInputs": [
+            "heightCm",
+            "weightKg",
+            "activityLevel",
+            "dateOfBirth",
+            "gender"
+          ]
+        }
+      }
+    }
+  }
+}

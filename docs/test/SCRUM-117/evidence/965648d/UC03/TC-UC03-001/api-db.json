@@ -1,0 +1,139 @@
+{
+  "case": "TC-UC03-001",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:22:22.952Z",
+  "checks": {
+    "QR 200": true,
+    "scan accepted": true,
+    "mobile thấy kết quả": true,
+    "tăng đúng 1 lượt": true,
+    "đúng gói": true
+  },
+  "data": {
+    "fixture": {
+      "member": "QA-PA5-UC03-A-5bc7d6",
+      "membership": "QA-d43a4b2f-2add-40bc-8aae-67a68fdf93b0",
+      "package": "GYM03"
+    },
+    "apiClock": {
+      "offsetMs": -1342952,
+      "frozen": true,
+      "apiNow": "2026-12-08T03:00:00.000Z",
+      "wallNow": "2026-12-08T03:22:22.952Z"
+    },
+    "scanner": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/scanners",
+        "body": {
+          "deviceId": "7fbe45b2-675a-46f0-93fe-1b1d741161b5",
+          "label": "Quầy QA PA5 UC03"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "b2bd6ee5-d2a0-4b99-aea8-689f3954a97d",
+        "label": "Quầy QA PA5 UC03"
+      }
+    },
+    "issue": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/qr",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "132220e9-241e-4773-9339-cb280fff4e16",
+        "payload": "***",
+        "manualCode": "DVJ5724M",
+        "manualExpiresAt": "2026-12-08T03:01:00.000Z",
+        "serverNow": "2026-12-08T03:00:00.000Z",
+        "expiresAt": "2026-12-08T03:00:20.000Z",
+        "member": {
+          "id": "89326a90-2b36-4365-a1ed-ba42e8705078",
+          "memberCode": "QA-PA5-UC03-A-5bc7d6",
+          "displayName": "QA PA5 UC03-A 5bc7d6"
+        },
+        "membership": {
+          "id": "855400ab-d900-4345-a2a5-9aa44ffe9512",
+          "name": "Gym 3 tháng",
+          "startsOn": "2026-12-07",
+          "endsBefore": "2027-03-07"
+        }
+      }
+    },
+    "scan": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/scan",
+        "body": {
+          "scannerId": "b2bd6ee5-d2a0-4b99-aea8-689f3954a97d",
+          "requestId": "61a057cd-cd7d-4048-80e7-8af3c5c49b51",
+          "payload": "***"
+        }
+      },
+      "status": 200,
+      "body": {
+        "requestId": "61a057cd-cd7d-4048-80e7-8af3c5c49b51",
+        "accepted": true,
+        "code": "CHECKIN_ACCEPTED",
+        "message": "Được phép vào tập tại quầy.",
+        "serverNow": "2026-12-08T03:00:00.000Z",
+        "member": {
+          "id": "89326a90-2b36-4365-a1ed-ba42e8705078",
+          "memberCode": "QA-PA5-UC03-A-5bc7d6",
+          "displayName": "QA PA5 UC03-A 5bc7d6"
+        },
+        "membership": {
+          "id": "855400ab-d900-4345-a2a5-9aa44ffe9512",
+          "name": "Gym 3 tháng",
+          "startsOn": "2026-12-07",
+          "endsBefore": "2027-03-07"
+        },
+        "checkedInAt": "2026-12-08T03:00:00.000Z",
+        "retryAt": "2026-12-08T03:10:00.000Z"
+      }
+    },
+    "mobileStatus": {
+      "request": {
+        "method": "GET",
+        "path": "/api/check-ins/qr/132220e9-241e-4773-9339-cb280fff4e16/status",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "serverNow": "2026-12-08T03:00:00.000Z",
+        "result": {
+          "code": "CHECKIN_ACCEPTED",
+          "member": {
+            "id": "89326a90-2b36-4365-a1ed-ba42e8705078",
+            "memberCode": "QA-PA5-UC03-A-5bc7d6",
+            "displayName": "QA PA5 UC03-A 5bc7d6"
+          },
+          "message": "Được phép vào tập tại quầy.",
+          "retryAt": "2026-12-08T03:10:00.000Z",
+          "accepted": true,
+          "requestId": "61a057cd-cd7d-4048-80e7-8af3c5c49b51",
+          "serverNow": "2026-12-08T03:00:00.000Z",
+          "membership": {
+            "id": "855400ab-d900-4345-a2a5-9aa44ffe9512",
+            "name": "Gym 3 tháng",
+            "startsOn": "2026-12-07",
+            "endsBefore": "2027-03-07"
+          },
+          "checkedInAt": "2026-12-08T03:00:00.000Z"
+        }
+      }
+    },
+    "checkInRecords": [
+      {
+        "id": "0fa711db-4e6c-481b-b9b4-eddf0d8a29d1",
+        "transactionId": "61a057cd-cd7d-4048-80e7-8af3c5c49b51",
+        "memberId": "89326a90-2b36-4365-a1ed-ba42e8705078",
+        "membershipId": "855400ab-d900-4345-a2a5-9aa44ffe9512",
+        "checkedInAt": "2026-12-08T03:00:00.000Z"
+      }
+    ]
+  }
+}

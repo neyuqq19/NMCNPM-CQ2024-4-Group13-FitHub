@@ -1,0 +1,100 @@
+{
+  "case": "TC-UC04-003",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:27:37.833Z",
+  "checks": {
+    "lần 1 OK v+1": true,
+    "lần 2 409 VERSION_CONFLICT": true,
+    "không ghi đè": true
+  },
+  "data": {
+    "create": {
+      "request": {
+        "method": "POST",
+        "path": "/api/members",
+        "body": {
+          "displayName": "QA PA5 UC04 Version 5aa2fb",
+          "phone": "0817092772"
+        }
+      },
+      "status": 201,
+      "body": {
+        "id": "983020a1-ef24-4284-af01-5483a7b05019",
+        "memberCode": "HV001014",
+        "displayName": "QA PA5 UC04 Version 5aa2fb",
+        "email": null,
+        "phone": "0817092772",
+        "accountStatus": "PENDING_VERIFY",
+        "verifiedAt": null,
+        "version": 0,
+        "createdAt": "2026-12-08T03:27:37.816Z",
+        "totalSpent": 0,
+        "dateOfBirth": null,
+        "gender": null,
+        "address": null,
+        "heightCm": null,
+        "weightKg": null,
+        "injuryHistory": null,
+        "memberships": [],
+        "purchaseHistory": []
+      }
+    },
+    "patch1": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/members/983020a1-ef24-4284-af01-5483a7b05019",
+        "body": {
+          "displayName": "QA PA5 UC04 Lần 1",
+          "address": "1 Lê Lợi, Q1",
+          "version": 0
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "983020a1-ef24-4284-af01-5483a7b05019",
+        "memberCode": "HV001014",
+        "displayName": "QA PA5 UC04 Lần 1",
+        "email": null,
+        "phone": "0817092772",
+        "accountStatus": "PENDING_VERIFY",
+        "verifiedAt": null,
+        "version": 1,
+        "createdAt": "2026-12-08T03:27:37.816Z",
+        "totalSpent": 0,
+        "dateOfBirth": null,
+        "gender": null,
+        "address": "1 Lê Lợi, Q1",
+        "heightCm": null,
+        "weightKg": null,
+        "injuryHistory": null,
+        "memberships": [],
+        "purchaseHistory": []
+      }
+    },
+    "patch2Stale": {
+      "request": {
+        "method": "PATCH",
+        "path": "/api/members/983020a1-ef24-4284-af01-5483a7b05019",
+        "body": {
+          "displayName": "QA PA5 UC04 Lần 2 (cũ)",
+          "address": "Ghi đè",
+          "version": 0
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "VERSION_CONFLICT",
+        "message": "Hồ sơ đã thay đổi. Tải lại bản mới trước khi lưu.",
+        "timestamp": "2026-12-08T03:27:37.831Z",
+        "path": "/api/members/983020a1-ef24-4284-af01-5483a7b05019"
+      }
+    },
+    "db": {
+      "displayName": "QA PA5 UC04 Lần 1",
+      "address": "1 Lê Lợi, Q1",
+      "version": 1
+    }
+  }
+}

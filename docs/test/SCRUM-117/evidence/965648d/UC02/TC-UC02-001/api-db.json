@@ -1,0 +1,157 @@
+{
+  "case": "TC-UC02-001",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:26:56.705Z",
+  "checks": {
+    "admin": true,
+    "trainer": true,
+    "member": true
+  },
+  "data": {
+    "admin": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "admin@fithub.vn",
+          "password": "***",
+          "platform": "WEB",
+          "deviceId": "35c11c13-416e-42ea-89c5-e8306fe009b1",
+          "requestId": "b4dcac64-925a-466a-b6c7-7e22cebed276"
+        }
+      },
+      "status": 200,
+      "body": {
+        "user": {
+          "id": "dc7fba2e-0a78-4ad1-b68f-ac1b5653ae69",
+          "displayName": "Nguyễn Hữu Quyền",
+          "email": "admin@fithub.vn",
+          "phone": "0900000001",
+          "role": "ADMIN",
+          "capabilities": [
+            "REPORTS_VIEW"
+          ]
+        },
+        "expiresAt": "2026-12-15T03:00:00.000Z",
+        "accessToken": "***"
+      }
+    },
+    "adminMe": {
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "dc7fba2e-0a78-4ad1-b68f-ac1b5653ae69",
+        "displayName": "Nguyễn Hữu Quyền",
+        "email": "admin@fithub.vn",
+        "phone": "0900000001",
+        "role": "ADMIN",
+        "capabilities": [
+          "REPORTS_VIEW"
+        ]
+      }
+    },
+    "trainer": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "trainer@fithub.vn",
+          "password": "***",
+          "platform": "WEB",
+          "deviceId": "b34118cb-3d5b-4551-a26d-6bd24d20ad72",
+          "requestId": "0a8b0d9a-cf24-4830-bd0d-ccb23be857f7"
+        }
+      },
+      "status": 200,
+      "body": {
+        "user": {
+          "id": "8fa37c76-29ed-4b15-bd84-bae240eaaf75",
+          "displayName": "Huấn luyện viên mẫu",
+          "email": "trainer@fithub.vn",
+          "phone": "0900000002",
+          "role": "TRAINER",
+          "capabilities": []
+        },
+        "expiresAt": "2026-12-15T03:00:00.000Z",
+        "accessToken": "***"
+      }
+    },
+    "trainerMe": {
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "8fa37c76-29ed-4b15-bd84-bae240eaaf75",
+        "displayName": "Huấn luyện viên mẫu",
+        "email": "trainer@fithub.vn",
+        "phone": "0900000002",
+        "role": "TRAINER",
+        "capabilities": []
+      }
+    },
+    "member": {
+      "request": {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "body": {
+          "identifier": "hoangnam@example.com",
+          "password": "***",
+          "platform": "MOBILE",
+          "deviceId": "d67b9d97-85d0-4d36-990e-d28f75baf77c",
+          "requestId": "0898116d-40d3-4678-8b84-1a5cd1a0ef6d"
+        }
+      },
+      "status": 200,
+      "body": {
+        "user": {
+          "id": "87feef2f-0ef4-4399-a655-201d844050c4",
+          "displayName": "Trần Hoàng Nam",
+          "email": "hoangnam@example.com",
+          "phone": "0902345678",
+          "role": "MEMBER",
+          "capabilities": []
+        },
+        "expiresAt": "2026-12-15T03:00:00.000Z",
+        "accessToken": "***",
+        "membership": {
+          "state": "ACTIVE",
+          "memberCode": "HV002",
+          "membershipCode": "DK0000",
+          "packageName": "Gym 3 tháng",
+          "durationMonths": 3,
+          "priceVND": 1350000,
+          "startsOn": "01/11/2026",
+          "endsInclusive": "31/01/2027",
+          "daysRemaining": 55,
+          "daysUsed": 37,
+          "totalDays": 92,
+          "sessionsThisMonth": 0,
+          "allowedHoursLabel": "Toàn khung giờ · 05:30 - 22:00"
+        }
+      }
+    },
+    "memberMe": {
+      "request": {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "87feef2f-0ef4-4399-a655-201d844050c4",
+        "displayName": "Trần Hoàng Nam",
+        "email": "hoangnam@example.com",
+        "phone": "0902345678",
+        "role": "MEMBER",
+        "capabilities": []
+      }
+    }
+  }
+}

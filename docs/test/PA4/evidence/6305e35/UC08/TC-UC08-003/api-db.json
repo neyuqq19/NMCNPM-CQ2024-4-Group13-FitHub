@@ -1,0 +1,86 @@
+{
+  "members": {
+    "C": {
+      "label": "C",
+      "email": "qa08-c4@example.com",
+      "userId": "da843b4c-b849-48ff-beea-38ce9fd70883",
+      "memberId": "627fa2e0-67a9-4f48-aa4d-bc88a7f79100",
+      "memberCode": "QA08-C4",
+      "membershipId": "50b32a2d-d0f2-46f6-a65d-710954962591"
+    },
+    "D": {
+      "label": "D",
+      "email": "qa08-d4@example.com",
+      "userId": "7a78aac0-0dbd-4949-a870-e16d06f28b04",
+      "memberId": "3f7273ef-ef3c-4e86-a021-d5d62de8a17c",
+      "memberCode": "QA08-D4",
+      "membershipId": "981b935e-13f8-44a4-b57e-d52fe18c3df1"
+    }
+  },
+  "slot": {
+    "id": "3aa99c55-d576-4b32-946f-8c5a6dd7956e",
+    "start": "17:30:00 23/11/26",
+    "after": "BOOKED"
+  },
+  "responses": {
+    "C": {
+      "status": 201,
+      "body": {
+        "appointment": {
+          "id": "d1ac7ff6-4193-46e1-9121-ff5c5b933fdf",
+          "code": "LH000002",
+          "status": "CONFIRMED",
+          "ptSessionState": "HELD",
+          "slotId": "3aa99c55-d576-4b32-946f-8c5a6dd7956e",
+          "workDate": "2026-11-23",
+          "startTime": "2026-11-23T10:30:00.000Z",
+          "endTime": "2026-11-23T11:30:00.000Z",
+          "trainer": {
+            "id": "d73edc17-d741-4283-9eef-54c19b3e95ca",
+            "displayName": "Huấn luyện viên mẫu",
+            "trainerCode": "PT001"
+          },
+          "member": {
+            "id": "627fa2e0-67a9-4f48-aa4d-bc88a7f79100",
+            "displayName": "QA08-C4 Hội viên",
+            "memberCode": "QA08-C4"
+          },
+          "cancelReason": null,
+          "cancelledAt": null,
+          "compensationGranted": false,
+          "createdAt": "2026-11-22T10:50:27.980Z"
+        },
+        "ptSessionOutcome": null,
+        "ptAvailable": 2
+      }
+    },
+    "D": {
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "SLOT_ALREADY_BOOKED",
+        "message": "Ca này vừa có người đặt. Vui lòng chọn ca khác.",
+        "timestamp": "2026-11-22T10:50:27.990Z",
+        "path": "/api/appointments"
+      }
+    }
+  },
+  "appointmentsOnSlot": [
+    {
+      "code": "LH000002",
+      "memberId": "627fa2e0-67a9-4f48-aa4d-bc88a7f79100",
+      "status": "CONFIRMED"
+    }
+  ],
+  "ptRemaining": {
+    "C": {
+      "before": 3,
+      "after": 2
+    },
+    "D": {
+      "before": 3,
+      "after": 3
+    }
+  }
+}

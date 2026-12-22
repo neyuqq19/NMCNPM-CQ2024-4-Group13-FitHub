@@ -1,0 +1,18 @@
+Thu thập lúc: 22:48:41 22/11/26 (giờ VN) — SAU đợt chạy 22/11/2026 17:36–17:57; không có bản ghi Git tại đúng thời điểm chạy.
+Thư mục bản QA: C:\Project\FitHub-PA4-QA (clone riêng, detached HEAD)
+
+$ git rev-parse HEAD
+6305e3593cd9e2cf7fb6de8c13e267feefb9b846
+
+$ git status --short
+?? src/backend/qa/
+(qa/ = công cụ QA thêm vào, không thuộc sản phẩm; backend/.env và dist/ bị .gitignore)
+
+$ backend/.env (che mật khẩu/khóa)
+DATABASE_URL=postgresql://fithub:***@127.0.0.1:55432/fithub_test?schema=public
+DIRECT_URL=postgresql://fithub:***@127.0.0.1:55432/fithub_test?schema=public
+PORT=3000
+WEB_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+NODE_ENV=development
+
+Endpoint /api/health của build 6305e35 dùng nhãn cố định "database":"supabase-connected" (không phản ánh đích kết nối). Truy vấn DB của script QA ghi nhận current_database() = fithub_test, SHOW server_version = 18.6 (smoke.json).

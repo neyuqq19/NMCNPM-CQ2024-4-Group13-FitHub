@@ -1,0 +1,51 @@
+{
+  "member": {
+    "label": "A",
+    "email": "qa03-a2@example.com",
+    "userId": "8ea1aa71-bffd-46d9-9058-239d2407a581",
+    "memberId": "86b9eca7-65f6-40e8-8d2e-3e009ec1934c",
+    "memberCode": "QA03-A2",
+    "membershipId": "d7d4399c-531d-46c6-9ebc-9dc794d26c0c"
+  },
+  "camera": "Mô phỏng: getUserMedia phát ảnh chụp màn hình Expo Web (390x844) đang hiển thị QR; không dùng camera vật lý",
+  "qrIssued": {
+    "id": "df128e76-1906-49b7-a1fd-07b84dea9d26",
+    "serverNow": "2026-11-22T03:00:04.662Z",
+    "expiresAt": "2026-11-22T03:00:20.000Z"
+  },
+  "scanRequest": {
+    "requestId": "12c93163-c87b-46d6-8bbc-9d73036150e1",
+    "scannerId": "432529a9-b732-4f48-bf02-e94de0309e0a"
+  },
+  "scanResponse": {
+    "status": 200,
+    "body": {
+      "requestId": "12c93163-c87b-46d6-8bbc-9d73036150e1",
+      "accepted": true,
+      "code": "CHECKIN_ACCEPTED",
+      "message": "Được phép vào tập tại quầy.",
+      "serverNow": "2026-11-22T03:00:05.811Z",
+      "member": {
+        "id": "86b9eca7-65f6-40e8-8d2e-3e009ec1934c",
+        "memberCode": "QA03-A2",
+        "displayName": "QA03-A2 Hội viên"
+      },
+      "membership": {
+        "id": "d7d4399c-531d-46c6-9ebc-9dc794d26c0c",
+        "name": "Gym 3 tháng",
+        "startsOn": "2026-11-22",
+        "endsBefore": "2027-02-20"
+      },
+      "checkedInAt": "2026-11-22T03:00:05.811Z",
+      "retryAt": "2026-11-22T03:10:05.811Z"
+    }
+  },
+  "countBefore": 0,
+  "countAfter": 1,
+  "record": {
+    "id": "35f556c5-deb5-41d1-8698-b8cd9631338f",
+    "memberId": "86b9eca7-65f6-40e8-8d2e-3e009ec1934c",
+    "membershipId": "d7d4399c-531d-46c6-9ebc-9dc794d26c0c",
+    "checkedInAt": "2026-11-22T03:00:05.811Z"
+  }
+}

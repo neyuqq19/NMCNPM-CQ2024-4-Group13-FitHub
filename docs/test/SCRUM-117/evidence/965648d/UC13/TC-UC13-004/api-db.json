@@ -1,0 +1,195 @@
+{
+  "case": "TC-UC13-004",
+  "build": "965648d",
+  "runAt": "2026-12-08T03:30:41.503Z",
+  "checks": {
+    "sửa 200 volume 1350": true,
+    "PR tính lại 120 → 113.33 sau khi sửa": true,
+    "xóa 200": true,
+    "PR tính lại 113.33": true,
+    "đã xóa 404": true,
+    "người khác 403": true
+  },
+  "data": {
+    "edit": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/workouts/51b6129d-62b8-4f13-95f7-1487dad60c2e",
+        "body": {
+          "title": "Đã sửa",
+          "performedOn": "2026-12-06",
+          "durationMinutes": 45,
+          "exercises": [
+            {
+              "exerciseName": "Back Squat",
+              "sets": [
+                {
+                  "setType": "R",
+                  "weightKg": 85,
+                  "reps": 10
+                },
+                {
+                  "setType": "W",
+                  "weightKg": 50,
+                  "reps": 10
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "51b6129d-62b8-4f13-95f7-1487dad60c2e",
+        "title": "Đã sửa",
+        "performedOn": "2026-12-06",
+        "performedAt": null,
+        "status": "COMPLETED",
+        "durationMinutes": 45,
+        "notes": null,
+        "totalVolume": 1350,
+        "createdAt": "2026-12-08T03:30:41.411Z",
+        "updatedAt": "2026-12-08T03:30:41.471Z",
+        "exercises": [
+          {
+            "id": "480bd7f7-6ac1-46b3-9ee2-1f405b630e40",
+            "exerciseId": null,
+            "exerciseName": "Back Squat",
+            "orderIndex": 0,
+            "isCompleted": true,
+            "sets": [
+              {
+                "id": "707c4a63-52f7-4ec7-bd5c-cfef028fd6a3",
+                "setNumber": 1,
+                "setType": "R",
+                "reps": 10,
+                "weightKg": 85,
+                "volume": 850,
+                "estimated1RM": 113.33,
+                "isPR": true
+              },
+              {
+                "id": "10a35e14-e776-4cf0-a29b-39aa1cfebb15",
+                "setNumber": 2,
+                "setType": "W",
+                "reps": 10,
+                "weightKg": 50,
+                "volume": 500,
+                "estimated1RM": null,
+                "isPR": false
+              }
+            ]
+          }
+        ],
+        "newRecords": [
+          {
+            "exerciseName": "Back Squat",
+            "oneRepMax": 113.33
+          }
+        ]
+      }
+    },
+    "recordsAfterEdit": [
+      {
+        "exerciseName": "Back Squat",
+        "oneRepMax": 113.33,
+        "weightKg": 85,
+        "reps": 10,
+        "achievedOn": "2026-12-06",
+        "sessionId": "51b6129d-62b8-4f13-95f7-1487dad60c2e",
+        "isBaseline": false,
+        "isPR": true,
+        "updatedAt": "2026-12-08T03:30:41.475Z"
+      }
+    ],
+    "delete": {
+      "request": {
+        "method": "DELETE",
+        "path": "/api/workouts/4b1f6884-d469-4527-87c6-3adc324e3c1e",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "4b1f6884-d469-4527-87c6-3adc324e3c1e",
+        "deleted": true
+      }
+    },
+    "recordsAfterDelete": [
+      {
+        "exerciseName": "Back Squat",
+        "oneRepMax": 113.33,
+        "weightKg": 85,
+        "reps": 10,
+        "achievedOn": "2026-12-06",
+        "sessionId": "51b6129d-62b8-4f13-95f7-1487dad60c2e",
+        "isBaseline": true,
+        "isPR": false,
+        "updatedAt": "2026-12-08T03:30:41.488Z"
+      }
+    ],
+    "getDeleted": {
+      "request": {
+        "method": "GET",
+        "path": "/api/workouts/4b1f6884-d469-4527-87c6-3adc324e3c1e",
+        "body": null
+      },
+      "status": 404,
+      "body": {
+        "success": false,
+        "statusCode": 404,
+        "code": "WORKOUT_NOT_FOUND",
+        "message": "Không tìm thấy buổi tập.",
+        "timestamp": "2026-12-08T03:30:41.496Z",
+        "path": "/api/workouts/4b1f6884-d469-4527-87c6-3adc324e3c1e"
+      }
+    },
+    "otherMemberGet": {
+      "request": {
+        "method": "GET",
+        "path": "/api/workouts/51b6129d-62b8-4f13-95f7-1487dad60c2e",
+        "body": null
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Bạn chỉ được xem và chỉnh sửa nhật ký tập luyện của chính mình.",
+        "timestamp": "2026-12-08T03:30:41.499Z",
+        "path": "/api/workouts/51b6129d-62b8-4f13-95f7-1487dad60c2e"
+      }
+    },
+    "otherMemberPut": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/workouts/51b6129d-62b8-4f13-95f7-1487dad60c2e",
+        "body": {
+          "title": "Leg Day QA PA5",
+          "performedOn": "2026-12-06",
+          "durationMinutes": 45,
+          "exercises": [
+            {
+              "exerciseName": "Back Squat",
+              "sets": [
+                {
+                  "setType": "R",
+                  "weightKg": 10,
+                  "reps": 5
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "status": 403,
+      "body": {
+        "success": false,
+        "statusCode": 403,
+        "code": "FORBIDDEN",
+        "message": "Bạn chỉ được xem và chỉnh sửa nhật ký tập luyện của chính mình.",
+        "timestamp": "2026-12-08T03:30:41.503Z",
+        "path": "/api/workouts/51b6129d-62b8-4f13-95f7-1487dad60c2e"
+      }
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "case": "TC-UC05-007",
+  "build": "7f2ed1a",
+  "runAt": "2026-12-10T11:02:16.043Z",
+  "checks": {
+    "kỳ ENDED 3 ngày": true,
+    "ACTIVE": true,
+    "trừ 7 ngày": true,
+    "audit": true,
+    "check-in được": true
+  },
+  "data": {
+    "freeze10": {
+      "request": {
+        "method": "POST",
+        "path": "/api/memberships/2a57d3a4-1792-466b-b1fa-2bf5776c4662/freeze",
+        "body": {
+          "days": 10,
+          "startsOn": "2026-12-10",
+          "reason": "QA PA5 — bảo lưu 10 ngày"
+        }
+      },
+      "status": 200,
+      "body": {
+        "membership": {
+          "id": "2a57d3a4-1792-466b-b1fa-2bf5776c4662",
+          "code": "QA-d3fce913-368f-4a81-9763-59f59d926459",
+          "packageName": "Gym 12 tháng VIP",
+          "status": "FROZEN",
+          "startsOn": "2026-12-10",
+          "endsBefore": "2027-12-15",
+          "durationMonths": 12,
+          "ptSessionsRemaining": 12,
+          "frozenDaysUsed": 10,
+          "freezePeriods": [
+            {
+              "id": "2d2c9051-e08f-452f-9806-49208c189f9e",
+              "membershipId": "2a57d3a4-1792-466b-b1fa-2bf5776c4662",
+              "startsOn": "2026-12-10",
+              "endsBefore": "2026-12-20",
+              "days": 10,
+              "reason": "QA PA5 — bảo lưu 10 ngày",
+              "status": "ACTIVE",
+              "endedAt": null,
+              "createdAt": "2026-12-10T11:02:15.833Z"
+            }
+          ]
+        },
+        "shiftedScheduledMembership": null
+      }
+    },
+    "mid": {
+      "code": "QA-d3fce913-368f-4a81-9763-59f59d926459",
+      "status": "FROZEN",
+      "startsOn": "2026-12-10",
+      "endsBefore": "2027-12-15",
+      "payment": {
+        "code": "QA-712e2e77-3b9e-4072-bc8e-69a15ad2aaca",
+        "status": "CONFIRMED",
+        "amount": 4500000,
+        "method": "CASH",
+        "confirmedById": "5e1bd6d7-4cea-4336-959a-71d926589bf3",
+        "confirmedAt": "2026-12-10T11:02:15.806Z",
+        "invoice": null
+      },
+      "freezes": [
+        {
+          "startsOn": "2026-12-10",
+          "endsBefore": "2026-12-20",
+          "days": 10,
+          "status": "ACTIVE",
+          "endedAt": null
+        }
+      ]
+    },
+    "apiClock": {
+      "offsetMs": 230263957,
+      "frozen": true,
+      "apiNow": "2026-12-13T03:00:00.000Z",
+      "wallNow": "2026-12-10T11:02:16.043Z"
+    },
+    "unfreeze": {
+      "request": {
+        "method": "POST",
+        "path": "/api/memberships/2a57d3a4-1792-466b-b1fa-2bf5776c4662/unfreeze",
+        "body": {}
+      },
+      "status": 200,
+      "body": {
+        "membership": {
+          "id": "2a57d3a4-1792-466b-b1fa-2bf5776c4662",
+          "code": "QA-d3fce913-368f-4a81-9763-59f59d926459",
+          "packageName": "Gym 12 tháng VIP",
+          "status": "ACTIVE",
+          "startsOn": "2026-12-10",
+          "endsBefore": "2027-12-08",
+          "durationMonths": 12,
+          "ptSessionsRemaining": 12,
+          "frozenDaysUsed": 3,
+          "freezePeriods": [
+            {
+              "id": "2d2c9051-e08f-452f-9806-49208c189f9e",
+              "membershipId": "2a57d3a4-1792-466b-b1fa-2bf5776c4662",
+              "startsOn": "2026-12-10",
+              "endsBefore": "2026-12-13",
+              "days": 3,
+              "reason": "QA PA5 — bảo lưu 10 ngày",
+              "status": "ENDED",
+              "endedAt": "2026-12-13T03:00:00.000Z",
+              "createdAt": "2026-12-10T11:02:15.833Z"
+            }
+          ]
+        },
+        "shiftedScheduledMembership": null
+      }
+    },
+    "after": {
+      "code": "QA-d3fce913-368f-4a81-9763-59f59d926459",
+      "status": "ACTIVE",
+      "startsOn": "2026-12-10",
+      "endsBefore": "2027-12-08",
+      "payment": {
+        "code": "QA-712e2e77-3b9e-4072-bc8e-69a15ad2aaca",
+        "status": "CONFIRMED",
+        "amount": 4500000,
+        "method": "CASH",
+        "confirmedById": "5e1bd6d7-4cea-4336-959a-71d926589bf3",
+        "confirmedAt": "2026-12-10T11:02:15.806Z",
+        "invoice": null
+      },
+      "freezes": [
+        {
+          "startsOn": "2026-12-10",
+          "endsBefore": "2026-12-13",
+          "days": 3,
+          "status": "ENDED",
+          "endedAt": "2026-12-13T03:00:00.000Z"
+        }
+      ]
+    },
+    "audits": [
+      "MEMBERSHIP_FREEZE",
+      "MEMBERSHIP_UNFREEZE"
+    ],
+    "qr": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/qr",
+        "body": null
+      },
+      "status": 200,
+      "body": {
+        "id": "1e1ac7f4-4aa1-4497-be0e-722f09993a8d",
+        "payload": "***",
+        "manualCode": "7TT5GNH8",
+        "manualExpiresAt": "2026-12-13T03:01:00.000Z",
+        "serverNow": "2026-12-13T03:00:00.000Z",
+        "expiresAt": "2026-12-13T03:00:20.000Z",
+        "member": {
+          "id": "f01165ca-b72b-45c3-9e03-589a0e1dd84b",
+          "memberCode": "QA-PA5-UC05-M7-0dff98",
+          "displayName": "QA PA5 UC05-M7 0dff98"
+        },
+        "membership": {
+          "id": "2a57d3a4-1792-466b-b1fa-2bf5776c4662",
+          "name": "Gym 12 tháng VIP",
+          "startsOn": "2026-12-10",
+          "endsBefore": "2027-12-08"
+        }
+      }
+    }
+  }
+}

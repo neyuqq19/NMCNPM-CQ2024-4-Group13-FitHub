@@ -1,0 +1,184 @@
+{
+  "case": "TC-UC05-002",
+  "build": "7f2ed1a",
+  "runAt": "2026-12-10T11:02:14.493Z",
+  "checks": {
+    "200": true,
+    "ACTIVE từ hôm nay": true,
+    "CONFIRMED + người xác nhận": true,
+    "có hóa đơn": true,
+    "lặp cùng khóa 200": true,
+    "khác khóa 409": true,
+    "không trùng": true
+  },
+  "data": {
+    "confirm": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/c95011b1-e3f2-4e8a-badf-94deb3fdfd57/confirm",
+        "body": {
+          "idempotencyKey": "959ec575-8396-42ee-978f-27535af8eab1",
+          "amount": 1350000,
+          "method": "CASH"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "c95011b1-e3f2-4e8a-badf-94deb3fdfd57",
+        "code": "GD000029",
+        "status": "CONFIRMED",
+        "amount": 1350000,
+        "method": "CASH",
+        "createdAt": "2026-12-10T11:02:14.117Z",
+        "confirmedAt": "2026-12-10T03:00:00.000Z",
+        "confirmedBy": "Nguyễn Hữu Quyền",
+        "isTest": false,
+        "benefitStatus": "GRANTED",
+        "reconciliationStatus": "NONE",
+        "transferReference": null,
+        "onlineExpiresAt": null,
+        "invoice": {
+          "id": "2e22dd6e-9c07-4109-839b-90761e500ba6",
+          "code": "INV-20261210-0021",
+          "status": "ISSUED",
+          "issuedAt": "2026-12-10T11:02:14.388Z",
+          "errorMessage": null,
+          "pdfUrl": null,
+          "receipt": {
+            "buyerName": "QA PA5 UC05-M1 590cd8",
+            "memberCode": "QA-PA5-UC05-M1-590cd8",
+            "packageName": "Gym 3 tháng",
+            "period": "10/12/2026 – 09/03/2027",
+            "amount": 1350000,
+            "method": "Tiền mặt",
+            "paidAt": "2026-12-10T03:00:00.000Z",
+            "cashier": "Nguyễn Hữu Quyền",
+            "paymentCode": "GD000029"
+          }
+        },
+        "member": {
+          "id": "e15bffa8-d332-4065-83a9-bc7de6189f6e",
+          "memberCode": "QA-PA5-UC05-M1-590cd8",
+          "displayName": "QA PA5 UC05-M1 590cd8",
+          "accountStatus": "ACTIVE"
+        },
+        "membership": {
+          "id": "d25b956c-d42c-4cdf-83dd-075ad75f41be",
+          "code": "DK000029",
+          "packageName": "Gym 3 tháng",
+          "status": "ACTIVE",
+          "startsOn": "2026-12-10",
+          "endsBefore": "2027-03-10",
+          "accessWindow": "REGULAR",
+          "grantsGymAccess": true
+        }
+      }
+    },
+    "db": {
+      "code": "DK000029",
+      "status": "ACTIVE",
+      "startsOn": "2026-12-10",
+      "endsBefore": "2027-03-10",
+      "payment": {
+        "code": "GD000029",
+        "status": "CONFIRMED",
+        "amount": 1350000,
+        "method": "CASH",
+        "confirmedById": "5e1bd6d7-4cea-4336-959a-71d926589bf3",
+        "confirmedAt": "2026-12-10T03:00:00.000Z",
+        "invoice": {
+          "code": "INV-20261210-0021",
+          "status": "ISSUED"
+        }
+      },
+      "freezes": []
+    },
+    "replaySameKey": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/c95011b1-e3f2-4e8a-badf-94deb3fdfd57/confirm",
+        "body": {
+          "idempotencyKey": "959ec575-8396-42ee-978f-27535af8eab1",
+          "amount": 1350000,
+          "method": "CASH"
+        }
+      },
+      "status": 200,
+      "body": {
+        "id": "c95011b1-e3f2-4e8a-badf-94deb3fdfd57",
+        "code": "GD000029",
+        "status": "CONFIRMED",
+        "amount": 1350000,
+        "method": "CASH",
+        "createdAt": "2026-12-10T11:02:14.117Z",
+        "confirmedAt": "2026-12-10T03:00:00.000Z",
+        "confirmedBy": "Nguyễn Hữu Quyền",
+        "isTest": false,
+        "benefitStatus": "GRANTED",
+        "reconciliationStatus": "NONE",
+        "transferReference": null,
+        "onlineExpiresAt": null,
+        "invoice": {
+          "id": "2e22dd6e-9c07-4109-839b-90761e500ba6",
+          "code": "INV-20261210-0021",
+          "status": "ISSUED",
+          "issuedAt": "2026-12-10T11:02:14.388Z",
+          "errorMessage": null,
+          "pdfUrl": null,
+          "receipt": {
+            "buyerName": "QA PA5 UC05-M1 590cd8",
+            "memberCode": "QA-PA5-UC05-M1-590cd8",
+            "packageName": "Gym 3 tháng",
+            "period": "10/12/2026 – 09/03/2027",
+            "amount": 1350000,
+            "method": "Tiền mặt",
+            "paidAt": "2026-12-10T03:00:00.000Z",
+            "cashier": "Nguyễn Hữu Quyền",
+            "paymentCode": "GD000029"
+          }
+        },
+        "member": {
+          "id": "e15bffa8-d332-4065-83a9-bc7de6189f6e",
+          "memberCode": "QA-PA5-UC05-M1-590cd8",
+          "displayName": "QA PA5 UC05-M1 590cd8",
+          "accountStatus": "ACTIVE"
+        },
+        "membership": {
+          "id": "d25b956c-d42c-4cdf-83dd-075ad75f41be",
+          "code": "DK000029",
+          "packageName": "Gym 3 tháng",
+          "status": "ACTIVE",
+          "startsOn": "2026-12-10",
+          "endsBefore": "2027-03-10",
+          "accessWindow": "REGULAR",
+          "grantsGymAccess": true
+        }
+      }
+    },
+    "otherKey": {
+      "request": {
+        "method": "POST",
+        "path": "/api/payments/c95011b1-e3f2-4e8a-badf-94deb3fdfd57/confirm",
+        "body": {
+          "idempotencyKey": "c2d525a5-fffb-4440-b730-d4abdf177913",
+          "amount": 1350000,
+          "method": "CASH"
+        }
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "PAYMENT_ALREADY_PROCESSED",
+        "message": "Giao dịch đã được xác nhận trước đó.",
+        "timestamp": "2026-12-10T03:00:00.000Z",
+        "path": "/api/payments/c95011b1-e3f2-4e8a-badf-94deb3fdfd57/confirm"
+      }
+    },
+    "counts": {
+      "memberships": 1,
+      "payments": 1,
+      "invoices": 1
+    }
+  }
+}

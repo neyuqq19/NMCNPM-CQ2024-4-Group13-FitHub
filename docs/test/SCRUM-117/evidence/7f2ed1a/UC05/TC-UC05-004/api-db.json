@@ -1,0 +1,112 @@
+{
+  "case": "TC-UC05-004",
+  "build": "7f2ed1a",
+  "runAt": "2026-12-10T11:02:14.927Z",
+  "checks": {
+    "FROZEN": true,
+    "kỳ 7 ngày": true,
+    "hạn +7": true,
+    "audit": true,
+    "check-in bị từ chối": true
+  },
+  "data": {
+    "before": {
+      "code": "QA-94e308a7-fa20-4bf4-871e-68eeef53f82a",
+      "status": "ACTIVE",
+      "startsOn": "2026-12-10",
+      "endsBefore": "2027-12-05",
+      "payment": {
+        "code": "QA-0ac30fe2-e6a6-4158-9992-b08a5b639532",
+        "status": "CONFIRMED",
+        "amount": 4500000,
+        "method": "CASH",
+        "confirmedById": "5e1bd6d7-4cea-4336-959a-71d926589bf3",
+        "confirmedAt": "2026-12-10T11:02:14.767Z",
+        "invoice": null
+      },
+      "freezes": []
+    },
+    "freeze": {
+      "request": {
+        "method": "POST",
+        "path": "/api/memberships/0487403c-4c36-4dd0-b0b5-954e3ddeec58/freeze",
+        "body": {
+          "days": 7,
+          "startsOn": "2026-12-10",
+          "reason": "QA PA5 — đi công tác"
+        }
+      },
+      "status": 200,
+      "body": {
+        "membership": {
+          "id": "0487403c-4c36-4dd0-b0b5-954e3ddeec58",
+          "code": "QA-94e308a7-fa20-4bf4-871e-68eeef53f82a",
+          "packageName": "Gym 12 tháng VIP",
+          "status": "FROZEN",
+          "startsOn": "2026-12-10",
+          "endsBefore": "2027-12-12",
+          "durationMonths": 12,
+          "ptSessionsRemaining": 12,
+          "frozenDaysUsed": 7,
+          "freezePeriods": [
+            {
+              "id": "803c18fc-2118-4f2a-8fc4-d8e3852587bd",
+              "membershipId": "0487403c-4c36-4dd0-b0b5-954e3ddeec58",
+              "startsOn": "2026-12-10",
+              "endsBefore": "2026-12-17",
+              "days": 7,
+              "reason": "QA PA5 — đi công tác",
+              "status": "ACTIVE",
+              "endedAt": null,
+              "createdAt": "2026-12-10T11:02:14.805Z"
+            }
+          ]
+        },
+        "shiftedScheduledMembership": null
+      }
+    },
+    "after": {
+      "code": "QA-94e308a7-fa20-4bf4-871e-68eeef53f82a",
+      "status": "FROZEN",
+      "startsOn": "2026-12-10",
+      "endsBefore": "2027-12-12",
+      "payment": {
+        "code": "QA-0ac30fe2-e6a6-4158-9992-b08a5b639532",
+        "status": "CONFIRMED",
+        "amount": 4500000,
+        "method": "CASH",
+        "confirmedById": "5e1bd6d7-4cea-4336-959a-71d926589bf3",
+        "confirmedAt": "2026-12-10T11:02:14.767Z",
+        "invoice": null
+      },
+      "freezes": [
+        {
+          "startsOn": "2026-12-10",
+          "endsBefore": "2026-12-17",
+          "days": 7,
+          "status": "ACTIVE",
+          "endedAt": null
+        }
+      ]
+    },
+    "audits": [
+      "MEMBERSHIP_FREEZE"
+    ],
+    "qr": {
+      "request": {
+        "method": "POST",
+        "path": "/api/check-ins/qr",
+        "body": null
+      },
+      "status": 409,
+      "body": {
+        "success": false,
+        "statusCode": 409,
+        "code": "MEMBERSHIP_FROZEN",
+        "message": "Gói tập đang bảo lưu.",
+        "timestamp": "2026-12-10T03:00:00.000Z",
+        "path": "/api/check-ins/qr"
+      }
+    }
+  }
+}
