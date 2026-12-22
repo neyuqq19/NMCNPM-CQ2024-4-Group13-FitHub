@@ -119,18 +119,23 @@ export function AssistantPanel({ baseUrl, session, onBack, backLabel, onNotifica
   const insets = useSafeAreaInsets();
   useEffect(() => {
     const eventName = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const sub = Keyboard.addListener(eventName, () => {
       scroll.current?.scrollToEnd({ animated: true });
+      timer = setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 120);
     });
-    return () => sub.remove();
+    return () => {
+      if (timer) clearTimeout(timer);
+      sub.remove();
+    };
   }, []);
 
-  return <KeyboardAvoidingView style={s.root} enabled={Platform.OS === "ios"} behavior="padding" keyboardVerticalOffset={Platform.OS === "ios" ? insets.top : 0}>
+  return <KeyboardAvoidingView style={s.root} enabled={Platform.OS !== "web"} behavior="padding" keyboardVerticalOffset={Platform.OS === "ios" ? insets.top : 0}>
     {!blocked && <View style={s.header}><MobileBackHeader onBack={onBack} backLabel={backLabel} onNotifications={onNotifications} /></View>}
     <View style={s.content}>
       <Text style={s.title}>Trợ lý tập luyện AI</Text>
       <Text style={s.caption}>Hỏi về kỹ thuật và cách tập an toàn. Trợ lý không chẩn đoán y tế, không sửa giáo án hoặc nhật ký.</Text>
-      <ScrollView ref={scroll} style={s.messages} contentContainerStyle={s.messageList} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
+      <ScrollView ref={scroll} style={s.messages} contentContainerStyle={s.messageList} keyboardShouldPersistTaps="handled" onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}>
         {!items.length && !blocked && (
           <View style={s.emptyWrap}>
             <Text style={s.empty}>Câu hỏi gợi ý (chạm để điền nhanh):</Text>

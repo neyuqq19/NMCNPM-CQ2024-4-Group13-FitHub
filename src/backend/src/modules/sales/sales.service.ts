@@ -552,8 +552,9 @@ export class SalesService {
       try {
         const payment = await this.db.payment.findUniqueOrThrow({ where: { id } });
         await this.notifications.scheduleMembershipExpiryReminders(payment.membershipId);
+        await this.notifications.notifyPackageRegistered(payment.membershipId);
       } catch {
-        new Logger(SalesService.name).warn("Membership reminder scheduling failed after payment commit; retry confirmation to repair.");
+        new Logger(SalesService.name).warn("Membership notification failed after payment commit; retry confirmation to repair.");
       }
       await this.invoices.issueForPayment(id);
       return dto(

@@ -190,6 +190,13 @@ export class PaymentsService {
         `Không thể lập lịch nhắc hạn gói tập (${membershipId}): ${error instanceof Error ? error.message : String(error)}`,
       );
     }
+    try {
+      await this.notifications.notifyPackageRegistered(membershipId);
+    } catch (error) {
+      this.log.warn(
+        `Không thể gửi thông báo đăng ký gói tập (${membershipId}): ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 
   // ───────────────────────── PAY-03: tạo URL VNPay ─────────────────────────

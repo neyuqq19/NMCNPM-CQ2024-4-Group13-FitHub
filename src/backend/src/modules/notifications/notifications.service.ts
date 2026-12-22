@@ -406,6 +406,54 @@ export class NotificationsService {
     return { kind: "send", endsBefore: m.endsBefore, packageName: m.packageNameSnapshot };
   }
 
+  /** Thông báo ngay (lưu hộp thư + gửi push FCM) khi đăng ký/thanh toán gói tập thành công. */
+  async notifyPackageRegistered(membershipId: string) {
+    const m = await this.prisma.membership.findUnique({
+      where: { id: membershipId },
+      include: { member: { select: { userId: true } } },
+    });
+    if (!m || (m.status !== "ACTIVE" && m.status !== "SCHEDULED")) {
+      return { created: false, sent: 0, failed: 0 };
+    }
+    const title = "Đăng ký gói tập thành công";
+    const existing = await this.prisma.notification.findFirst({
+      where: {
+        recipientId: m.member.userId,
+        sourceId: m.id,
+        type: "PACKAGE_EXPIRY",
+        title,
+      },
+      select: { id: true },
+    });
+    if (existing) {
+      return { created: false, sent: 0, failed: 0 };
+    }
+    const fmt = (d: Date) =>
+      new Intl.DateTimeFormat("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }).format(d);
+    const lastDay = new Date(m.endsBefore.getTime() - 24 * 3600_000);
+    const body =
+      m.status === "ACTIVE"
+        ? `Gói ${m.packageNameSnapshot} đã được kích hoạt (${fmt(m.startsOn)} – ${fmt(lastDay)}). Chúc bạn tập luyện hiệu quả!`
+        : `Gói ${m.packageNameSnapshot} đã thanh toán thành công, bắt đầu từ ${fmt(m.startsOn)} đến hết ${fmt(lastDay)}.`;
+    const notification = await this.prisma.notification.create({
+      data: {
+        recipientId: m.member.userId,
+        type: "PACKAGE_EXPIRY",
+        title,
+        body,
+        targetScreen: "MY_PACKAGE",
+        sourceId: m.id,
+      },
+    });
+    const pushed = await this.deliverPush(notification);
+    return { created: true, ...pushed };
+  }
+
   /** Push is best effort. A failure is recorded as a FAILED DeliveryAttempt, never thrown (E1). */
   private async deliverPush(notification: Notification, simulateFailure?: boolean) {
     const out = { sent: 0, failed: 0 };

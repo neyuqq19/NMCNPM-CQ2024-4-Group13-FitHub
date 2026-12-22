@@ -967,6 +967,7 @@ export function PtBookingPanel({
           Huấn luyện viên
         </Text>
         <Text style={s.meta}>Tìm PT phù hợp với mục tiêu của bạn</Text>
+        <MyAppointments {...connection} version={version} onChanged={refresh} />
         <TextInput
           accessibilityLabel="Tên huấn luyện viên"
           placeholder="Tìm huấn luyện viên…"
@@ -1038,7 +1039,6 @@ export function PtBookingPanel({
         ) : (
           <RequestStatus error={error} retry={retry} />
         )}
-        <MyAppointments {...connection} version={version} onChanged={refresh} />
         <Action label="Làm mới" secondary onPress={refresh} />
       </ScrollView>
       {selected && (

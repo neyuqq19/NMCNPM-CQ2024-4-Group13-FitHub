@@ -179,9 +179,27 @@ export function NotificationInboxPanel({
             onPress={() => void open(n)}
           >
             <View style={[s.dot, { backgroundColor: n.isRead ? "transparent" : C.lime }]} />
-            <View style={[s.icon, { backgroundColor: n.type === "PT_REMINDER" ? C.lavender : C.lilac }]}>
+            <View
+              style={[
+                s.icon,
+                {
+                  backgroundColor:
+                    n.type === "PT_REMINDER"
+                      ? C.lavender
+                      : n.title.startsWith("Đăng ký gói")
+                        ? C.lime
+                        : C.lilac,
+                },
+              ]}
+            >
               <Feather
-                name={n.type === "PT_REMINDER" ? "calendar" : "clock"}
+                name={
+                  n.type === "PT_REMINDER"
+                    ? "calendar"
+                    : n.title.startsWith("Đăng ký gói")
+                      ? "check-circle"
+                      : "clock"
+                }
                 size={18}
                 color={C.ink}
               />

@@ -64,9 +64,11 @@ function errorMessage(e: unknown) {
 function TrainerCompletionQr({
   appointment,
   wallNow,
+  onCompleted,
 }: {
   appointment: AppointmentDto;
   wallNow: number;
+  onCompleted: (appointment: AppointmentDto) => void;
 }) {
   const longEnough =
     Date.parse(appointment.endTime) - Date.parse(appointment.startTime) >=
@@ -85,6 +87,9 @@ function TrainerCompletionQr({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const inFlight = useRef(false);
+  const completedRef = useRef(false);
+  const onCompletedRef = useRef(onCompleted);
+  onCompletedRef.current = onCompleted;
   const now = performance.now();
   const activeChallenge =
     challenge && now < challenge.deadline ? challenge : undefined;
@@ -104,6 +109,49 @@ function TrainerCompletionQr({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
+  useEffect(() => {
+    if (!open || !challenge || completedRef.current) return;
+    let cancelled = false;
+    let polling = false;
+    async function checkCompleted() {
+      if (cancelled || polling || completedRef.current) return;
+      polling = true;
+      try {
+        const res = await fetchFromApi<AppointmentPageDto>(
+          `/api/appointments?status=COMPLETED&from=${encodeURIComponent(appointment.workDate)}&to=${encodeURIComponent(appointment.workDate)}&page=1&pageSize=50`,
+        );
+        if (cancelled || completedRef.current) return;
+        const matched = res.items.find(
+          (item) => item.id === appointment.id && item.status === "COMPLETED",
+        );
+        if (matched) {
+          completedRef.current = true;
+          setOpen(false);
+          onCompletedRef.current(matched);
+        }
+      } catch {
+        // Ignore transient background polling errors.
+      } finally {
+        polling = false;
+      }
+    }
+    const timer = window.setInterval(() => {
+      void checkCompleted();
+    }, 2000);
+    function onFocusOrVisible() {
+      if (document.visibilityState === "visible") {
+        void checkCompleted();
+      }
+    }
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+    };
+  }, [open, challenge, appointment.id, appointment.workDate]);
   async function issue() {
     if (inFlight.current || !eligible) return;
     inFlight.current = true;
@@ -248,6 +296,9 @@ function TrainerCompletionQr({
                     </button>
                   </div>
                 </div>
+                <p className="pt-qr-waiting" role="status">
+                  Đang chờ hội viên quét mã xác nhận…
+                </p>
               </div>
             ) : (
               <div className="pt-qr-body">
@@ -317,6 +368,10 @@ export function PtBookingsPage({ role }: { role: Role }) {
     trainerName?: string;
     timeText?: string;
   } | null>(null);
+  const [completedPopup, setCompletedPopup] = useState<AppointmentDto | null>(
+    null,
+  );
+  const [commissionVersion, setCommissionVersion] = useState(0);
   const [failure, setFailure] = useState("");
   const [now, setNow] = useState(Date.now);
 
@@ -325,6 +380,15 @@ export function PtBookingsPage({ role }: { role: Role }) {
     const timer = window.setTimeout(() => setBookedToast(null), 6000);
     return () => window.clearTimeout(timer);
   }, [bookedToast]);
+
+  useEffect(() => {
+    if (!completedPopup) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setCompletedPopup(null);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [completedPopup]);
 
   useEffect(() => {
     const updateNow = () => setNow(Date.now());
@@ -479,7 +543,7 @@ export function PtBookingsPage({ role }: { role: Role }) {
         }
       />
       {message && <Notice>{message}</Notice>}
-      {commissions && <PtCommissions role={role} />}
+      {commissions && <PtCommissions role={role} refreshKey={commissionVersion} />}
       {failure && !cancelling && <Notice error>{failure}</Notice>}
       <div className="search-bar pt-filters">
         <StatusDropdown
@@ -580,6 +644,11 @@ export function PtBookingsPage({ role }: { role: Role }) {
                             <TrainerCompletionQr
                               appointment={a}
                               wallNow={now}
+                              onCompleted={(completed) => {
+                                setCompletedPopup(completed);
+                                setCommissionVersion((v) => v + 1);
+                                reload();
+                              }}
                             />
                           )}
                           {confirmed && ended && role === "ADMIN" && (
@@ -655,6 +724,72 @@ export function PtBookingsPage({ role }: { role: Role }) {
             reload();
           }}
         />
+      )}
+      {completedPopup && (
+        <div
+          className="pt-modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCompletedPopup(null);
+          }}
+        >
+          <div
+            className="panel pt-modal pt-complete-success-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pt-complete-success-title"
+          >
+            <div className="pt-complete-badge" aria-hidden="true">
+              <CheckCircle2 size={36} />
+            </div>
+            <h2 id="pt-complete-success-title">Hoàn tất buổi PT thành công!</h2>
+            <p className="pt-complete-subtitle">
+              Hội viên {completedPopup.member.displayName} đã xác nhận hoàn
+              thành buổi tập. Hoa hồng PT đã được ghi nhận tự động.
+            </p>
+            <div className="pt-complete-summary">
+              <div className="pt-complete-row">
+                <span>Mã lịch</span>
+                <strong>{completedPopup.code}</strong>
+              </div>
+              <div className="pt-complete-row">
+                <span>Hội viên</span>
+                <strong>
+                  {completedPopup.member.displayName} (
+                  {completedPopup.member.memberCode})
+                </strong>
+              </div>
+              <div className="pt-complete-row">
+                <span>Thời gian</span>
+                <strong>
+                  {day(completedPopup.workDate)} · {range(completedPopup)}
+                </strong>
+              </div>
+              <div className="pt-complete-row">
+                <span>Trạng thái</span>
+                <strong>Đã hoàn thành · Đã trừ buổi PT</strong>
+              </div>
+            </div>
+            <div className="pt-modal-actions">
+              <button
+                type="button"
+                className="button outline"
+                onClick={() => {
+                  setCompletedPopup(null);
+                  setCommissions(true);
+                }}
+              >
+                Xem hoa hồng PT
+              </button>
+              <button
+                type="button"
+                className="button primary"
+                onClick={() => setCompletedPopup(null)}
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {bookedToast && (
         <div

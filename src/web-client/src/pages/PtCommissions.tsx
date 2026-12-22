@@ -16,7 +16,13 @@ const money = new Intl.NumberFormat("vi-VN", {
 const time = (value: string) =>
   new Date(value).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 
-export function PtCommissions({ role }: { role: Role }) {
+export function PtCommissions({
+  role,
+  refreshKey = 0,
+}: {
+  role: Role;
+  refreshKey?: number;
+}) {
   const [month, setMonth] = useState(() =>
     new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 7),
   );
@@ -34,7 +40,7 @@ export function PtCommissions({ role }: { role: Role }) {
       ? fetchFromApi<TrainerListResponse>("/api/trainers")
       : Promise.resolve({ items: [] } as TrainerListResponse),
   );
-  const result = useResource(`${role}:${query}`, () =>
+  const result = useResource(`${role}:${query}:${refreshKey}`, () =>
     validMonth
       ? fetchFromApi<CommissionPageDto>(
           `/api/commissions${role === "TRAINER" ? "/my" : ""}?${query}`,
