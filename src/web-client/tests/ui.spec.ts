@@ -31,8 +31,9 @@ test("UC04: create, reload, edit, cancel and deactivate with server persistence"
   await expect(
     page
       .getByRole("region", { name: "Hồ sơ hội viên", exact: true })
-      .getByText("Chờ xác minh", { exact: true }),
+      .getByText("Đang hoạt động", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByTestId("temporary-password")).toBeVisible();
   await page.reload();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
   await page
@@ -57,7 +58,7 @@ test("UC04: create, reload, edit, cancel and deactivate with server persistence"
   await expect(
     page
       .getByRole("region", { name: "Hồ sơ hội viên", exact: true })
-      .getByText("Chờ xác minh", { exact: true }),
+      .getByText("Đang hoạt động", { exact: true }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Ngừng sử dụng", exact: true })
@@ -314,7 +315,7 @@ test("UC04: global overview stays unfiltered and compact profile shows spending"
   ).toBeTruthy();
 });
 
-test("UC04: admin resets password for pending counter member and temporary password allows mobile login", async ({
+test("UC04: admin creates counter member with auto temporary password and reset issues a new one for mobile login", async ({
   page,
   request,
 }) => {
@@ -327,6 +328,22 @@ test("UC04: admin resets password for pending counter member and temporary passw
   await expect(
     page.getByRole("heading", { name: "Hội viên Reset Test", exact: true }),
   ).toBeVisible();
+
+  const initialTempCode = page.getByTestId("temporary-password");
+  await expect(initialTempCode).toBeVisible();
+  const initialTempPassword = (await initialTempCode.innerText()).trim();
+  expect(initialTempPassword.length).toBeGreaterThanOrEqual(8);
+
+  const initialMobileLogin = await request.post(`${api}/api/auth/login`, {
+    data: {
+      identifier: uniquePhone,
+      password: initialTempPassword,
+      platform: "MOBILE",
+      deviceId: crypto.randomUUID(),
+      requestId: crypto.randomUUID(),
+    },
+  });
+  expect(initialMobileLogin.status()).toBe(200);
 
   await page.getByRole("button", { name: "Đặt lại mật khẩu", exact: true }).click();
   await page.getByRole("button", { name: "Xác nhận đặt lại", exact: true }).click();

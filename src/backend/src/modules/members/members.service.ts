@@ -292,8 +292,12 @@ export class MembersService {
     return detail(p);
   }
   async createMember(actorId: string, input: CreateMemberRequest) {
+    const generatedTempPassword = generateTemporaryPassword();
+    const generatedPasswordHash = await hashPassword(generatedTempPassword);
+    let issuedTemporaryPassword: string | undefined;
     try {
       return await transactionWithStartRetry(this.prisma, async (tx) => {
+        issuedTemporaryPassword = undefined;
         const contacts: Prisma.UserWhereInput[] = [];
         if (input.email) contacts.push({ email: input.email });
         if (input.phone) contacts.push({ phone: input.phone });
@@ -351,16 +355,20 @@ export class MembersService {
               "CONTACT_CHANGED",
               "Thông tin tài khoản đã thay đổi. Hãy kiểm tra lại.",
             );
+          const now = this.now();
           user = await tx.user.create({
             data: {
               displayName: input.displayName,
               email: input.email,
               phone: input.phone,
+              passwordHash: generatedPasswordHash,
               role: "MEMBER",
-              status: "PENDING_VERIFY",
+              status: "ACTIVE",
+              verifiedAt: now,
             },
             include: { memberProfile: true },
           });
+          issuedTemporaryPassword = generatedTempPassword;
         }
         const [next] = await tx.$queryRaw<
           { value: bigint }[]
@@ -379,10 +387,14 @@ export class MembersService {
             action: "MEMBER_CREATE",
             entityType: "MemberProfile",
             entityId: p.id,
-            changedFields: ["profile"],
+            changedFields: issuedTemporaryPassword
+              ? ["profile", "passwordHash", "status"]
+              : ["profile"],
           },
         });
-        return detail(p);
+        return issuedTemporaryPassword
+          ? { ...detail(p), temporaryPassword: issuedTemporaryPassword }
+          : detail(p);
       });
     } catch (e) {
       if (

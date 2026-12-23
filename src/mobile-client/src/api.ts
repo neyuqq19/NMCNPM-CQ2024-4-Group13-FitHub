@@ -181,6 +181,20 @@ export const registerMobile = (
       body: JSON.stringify(payload),
     },
   );
+export const changeMyPassword = (
+  baseUrl: string,
+  session: MobileSession,
+  payload: import("@fithub/contracts").ChangePasswordRequest,
+) =>
+  mobileRequest<import("@fithub/contracts").ChangePasswordResponse>(
+    baseUrl,
+    "/api/auth/change-password",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    session.accessToken,
+  );
 
 export const getMyCheckInSummary = (baseUrl: string, session: MobileSession) =>
   mobileRequest<import("@fithub/contracts").MyCheckInSummaryDto>(

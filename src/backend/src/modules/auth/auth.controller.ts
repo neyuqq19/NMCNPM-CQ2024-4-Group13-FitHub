@@ -11,6 +11,7 @@ import {
 import { ThrottlerGuard } from "@nestjs/throttler";
 import { createDtoValidationPipe } from "../../common/pipes/dto-validation.pipe";
 import { AuthService } from "./auth.service";
+import { ChangePasswordDto } from "./dto/change-password.dto";
 import { LoginDto } from "./dto/login.dto";
 
 @Controller("api")
@@ -39,5 +40,15 @@ export class AuthController {
   @HttpCode(200)
   async logout(@Headers("authorization") header?: string) {
     return this.authService.logout(header);
+  }
+
+  @Post("auth/change-password")
+  @UseGuards(ThrottlerGuard)
+  @HttpCode(200)
+  async changePassword(
+    @Body(createDtoValidationPipe(ChangePasswordDto)) dto: ChangePasswordDto,
+    @Headers("authorization") header?: string,
+  ) {
+    return this.authService.changePassword(header, dto);
   }
 }
