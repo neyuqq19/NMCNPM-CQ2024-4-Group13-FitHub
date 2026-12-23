@@ -22,6 +22,7 @@ import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import {
   DEFAULT_API_BASE_URL,
   MobileApiError,
+  changeMyPassword,
   getMyProfile,
   getMyWorkouts,
   getMyCheckInSummary,
@@ -32,10 +33,11 @@ import {
   setSessionExpiredHandler,
   updateMyProfile,
 } from "./src/api";
-import type {
-  MyCheckInSummaryDto,
-  MyMembershipDetailDto,
-  MyProfileDto,
+import {
+  STRONG_PASSWORD_REGEX,
+  type MyCheckInSummaryDto,
+  type MyMembershipDetailDto,
+  type MyProfileDto,
 } from "@fithub/contracts";
 import { clearSession, loadSession, saveSession } from "./src/session";
 import { MemberTaskPanel } from "./src/MemberTaskPanel";
@@ -443,11 +445,34 @@ export default function App() {
   const [profileReload, setProfileReload] = useState(0);
   const profileEditingRef = useRef(profileEditing);
   profileEditingRef.current = profileEditing;
+  const [passwordEditing, setPasswordEditing] = useState(false);
+  const [currentPasswordDraft, setCurrentPasswordDraft] = useState("");
+  const [newPasswordDraft, setNewPasswordDraft] = useState("");
+  const [confirmPasswordDraft, setConfirmPasswordDraft] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordNotice, setPasswordNotice] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState<{
+    current?: boolean;
+    next?: boolean;
+    confirm?: boolean;
+  }>({});
+
+  function resetPasswordForm() {
+    setPasswordEditing(false);
+    setCurrentPasswordDraft("");
+    setNewPasswordDraft("");
+    setConfirmPasswordDraft("");
+    setPasswordError("");
+    setPasswordVisible({});
+  }
 
   useEffect(() => {
     if (screen !== "09_PROFILE") {
       setProfileMembership(null);
       setProfileMembershipError("");
+      resetPasswordForm();
+      setPasswordNotice("");
     }
   }, [screen]);
 
@@ -456,6 +481,8 @@ export default function App() {
     setProfileMembership(null);
     setProfileEditing(false);
     setProfileNotice("");
+    resetPasswordForm();
+    setPasswordNotice("");
   }, [session?.accessToken, apiBaseUrl]);
 
   useEffect(() => {
@@ -554,6 +581,45 @@ export default function App() {
       }
     } finally {
       setProfileBusy(false);
+    }
+  }
+  async function submitChangePassword() {
+    if (!session || passwordBusy) return;
+    if (!currentPasswordDraft || !newPasswordDraft || !confirmPasswordDraft) {
+      setPasswordError("Vui lòng nhập đầy đủ các trường mật khẩu.");
+      return;
+    }
+    if (!STRONG_PASSWORD_REGEX.test(newPasswordDraft)) {
+      setPasswordError(
+        "Mật khẩu mới cần ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.",
+      );
+      return;
+    }
+    if (newPasswordDraft === currentPasswordDraft) {
+      setPasswordError("Mật khẩu mới phải khác mật khẩu hiện tại.");
+      return;
+    }
+    if (newPasswordDraft !== confirmPasswordDraft) {
+      setPasswordError("Mật khẩu xác nhận không khớp.");
+      return;
+    }
+    setPasswordBusy(true);
+    setPasswordError("");
+    setPasswordNotice("");
+    try {
+      const res = await changeMyPassword(apiBaseUrl, session, {
+        currentPassword: currentPasswordDraft,
+        newPassword: newPasswordDraft,
+        confirmPassword: confirmPasswordDraft,
+      });
+      resetPasswordForm();
+      setPasswordNotice(res.message || "Đổi mật khẩu thành công.");
+    } catch (e) {
+      setPasswordError(
+        e instanceof Error ? e.message : "Không thể đổi mật khẩu.",
+      );
+    } finally {
+      setPasswordBusy(false);
     }
   }
   const [pkgLoadError, setPkgLoadError] = useState("");
@@ -1773,10 +1839,35 @@ export default function App() {
 
               {/* Thông tin tài khoản & Bảo mật (RUP SAD UC01) */}
               <View style={styles.profileSectionCard}>
-                <Text style={styles.profileSectionTitle}>
-                  Tài khoản & Bảo mật
-                </Text>
+                <View style={styles.profileSectionHeaderRow}>
+                  <Text style={styles.profileSectionTitle}>
+                    Tài khoản & Bảo mật
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={passwordBusy}
+                    onPress={() => {
+                      if (passwordEditing) {
+                        resetPasswordForm();
+                      } else {
+                        setPasswordEditing(true);
+                        setPasswordError("");
+                        setPasswordNotice("");
+                      }
+                    }}
+                  >
+                    <Text style={styles.profileEditLink}>
+                      {passwordEditing ? "Đóng" : "Đổi mật khẩu"}
+                    </Text>
+                  </Pressable>
+                </View>
                 <View style={styles.profileDivider} />
+
+                {!passwordEditing && passwordNotice ? (
+                  <Text style={styles.profileSuccessText}>
+                    {passwordNotice}
+                  </Text>
+                ) : null}
 
                 <View style={styles.profileInfoRow}>
                   <Text style={styles.profileInfoLabel}>Email</Text>
@@ -1791,6 +1882,113 @@ export default function App() {
                     {(myProfile ? myProfile.phone : session?.user.phone) || "Chưa cung cấp"}
                   </Text>
                 </View>
+
+                {passwordEditing && (
+                  <>
+                    <View style={styles.profileDivider} />
+                    <View style={{ gap: 10, marginTop: 4 }}>
+                      {(
+                        [
+                          {
+                            key: "current" as const,
+                            label: "Mật khẩu hiện tại *",
+                            value: currentPasswordDraft,
+                            setValue: setCurrentPasswordDraft,
+                            placeholder: "Nhập mật khẩu hiện tại hoặc tạm",
+                            autoComplete: "current-password" as const,
+                          },
+                          {
+                            key: "next" as const,
+                            label: "Mật khẩu mới *",
+                            value: newPasswordDraft,
+                            setValue: setNewPasswordDraft,
+                            placeholder: "Tối thiểu 8 ký tự mạnh",
+                            autoComplete: "new-password" as const,
+                          },
+                          {
+                            key: "confirm" as const,
+                            label: "Xác nhận mật khẩu mới *",
+                            value: confirmPasswordDraft,
+                            setValue: setConfirmPasswordDraft,
+                            placeholder: "Nhập lại mật khẩu mới",
+                            autoComplete: "new-password" as const,
+                          },
+                        ] as const
+                      ).map((field) => {
+                        const shown = !!passwordVisible[field.key];
+                        return (
+                          <View key={field.key}>
+                            <Text style={styles.profileFieldLabel}>
+                              {field.label}
+                            </Text>
+                            <View style={styles.passwordInputRow}>
+                              <TextInput
+                                accessibilityLabel={field.label.replace(" *", "")}
+                                style={styles.passwordInputFlex}
+                                value={field.value}
+                                onChangeText={field.setValue}
+                                editable={!passwordBusy}
+                                secureTextEntry={!shown}
+                                autoCapitalize="none"
+                                autoCorrect={false}
+                                autoComplete={field.autoComplete}
+                                placeholder={field.placeholder}
+                                placeholderTextColor="#6E7080"
+                              />
+                              <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel={`${shown ? "Ẩn" : "Hiện"} ${field.label.replace(" *", "").toLowerCase()}`}
+                                disabled={passwordBusy}
+                                style={styles.passwordEyeBtn}
+                                onPress={() =>
+                                  setPasswordVisible((prev) => ({
+                                    ...prev,
+                                    [field.key]: !prev[field.key],
+                                  }))
+                                }
+                              >
+                                <Feather
+                                  name={shown ? "eye-off" : "eye"}
+                                  size={18}
+                                  color="#8C8E9B"
+                                  accessible={false}
+                                />
+                              </Pressable>
+                            </View>
+                          </View>
+                        );
+                      })}
+                      <Text style={styles.passwordHintText}>
+                        Gồm ít nhất 8 ký tự: chữ hoa, chữ thường, số và ký tự đặc biệt.
+                      </Text>
+                      {passwordError ? (
+                        <Text
+                          accessibilityRole="alert"
+                          style={styles.profileErrorText}
+                        >
+                          {passwordError}
+                        </Text>
+                      ) : null}
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={passwordBusy}
+                        style={[
+                          styles.profileSaveBtn,
+                          passwordBusy && { opacity: 0.6 },
+                        ]}
+                        onPress={() => void submitChangePassword()}
+                      >
+                        {passwordBusy ? (
+                          <ActivityIndicator color={C.ink} />
+                        ) : (
+                          <Text style={styles.profileSaveBtnText}>
+                            Lưu mật khẩu mới
+                          </Text>
+                        )}
+                      </Pressable>
+                    </View>
+                  </>
+                )}
               </View>
 
               {/* Nút thao tác Đăng xuất */}
@@ -2822,5 +3020,31 @@ const styles = StyleSheet.create({
     color: "#FF8A8A",
     fontSize: 12,
     lineHeight: 18,
+  },
+  passwordInputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#14151A",
+    borderWidth: 1,
+    borderColor: "#2C2E3A",
+    borderRadius: 12,
+  },
+  passwordInputFlex: {
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: C.white,
+    fontSize: 14,
+  },
+  passwordEyeBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  passwordHintText: {
+    color: "#8C8E9B",
+    fontSize: 11,
+    lineHeight: 16,
   },
 });

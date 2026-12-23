@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   ConflictException,
   Inject,
@@ -6,11 +7,17 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
-import type { CurrentUser, LoginResponse } from "@fithub/contracts";
+import {
+  STRONG_PASSWORD_REGEX,
+  type ChangePasswordResponse,
+  type CurrentUser,
+  type LoginResponse,
+} from "@fithub/contracts";
 import { PrismaService } from "../../database/prisma.service";
+import { ChangePasswordDto } from "./dto/change-password.dto";
 import { LoginDto, normalizeIdentifier } from "./dto/login.dto";
 import { eligibleMembership, gymClock } from "../check-ins/eligibility";
-import { verifyPassword } from "./password";
+import { hashPassword, verifyPassword } from "./password";
 import { transactionWithStartRetry } from "../../database/transaction";
 
 const processTokenSecret = randomBytes(32).toString("hex");
@@ -270,6 +277,136 @@ export class AuthService {
       data: { revokedAt: new Date() },
     });
     return { success: true };
+  }
+
+  async changePassword(
+    header: string | undefined,
+    dto: ChangePasswordDto,
+  ): Promise<ChangePasswordResponse> {
+    if (!header?.startsWith("Bearer ")) {
+      throw new UnauthorizedException({
+        code: "MISSING_TOKEN",
+        message: "Phiên đăng nhập không hợp lệ.",
+      });
+    }
+    const rawToken = header.slice("Bearer ".length).trim();
+    const tokenHash = sha256Hex(rawToken);
+    const now = new Date();
+
+    const session = await this.prisma.session.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
+
+    if (
+      !session ||
+      session.revokedAt !== null ||
+      session.expiresAt <= now ||
+      session.user.status !== "ACTIVE"
+    ) {
+      throw new UnauthorizedException({
+        code: "SESSION_EXPIRED_OR_REVOKED",
+        message: "Phiên đăng nhập đã hết hạn hoặc bị thu hồi.",
+      });
+    }
+
+    if (!STRONG_PASSWORD_REGEX.test(dto.newPassword)) {
+      const msg =
+        "Mật khẩu mới cần ít nhất 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.";
+      throw new BadRequestException({
+        code: "WEAK_PASSWORD",
+        message: msg,
+        fieldErrors: { newPassword: msg },
+      });
+    }
+
+    if (dto.newPassword !== dto.confirmPassword) {
+      const msg = "Mật khẩu xác nhận không khớp.";
+      throw new BadRequestException({
+        code: "PASSWORD_MISMATCH",
+        message: msg,
+        fieldErrors: { confirmPassword: msg },
+      });
+    }
+
+    if (dto.newPassword === dto.currentPassword) {
+      const msg = "Mật khẩu mới phải khác mật khẩu hiện tại.";
+      throw new BadRequestException({
+        code: "SAME_PASSWORD",
+        message: msg,
+        fieldErrors: { newPassword: msg },
+      });
+    }
+
+    await transactionWithStartRetry(
+      this.prisma,
+      async (tx) => {
+        await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id"=${session.userId}::uuid FOR UPDATE`;
+        const current = await tx.user.findUniqueOrThrow({
+          where: { id: session.userId },
+        });
+        if (current.status !== "ACTIVE" || !current.passwordHash) {
+          throw new UnauthorizedException({
+            code: "SESSION_EXPIRED_OR_REVOKED",
+            message: "Phiên đăng nhập đã hết hạn hoặc bị thu hồi.",
+          });
+        }
+        const ok = await verifyPassword(
+          dto.currentPassword,
+          current.passwordHash,
+        );
+        if (!ok) {
+          const msg = "Mật khẩu hiện tại không chính xác.";
+          throw new BadRequestException({
+            code: "INVALID_CURRENT_PASSWORD",
+            message: msg,
+            fieldErrors: { currentPassword: msg },
+          });
+        }
+
+        const nextHash = await hashPassword(dto.newPassword);
+        const changedAt = new Date();
+        await tx.user.update({
+          where: { id: current.id },
+          data: {
+            passwordHash: nextHash,
+            failedLoginAttempts: 0,
+            loginLockedUntil: null,
+          },
+        });
+        await tx.session.updateMany({
+          where: {
+            userId: current.id,
+            revokedAt: null,
+            tokenHash: { not: session.tokenHash },
+          },
+          data: { revokedAt: changedAt },
+        });
+        await tx.authEvent.create({
+          data: {
+            userId: current.id,
+            platform: session.platform,
+            deviceId: session.deviceId,
+            result: "PASSWORD_CHANGED",
+          },
+        });
+        await tx.auditLog.create({
+          data: {
+            actorId: current.id,
+            action: "PASSWORD_CHANGE",
+            entityType: "User",
+            entityId: current.id,
+            changedFields: ["passwordHash"],
+          },
+        });
+      },
+      { timeout: 15000 },
+    );
+
+    return {
+      changed: true,
+      message: "Đổi mật khẩu thành công.",
+    };
   }
 
   async validateSession(authorizationHeader?: string): Promise<CurrentUser> {

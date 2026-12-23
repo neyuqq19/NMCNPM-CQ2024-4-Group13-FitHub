@@ -7,6 +7,7 @@ import {
 } from "react";
 import {
   Link,
+  useLocation,
   useNavigate,
   useParams,
   useSearchParams,
@@ -455,6 +456,11 @@ export function MemberList() {
 }
 export function MemberDetail() {
   const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const initialTempPassword =
+    (location.state as { temporaryPassword?: string } | null)
+      ?.temporaryPassword || null;
   const { member: m, loading, error, missing, retry } = useMember(id);
   const [params] = useSearchParams();
   const [confirm, setConfirm] = useState(false);
@@ -473,8 +479,13 @@ export function MemberDetail() {
   const [freezeReason, setFreezeReason] = useState("");
   const [freezeError, setFreezeError] = useState("");
   const [freezeNotice, setFreezeNotice] = useState("");
-  const [resetOpen, setResetOpen] = useState(false);
-  const [resetResult, setResetResult] = useState<string | null>(null);
+  const [resetOpen, setResetOpen] = useState(!!initialTempPassword);
+  const [resetResult, setResetResult] = useState<string | null>(
+    initialTempPassword,
+  );
+  const [resetSource, setResetSource] = useState<"CREATED" | "RESET">(
+    initialTempPassword ? "CREATED" : "RESET",
+  );
   const [resetError, setResetError] = useState("");
   const [resetCopied, setResetCopied] = useState(false);
   const lock = useRef(false);
@@ -482,6 +493,19 @@ export function MemberDetail() {
   useEffect(() => {
     if (confirm) reasonRef.current?.focus();
   }, [confirm]);
+  useEffect(() => {
+    if (initialTempPassword) {
+      setResetOpen(true);
+      setResetResult(initialTempPassword);
+      setResetSource("CREATED");
+      setResetError("");
+      setResetCopied(false);
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        state: null,
+      });
+    }
+  }, [initialTempPassword, location.pathname, location.search, navigate]);
   if (loading) return <p role="status">Đang tải hồ sơ…</p>;
   if (missing) return <MissingMember />;
   if (error || !m) return <LoadError error={error} retry={retry} />;
@@ -621,8 +645,9 @@ export function MemberDetail() {
       )}
       {params.has("created") && (
         <Notice>
-          Hồ sơ đã được lưu. Tài khoản mới cần hoàn tất xác minh trước khi sử
-          dụng.
+          {m.accountStatus === "PENDING_VERIFY"
+            ? "Hồ sơ đã được lưu. Tài khoản mới cần hoàn tất xác minh trước khi sử dụng."
+            : "Đã tạo hồ sơ và kích hoạt tài khoản hội viên. Hãy sao chép mật khẩu tạm và gửi cho hội viên để đăng nhập Mobile."}
         </Notice>
       )}
       {freezeNotice && <Notice>{freezeNotice}</Notice>}
@@ -679,6 +704,7 @@ export function MemberDetail() {
             onClick={() => {
               setResetOpen(true);
               setResetResult(null);
+              setResetSource("RESET");
               setResetError("");
               setResetCopied(false);
             }}
@@ -693,12 +719,17 @@ export function MemberDetail() {
           aria-labelledby="reset-password-title"
           style={{ marginBottom: 16 }}
         >
-          <h2 id="reset-password-title">Đặt lại mật khẩu hội viên</h2>
+          <h2 id="reset-password-title">
+            {resetSource === "CREATED"
+              ? "Mật khẩu tạm cho tài khoản mới"
+              : "Đặt lại mật khẩu hội viên"}
+          </h2>
           {resetResult ? (
             <>
               <Notice>
-                Mật khẩu tạm chỉ hiển thị một lần. Hãy sao chép và gửi cho hội
-                viên; các phiên đăng nhập cũ đã bị thu hồi.
+                {resetSource === "CREATED"
+                  ? "Mật khẩu tạm chỉ hiển thị một lần. Hãy sao chép và gửi cho hội viên để đăng nhập Mobile; nhắc hội viên đổi mật khẩu tại Hồ sơ → Tài khoản & Bảo mật."
+                  : "Mật khẩu tạm chỉ hiển thị một lần. Hãy sao chép và gửi cho hội viên; các phiên đăng nhập cũ đã bị thu hồi."}
               </Notice>
               <p>
                 <strong>Mật khẩu tạm:</strong>{" "}
@@ -1218,7 +1249,12 @@ function MemberEditor({
             phone: fields.phone || null,
             ...(existingUserId ? { existingUserId } : {}),
           });
-      navigate(`/members/${saved.id}?${member ? "saved" : "created"}=1`);
+      navigate(`/members/${saved.id}?${member ? "saved" : "created"}=1`, {
+        state:
+          !member && saved.temporaryPassword
+            ? { temporaryPassword: saved.temporaryPassword }
+            : undefined,
+      });
     } catch (e) {
       if (e instanceof ApiError) {
         setErrors(e.body.fieldErrors || {});
@@ -1348,7 +1384,7 @@ function MemberEditor({
           <p>
             {member
               ? "Liên hệ đăng nhập chỉ được thay đổi qua quy trình xác minh riêng. Sửa hồ sơ không thay đổi trạng thái tài khoản hoặc gói tập."
-              : "Cần ít nhất một số điện thoại hoặc email. Tài khoản mới ở trạng thái chờ xác minh."}
+              : "Cần ít nhất một số điện thoại hoặc email. Tài khoản mới sẽ được kích hoạt ngay và tự động cấp mật khẩu tạm để hội viên đăng nhập Mobile."}
           </p>
 
           {existingMember && (

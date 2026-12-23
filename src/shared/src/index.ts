@@ -88,6 +88,15 @@ export interface ResetMemberPasswordResponse {
   sessionsRevoked: number;
   message: string;
 }
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+export interface ChangePasswordResponse {
+  changed: true;
+  message: string;
+}
 export interface MyProfileDto {
   id: string;
   memberCode: string;
@@ -147,6 +156,8 @@ export interface MemberDetailDto extends MemberProfileInput {
   purchaseHistory: PackagePurchaseDto[];
   createdAt: string;
   totalSpent: number;
+  /** Returned once when Admin creates a brand-new member account; omitted on subsequent reads/updates. */
+  temporaryPassword?: string;
 }
 export interface MemberOverviewDto {
   total: number;

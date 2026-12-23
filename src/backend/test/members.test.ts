@@ -72,15 +72,19 @@ after(async () => {
     where: { id: { in: audit.map((a) => a.entityId) } },
   });
   users.push(...profiles.map((p) => p.userId));
+  const allUserIds = [...new Set(users)];
   await db.auditLog.deleteMany({
     where: {
-      OR: [{ actorId: adminId }, { entityId: { in: profiles.map((p) => p.id) } }],
+      OR: [
+        { actorId: { in: allUserIds } },
+        { entityId: { in: profiles.map((p) => p.id) } },
+      ],
     },
   });
   await db.memberProfile.deleteMany({
     where: { id: { in: profiles.map((p) => p.id) } },
   });
-  await db.user.deleteMany({ where: { id: { in: [...new Set(users)] } } });
+  await db.user.deleteMany({ where: { id: { in: allUserIds } } });
   await app.close();
   await db.$disconnect();
 });
@@ -111,7 +115,8 @@ test("UC04-01: auth, role, pagination, search and 404", async () => {
     404,
   );
 });
-test("UC04-02: validation and canonical pending account persisted", async () => {
+test("UC04-02: validation and auto-activated account with temporary password persisted", async () => {
+  const { STRONG_PASSWORD_REGEX } = await import("@fithub/contracts");
   const invalid = await api
     .post("/api/members")
     .set("Authorization", auth())
@@ -128,15 +133,17 @@ test("UC04-02: validation and canonical pending account persisted", async () => 
       injuryHistory: null,
     });
   assert.equal(created.status, 201);
-  assert.equal(created.body.accountStatus, "PENDING_VERIFY");
+  assert.equal(created.body.accountStatus, "ACTIVE");
+  assert.ok(created.body.verifiedAt);
+  assert.match(created.body.temporaryPassword, STRONG_PASSWORD_REGEX);
   assert.equal(created.body.email, email);
   assert.equal(created.body.injuryHistory, null);
   assert.equal("passwordHash" in created.body, false);
   const user = await db.user.findUniqueOrThrow({ where: { email } });
-  assert.equal(user.passwordHash, null);
-  assert.equal(user.verifiedAt, null);
+  assert.ok(user.passwordHash);
+  assert.ok(user.verifiedAt);
   const page = await api
-    .get("/api/members?status=PENDING_VERIFY&pageSize=1&q=" + email)
+    .get("/api/members?status=ACTIVE&pageSize=1&q=" + email)
     .set("Authorization", auth());
   assert.equal(page.body.items.length, 1);
   assert.equal(page.body.total, 1);
@@ -146,14 +153,19 @@ test("UC04-02: validation and canonical pending account persisted", async () => 
   assert.ok(
     byName.body.items.some((m: { id: string }) => m.id === created.body.id),
   );
-  assert.equal(
-    (
-      await api
-        .get("/api/members/" + created.body.id)
-        .set("Authorization", auth())
-    ).body.displayName,
-    "Nguyễn Hội Viên",
-  );
+  const fetched = await api
+    .get("/api/members/" + created.body.id)
+    .set("Authorization", auth());
+  assert.equal(fetched.body.displayName, "Nguyễn Hội Viên");
+  assert.equal("temporaryPassword" in fetched.body, false);
+  const mobileLogin = await api.post("/api/auth/login").send({
+    identifier: email,
+    password: created.body.temporaryPassword,
+    platform: "MOBILE",
+    deviceId: randomUUID(),
+    requestId: randomUUID(),
+  });
+  assert.equal(mobileLogin.status, 200);
 });
 test("UC04-03: duplicate create including concurrent requests makes one profile", async () => {
   const body = { displayName: "Concurrent", email: uniqueEmail() };
@@ -454,10 +466,7 @@ test("UC04-08: overview counts all profiles and only confirmed payments contribu
     .get("/api/members/overview")
     .set("Authorization", auth());
   assert.equal(updated.body.total, overview.body.total + 1);
-  assert.equal(
-    updated.body.pendingVerification,
-    overview.body.pendingVerification + 1,
-  );
+  assert.equal(updated.body.active, overview.body.active + 1);
 });
 
 test("UC04-09: admin resets password (activates pending, clears lock, revokes sessions) and member updates /api/members/me", async () => {
@@ -468,7 +477,14 @@ test("UC04-09: admin resets password (activates pending, clears lock, revokes se
     .set("Authorization", auth())
     .send({ displayName: "Reset Self", email: memberEmail });
   assert.equal(created.status, 201);
-  assert.equal(created.body.accountStatus, "PENDING_VERIFY");
+  assert.equal(created.body.accountStatus, "ACTIVE");
+  const createdProfile = await db.memberProfile.findUniqueOrThrow({
+    where: { id: created.body.id },
+  });
+  await db.user.update({
+    where: { id: createdProfile.userId },
+    data: { status: "PENDING_VERIFY", passwordHash: null, verifiedAt: null },
+  });
 
   assert.equal(
     (
@@ -536,4 +552,131 @@ test("UC04-09: admin resets password (activates pending, clears lock, revokes se
     (await api.get("/api/members/me").set("Authorization", memberAuth)).status,
     401,
   );
+});
+
+test("UC04-10: member changes password via POST /api/auth/change-password", async () => {
+  const memberEmail = uniqueEmail();
+  const created = await api
+    .post("/api/members")
+    .set("Authorization", auth())
+    .send({ displayName: "Change Pwd", email: memberEmail });
+  assert.equal(created.status, 201);
+  const tempPassword: string = created.body.temporaryPassword;
+  const newPassword = "NewFitHub!2027";
+  const profile = await db.memberProfile.findUniqueOrThrow({
+    where: { id: created.body.id },
+  });
+  users.push(profile.userId);
+
+  assert.equal(
+    (
+      await api.post("/api/auth/change-password").send({
+        currentPassword: tempPassword,
+        newPassword,
+        confirmPassword: newPassword,
+      })
+    ).status,
+    401,
+  );
+
+  const loginRes = await api.post("/api/auth/login").send({
+    identifier: memberEmail,
+    password: tempPassword,
+    platform: "MOBILE",
+    deviceId: randomUUID(),
+    requestId: randomUUID(),
+  });
+  assert.equal(loginRes.status, 200);
+  const memberAuth = `Bearer ${loginRes.body.accessToken}`;
+
+  const wrongCurrent = await api
+    .post("/api/auth/change-password")
+    .set("Authorization", memberAuth)
+    .send({
+      currentPassword: "WrongPassword!1",
+      newPassword,
+      confirmPassword: newPassword,
+    });
+  assert.equal(wrongCurrent.status, 400);
+  assert.equal(wrongCurrent.body.code, "INVALID_CURRENT_PASSWORD");
+  assert.equal(
+    (await api.get("/api/auth/me").set("Authorization", memberAuth)).status,
+    200,
+  );
+
+  const weak = await api
+    .post("/api/auth/change-password")
+    .set("Authorization", memberAuth)
+    .send({
+      currentPassword: tempPassword,
+      newPassword: "weak",
+      confirmPassword: "weak",
+    });
+  assert.equal(weak.status, 400);
+  assert.equal(weak.body.code, "WEAK_PASSWORD");
+
+  const mismatch = await api
+    .post("/api/auth/change-password")
+    .set("Authorization", memberAuth)
+    .send({
+      currentPassword: tempPassword,
+      newPassword,
+      confirmPassword: "DifferentPassword!1",
+    });
+  assert.equal(mismatch.status, 400);
+  assert.equal(mismatch.body.code, "PASSWORD_MISMATCH");
+
+  const same = await api
+    .post("/api/auth/change-password")
+    .set("Authorization", memberAuth)
+    .send({
+      currentPassword: tempPassword,
+      newPassword: tempPassword,
+      confirmPassword: tempPassword,
+    });
+  assert.equal(same.status, 400);
+  assert.equal(same.body.code, "SAME_PASSWORD");
+
+  const changed = await api
+    .post("/api/auth/change-password")
+    .set("Authorization", memberAuth)
+    .send({
+      currentPassword: tempPassword,
+      newPassword,
+      confirmPassword: newPassword,
+    });
+  assert.equal(changed.status, 200);
+  assert.equal(changed.body.changed, true);
+
+  assert.equal(
+    (await api.get("/api/auth/me").set("Authorization", memberAuth)).status,
+    200,
+  );
+
+  const oldLogin = await api.post("/api/auth/login").send({
+    identifier: memberEmail,
+    password: tempPassword,
+    platform: "MOBILE",
+    deviceId: randomUUID(),
+    requestId: randomUUID(),
+  });
+  assert.equal(oldLogin.status, 401);
+
+  const newLogin = await api.post("/api/auth/login").send({
+    identifier: memberEmail,
+    password: newPassword,
+    platform: "MOBILE",
+    deviceId: randomUUID(),
+    requestId: randomUUID(),
+  });
+  assert.equal(newLogin.status, 200);
+
+  const audit = await db.auditLog.findFirstOrThrow({
+    where: { actorId: profile.userId, action: "PASSWORD_CHANGE" },
+  });
+  assert.deepEqual(audit.changedFields, ["passwordHash"]);
+  const event = await db.authEvent.findFirstOrThrow({
+    where: { userId: profile.userId, result: "PASSWORD_CHANGED" },
+  });
+  assert.ok(event.id);
 });
